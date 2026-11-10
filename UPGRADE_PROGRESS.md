@@ -464,3 +464,32 @@
 ### 备注
 分析页目前只启用 GrowCard + ProcessAnalysis 两块，其余图表组件（VisitRadar/VisitSource/SalesProductPie 等）
 在模板中被注释，且数据源是 vben 演示数据，未启用。
+## 第二十轮：外部集成模块修复（dev 代理 / 接口参数 / 组件缺失导入）
+
+### 1. dev 环境 /flow/* 路由 404
+`/flow/externalApi`、`/flow/externalSystem`、`/flow/externalDatabase` 三个前端路由与后端接口前缀 `/flow/` 冲突，
+被 Vite 代理到后端导致 404。在 `vite.config.ts` 的 `/flow/` 代理中增加 `bypass`：
+命中 `^/flow/external(Api|Database|System)` 时返回 `/index.html` 交给 SPA。
+
+### 2. 外部接口列表 500
+`api/flow/externalApi.ts` 的 `pagerExternalApi` 直接传扁平参数，后端要求 `{query, entity}` → 500。
+已改为统一分页参数包装。
+
+### 3. 外部接口表格字段错位
+后端返回字段与前端列定义不一致：
+- 无 `code` 字段 → 改为「接口类型 `type`」+「分类 `categoryName`」
+- url/method 存在 `apiStructure` JSON 字符串里 → 用 formatter 解析展示
+- 操作列使用 `cellRender` 但模板用的是 `#action` 插槽 → 改为 `slots: { default: 'action' }`
+- 模板里 `VbenTableAction` 未导入 → 改用 `TableAction`（`#/components/table-action`）
+
+实测：3 条真实数据完整展示（接口名称/类型/分类/地址/请求方式/描述/创建时间/操作），编辑、删除按钮正常。
+
+### 4. 六个页面操作列空白
+`base/calendarManage/maintain`、`flow/externalAi/{externalAiDesc,externalAiNode,externalAiType}`、
+`flow/externalDatabase`、`flow/externalSystem` 使用了 `<VbenTableAction>` 但未从 `#/adapter/vxe-table` 导入，
+导致操作列渲染为空。已批量补上导入。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 外部接口页 0 error，三个 dev 路由均返回 200
+- 已提交 `4f075ea32`

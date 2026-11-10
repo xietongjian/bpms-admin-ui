@@ -32,7 +32,7 @@
 import { ref } from 'vue';
 import { descriptionSchema } from './sysOperRecord.data';
 import { useVbenModal } from '@vben/common-ui';
-import { Descriptions } from 'ant-design-vue';
+import { Descriptions, DescriptionsItem } from 'ant-design-vue';
 import { CodeEditor } from '#/components/CodeEditor';
 
 const emit = defineEmits(['success', 'register']);

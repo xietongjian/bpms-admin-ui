@@ -59,6 +59,8 @@ import { Tag, Affix } from 'ant-design-vue';
 import { LeftOutlined } from '@ant-design/icons-vue';
 import FramePage from '#/views/components/iframe/index.vue';
 import FormContainer from '#/views/process/components/FormContainer.vue';
+import BaseActionButtons from '#/views/process/components/BaseActionButtons.vue';
+import ApproveActionButtons from '#/views/process/components/ApproveActionButtons.vue';
 
 import ProcessBackButton from '#/views/process/components/ProcessBackButton.vue';
 import ApprovalHistory from '#/views/process/components/ApprovalHistory.vue';

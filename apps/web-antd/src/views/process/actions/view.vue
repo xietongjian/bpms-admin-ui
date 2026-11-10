@@ -53,6 +53,7 @@ import { LeftOutlined } from '@ant-design/icons-vue';
 import FormContainer from '#/views/process/components/FormContainer.vue';
 
 import ActionButtons from '#/views/process/components/ActionButtons.vue';
+import BaseActionButtons from '#/views/process/components/BaseActionButtons.vue';
 import ProcessBackButton from '#/views/process/components/ProcessBackButton.vue';
 import ApprovalHistory from '#/views/process/components/ApprovalHistory.vue';
 import CurrentApprover from '#/views/process/components/CurrentApprover.vue';

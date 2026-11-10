@@ -12,7 +12,7 @@
     <template #left >
       <BpmFrameWorkTree
         ref="frameWorkTree"
-        class="w-3/10 xl:3/10"
+        class="w-full h-full"
         type="3"
         draggable
         :max-level="3"
@@ -135,6 +135,7 @@
 <script lang="ts" setup>
   import { createVNode, nextTick, ref, shallowRef } from 'vue';
   import BusinessFlowApplyFormModal from './BusinessFlowApplyFormModal.vue';
+import { Icon } from '#/components/icon';
   import AuthSettingModal from './AuthSettingModal.vue';
   import { deleteBusinessFlowById, moveBusinessFlowToFrame } from '#/api/bpm/businessflow';
   import { getBusinessFlowById, publishProcess } from '#/api/bpm/businessFlowApply';

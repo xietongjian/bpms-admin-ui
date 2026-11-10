@@ -2,19 +2,14 @@
   <BasicModal class="w-[800px]">
     <BasicTable class="m-0">
       <template v-if="isUpdate" #toolbar>
-        <Authority :value="'Group:' + PerEnum.DELETE">
-          <PopConfirmButton
-            :disabled="batchDeleteBtnDisabled"
-            :title="`确定要批量移除已选用户吗？`"
-            @confirm="handleBatchDeleteUser"
-            type="error"
-          >
-            批量移除
-          </PopConfirmButton>
-        </Authority>
-        <Authority :value="'Group:' + PerEnum.ADD">
-          <a-button type="primary" @click="handleAddUser"> 添加 </a-button>
-        </Authority>
+        <Popconfirm
+          :disabled="batchDeleteBtnDisabled"
+          title="确定要批量移除已选用户吗？"
+          @confirm="handleBatchDeleteUser"
+        >
+          <Button :disabled="batchDeleteBtnDisabled" danger> 批量移除 </Button>
+        </Popconfirm>
+        <Button type="primary" @click="handleAddUser"> 添加 </Button>
       </template>
       <template #action="{ row }">
         <template v-if="isUpdate">
@@ -43,8 +38,9 @@
 import { ref, computed, unref } from 'vue';
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { message } from 'ant-design-vue';
+import { Button, message, Popconfirm } from 'ant-design-vue';
 import { useVbenModal } from '@vben/common-ui';
+import { TableAction } from '#/components/table-action';
 import {
   groupUserListColumns,
   searchGroupAccountListFormSchema,
