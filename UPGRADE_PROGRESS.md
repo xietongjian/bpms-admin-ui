@@ -441,3 +441,26 @@
 - 部门流程效率/质量/完成量/完成率/月度趋势图表均正常渲染
 - 控制台 0 error，`pnpm build:antd` → 11 tasks successful
 - 已提交：`c2e166e25`
+## 第十九轮：分析页图表组件 API 修复
+
+### 问题
+6 个图表组件仍用 vben2 写法 `const { setOptions } = useEcharts(...)`，vben5 的 `useEcharts` 只返回
+`{ renderEcharts, resize, updateData, getChartInstance }`，`setOptions` 为 `undefined`，调用即 TypeError。
+
+涉及：
+- `dashboard/analysis/components/`：VisitAnalysis、VisitAnalysisBar、SalesProductPie、VisitRadar、VisitSource
+- `bpm/bpmHome/components/SaleRadar`
+
+### 处理
+统一迁移：模板 `<div ref="chartRef">` → `<EchartsUI ref="chartRef" :height="height" :width="width" />`；
+`useEcharts(chartRef)` 取 `renderEcharts`；`setOptions(...)` → `renderEcharts(...)`；补 `EchartsUIType` 类型导入。
+
+### 实测
+- `/dashboard/analysis`（流程BI）正常渲染：历史任务数 375、当前任务总数 183、历史流程实例 846、运行中实例 737，
+  流程统计折线/柱状图与 Top 列表均显示真实数据，控制台 0 error
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `6b3f5cca2`
+
+### 备注
+分析页目前只启用 GrowCard + ProcessAnalysis 两块，其余图表组件（VisitRadar/VisitSource/SalesProductPie 等）
+在模板中被注释，且数据源是 vben 演示数据，未启用。

@@ -18,6 +18,7 @@ import {
 } from '#/api/flow/externalAi';
 import { useVbenForm } from '@vben/common-ui';
 import FlowNodeTree from './FlowNodeTree.vue';
+import { VbenTableAction } from '#/adapter/vxe-table';
 
 const currentNode = ref<any>({});
 

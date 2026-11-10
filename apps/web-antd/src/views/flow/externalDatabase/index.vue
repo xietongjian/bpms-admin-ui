@@ -17,6 +17,7 @@ import {
   saveOrUpdateExternalDatabase,
 } from '#/api/flow/externalDatabase';
 import { useVbenForm } from '@vben/common-ui';
+import { VbenTableAction } from '#/adapter/vxe-table';
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 100 },

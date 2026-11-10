@@ -7,6 +7,7 @@ import { Page } from '@vben/common-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { useVbenForm } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
+import { TableAction } from '#/components/table-action';
 import {
   pagerExternalApi,
   deleteExternalApi,
@@ -124,15 +125,40 @@ const gridOptions: VxeGridProps = {
   columns: [
     { type: 'seq', width: 60, align: 'center' },
     { field: 'name', title: '接口名称', align: 'left', minWidth: 150 },
-    { field: 'code', title: '接口编码', align: 'left', width: 120 },
-    { field: 'url', title: '接口地址', align: 'left', minWidth: 200 },
-    { field: 'method', title: '请求方式', align: 'center', width: 100 },
+    { field: 'type', title: '接口类型', align: 'center', width: 100 },
+    { field: 'categoryName', title: '分类', align: 'left', width: 120 },
+    {
+      field: 'apiStructure',
+      title: '接口地址',
+      align: 'left',
+      minWidth: 220,
+      formatter: ({ cellValue }) => {
+        try {
+          return JSON.parse(cellValue || '{}').url || '-';
+        } catch {
+          return '-';
+        }
+      },
+    },
+    {
+      field: 'method',
+      title: '请求方式',
+      align: 'center',
+      width: 100,
+      formatter: ({ row }) => {
+        try {
+          return JSON.parse(row.apiStructure || '{}').method || '-';
+        } catch {
+          return '-';
+        }
+      },
+    },
     { field: 'description', title: '描述', align: 'left', minWidth: 150 },
     { field: 'createTime', title: '创建时间', width: 180, align: 'center' },
     {
-      cellRender: { name: 'VbenTableAction' },
       field: 'action',
       fixed: 'right',
+      slots: { default: 'action' },
       title: '操作',
       width: 140,
     },
@@ -175,7 +201,7 @@ async function handleDelete(record: any) {
   <Page auto-content-height>
     <BasicTable table-title="外部接口管理" @create="handleCreate">
       <template #action="{ row }">
-        <VbenTableAction
+        <TableAction
           :actions="[
             {
               label: '编辑',

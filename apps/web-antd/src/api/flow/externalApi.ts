@@ -13,7 +13,14 @@ export const getAllExternalApi = () => {
 };
 
 export const pagerExternalApi = (params: any) => {
-  return requestClient.post(Api.PagerExternalApi, params);
+  const query = params && {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+  };
+  const entity = { ...(params || {}) };
+  delete entity.pageNum;
+  delete entity.pageSize;
+  return requestClient.post(Api.PagerExternalApi, { entity, query });
 };
 
 export const deleteExternalApi = (id: number) => {

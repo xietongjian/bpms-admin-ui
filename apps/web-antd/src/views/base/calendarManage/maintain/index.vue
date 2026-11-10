@@ -16,6 +16,7 @@ import {
   getCalendarYearPage,
   updateYearCalendar,
 } from '#/api/base/calendarManage/calendarMaintain.api';
+import { VbenTableAction } from '#/adapter/vxe-table';
 
 const typeLoading = ref(false);
 const calendarTypes = ref<any[]>([]);

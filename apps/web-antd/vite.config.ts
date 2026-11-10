@@ -10,6 +10,14 @@ export default defineConfig(async () => {
         proxy: {
           '/flow/': {
             changeOrigin: true,
+            // 前端路由 /flow/externalXxx 与后端接口前缀冲突，命中时交给 SPA 处理
+            bypass(req) {
+              const url = req.url || '';
+              if (/^\/flow\/external(?:Api|Database|System)/.test(url)) {
+                return '/index.html';
+              }
+              return undefined;
+            },
             // rewrite: (path) => path.replace(/^\/api/, ''),
             // mock代理目标地址
             target: targetBasePath,

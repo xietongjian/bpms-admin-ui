@@ -17,6 +17,7 @@ import {
   saveOrUpdateExternalSystem,
 } from '#/api/flow/externalSystem';
 import { useVbenForm } from '@vben/common-ui';
+import { VbenTableAction } from '#/adapter/vxe-table';
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 100 },
