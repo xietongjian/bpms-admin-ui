@@ -4,7 +4,7 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import { defineEmits, defineExpose, nextTick } from 'vue';
+import { nextTick } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { useVbenForm } from '#/adapter/form';
 import { message } from 'ant-design-vue';
@@ -73,7 +73,10 @@ async function handleSubmit() {
     }
     const values = await baseFormApi.getValues();
     const groups = (values.groups || []).map((item: any) => ({ id: item }));
-    const { success, msg } = await allocationRoles({ userId: values.id, groups });
+    const { success, msg } = await allocationRoles({
+      userId: values.id,
+      groups,
+    });
     if (success) {
       message.success(msg);
       await modalApi.close();

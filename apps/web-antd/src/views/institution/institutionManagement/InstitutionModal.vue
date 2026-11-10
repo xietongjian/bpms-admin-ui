@@ -1,23 +1,25 @@
 <script setup lang="ts">
-import {useVbenForm} from '#/adapter/form';
-import {useVbenModal} from '@vben/common-ui';
-  import { computed, defineEmits, ref, defineExpose, shallowRef } from 'vue';
-  import { saveOrUpdateInstitution, uploadInstitutionFile } from '#/api/institution/institution';
-  import { InstitutionModalForm } from '#/views/institution/institutionManagement/schema.data';
-  import { UploadOutlined } from '@ant-design/icons-vue';
-  import { Button, Upload, message } from 'ant-design-vue';
-  import type {UploadProps} from 'ant-design-vue';
-  // import { ResultEnum } from '@/enums/httpEnum';
-  // import { useMessage } from '@/hooks/web/useMessage';
+import { useVbenForm } from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
+import { computed, ref, shallowRef } from 'vue';
+import {
+  saveOrUpdateInstitution,
+  uploadInstitutionFile,
+} from '#/api/institution/institution';
+import { InstitutionModalForm } from '#/views/institution/institutionManagement/schema.data';
+import { UploadOutlined } from '@ant-design/icons-vue';
+import { Button, Upload, message } from 'ant-design-vue';
+import type { UploadProps } from 'ant-design-vue';
+// import { ResultEnum } from '@/enums/httpEnum';
+// import { useMessage } from '@/hooks/web/useMessage';
 
-  defineOptions({ name: 'InstitutionModal' });
+defineOptions({ name: 'InstitutionModal' });
 
-  const emit = defineEmits(['success']);
+const emit = defineEmits(['success']);
 
-  // const { createMessage } = useMessage();
-  const isUpdate = ref(true);
-  const getTitle = computed(() => (!isUpdate.value ? '新增' : '编辑'));
-
+// const { createMessage } = useMessage();
+const isUpdate = ref(true);
+const getTitle = computed(() => (!isUpdate.value ? '新增' : '编辑'));
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
@@ -51,7 +53,7 @@ const [BasicModal, modalApi] = useVbenModal({
       fileList.value = [];
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -61,70 +63,70 @@ const [BasicModal, modalApi] = useVbenModal({
   },
 });
 
-  const fileList = shallowRef<UploadProps['fileList']>([]);
-  const uploading = ref<boolean>(false);
+const fileList = shallowRef<UploadProps['fileList']>([]);
+const uploading = ref<boolean>(false);
 
-  const handleRemove: UploadProps['onRemove'] = (file) => {
-    const index = fileList.value.indexOf(file);
-    const newFileList = fileList.value.slice();
-    newFileList.splice(index, 1);
-    fileList.value = newFileList;
-  };
+const handleRemove: UploadProps['onRemove'] = (file) => {
+  const index = fileList.value.indexOf(file);
+  const newFileList = fileList.value.slice();
+  newFileList.splice(index, 1);
+  fileList.value = newFileList;
+};
 
-  const beforeUpload: UploadProps['beforeUpload'] = (file) => {
-    fileList.value = [file];
-  };
-  const handleUpload = async () => {
-    try {
-      const formData = new FormData();
-      formData.append('file', fileList.value[0]);
-      uploading.value = true;
+const beforeUpload: UploadProps['beforeUpload'] = (file) => {
+  fileList.value = [file];
+};
+const handleUpload = async () => {
+  try {
+    const formData = new FormData();
+    formData.append('file', fileList.value[0]);
+    uploading.value = true;
 
-      const { success, msg, data } = await uploadInstitutionFile({
-        file: fileList.value[0],
-      });
+    const { success, msg, data } = await uploadInstitutionFile({
+      file: fileList.value[0],
+    });
 
-      if (success) {
-        message.success(msg);
-        await formApi.setValues({ filePath: JSON.stringify(data) });
-      } else {
-        message.error(msg);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      uploading.value = false;
+    if (success) {
+      message.success(msg);
+      await formApi.setValues({ filePath: JSON.stringify(data) });
+    } else {
+      message.error(msg);
     }
-  };
-
-  async function handleSubmit() {
-    try {
-      modalApi.setState({loading: true, confirmLoading: true});
-
-      const {valid} = await formApi.validate();
-      if(!valid){
-        return;
-      }
-
-      const values = await formApi.getValues();
-
-      const formData = { ...values };
-      if (values.positionRangeData) {
-        formData.positionRange = JSON.stringify(values.positionRangeData);
-        delete formData.positionRangeData;
-      }
-      if (values.deptRangeData) {
-        formData.deptRange = JSON.stringify(values.deptRangeData);
-        delete formData.deptRangeData;
-      }
-
-      await saveOrUpdateInstitution(formData);
-      modalApi.close();
-      emit('success');
-    } finally {
-      modalApi.setState({loading: false, confirmLoading: false});
-    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    uploading.value = false;
   }
+};
+
+async function handleSubmit() {
+  try {
+    modalApi.setState({ loading: true, confirmLoading: true });
+
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+
+    const values = await formApi.getValues();
+
+    const formData = { ...values };
+    if (values.positionRangeData) {
+      formData.positionRange = JSON.stringify(values.positionRangeData);
+      delete formData.positionRangeData;
+    }
+    if (values.deptRangeData) {
+      formData.deptRange = JSON.stringify(values.deptRangeData);
+      delete formData.deptRangeData;
+    }
+
+    await saveOrUpdateInstitution(formData);
+    modalApi.close();
+    emit('success');
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
+  }
+}
 defineExpose(modalApi);
 </script>
 

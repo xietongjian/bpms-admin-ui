@@ -1,7 +1,7 @@
 import type { RouteRecordStringComponent } from '@vben/types';
 
 import { requestClient } from '#/api/request';
-import { listToTree, forEach, findPathAll } from '#/utils/helper/treeHelper';
+import { findPathAll, forEach, listToTree } from '#/utils/helper/treeHelper';
 
 /**
  * 获取用户所有菜单
@@ -14,9 +14,12 @@ export async function getAllMenusApi() {
     .then((res) => {
       console.log('[Menu API] 原始响应:', res);
       const menus = res?.data || res;
-      console.log('[Menu API] 解析后菜单数据量:', Array.isArray(menus) ? menus.length : typeof menus);
+      console.log(
+        '[Menu API] 解析后菜单数据量:',
+        Array.isArray(menus) ? menus.length : typeof menus,
+      );
       const menuTree = genMenuTree(menus);
-      return Promise.resolve(menuTree);
+      return menuTree;
     });
 }
 
@@ -93,7 +96,10 @@ function genMenuTree(menus: any[]) {
   });
 
   // 如果没有首页菜单，默认添加一个
-  if (!hasWorkbenchFlag) {
+  if (hasWorkbenchFlag) {
+    const wb = validMenus.find((m) => m.name === 'Workbench');
+    console.log('[Menu] 后端返回的 Workbench:', JSON.stringify(wb));
+  } else {
     console.log('[Menu] 后端未返回 Workbench，插入默认首页');
     validMenus.unshift({
       id: 'default-workbench',
@@ -111,9 +117,6 @@ function genMenuTree(menus: any[]) {
       pid: null,
       component: '/dashboard/workbench/index',
     } as any);
-  } else {
-    const wb = validMenus.find((m) => m.name === 'Workbench');
-    console.log('[Menu] 后端返回的 Workbench:', JSON.stringify(wb));
   }
 
   // flat list → tree
@@ -126,10 +129,7 @@ function genMenuTree(menus: any[]) {
   // 处理隐藏菜单的 activeMenu，保证选中正确的父菜单
   forEach(menuTree, (item) => {
     if (hideMenuIds.includes(item.id)) {
-      const allPath = findPathAll(
-        menuTree,
-        (it: any) => it.id === item.id,
-      )[0];
+      const allPath = findPathAll(menuTree, (it: any) => it.id === item.id)[0];
       if (allPath && allPath.length > 0) {
         allPath.pop();
         if (allPath.length > 0) {
@@ -140,6 +140,12 @@ function genMenuTree(menus: any[]) {
       }
     }
   });
+
+  // 兼容旧版地址：后端菜单 url 拼出的路径（如 /procModeling/custom）与
+  // 新版按组件目录生成的路径（如 /form/custom/modelInfo）不一致时，
+  // 用 alias 保留旧地址，避免历史书签/外部链接 404
+  // 需在“中间层级去除 component”之前执行，否则分支节点会丢失 component 而无法补 alias
+  applyLegacyAlias(menuTree);
 
   // 中间层级目录去除 component 属性（有可见子菜单时）
   forEach(menuTree, (node) => {
@@ -156,3 +162,43 @@ function genMenuTree(menus: any[]) {
   return menuTree;
 }
 
+/**
+ * 为路由补充旧版路径别名
+ */
+function applyLegacyAlias(nodes: any[], parentLegacy = '') {
+  const usedAlias = new Set<string>();
+
+  const walk = (list: any[], parent: string) => {
+    for (const node of list) {
+      const url = typeof node.url === 'string' ? node.url : '';
+      const legacy = url.startsWith('/')
+        ? url
+        : [parent, url].filter(Boolean).join('/');
+      const legacyPath = `/${legacy}`
+        .replaceAll(/\/{2,}/g, '/')
+        .replace(/\/$/, '');
+
+      const currentPath = String(node.path || '');
+      const normalizedCurrent = currentPath.startsWith('/')
+        ? currentPath
+        : `/${currentPath}`;
+
+      if (
+        node.component &&
+        legacyPath &&
+        legacyPath !== '/' &&
+        legacyPath !== normalizedCurrent &&
+        !usedAlias.has(legacyPath)
+      ) {
+        node.alias = legacyPath;
+        usedAlias.add(legacyPath);
+      }
+
+      if (Array.isArray(node.children) && node.children.length > 0) {
+        walk(node.children, legacyPath);
+      }
+    }
+  };
+
+  walk(nodes, parentLegacy);
+}

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
-import {Button, Upload, message} from 'ant-design-vue';
-import {UploadOutlined} from '@ant-design/icons-vue';
-import {defineEmits, ref, shallowRef} from 'vue';
-import {uploadVariableFileFormSchema} from '#/views/form/components/modelInfo.data';
-import {uploadVariableTemplate} from '#/api/flowable/bpmn/modelInfo';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import { Button, Upload, message } from 'ant-design-vue';
+import { UploadOutlined } from '@ant-design/icons-vue';
+import { ref, shallowRef } from 'vue';
+import { uploadVariableFileFormSchema } from '#/views/form/components/modelInfo.data';
+import { uploadVariableTemplate } from '#/api/flowable/bpmn/modelInfo';
 
-defineOptions({name: 'FlowVariableFileModal'});
+defineOptions({ name: 'FlowVariableFileModal' });
 
 const emit = defineEmits(['success', 'register']);
 
@@ -18,6 +18,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -64,7 +65,7 @@ const handleUpload = async () => {
 
     await formApi.validate();
 
-    const {success, msg, data} = await uploadVariableTemplate({
+    const { success, msg, data } = await uploadVariableTemplate({
       file: fileList.value[0],
     });
 
@@ -79,7 +80,7 @@ const handleUpload = async () => {
   } catch (e) {
     console.error(e);
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 };
 
@@ -88,18 +89,18 @@ defineExpose(modalApi);
 
 <template>
   <BasicModal title="上传变量配置">
-    <BasicForm >
+    <BasicForm>
       <template #filePath="slotProps">
         <Upload
-            accept=".xlsx"
-            :max-count="1"
-            :file-list="fileList"
-            :before-upload="beforeUpload"
-            @remove="handleRemove"
+          accept=".xlsx"
+          :max-count="1"
+          :file-list="fileList"
+          :before-upload="beforeUpload"
+          @remove="handleRemove"
         >
           <Button size="small" type="primary">
             选择文件
-            <UploadOutlined/>
+            <UploadOutlined />
           </Button>
         </Upload>
       </template>

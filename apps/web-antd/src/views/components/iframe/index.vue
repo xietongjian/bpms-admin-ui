@@ -1,41 +1,30 @@
-<template>
-  <div class="w-full h-full">
-    <Spin
-      wrapperClassName="custom-spin-container"
-      :spinning="loading"
-      size="large"
-      class="w-full h-full"
-    >
-      <iframe class="w-full h-full" :src="frameSrc" ref="frameRef"></iframe>
-    </Spin>
-  </div>
-</template>
 <script lang="ts" setup>
+import type { CSSProperties } from 'vue';
 
-import type {CSSProperties} from 'vue';
-import {defineProps, defineEmits, defineExpose} from 'vue';
-import {ref, unref, onMounted, nextTick, computed} from 'vue';
-import {Spin} from 'ant-design-vue';
-import {getViewportOffset} from '#/utils/domUtils';
+import { computed, nextTick, onMounted, ref, unref } from 'vue';
+
 // import { useWindowSizeFn } from '@vben/hooks';
 // import { propTypes } from '@/utils/propTypes';
 // import { useDesign } from '@/hooks/web/useDesign';
 // import { getToken } from '@/utils/auth';
 import { useAccessStore } from '@vben/stores';
 
+import { Spin } from 'ant-design-vue';
+
+import { getViewportOffset } from '#/utils/domUtils';
+
 const props = defineProps({
   frameSrc: {
     type: String,
-    default: ''
+    default: '',
   },
   onLoad: {
     type: Function,
-    default: () => {
-    },
+    default: () => {},
   },
 });
 
-const emit = defineEmits(['onLoadSuccess'])
+const emit = defineEmits(['onLoadSuccess']);
 
 const loading = ref(false);
 const topRef = ref(50);
@@ -56,7 +45,7 @@ function calcHeight() {
   if (!iframe) {
     return;
   }
-  let {top} = getViewportOffset(iframe);
+  let { top } = getViewportOffset(iframe);
   top += 20;
   topRef.value = top;
   heightRef.value = window.innerHeight - top;
@@ -80,7 +69,7 @@ function init() {
         try {
           emit('onLoadSuccess');
           handleLoadSuccess(_frame);
-        } catch (e) {
+        } catch {
           console.warn('未定义加载成功回调函数 - 【onLoadSuccess】');
         }
         hideLoading();
@@ -90,7 +79,7 @@ function init() {
         try {
           emit('onLoadSuccess', iframe.contentWindow);
           handleLoadSuccess(iframe);
-        } catch (e) {
+        } catch {
           console.warn('未定义加载成功回调函数 - 【onLoadSuccess】');
         }
         hideLoading();
@@ -143,6 +132,18 @@ onMounted(() => {
     },
   });*/
 </script>
+<template>
+  <div class="w-full h-full">
+    <Spin
+      wrapper-class-name="custom-spin-container"
+      :spinning="loading"
+      size="large"
+      class="w-full h-full"
+    >
+      <iframe class="w-full h-full" :src="frameSrc" ref="frameRef"></iframe>
+    </Spin>
+  </div>
+</template>
 <style lang="scss">
 .custom-spin-container {
   .ant-spin-container {
@@ -154,7 +155,7 @@ onMounted(() => {
 <style lang="scss" scoped>
 //@prefix-cls: ~'@{namespace}-iframe-page';
 
-/*.@{prefix-cls} {
+/* .@{prefix-cls} {
   .ant-spin-nested-loading {
     position: relative;
     height: 100%;
@@ -182,5 +183,5 @@ onMounted(() => {
     border: 0;
     box-sizing: border-box;
   }
-}*/
+} */
 </style>

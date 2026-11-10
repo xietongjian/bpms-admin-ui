@@ -1,18 +1,19 @@
 <script lang="ts" setup>
-import {defineEmits, defineExpose} from 'vue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
-import {message} from 'ant-design-vue';
+import { useVbenModal } from '@vben/common-ui';
 
-import {propertiesFormSchema} from './listener.data';
-import {saveOrUpdateProperties} from '#/api/base/flowListener';
+import { message } from 'ant-design-vue';
 
-const emit = defineEmits(['success'])
-let expressionTypes = [
-  {label: '字符串', value: 'string'},
-  {label: '表达式', value: 'expression'},
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdateProperties } from '#/api/base/flowListener';
+
+import { propertiesFormSchema } from './listener.data';
+
+const emit = defineEmits(['success']);
+const expressionTypes = [
+  { label: '字符串', value: 'string' },
+  { label: '表达式', value: 'expression' },
 ];
-let expressionTypeMap = {};
+const expressionTypeMap = {};
 expressionTypes.forEach((item) => {
   expressionTypeMap[item.value] = item.label;
 });
@@ -36,19 +37,19 @@ const [BasicModal, modalApi] = useVbenModal({
             componentProps: {
               options: expressionTypes,
               onChange: (e) => {
-                let v = typeof e == 'string' ? e : e.target.value;
+                const v = typeof e == 'string' ? e : e.target.value;
                 formApi.updateSchema([
                   {
                     fieldName: 'value',
                     label: expressionTypeMap[v],
-                  }
+                  },
                 ]);
               },
             },
-          }
+          },
         ]);
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -62,6 +63,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -72,13 +74,13 @@ const [BasicForm, formApi] = useVbenForm({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await formApi.validate();
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
-    const {success, msg} = await saveOrUpdateProperties(values);
+    const { success, msg } = await saveOrUpdateProperties(values);
     if (success) {
       message.success(msg);
       await modalApi.close();
@@ -87,16 +89,15 @@ async function handleSubmit() {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
 defineExpose(modalApi);
-
 </script>
 
 <template>
   <BasicModal class="w-[600px]">
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>

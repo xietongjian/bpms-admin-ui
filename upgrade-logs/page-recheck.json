@@ -1,0 +1,139 @@
+[
+  {
+    "errors": [
+      "TypeError: Cannot read properties of undefined (reading 'graphic')\n    at fetchData (http://localhost:5666/src/views/report/processInstanceCount/components/SevenDaysBar.vue:81:28)",
+      "TypeError: Cannot read properties of undefined (reading 'graphic')\n    at fetchData (http://localhost:5666/src/views/report/processInstanceCount/components/SevenDaysBar.vue:81:28)"
+    ],
+    "name": "流程报表统计",
+    "path": "/report/processInstanceCount",
+    "shot": "upgrade-logs/pages2/_report_processInstanceCount.png",
+    "status": "ok",
+    "textLength": 158
+  },
+  {
+    "errors": [],
+    "name": "我的已办",
+    "path": "/process/haveDown",
+    "shot": "upgrade-logs/pages2/_process_haveDown.png",
+    "status": "ok",
+    "textLength": 1998
+  },
+  {
+    "errors": [
+      "ReferenceError: marked is not defined\n    at setup (http://localhost:5666/src/views/sys/integration/index.vue:63:3)\n    at callWithErrorHandling (http://localhost:5666/node_modules/.vite/deps/vue.runt",
+      "[pageerror] marked is not defined",
+      "[pageerror] marked is not defined",
+      "[pageerror] marked is not defined"
+    ],
+    "name": "集成企业微信",
+    "path": "/sys/integration",
+    "shot": "upgrade-logs/pages2/_sys_integration.png",
+    "status": "blank",
+    "textLength": 0
+  },
+  {
+    "errors": [],
+    "name": "通用角色人员",
+    "path": "/flowsetting/rolePersonal",
+    "shot": "upgrade-logs/pages2/_flowsetting_rolePersonal.png",
+    "status": "ok",
+    "textLength": 216
+  },
+  {
+    "errors": [],
+    "name": "系统配置",
+    "path": "/base/systemConfig/customConfig",
+    "shot": "upgrade-logs/pages2/_base_systemConfig_customConfig.png",
+    "status": "ok",
+    "textLength": 1572
+  },
+  {
+    "errors": [],
+    "name": "职级分类",
+    "path": "/org/jobGradeType",
+    "shot": "upgrade-logs/pages2/_org_jobGradeType.png",
+    "status": "ok",
+    "textLength": 196
+  },
+  {
+    "errors": [],
+    "name": "接口管理",
+    "path": "/base/apiInfo",
+    "shot": "upgrade-logs/pages2/_base_apiInfo.png",
+    "status": "ok",
+    "textLength": 315
+  },
+  {
+    "errors": [],
+    "name": "流程魔方",
+    "path": "/form/biz/modelInfo",
+    "shot": "upgrade-logs/pages2/_form_biz_modelInfo.png",
+    "status": "ok",
+    "textLength": 2205
+  },
+  {
+    "errors": [],
+    "name": "公告分类",
+    "path": "/portal/cms/noticeCategory",
+    "shot": "upgrade-logs/pages2/_portal_cms_noticeCategory.png",
+    "status": "ok",
+    "textLength": 315
+  },
+  {
+    "errors": [],
+    "name": "表单字段类型",
+    "path": "/base/formFieldType",
+    "shot": "upgrade-logs/pages2/_base_formFieldType.png",
+    "status": "ok",
+    "textLength": 668
+  },
+  {
+    "errors": [],
+    "name": "业务建模",
+    "path": "/bpm/businessFlow",
+    "shot": "upgrade-logs/pages2/_bpm_businessFlow.png",
+    "status": "ok",
+    "textLength": 133
+  },
+  {
+    "errors": [],
+    "name": "制度管理",
+    "path": "/institution/institutionManagement",
+    "shot": "upgrade-logs/pages2/_institution_institutionManagement.png",
+    "status": "ok",
+    "textLength": 173
+  },
+  {
+    "errors": [
+      "Warning: `value` should not be array when `TreeSelect` is single mode.",
+      "Warning: `value` should not be array when `TreeSelect` is single mode.",
+      "Warning: `value` should not be array when `TreeSelect` is single mode."
+    ],
+    "name": "表单统计",
+    "path": "/report/formCount",
+    "shot": "upgrade-logs/pages2/_report_formCount.png",
+    "status": "ok",
+    "textLength": 235
+  },
+  {
+    "errors": [],
+    "name": "代码生成",
+    "path": "/demo/coding",
+    "shot": "upgrade-logs/pages2/_demo_coding.png",
+    "status": "ok",
+    "textLength": 622
+  },
+  {
+    "errors": [
+      "TypeError: defaultSize.toPrecision is not a function\n    at computePanelFlexBoxStyle (http://localhost:5666/node_modules/.vite/deps/reka-ui.js?v=4a761438:37653:68)\n    at getPanelStyle (http://localho",
+      "[pageerror] defaultSize.toPrecision is not a function",
+      "[pageerror] defaultSize.toPrecision is not a function",
+      "[pageerror] defaultSize.toPrecision is not a function"
+    ],
+    "name": "日历维护",
+    "path": "/base/calendarManage/maintain",
+    "shot": "upgrade-logs/pages2/_base_calendarManage_maintain.png",
+    "status": "blank",
+    "textLength": 0
+  }
+]

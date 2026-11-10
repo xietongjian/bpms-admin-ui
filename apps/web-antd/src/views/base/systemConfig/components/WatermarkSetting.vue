@@ -1,34 +1,27 @@
-<template>
-  <div class="">
-    <BasicForm class="bg-card p-4" :schema="dynamicFormSchema"/>
-  </div>
-</template>
 <script lang="ts" setup>
-import {defineProps} from 'vue';
-import {useVbenForm, z} from "#/adapter/form";
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {saveOrUpdate} from "#/api/base/systemConfig";
-import {message} from "ant-design-vue";
-import {useWatermark} from '@vben/hooks';
-import {useUserStore} from '@vben/stores';
-import {formatToDateTime} from '#/utils/dateUtil';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
-const {destroyWatermark, updateWatermark} = useWatermark();
-const userStore = useUserStore();
+import { useWatermark } from '@vben/hooks';
+import { useUserStore } from '@vben/stores';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm, z } from '#/adapter/form';
+import { saveOrUpdate } from '#/api/base/systemConfig';
+import { formatToDateTime } from '#/utils/dateUtil';
 
 const props = defineProps({
   switchDataItem: {
     type: Object,
-    default: () => {
-    },
+    default: () => {},
   },
   ruleDataItem: {
     type: Object,
-    default: () => {
-    },
+    default: () => {},
   },
-})
-
+});
+const { destroyWatermark, updateWatermark } = useWatermark();
+const userStore = useUserStore();
 
 const dynamicFormSchema: FormSchema[] = [
   {
@@ -38,8 +31,8 @@ const dynamicFormSchema: FormSchema[] = [
     defaultValue: props.switchDataItem.id,
     dependencies: {
       show: false,
-      triggerFields: ['id']
-    }
+      triggerFields: ['id'],
+    },
   },
   {
     fieldName: 'switchConfigValue',
@@ -61,8 +54,8 @@ const dynamicFormSchema: FormSchema[] = [
     defaultValue: props.ruleDataItem.id,
     dependencies: {
       show: false,
-      triggerFields: ['id']
-    }
+      triggerFields: ['id'],
+    },
   },
   {
     fieldName: 'ruleConfigValue',
@@ -73,23 +66,23 @@ const dynamicFormSchema: FormSchema[] = [
     wrapperClass: 'flex-col items-start',
     formItemClass: 'items-start',
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(30, "字符长度不能大于30！"),
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(30, '字符长度不能大于30！'),
     dependencies: {
       show: (values) => {
         const switchValue = values.switchConfigValue === '1';
         formApi.setState({
-          showDefaultActions: switchValue
+          showDefaultActions: switchValue,
         });
         return switchValue;
       },
-      triggerFields: ['switchConfigValue']
-    }
-  }
+      triggerFields: ['switchConfigValue'],
+    },
+  },
 ];
 
 const PerPrefix = 'SystemConfig:';
@@ -98,16 +91,17 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
     hideRequiredMark: true,
-    labelClass: 'justify-start text-md !font-bold'
+    labelClass: 'justify-start text-md !font-bold',
   },
   showDefaultActions: true,
   resetButtonOptions: {
-    show: false
+    show: false,
   },
   submitButtonOptions: {
-    content: '保存'
+    content: '保存',
   },
   wrapperClass: 'grid-cols-1 md:grid-cols-1 lg:grid-cols-1',
   actionWrapperClass: 'w-full justify-start',
@@ -117,24 +111,25 @@ const [BasicForm, formApi] = useVbenForm({
       handleSubmit();
     }
   },
-  handleSubmit: handleSubmitRule
+  handleSubmit: handleSubmitRule,
 });
 
 async function handleSubmit() {
   try {
     // modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
-    const {switchId, switchConfigValue, ruleId, ruleConfigValue} = await formApi.getValues();
+    const { switchId, switchConfigValue, ruleId, ruleConfigValue } =
+      await formApi.getValues();
 
     const params = {
       id: switchId,
       configValue: switchConfigValue,
     };
 
-    const {success, msg} = await saveOrUpdate(params);
+    const { success, msg } = await saveOrUpdate(params);
     if (success) {
       message.success(msg);
       if (params.configValue === '1') {
@@ -143,7 +138,6 @@ async function handleSubmit() {
       } else {
         destroyWatermark();
       }
-
     } else {
       message.error(msg);
     }
@@ -170,7 +164,7 @@ async function setWatermarkContent(rule: string) {
     content = simpleTemplateEngine(rule, {
       ...info,
       currentDate: formatToDateTime(new Date()),
-    })
+    });
   }
 
   await updateWatermark({
@@ -181,18 +175,18 @@ async function setWatermarkContent(rule: string) {
 async function handleSubmitRule() {
   try {
     // modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
-    const {ruleId, ruleConfigValue} = await formApi.getValues();
+    const { ruleId, ruleConfigValue } = await formApi.getValues();
 
     const params = {
       id: ruleId,
       configValue: ruleConfigValue,
     };
 
-    const {success, msg} = await saveOrUpdate(params);
+    const { success, msg } = await saveOrUpdate(params);
     if (success) {
       message.success(msg);
       setWatermarkContent(ruleConfigValue);
@@ -204,5 +198,9 @@ async function handleSubmitRule() {
   }
 }
 </script>
-<style lang="scss" scoped>
-</style>
+<template>
+  <div class="">
+    <BasicForm class="bg-card p-4" :schema="dynamicFormSchema" />
+  </div>
+</template>
+<style lang="scss" scoped></style>

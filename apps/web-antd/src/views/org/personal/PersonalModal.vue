@@ -10,7 +10,12 @@
           :before-upload="beforeUpload"
           :multiple="false"
         >
-          <img v-if="imageUrl" :src="imageUrl" alt="avatar" class="object-fill w-full" />
+          <img
+            v-if="imageUrl"
+            :src="imageUrl"
+            alt="avatar"
+            class="object-fill w-full"
+          />
           <div v-else>
             <PlusOutlined />
             <div class="ant-upload-text">上传头像</div>
@@ -21,83 +26,82 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-  import { ref, computed, unref, defineEmits, defineExpose } from 'vue';
+import { ref, computed, unref } from 'vue';
 
-  import {useVbenModal} from '@vben/common-ui';
-  import {useVbenForm} from '#/adapter/form';
-  import { filterTree } from '@vben/utils';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import { filterTree } from '@vben/utils';
 
-  import { personalFormSchema } from './personal.data';
-  import { saveOrUpdate } from '#/api/org/personal';
-  import { message, Upload } from 'ant-design-vue';
-  import {PlusOutlined} from '@ant-design/icons-vue';
-  import {getDepts} from "#/api/org/dept";
-  const emit = defineEmits(['success']);
-  const firstLoaded = ref(false);
-  const imageUrl = ref<string>('');
+import { personalFormSchema } from './personal.data';
+import { saveOrUpdate } from '#/api/org/personal';
+import { message, Upload } from 'ant-design-vue';
+import { PlusOutlined } from '@ant-design/icons-vue';
+import { getDepts } from '#/api/org/dept';
+const emit = defineEmits(['success']);
+const firstLoaded = ref(false);
+const imageUrl = ref<string>('');
 
-  const [BasicModal, modalApi] = useVbenModal({
-    draggable: true,
-    destroyOnClose: true,
-    onCancel() {
-      modalApi.close();
-    },
-    async onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        firstLoaded.value = false;
-        const values = modalApi.getData<Record<string, any>>();
-        imageUrl.value = values.headImg;
-        if (values) {
-          await formApi.setValues(values);
-          firstLoaded.value = true;
-          modalApi.setState({loading: false, confirmLoading: false});
-        }
-      }
-    },
-    onConfirm() {
-      // await formApi.submitForm();
-      handleSubmit();
-    },
-  });
-
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      labelWidth: 80,
-      componentProps: {
-        class: 'w-full',
-      },
-    },
-    showDefaultActions: false,
-    layout: 'horizontal',
-    schema: personalFormSchema,
-    wrapperClass: 'grid grid-cols-5',
-    handleValuesChange: (values, fieldsChanged) => {
-      if (fieldsChanged.includes('companyId')) {
-        formApi.updateSchema([
-          {
-            fieldName: 'deptId',
-            componentProps: {
-              class: 'w-full',
-              immediate: !!values.companyId,
-              params: {companyId: values.companyId},
-              afterFetch: (treeData) => {
-                // 如果没有则设置成空
-                const filtered = filterTree(treeData, (v) => {
-                  return v.id === values.deptId
-                })
-                if (filtered.length <= 0) {
-                  formApi.setFieldValue('deptId', null, false);
-                }
-              }
-            },
-          }
-        ])
+const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  destroyOnClose: true,
+  onCancel() {
+    modalApi.close();
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      firstLoaded.value = false;
+      const values = modalApi.getData<Record<string, any>>();
+      imageUrl.value = values.headImg;
+      if (values) {
+        await formApi.setValues(values);
+        firstLoaded.value = true;
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
-  });
+  },
+  onConfirm() {
+    // await formApi.submitForm();
+    handleSubmit();
+  },
+});
 
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    labelWidth: 80,
+    componentProps: {
+      class: 'w-full',
+    },
+  },
+  showDefaultActions: false,
+  layout: 'horizontal',
+  schema: personalFormSchema,
+  wrapperClass: 'grid grid-cols-5',
+  handleValuesChange: (values, fieldsChanged) => {
+    if (fieldsChanged.includes('companyId')) {
+      formApi.updateSchema([
+        {
+          fieldName: 'deptId',
+          componentProps: {
+            class: 'w-full',
+            immediate: !!values.companyId,
+            params: { companyId: values.companyId },
+            afterFetch: (treeData) => {
+              // 如果没有则设置成空
+              const filtered = filterTree(treeData, (v) => {
+                return v.id === values.deptId;
+              });
+              if (filtered.length <= 0) {
+                formApi.setFieldValue('deptId', null, false);
+              }
+            },
+          },
+        },
+      ]);
+    }
+  },
+});
 
-  /*const [registerModal, { setModalProps, closeModal, changeLoading }] = useModalInner(
+/*const [registerModal, { setModalProps, closeModal, changeLoading }] = useModalInner(
     async (data) => {
       changeLoading(true);
       await resetFields();
@@ -209,52 +213,51 @@
       changeLoading(false);
     },
   );*/
-  // 解析为base64位
-  const getBase64 = (img, callback) => {
-    const reader = new FileReader();
-    reader.addEventListener('load', () => callback(reader.result));
-    // 读取文件
-    reader.readAsDataURL(img);
-  };
+// 解析为base64位
+const getBase64 = (img, callback) => {
+  const reader = new FileReader();
+  reader.addEventListener('load', () => callback(reader.result));
+  // 读取文件
+  reader.readAsDataURL(img);
+};
 
-  const beforeUpload = (file) => {
-    const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
-    if (!isJpgOrPng) {
-      message.error('只允许上传JPG图片！');
-      return false;
-    }
-    const isLt2M = file.size / 1024 / 1024 < 2;
-    if (!isLt2M) {
-      message.error('图片不能大于2MB！');
-      return false;
-    }
-    getBase64(file, (imgUrl) => {
-      imageUrl.value = imgUrl;
-    });
+const beforeUpload = (file) => {
+  const isJpgOrPng = file.type === 'image/jpeg' || file.type === 'image/png';
+  if (!isJpgOrPng) {
+    message.error('只允许上传JPG图片！');
     return false;
-  };
-
-  async function handleSubmit() {
-    try {
-      modalApi.setState({loading: true, confirmLoading: true});
-      const { valid } = await formApi.validate();
-      if (!valid) {
-        return;
-      }
-      const values = await formApi.getValues();
-      values.headImg = imageUrl.value;
-      const {success, msg} = await saveOrUpdate(values);
-      if(success){
-        modalApi.close();
-        emit('success');
-        message.success(msg);
-      } else {
-        message.error(msg);
-      }
-    } finally {
-      modalApi.setState({loading: false, confirmLoading: false});
-    }
   }
-  defineExpose(modalApi);
-</script>
+  const isLt2M = file.size / 1024 / 1024 < 2;
+  if (!isLt2M) {
+    message.error('图片不能大于2MB！');
+    return false;
+  }
+  getBase64(file, (imgUrl) => {
+    imageUrl.value = imgUrl;
+  });
+  return false;
+};
 
+async function handleSubmit() {
+  try {
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+    const values = await formApi.getValues();
+    values.headImg = imageUrl.value;
+    const { success, msg } = await saveOrUpdate(values);
+    if (success) {
+      modalApi.close();
+      emit('success');
+      message.success(msg);
+    } else {
+      message.error(msg);
+    }
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
+  }
+}
+defineExpose(modalApi);
+</script>

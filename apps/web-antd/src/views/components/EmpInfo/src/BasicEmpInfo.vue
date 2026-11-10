@@ -1,13 +1,22 @@
 <script lang="ts" setup>
-import { ref, defineProps } from 'vue';
-import { Tag, Popover, Spin, Descriptions, Avatar, Space } from 'ant-design-vue';
+import { ref } from 'vue';
+
+import {
+  ManOutlined,
+  UserOutlined,
+  WomanOutlined,
+} from '@ant-design/icons-vue';
+import {
+  Avatar,
+  Descriptions,
+  Popover,
+  Space,
+  Spin,
+  Tag,
+} from 'ant-design-vue';
+
 import { getByCodes } from '#/api/org/personal';
-import { UserOutlined, ManOutlined, WomanOutlined } from '@ant-design/icons-vue';
 import { usePersonalStore } from '#/store/personal';
-
-const { personalRequestCache, getPersonalInfo, setPersonalInfo } = usePersonalStore();
-
-const DescriptionsItem = Descriptions.Item;
 
 const props = defineProps({
   // 人员工号
@@ -27,11 +36,15 @@ const props = defineProps({
   },
 });
 
+const { personalRequestCache, getPersonalInfo, setPersonalInfo } =
+  usePersonalStore();
+
+const DescriptionsItem = Descriptions.Item;
+
 const empBaseInfo = ref({});
 const spinning = ref(false);
 
 function visibleChange(visible) {
-
   const personal = getPersonalInfo(props.no);
 
   if (visible) {
@@ -41,21 +54,21 @@ function visibleChange(visible) {
       if (props.no && !personalRequestCache.has(props.no)) {
         spinning.value = true;
         personalRequestCache.set(
-            props.no,
-            getByCodes([props.no])
-                .then((res) => {
-                  if (res && res[0]) {
-                    empBaseInfo.value = res[0];
-                    // 缓存到store 这样就不用重复获取了
-                    // 内部处理了push的逻辑 这里不用push
-                    setPersonalInfo(props.no, res[0]);
-                  }
-                })
-                .finally(() => {
-                  // 移除请求状态缓存
-                  personalRequestCache.delete(props.no);
-                  spinning.value = false;
-                }),
+          props.no,
+          getByCodes([props.no])
+            .then((res) => {
+              if (res && res[0]) {
+                empBaseInfo.value = res[0];
+                // 缓存到store 这样就不用重复获取了
+                // 内部处理了push的逻辑 这里不用push
+                setPersonalInfo(props.no, res[0]);
+              }
+            })
+            .finally(() => {
+              // 移除请求状态缓存
+              personalRequestCache.delete(props.no);
+              spinning.value = false;
+            }),
         );
       }
     }
@@ -91,15 +104,23 @@ function visibleChange(visible) {
             <DescriptionsItem label="姓名">
               <Space>
                 <span>{{ name }}</span>
-                <ManOutlined style="color: #10aeff" v-if="empBaseInfo.sex == 1" />
+                <ManOutlined
+                  style="color: #10aeff"
+                  v-if="empBaseInfo.sex == 1"
+                />
                 <WomanOutlined style="color: #fb7373" v-else />
               </Space>
             </DescriptionsItem>
             <DescriptionsItem label="工号"> {{ no || '-' }} </DescriptionsItem>
-            <DescriptionsItem label="手机"> {{ empBaseInfo?.mobile || '-' }} </DescriptionsItem>
-            <DescriptionsItem label="邮箱"> {{ empBaseInfo?.email || '-' }} </DescriptionsItem>
+            <DescriptionsItem label="手机">
+              {{ empBaseInfo?.mobile || '-' }}
+            </DescriptionsItem>
+            <DescriptionsItem label="邮箱">
+              {{ empBaseInfo?.email || '-' }}
+            </DescriptionsItem>
             <DescriptionsItem label="所属组织">
-              {{ empBaseInfo?.companyName || '-' }} - {{ empBaseInfo?.deptName || '-' }}
+              {{ empBaseInfo?.companyName || '-' }} -
+              {{ empBaseInfo?.deptName || '-' }}
             </DescriptionsItem>
           </Descriptions>
         </div>
@@ -118,17 +139,17 @@ function visibleChange(visible) {
   </span>
 </template>
 
-
 <style lang="scss">
-  .emp-info-container {
-    .emp-header-box {
-      position: absolute;
-      right: 0;
-      top: 0;
-    }
+.emp-info-container {
+  .emp-header-box {
+    position: absolute;
+    top: 0;
+    right: 0;
   }
-  .emp-name-txt {
-    word-break: break-all;
-    white-space: break-spaces;
-  }
+}
+
+.emp-name-txt {
+  word-break: break-all;
+  white-space: break-spaces;
+}
 </style>

@@ -1,18 +1,22 @@
 <script lang="ts" setup>
-import {useVbenModal} from '@vben/common-ui';
-import {Button, message, Popconfirm, Space} from 'ant-design-vue';
-import {secretKeyFormSchema} from './app.data';
-import {useVbenForm} from '#/adapter/form';
-import {refreshSecretKey} from '#/api/base/app';
-import {QuestionMarkCircleOutline} from '@vben/icons';
-import {ref, unref, defineExpose, defineEmits} from "vue";
-import {useClipboard} from '@vueuse/core';
+import { ref, unref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import { QuestionMarkCircleOutline } from '@vben/icons';
+
+import { useClipboard } from '@vueuse/core';
+import { Button, message, Popconfirm, Space } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { refreshSecretKey } from '#/api/base/app';
+
+import { secretKeyFormSchema } from './app.data';
 
 const emit = defineEmits<{
   onSuccess: [void];
 }>();
 
-const {copy, text} = useClipboard({legacy: true});
+const { copy, text } = useClipboard({ legacy: true });
 
 // 用于判断用户是否操作过数据
 const dataChanged = ref(false);
@@ -32,14 +36,14 @@ const [BasicModal, modalApi] = useVbenModal({
       if (values) {
         secretKeyIsNull.value = !values.secretKey;
         baseFormApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     } else {
       if (unref(dataChanged)) {
         emit('onSuccess');
       }
     }
-  }
+  },
 });
 
 const [BaseForm, baseFormApi] = useVbenForm({
@@ -49,7 +53,7 @@ const [BaseForm, baseFormApi] = useVbenForm({
     componentProps: {
       class: 'w-full',
     },
-    labelWidth: 150
+    labelWidth: 150,
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -60,26 +64,26 @@ const [BaseForm, baseFormApi] = useVbenForm({
 async function refreshSecretKeyHandle() {
   try {
     const values = await baseFormApi.getValues();
-    modalApi.setState({loading: true});
+    modalApi.setState({ loading: true });
 
-    const {data, msg, success} = await refreshSecretKey(values.id);
+    const { data, msg, success } = await refreshSecretKey(values.id);
     if (success) {
       message.success(msg);
-      await baseFormApi.setValues({...values, secretKey: data});
+      await baseFormApi.setValues({ ...values, secretKey: data });
       secretKeyIsNull.value = false;
       dataChanged.value = true;
     } else {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false});
+    modalApi.setState({ loading: false });
   }
 }
 
 async function handleCopy() {
   const values = await baseFormApi.getValues();
   await copy(values.secretKey);
-  message.success("已复制到剪切板！");
+  message.success('已复制到剪切板！');
 }
 
 defineExpose(modalApi);
@@ -87,22 +91,24 @@ defineExpose(modalApi);
 <template>
   <BasicModal class="w-[600px]">
     <BaseForm>
-      <template #sn="{field, value}">
+      <template #sn="{ field, value }">
         {{ value }}
       </template>
 
       <template #ctrl="slotProps">
         <div class="">
           <Space class="mt-2">
-            <Button v-if="secretKeyIsNull" @click="refreshSecretKeyHandle()"> 生成密钥</Button>
+            <Button v-if="secretKeyIsNull" @click="refreshSecretKeyHandle()">
+              生成密钥
+</Button>
             <Popconfirm
-                v-else
-                title="确定要重新生成秘钥吗？"
-                @confirm="refreshSecretKeyHandle()"
-                :ok-button-props="{danger: true}"
+              v-else
+              title="确定要重新生成秘钥吗？"
+              @confirm="refreshSecretKeyHandle()"
+              :ok-button-props="{ danger: true }"
             >
               <template #icon>
-                <QuestionMarkCircleOutline class="text-red-500 size-6"/>
+                <QuestionMarkCircleOutline class="text-red-500 size-6" />
               </template>
               <Button danger> 更新密钥</Button>
             </Popconfirm>

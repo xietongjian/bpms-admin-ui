@@ -1,22 +1,23 @@
 <template>
   <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="15"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
     <template #left>
       <div class="h-full bg-card">
-        <CompanyTree @select="handleSelect" class="h-full"/>
+        <CompanyTree @select="handleSelect" class="h-full" />
       </div>
     </template>
     <BasicTable table-title="通用角色列表" class="ml-2">
-      <template #action="{row}">
-        <TableAction :actions="createMainActions(row)"/>
+      <template #action="{ row }">
+        <TableAction :actions="createMainActions(row)" />
       </template>
       <template #name="{ row }">
         {{ row.name }}
@@ -25,58 +26,58 @@
         <SubBasicTable
           height="300"
           :gridOptions="{
-              size: 'mini',
-              keepSource: true,
-              border: false,
-              stripe: true,
-              pagerConfig: {enabled: false},
-              columns: personalColumns,
-              data: row.rolePersonal,
-              toolbarConfig: {enabled: false}
+            size: 'mini',
+            keepSource: true,
+            border: false,
+            stripe: true,
+            pagerConfig: { enabled: false },
+            columns: personalColumns,
+            data: row.rolePersonal,
+            toolbarConfig: { enabled: false },
           }"
         >
-          <template #action="{row: rcd}">
-            <TableAction :actions="createActions(row, rcd)"/>
+          <template #action="{ row: rcd }">
+            <TableAction :actions="createActions(row, rcd)" />
           </template>
 
-          <template #personalName="{row: rcd}">
-            <EmpInfo :no="rcd.personalCode" :name="rcd.personalName"/>
+          <template #personalName="{ row: rcd }">
+            <EmpInfo :no="rcd.personalCode" :name="rcd.personalName" />
           </template>
         </SubBasicTable>
       </template>
     </BasicTable>
 
     <PersonalSelectorModal
-        ref="personalSelectorModalRef"
-        @change="handleSettingPersonalSuccess"
+      ref="personalSelectorModalRef"
+      @change="handleSettingPersonalSuccess"
     />
   </ColPage>
 </template>
 <script lang="ts" setup>
-import {PerEnum} from "#/enums/perEnum";
-import {ref, unref, h} from 'vue';
-import type {Recordable} from '@vben/types';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
+import { PerEnum } from '#/enums/perEnum';
+import { ref, unref, h } from 'vue';
+import type { Recordable } from '@vben/types';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VbenFormProps } from '@vben/common-ui';
 import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
-import {TableAction} from '#/components/table-action';
-import {ColPage} from '@vben/common-ui';
+import { TableAction } from '#/components/table-action';
+import { ColPage } from '@vben/common-ui';
 import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
-import {EmpInfo} from '#/views/components/EmpInfo';
-import {message} from 'ant-design-vue'
+import { EmpInfo } from '#/views/components/EmpInfo';
+import { message } from 'ant-design-vue';
 
 import {
   columns,
   personalColumns,
   searchFormSchema,
 } from './rolePersonal.data';
-import {getRoleListByPage} from '#/api/org/role';
+import { getRoleListByPage } from '#/api/org/role';
 import {
   deleteById,
   getPersonalsByRoleIdAndOrgId,
   saveOrUpdate,
 } from '#/api/flowsetting/rolePersonal';
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
 const PerPrefix = 'RolePersonal:';
 
@@ -105,10 +106,10 @@ function createActions(mainRow, row) {
       icon: 'ant-design:delete-outlined',
       danger: true,
       tooltip: '删除',
-        popConfirm: {
-          title: '是否确认删除',
-          confirm: handleDeletePersonal.bind(null, mainRow, row),
-        },
+      popConfirm: {
+        title: '是否确认删除',
+        confirm: handleDeletePersonal.bind(null, mainRow, row),
+      },
     },
   ];
 }
@@ -131,7 +132,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps = {
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
@@ -144,33 +145,35 @@ const gridOptions: VxeGridProps = {
   expandConfig: {
     trigger: 'row',
     lazy: true,
-    loadMethod: ({row}) => {
+    loadMethod: ({ row }) => {
       return getPersonalsByRoleIdAndOrgId({
         orgId: unref(currentNode).id,
         roleId: row.id,
-        personal: {keyword: ''},
-      }).then((res) => {
-        row.rolePersonal = res;
-        return Promise.resolve(row);
-      }).catch(e => {
-        console.error(e);
-        return Promise.reject("加载人员失败！");
-      });
+        personal: { keyword: '' },
+      })
+        .then((res) => {
+          row.rolePersonal = res;
+          return Promise.resolve(row);
+        })
+        .catch((e) => {
+          console.error(e);
+          return Promise.reject('加载人员失败！');
+        });
     },
-    toggleMethod: ({row, expanded}) => {
+    toggleMethod: ({ row, expanded }) => {
       if (expanded) {
         tableApi.grid.reloadRowExpand(row);
       }
       return true;
-    }
+    },
   },
   proxyConfig: {
     autoLoad: false,
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         formValues.companyId = currentNode.value?.id;
         if (!formValues.companyId) {
-          message.warning('请选择公司！')
+          message.warning('请选择公司！');
           return Promise.resolve([]);
         }
         return await getRoleListByPage({
@@ -185,7 +188,7 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [SubBasicTable] = useVbenVxeGrid();
 
@@ -203,7 +206,7 @@ async function handleSettingPersonalSuccess(selectedPersonal: Array) {
       personalCodes: personals,
     },
   };
-  const {success, msg} = await saveOrUpdate(data);
+  const { success, msg } = await saveOrUpdate(data);
   if (success) {
     message.success(msg);
     tableApi.grid.reloadRowExpand(currentRole.value);
@@ -228,8 +231,11 @@ function handleAddPersonal(record: Recordable<any>, e) {
   personalSelectorModalRef.value.open();
 }
 
-async function handleDeletePersonal(mainRow: Recordable<any>, record: Recordable<any>) {
-  const {success, msg} = await deleteById(record.id);
+async function handleDeletePersonal(
+  mainRow: Recordable<any>,
+  record: Recordable<any>,
+) {
+  const { success, msg } = await deleteById(record.id);
   if (success) {
     message.success(msg);
     tableApi.grid.reloadRowExpand(mainRow);
@@ -239,9 +245,5 @@ async function handleDeletePersonal(mainRow: Recordable<any>, record: Recordable
 async function handleSelect(node: any) {
   currentNode.value = node;
   tableApi.reload();
-}
-
-function onSearchPerson(roleId, val) {
-  reloadRolePersonal(roleId, val);
 }
 </script>

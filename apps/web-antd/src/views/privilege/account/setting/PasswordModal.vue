@@ -4,14 +4,14 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import {computed, defineEmits, ref, unref} from 'vue';
+import { computed, ref, unref } from 'vue';
 // import {BasicModal, useModalInner} from '@/components/Modal';
-import {passwordFormSchema} from './data';
-import {restSetPassword} from "#/api/sys/user";
-import {useVbenForm, useVbenModal} from '@vben/common-ui'
+import { passwordFormSchema } from './data';
+import { restSetPassword } from '#/api/sys/user';
+import { useVbenForm, useVbenModal } from '@vben/common-ui';
 import { message } from 'ant-design-vue';
 
-const emit = defineEmits(['success'])
+const emit = defineEmits(['success']);
 
 const isUpdate = ref(true);
 
@@ -30,7 +30,6 @@ const [BasicForm, formApi] = useVbenForm({
     span: 23,
   },
 });*/
-
 
 const [basicModal, modalApi] = useVbenModal({
   draggable: true,
@@ -67,7 +66,7 @@ const getTitle = computed(() => (!unref(isUpdate) ? '新增账号' : '设置密�
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -85,7 +84,7 @@ async function handleSubmit() {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 </script>

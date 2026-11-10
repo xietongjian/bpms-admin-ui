@@ -384,6 +384,9 @@ catalogs:
     lodash.clonedeep:
       specifier: ^4.5.0
       version: 4.5.0
+    marked:
+      specifier: ^15.0.12
+      version: 15.0.12
     medium-zoom:
       specifier: ^1.1.0
       version: 1.1.0
@@ -866,6 +869,9 @@ importers:
       lodash-es:
         specifier: 'catalog:'
         version: 4.18.1
+      marked:
+        specifier: 'catalog:'
+        version: 15.0.12
       pinia:
         specifier: ^4.0.2
         version: 4.0.2(@vue/devtools-api@8.1.5)(typescript@6.0.3)(vue@3.5.40(typescript@6.0.3))
@@ -875,6 +881,9 @@ importers:
       sortablejs:
         specifier: 'catalog:'
         version: 1.15.7
+      svg-pan-zoom:
+        specifier: ^3.6.2
+        version: 3.6.2
       vditor:
         specifier: 'catalog:'
         version: 3.11.2
@@ -9311,6 +9320,11 @@ packages:
   mark.js@8.11.1:
     resolution: {integrity: sha512-1I+1qpDt4idfgLQG+BNWmrqku+7/2bi5nLf4YwF8y8zXvmfiTBY3PV3ZibfrjBueCByROpuBjLLFCajqkgYoLQ==}
 
+  marked@15.0.12:
+    resolution: {integrity: sha512-8dD6FusOQSrpv9Z1rdNMdlSgQOIP880DHqnohobOmYLElGEqAL/JvxvuxZO16r4HtjTlfPRDC1hbvxC9dPN2nA==}
+    engines: {node: '>= 18'}
+    hasBin: true
+
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
     engines: {node: '>= 0.4'}
@@ -10906,6 +10920,9 @@ packages:
 
   sver@2.0.1:
     resolution: {integrity: sha512-zqIx4tK5+gR8xE8VgLNr+IA0mqKDgMNdsfX86DTfNNnVKyuVUhjGdz6KA0rO3q445WUfGpEeJym1m3Xym7ot6w==}
+
+  svg-pan-zoom@3.6.2:
+    resolution: {integrity: sha512-JwnvRWfVKw/Xzfe6jriFyfey/lWJLq4bUh2jwoR5ChWQuQoOH8FEh1l/bEp46iHHKHEJWIyFJETbazraxNWECg==}
 
   svg-tags@1.0.0:
     resolution: {integrity: sha512-ovssysQTa+luh7A5Weu3Rta6FJlFBBbInjOh722LIt6klpU2/HtdUbszju/G4devcvk8PGt7FCLv5wftu3THUA==}
@@ -19445,6 +19462,8 @@ snapshots:
 
   mark.js@8.11.1: {}
 
+  marked@15.0.12: {}
+
   math-intrinsics@1.1.0: {}
 
   mathml-tag-names@4.0.0: {}
@@ -21321,6 +21340,8 @@ snapshots:
   supports-preserve-symlinks-flag@1.0.0: {}
 
   sver@2.0.1: {}
+
+  svg-pan-zoom@3.6.2: {}
 
   svg-tags@1.0.0: {}
 

@@ -1,87 +1,88 @@
 <script setup lang="ts">
-  import { defineExpose, computed, defineEmits, ref, shallowRef } from 'vue';
-  // import { BasicModal, useModalInner } from '@/components/Modal';
-  import {useVbenModal} from '@vben/common-ui';
+import { ref, shallowRef } from 'vue';
 
-  import { BpmnViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
-  // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
-  import { Row, Col, message } from 'ant-design-vue';
-  import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
-  import {
-    getBpmnByModelKey,
-    getHighLightedNodeVoByProcessInstanceId,
-  } from '#/api/flowable/bpmn/modelInfo';
-  // import { BasicForm, useForm } from '@/components/Form';
-  import { processNodeSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
-  import { is } from 'bpmn-js/lib/util/ModelUtil';
-  import {useVbenForm} from "#/adapter/form";
+// import { BasicModal, useModalInner } from '@/components/Modal';
+import { useVbenModal } from '@vben/common-ui';
 
-  defineOptions({ name: 'ProcessNodeSelectionModal' });
+// import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
+import { Col, message, Row } from 'ant-design-vue';
+import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
+import { is } from 'bpmn-js/lib/util/ModelUtil';
 
-  const emit = defineEmits(['success', 'register']);
+import { useVbenForm } from '#/adapter/form';
+import { BpmnViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+// import { BasicForm, useForm } from '@/components/Form';
+import { processNodeSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
 
-  // const { isDark } = useDarkModeTheme();
-  // const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
+defineOptions({ name: 'ProcessNodeSelectionModal' });
 
-  const multiple = ref(false);
-  const navigatedViewer = shallowRef<NavigatedViewer>();
-  const bpmnViewer = shallowRef<any>();
+const emit = defineEmits(['success', 'register']);
 
-  const historyActivityIds = shallowRef<string[]>([]);
-  const selectedActivityIds = shallowRef<string[]>([]);
+// const { isDark } = useDarkModeTheme();
+// const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
 
-  let submitMethod = Promise.resolve();
+const multiple = ref(false);
+const navigatedViewer = shallowRef<NavigatedViewer>();
+const bpmnViewer = shallowRef<any>();
 
-  function handleViewerInit(v) {
-    navigatedViewer.value = v;
-    v.on('element.click', 5000, ({ element }) => {
-      if (is(element, 'bpmn:Task') && historyActivityIds.value.includes(element.id)) {
-        setTimeout(() => handleSelectElement(element), 40);
-      }
+const historyActivityIds = shallowRef<string[]>([]);
+const selectedActivityIds = shallowRef<string[]>([]);
 
-      return false;
-    });
-  }
+let submitMethod = Promise.resolve();
 
-  function handleSelectElement(element) {
-    const selection = navigatedViewer.value!.get('selection');
-    const selectedElements = selection.get();
-
-    if (!multiple.value) {
-      if (selectedActivityIds.value.includes(element.id)) {
-        selection.deselect(element);
-        selectedActivityIds.value = [];
-        setFieldsValue({ activityIds: undefined });
-      } else {
-        selection.select([element]);
-        selectedActivityIds.value = [element.id];
-        setFieldsValue({ activityIds: element.id });
-      }
-      return;
+function handleViewerInit(v) {
+  navigatedViewer.value = v;
+  v.on('element.click', 5000, ({ element }) => {
+    if (
+      is(element, 'bpmn:Task') &&
+      historyActivityIds.value.includes(element.id)
+    ) {
+      setTimeout(() => handleSelectElement(element), 40);
     }
 
+    return false;
+  });
+}
+
+function handleSelectElement(element) {
+  const selection = navigatedViewer.value!.get('selection');
+  const selectedElements = selection.get();
+
+  if (!multiple.value) {
     if (selectedActivityIds.value.includes(element.id)) {
-      selection.select(selectedElements.filter((e) => e.id !== element.id));
+      selection.deselect(element);
+      selectedActivityIds.value = [];
+      formApi.setValues({ activityIds: undefined });
     } else {
-      selection.select([...selectedElements, element]);
+      selection.select([element]);
+      selectedActivityIds.value = [element.id];
+      formApi.setValues({ activityIds: element.id });
     }
-    selectedActivityIds.value = selection.get().map((i) => i.id);
-    setFieldsValue({ activityIds: selectedActivityIds.value });
+    return;
   }
 
-  function handleChangeSelect(ids) {
-    const selection = navigatedViewer.value!.get('selection');
-    const elementRegistry = navigatedViewer.value!.get('elementRegistry');
-    if (multiple.value) {
-      const elements = elementRegistry.filter((e) => ids.includes(e.id));
-      selection.select(elements);
-      selectedActivityIds.value = ids;
-      return;
-    }
-    const element = elementRegistry.find((e) => e.id === ids);
-    selection.select([element]);
-    selectedActivityIds.value = [element.id];
+  if (selectedActivityIds.value.includes(element.id)) {
+    selection.select(selectedElements.filter((e) => e.id !== element.id));
+  } else {
+    selection.select([...selectedElements, element]);
   }
+  selectedActivityIds.value = selection.get().map((i) => i.id);
+  formApi.setValues({ activityIds: selectedActivityIds.value });
+}
+
+function handleChangeSelect(ids) {
+  const selection = navigatedViewer.value!.get('selection');
+  const elementRegistry = navigatedViewer.value!.get('elementRegistry');
+  if (multiple.value) {
+    const elements = elementRegistry.filter((e) => ids.includes(e.id));
+    selection.select(elements);
+    selectedActivityIds.value = ids;
+    return;
+  }
+  const element = elementRegistry.find((e) => e.id === ids);
+  selection.select([element]);
+  selectedActivityIds.value = [element.id];
+}
 
 /*  const [registerForm, { setFieldsValue, resetFields, validate, updateSchema }] = useForm({
     labelWidth: 100,
@@ -92,19 +93,20 @@
     },
   });*/
 
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      componentProps: {
-        // class: 'w-full',
-      },
-    },
-    showDefaultActions: false,
-    layout: 'horizontal',
-    schema: processNodeSelectionFormSchema,
-    wrapperClass: 'gap-0 grid-cols-1',
-  });
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      // class: 'w-full',
 
-  /*const [registerModal, { setModalProps, changeLoading, closeModal }] = useModalInner(
+    },
+  },
+  showDefaultActions: false,
+  layout: 'horizontal',
+  schema: processNodeSelectionFormSchema,
+  wrapperClass: 'gap-0 grid-cols-1',
+});
+
+/* const [registerModal, { setModalProps, changeLoading, closeModal }] = useModalInner(
     async (data) => {
       try {
         changeLoading(true);
@@ -117,7 +119,7 @@
 
         await resetFields();
 
-        setModalProps({ title, helpMessage, width: 1100, minHeight: 400 });
+        modalApi.setState({ title, helpMessage, width: 1100, minHeight: 400 });
 
         const procInstId = record.processInstanceId;
 
@@ -169,62 +171,63 @@
     },
   );*/
 
-  const [BasicModal, modalApi] = useVbenModal({
-    draggable: true,
-    onCancel() {
-      modalApi.close();
-    },
-    onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = modalApi.getData<Record<string, any>>();
-        if (values) {
-          // formApi.setValues(values);
-          modalApi.setState({loading: false, confirmLoading: false});
-        }
+const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    modalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = modalApi.getData<Record<string, any>>();
+      if (values) {
+        // formApi.setValues(values);
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
-    },
-    onConfirm() {
-      // await formApi.submitForm();
-      // handleSubmit();
-    },
-  });
-
-  async function handleSubmit() {
-    try {
-      const selectedElements = bpmnViewer.value
-        ?.getModeler()
-        ?.get('selection')
-        .get()
-        .map((i) => i.id);
-
-      if (!selectedElements?.length) {
-        return message.warn('请选择驳回到指定节点');
-      }
-      if (!multiple.value && selectedElements.length > 1) {
-        return message.warn('只能选择一个元素节点');
-      }
-
-      setModalProps({ confirmLoading: true });
-
-      const formValues = await validate();
-
-      delete formValues['activityIds'];
-
-      await submitMethod(multiple.value ? selectedElements : selectedElements[0], formValues);
-
-      closeModal();
-      emit('success');
-    } finally {
-      setModalProps({ confirmLoading: false });
     }
+  },
+  onConfirm() {
+    // await formApi.submitForm();
+    // handleSubmit();
+  },
+});
+
+async function handleSubmit() {
+  try {
+    const selectedElements = bpmnViewer.value
+      ?.getModeler()
+      ?.get('selection')
+      .get()
+      .map((i) => i.id);
+
+    if (!selectedElements?.length) {
+      return message.warn('请选择驳回到指定节点');
+    }
+    if (!multiple.value && selectedElements.length > 1) {
+      return message.warn('只能选择一个元素节点');
+    }
+
+    modalApi.setState({ confirmLoading: true });
+
+    const { values: formValues } = await formApi.validate();
+
+    delete formValues.activityIds;
+
+    await submitMethod(
+      multiple.value ? selectedElements : selectedElements[0],
+      formValues,
+    );
+
+    modalApi.close();
+    emit('success');
+  } finally {
+    modalApi.setState({ confirmLoading: false });
   }
-  defineExpose(modalApi)
+}
+defineExpose(modalApi);
 </script>
 
 <template>
-  <BasicModal
-    wrapClassName="bpmn-viewer-node-select-container "
-  >
+  <BasicModal wrap-class-name="bpmn-viewer-node-select-container ">
     <Row class="bpmn-container-fill">
       <Col :span="16">
         <BpmnViewer
@@ -243,25 +246,25 @@
 </template>
 
 <style lang="scss">
-  //@import '@/assets/bpmn/viewer/lib/style.css';
-  .bpmn-container-fill {
-    min-height: inherit;
-    position: relative;
-    .bpmn-viewer {
-      position: absolute;
-      left: 0;
-      top: 0;
-      right: 0;
-      bottom: 0;
-    }
+//@import '@/assets/bpmn/viewer/lib/style.css';
+.bpmn-container-fill {
+  position: relative;
+  min-height: inherit;
+
+  .bpmn-viewer {
+    position: absolute;
+    inset: 0;
   }
-  .bpmn-viewer-node-select-container {
-    .scroll-container {
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-    }
-    .bpmn-viewer__toolbar {
-      display: none;
-    }
+}
+
+.bpmn-viewer-node-select-container {
+  .scroll-container {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
   }
+
+  .bpmn-viewer__toolbar {
+    display: none;
+  }
+}
 </style>

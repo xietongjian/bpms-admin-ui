@@ -6,34 +6,84 @@
         <Spin :spinning="authPoints.length <= 0">
           <Space class="mt-2">
             <template v-for="item in authPoints">
-              <Button type="primary" v-if="item.sn === 'approve'" :title="item.name" @click="doApprove">
+              <Button
+                type="primary"
+                v-if="item.sn === 'approve'"
+                :title="item.name"
+                @click="doApprove"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="primary" v-if="item.sn === 'claim'" :title="item.name" @click="doClaimTask">
+              <Button
+                type="primary"
+                v-if="item.sn === 'claim'"
+                :title="item.name"
+                @click="doClaimTask"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="primary" v-if="item.sn === 'hold_task'" :title="item.name" @click="doHoldTask">
+              <Button
+                type="primary"
+                v-if="item.sn === 'hold_task'"
+                :title="item.name"
+                @click="doHoldTask"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="primary" v-if="item.sn === 'un_claim'" :title="item.name" @click="doUnClaimTask">
+              <Button
+                type="primary"
+                v-if="item.sn === 'un_claim'"
+                :title="item.name"
+                @click="doUnClaimTask"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="error" v-if="item.sn === 'stop'" :title="item.name" @click="doStop">
+              <Button
+                type="error"
+                v-if="item.sn === 'stop'"
+                :title="item.name"
+                @click="doStop"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="primary" v-if="item.sn === 'delegate'" :title="item.name" @click="doApproveSelectPersonal('delegateTask', false)">
+              <Button
+                type="primary"
+                v-if="item.sn === 'delegate'"
+                :title="item.name"
+                @click="doApproveSelectPersonal('delegateTask', false)"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="primary" v-if="item.sn === 'turn_do'" :title="item.name" @click="doApproveSelectPersonal('turnTask', false)">
+              <Button
+                type="primary"
+                v-if="item.sn === 'turn_do'"
+                :title="item.name"
+                @click="doApproveSelectPersonal('turnTask', false)"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="primary" v-if="item.sn === 'addsign'" :title="item.name" @click="doApproveSelectPersonal('addsign', true)">
+              <Button
+                type="primary"
+                v-if="item.sn === 'addsign'"
+                :title="item.name"
+                @click="doApproveSelectPersonal('addsign', true)"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="error" v-if="item.sn === 'reject'" :title="item.name" @click="doBackToStep">
+              <Button
+                type="error"
+                v-if="item.sn === 'reject'"
+                :title="item.name"
+                @click="doBackToStep"
+              >
                 {{ item.name }}
               </Button>
-              <Button type="error" v-if="item.sn === 'refuse'" :title="item.name" @click="doRefuseTask">
+              <Button
+                type="error"
+                v-if="item.sn === 'refuse'"
+                :title="item.name"
+                @click="doRefuseTask"
+              >
                 {{ item.name }}
               </Button>
             </template>
@@ -42,13 +92,23 @@
       </div>
     </Affix>
 
-    <ApproveSelectorPersonalModal ref="approveSelectorPersonalModalRef" @success="handleSuccess" />
-    <ApproveCustomApproveSettingModal ref="approveCustomApproveSettingRef" @saveForm="handleSaveForm" @success="handleSuccess" />
-    <ApproveBackToStepModal ref="approveBackToStepModalRef" @success="handleSuccess" />
+    <ApproveSelectorPersonalModal
+      ref="approveSelectorPersonalModalRef"
+      @success="handleSuccess"
+    />
+    <ApproveCustomApproveSettingModal
+      ref="approveCustomApproveSettingRef"
+      @saveForm="handleSaveForm"
+      @success="handleSuccess"
+    />
+    <ApproveBackToStepModal
+      ref="approveBackToStepModalRef"
+      @success="handleSuccess"
+    />
   </div>
 </template>
 <script lang="ts" setup>
-import { ref, unref, defineProps, defineEmits } from 'vue';
+import { ref, unref } from 'vue';
 import { Space, Spin, Button, Affix, message } from 'ant-design-vue';
 import ApproveSelectorPersonalModal from './ApproveSelectorPersonalModal.vue';
 import ApproveCustomApproveSettingModal from './ApproveCustomApproveSettingModal.vue';
@@ -81,7 +141,9 @@ const bottom = ref(0);
 const loading = ref(false);
 
 const { currentRoute } = useRouter();
-const { params: { modelKey, bizId, taskId, procInstId } } = unref(currentRoute);
+const {
+  params: { modelKey, bizId, taskId, procInstId },
+} = unref(currentRoute);
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
@@ -142,7 +204,11 @@ async function doApprove() {
 async function approveComplete() {
   const { approveMsg } = await formApi.getValues();
   try {
-    const res = await complete({ taskId, processInstanceId: procInstId, message: approveMsg || '' });
+    const res = await complete({
+      taskId,
+      processInstanceId: procInstId,
+      message: approveMsg || '',
+    });
     const result = res.data;
     if (result.success) {
       message.success(result.msg);
@@ -176,7 +242,11 @@ async function doStop() {
   loading.value = true;
   const { approveMsg } = await formApi.getValues();
   try {
-    const res = await stopProcess({ taskId, processInstanceId: procInstId, message: approveMsg || '' });
+    const res = await stopProcess({
+      taskId,
+      processInstanceId: procInstId,
+      message: approveMsg || '',
+    });
     if (res.success) {
       message.success(res.msg);
       setTimeout(() => {
@@ -196,7 +266,11 @@ async function doUnClaimTask() {
   loading.value = true;
   const { approveMsg } = await formApi.getValues();
   try {
-    const res = await unClaimTask({ taskId, processInstanceId: procInstId, message: approveMsg || '' });
+    const res = await unClaimTask({
+      taskId,
+      processInstanceId: procInstId,
+      message: approveMsg || '',
+    });
     const result = res.data;
     if (result.success) {
       message.success(result.msg);
@@ -217,7 +291,11 @@ async function doClaimTask() {
   loading.value = true;
   const { approveMsg } = await formApi.getValues();
   try {
-    const res = await claimTask({ taskId, processInstanceId: procInstId, message: approveMsg || '' });
+    const res = await claimTask({
+      taskId,
+      processInstanceId: procInstId,
+      message: approveMsg || '',
+    });
     const result = res.data;
     if (result.success) {
       message.success(result.msg);
@@ -238,7 +316,11 @@ async function doRefuseTask() {
   loading.value = true;
   const { approveMsg } = await formApi.getValues();
   try {
-    const res = await stopProcess({ processInstanceId: procInstId, taskId, message: approveMsg || '' });
+    const res = await stopProcess({
+      processInstanceId: procInstId,
+      taskId,
+      message: approveMsg || '',
+    });
     if (res.success) {
       message.success(res.msg);
       setTimeout(() => {
@@ -263,7 +345,11 @@ async function doHoldTask() {
     return;
   }
   try {
-    const res = await holdTask({ taskId, processInstanceId: procInstId, message: approveMsg || '' });
+    const res = await holdTask({
+      taskId,
+      processInstanceId: procInstId,
+      message: approveMsg || '',
+    });
     const result = res.data;
     if (result.success) {
       message.success(result.msg);

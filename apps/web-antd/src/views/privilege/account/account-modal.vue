@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import {defineExpose, defineEmits, ref} from 'vue';
-import {useVbenModal} from '@vben/common-ui';
-import {Input, message, Upload} from 'ant-design-vue';
-import {accountFormSchema} from './account.data';
-import {useVbenForm} from '#/adapter/form';
-import {saveOrUpdate} from '#/api/privilege/account';
+import { ref } from 'vue';
+import { useVbenModal } from '@vben/common-ui';
+import { Input, message, Upload } from 'ant-design-vue';
+import { accountFormSchema } from './account.data';
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdate } from '#/api/privilege/account';
 import type { UploadChangeParam, UploadProps } from 'ant-design-vue';
 import { PlusOutlined, LoadingOutlined } from '@ant-design/icons-vue';
 
@@ -24,12 +24,15 @@ const [BasicModal, modalApi] = useVbenModal({
         const formData = JSON.parse(JSON.stringify(values));
         imageUrl.value = formData?.image;
 
-        formData.userNo && (formData.realNameSelector = [{
-          label: formData.realName,
-          value: formData.userNo
-        }]);
+        formData.userNo &&
+          (formData.realNameSelector = [
+            {
+              label: formData.realName,
+              value: formData.userNo,
+            },
+          ]);
         await baseFormApi.setValues(formData);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -54,8 +57,8 @@ const [BasicForm, baseFormApi] = useVbenForm({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await baseFormApi.validate();
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await baseFormApi.validate();
     if (!valid) {
       return;
     }
@@ -64,7 +67,7 @@ async function handleSubmit() {
     values.image = imageUrl.value;
     delete values.realNameSelector;
 
-    const {msg, success} = await saveOrUpdate(values);
+    const { msg, success } = await saveOrUpdate(values);
     if (success) {
       message.success(msg);
       modalApi.close();
@@ -80,7 +83,7 @@ async function handleSubmit() {
       message.error('An unknown error occurred');
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
@@ -126,7 +129,12 @@ defineExpose(modalApi);
             :before-upload="beforeUpload"
             :multiple="false"
           >
-            <img v-if="imageUrl" :src="imageUrl" alt="avatar" class="w-[100px] h-[100px] object-contain"/>
+            <img
+              v-if="imageUrl"
+              :src="imageUrl"
+              alt="avatar"
+              class="w-[100px] h-[100px] object-contain"
+            />
             <div v-else>
               <plus-outlined />
               <div class="ant-upload-text">上传头像</div>
@@ -138,5 +146,4 @@ defineExpose(modalApi);
   </BasicModal>
 </template>
 
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>

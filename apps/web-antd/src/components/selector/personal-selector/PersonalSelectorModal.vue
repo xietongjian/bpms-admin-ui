@@ -1,107 +1,33 @@
-<template>
-  <BasicModal class="h-[80%] w-[1000px]">
-    <div class="selected-box group" >
-      <div class="flex flex-wrap gap-2 p-1">
-        <template
-          v-if="selectedRowsList && selectedRowsList.length > 0"
-          v-for="(item, index) in selectedRowsList"
-          :key="index"
-        >
-          <Tag color="processing" closable @close="removeSelectedItem(item?.code)">
-            {{ item?.name }}
-          </Tag>
-        </template>
-        <span class="empty" v-else> 请选择人员 </span>
-      </div>
-      <span class="flex h-full items-center" @click="handleRemoveAll">
-        <a class="invisible cursor-pointer p-1 group-hover:visible" title="清空"><CloseCircleOutlined class="text-red-500"/></a>
-      </span>
-    </div>
-
-    <div ref="selectorContainerRef" class="flex h-0 flex-1 gap-2 p-0">
-      <div class="border flex h-full w-[30%] flex-col">
-        <div class="h-8 border-b pl-2 leading-8">组织</div>
-        <div class="flex-1 overflow-y-auto p-1">
-          <Tree
-            class=""
-            title="组织"
-            toolbar
-            search
-            :clickRowToExpand="false"
-            :treeData="treeData"
-            @select="handleSelect"
-            ref="treeRef"
-          />
-        </div>
-      </div>
-      <div class="flex h-full w-[70%] flex-col">
-        <div class="h-10">
-          <Search
-            class="w-full"
-            v-model:value="searchTxt"
-            placeholder="请输入姓名/工号/手机/邮箱"
-            @search="doSearchFilter"
-            @press-enter="doSearchFilter"
-            :allowClear="true"
-          />
-        </div>
-
-        <div ref="tableContainerRef" class="bg-card flex-1 border">
-          <Table
-            :bordered="false"
-            size="small"
-            :rowClassName="
-              (record, index) => (index % 2 === 1 ? 'table-striped' : null)
-            "
-            class="ant-table-striped"
-            :row-selection="rowSelection"
-            :columns="columns"
-            :dataSource="tableData"
-            :pagination="pagination"
-            :resizable="true"
-            :scroll="{ y: tableHeight }"
-            :loading="personalTableLoading"
-            rowKey="code"
-            :customRow="customRow"
-          />
-        </div>
-      </div>
-    </div>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
 import {
-  defineExpose,
   computed,
-  useTemplateRef,
-  reactive,
-  onMounted,
-  toRefs,
-  ref,
-  defineEmits,
-  unref,
   nextTick,
+  reactive,
+  ref,
+  unref,
   watch,
 } from 'vue';
 
-import { ColPage, useVbenModal } from '@vben/common-ui';
+import { useVbenModal } from '@vben/common-ui';
 
-import { getPersonalPageList } from '#/api/org/personal';
-import { Tag, Tree, Table, Input, Checkbox, Radio } from 'ant-design-vue';
-import { getOrgTree } from '#/api/org/dept';
-import { columns, searchFormSchema } from './selector.data';
-import { useElementSize } from '@vueuse/core';
 import { CloseCircleOutlined } from '@ant-design/icons-vue';
+import { useElementSize } from '@vueuse/core';
+import { Input, Table, Tag, Tree } from 'ant-design-vue';
 
+import { getOrgTree } from '#/api/org/dept';
+import { getPersonalPageList } from '#/api/org/personal';
+
+import { columns } from './selector.data';
+
+const emit = defineEmits(['change']);
 
 const { Search } = Input;
 
 const tableHeight = ref(250);
 
-const emit = defineEmits(['change']);
 // 保存被选中的行的id列表
 const selectedRowKeyList = ref([]);
-//保存被选中的行的完整数据
+// 保存被选中的行的完整数据
 const selectedRowsList = ref([]);
 
 const selectorContainerRef = ref();
@@ -126,8 +52,8 @@ const [BasicModal, modalApi] = useVbenModal({
         // debugger;
         selectedRowsList.value = JSON.parse(JSON.stringify(selectedList));
         selectedRowsList.value.forEach((item) => {
-          item['code'] = item.value;
-          item['name'] = item.label;
+          item.code = item.value;
+          item.name = item.label;
         });
         selectedRowKeyList.value = selectedRowsList.value
           .map((item: any) => item.code)
@@ -257,7 +183,7 @@ async function fetchPageList(params) {
     unref(pagination).current = unref(queryParam).pageNum;
     unref(pagination).pageSize = unref(queryParam).pageSize;
     unref(pagination).total = total;
-  } catch (e) {
+  } catch {
     unref(pagination).total = 0;
     unref(pagination).current = 1;
     tableData.value = [];
@@ -345,12 +271,12 @@ function onSelectChange(
   return;
   // , ...state.selectedRowKeys
   // FIXME 这里有个问题：点击行的时候可以进行分页选择，当点击复选框后会把其他页选中的都清掉
-  let selectedRowKeys = [...selectedKeys];
-  let selectedList = selectedRecords.map((item) => {
+  const selectedRowKeys = [...selectedKeys];
+  const selectedList = selectedRecords.map((item) => {
     return { id: item.id, code: item.code, name: item.name };
   });
-  let temp = [...state.selectedList, ...selectedList];
-  let result = selectedKeys.map((item) => {
+  const temp = [...state.selectedList, ...selectedList];
+  const result = selectedKeys.map((item) => {
     const arr = temp.filter((itm) => {
       return itm.code === item;
     });
@@ -367,22 +293,22 @@ function onSelectChange(
 
 // 行点击
 function rowClick(record: any) {
-  let selectedRowKeys = JSON.parse(JSON.stringify(selectedRowKeyList.value));
-  let selectedList = JSON.parse(JSON.stringify(selectedRowsList.value));
+  const selectedRowKeys = JSON.parse(JSON.stringify(selectedRowKeyList.value));
+  const selectedList = JSON.parse(JSON.stringify(selectedRowsList.value));
 
-  let code = record.code;
+  const code = record.code;
   if (multiSelect.value) {
     if (selectedRowKeys.length > 0) {
       const haveKeyIdx = selectedRowKeys.indexOf(code);
-      if (haveKeyIdx != -1) {
+      if (haveKeyIdx == -1) {
+        selectedRowKeys.push(code);
+        selectedList.push(record);
+      } else {
         selectedRowKeys.splice(haveKeyIdx, 1);
         const idx = selectedList.findIndex((item) => item.code === code);
         if (idx !== -1) {
           selectedList.splice(haveKeyIdx, 1);
         }
-      } else {
-        selectedRowKeys.push(code);
-        selectedList.push(record);
       }
     } else {
       selectedRowKeys.push(code);
@@ -424,6 +350,81 @@ function handleSelect(keys, e) {
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="h-[80%] w-[1000px]">
+    <div class="selected-box group">
+      <div class="flex flex-wrap gap-2 p-1">
+        <template
+          v-if="selectedRowsList && selectedRowsList.length > 0"
+          v-for="(item, index) in selectedRowsList"
+          :key="index"
+        >
+          <Tag
+            color="processing"
+            closable
+            @close="removeSelectedItem(item?.code)"
+          >
+            {{ item?.name }}
+          </Tag>
+        </template>
+        <span class="empty" v-else> 请选择人员 </span>
+      </div>
+      <span class="flex h-full items-center" @click="handleRemoveAll">
+        <a class="invisible cursor-pointer p-1 group-hover:visible" title="清空"><CloseCircleOutlined class="text-red-500" /></a>
+      </span>
+    </div>
+
+    <div ref="selectorContainerRef" class="flex h-0 flex-1 gap-2 p-0">
+      <div class="border flex h-full w-[30%] flex-col">
+        <div class="h-8 border-b pl-2 leading-8">组织</div>
+        <div class="flex-1 overflow-y-auto p-1">
+          <Tree
+            class=""
+            title="组织"
+            toolbar
+            search
+            :click-row-to-expand="false"
+            :tree-data="treeData"
+            @select="handleSelect"
+            ref="treeRef"
+          />
+        </div>
+      </div>
+      <div class="flex h-full w-[70%] flex-col">
+        <div class="h-10">
+          <Search
+            class="w-full"
+            v-model:value="searchTxt"
+            placeholder="请输入姓名/工号/手机/邮箱"
+            @search="doSearchFilter"
+            @press-enter="doSearchFilter"
+            :allow-clear="true"
+          />
+        </div>
+
+        <div ref="tableContainerRef" class="bg-card flex-1 border">
+          <Table
+            :bordered="false"
+            size="small"
+            :row-class-name="
+              (record, index) => (index % 2 === 1 ? 'table-striped' : null)
+            "
+            class="ant-table-striped"
+            :row-selection="rowSelection"
+            :columns="columns"
+            :data-source="tableData"
+            :pagination="pagination"
+            :resizable="true"
+            :scroll="{ y: tableHeight }"
+            :loading="personalTableLoading"
+            row-key="code"
+            :custom-row="customRow"
+          />
+        </div>
+      </div>
+    </div>
+  </BasicModal>
+</template>
 
 <style scoped lang="scss">
 @use '../index.scss';

@@ -1,18 +1,18 @@
 <script setup lang="ts">
-import {computed, defineEmits, onMounted, ref} from 'vue';
-import {getAllParentKeys} from '#/utils/helper/treeHelper';
-import {getInstitutionTree} from '#/api/institution/institution';
-import {BasicTree} from "#/components/tree";
-import {useElementSize} from "@vueuse/core";
+import { computed, onMounted, ref } from 'vue';
+import { getAllParentKeys } from '#/utils/helper/treeHelper';
+import { getInstitutionTree } from '#/api/institution/institution';
+import { BasicTree } from '#/components/tree';
+import { useElementSize } from '@vueuse/core';
 
 const basicTreeRef = ref();
 
-const {height} = useElementSize(basicTreeRef);
+const { height } = useElementSize(basicTreeRef);
 
 const treeHeight = computed(() => {
   return height.value - 70;
-})
-defineOptions({name: 'InstitutionCategoryTree'});
+});
+defineOptions({ name: 'InstitutionCategoryTree' });
 
 const emit = defineEmits(['select']);
 
@@ -45,15 +45,15 @@ onMounted(() => fetch());
   <div class="bg-card h-full w-full">
     <!--      <div>制度分类</div>-->
     <BasicTree
-        ref="basicTreeRef"
-        title="制度分类"
-        :show-search="true"
-        :show-toolbar="true"
-        :tree-data="treeData"
-        class="h-full flex flex-col"
-        size="small"
-        @select="handleSelect"
-        :height="treeHeight"
+      ref="basicTreeRef"
+      title="制度分类"
+      :show-search="true"
+      :show-toolbar="true"
+      :tree-data="treeData"
+      class="h-full flex flex-col"
+      size="small"
+      @select="handleSelect"
+      :height="treeHeight"
     />
 
     <!--      <Spin

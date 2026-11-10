@@ -1,5 +1,5 @@
 <template>
-  <BasicModal content-class="p-0" >
+  <BasicModal content-class="p-0">
     <template #title>
       <div class="w-full">
         <Row>
@@ -8,14 +8,19 @@
             <div v-else>
               编辑流程 -
               <TypographyText @click="doCopyContent(modelBaseInfo.name)">{{
-                  modelBaseInfo.name
-                }}</TypographyText>
+                modelBaseInfo.name
+              }}</TypographyText>
               -
-              <TypographyText type="secondary" @click="doCopyContent(processModelKey)">{{
-                  processModelKey
-                }}</TypographyText>
+              <TypographyText
+                type="secondary"
+                @click="doCopyContent(processModelKey)"
+                >{{ processModelKey }}</TypographyText
+              >
               -
-              <BpmnModelStatus :status="designerStatus.finallyStatus" :status-name="designerStatus.finallyStatusName"/>
+              <BpmnModelStatus
+                :status="designerStatus.finallyStatus"
+                :status-name="designerStatus.finallyStatusName"
+              />
             </div>
           </Col>
           <Col span="8">
@@ -29,7 +34,11 @@
             >
               <Step :disabled="stepsDisabled.settingInfo">
                 <template #title>
-                  <Badge color="#f50" :dot="dataStatusIsDraft.settingInfo" :offset="[5, 0]">
+                  <Badge
+                    color="#f50"
+                    :dot="dataStatusIsDraft.settingInfo"
+                    :offset="[5, 0]"
+                  >
                     基础配置
                   </Badge>
                 </template>
@@ -41,7 +50,11 @@
               </Step>
               <Step :disabled="stepsDisabled.bpmnDesigner">
                 <template #title>
-                  <Badge color="#f50" :dot="dataStatusIsDraft.bpmnDesigner" :offset="[5, 0]">
+                  <Badge
+                    color="#f50"
+                    :dot="dataStatusIsDraft.bpmnDesigner"
+                    :offset="[5, 0]"
+                  >
                     设计流程
                   </Badge>
                 </template>
@@ -50,10 +63,19 @@
           </Col>
           <Col span="8" class="text-right">
             <Space>
-              <div v-access:code="PerPrefix+PerEnum.PUBLISH" v-if="publishBtnVisibility">
+              <div
+                v-access:code="PerPrefix + PerEnum.PUBLISH"
+                v-if="publishBtnVisibility"
+              >
                 <Popconfirm @confirm="handlePublish">
                   <template #title>
-                    <div style="max-width: 300px; word-wrap: break-word; white-space: break-spaces">
+                    <div
+                      style="
+                        max-width: 300px;
+                        word-wrap: break-word;
+                        white-space: break-spaces;
+                      "
+                    >
                       确定要发布【{{ modelBaseInfo.name }}】流程吗？
                     </div>
                   </template>
@@ -61,11 +83,23 @@
                 </Popconfirm>
               </div>
 
-              <div v-if="designerStatus.finallyStatus === 3 && currentStepValue !== 4">
-                <Popconfirm @confirm="handleSave" >
+              <div
+                v-if="
+                  designerStatus.finallyStatus === 3 && currentStepValue !== 4
+                "
+              >
+                <Popconfirm @confirm="handleSave">
                   <template #title>
-                    <div style="max-width: 300px; word-wrap: break-word; white-space: break-spaces">
-                      该流程【{{ modelBaseInfo.name }}】已经发布，<br />修改后需要重新发布，请确认？
+                    <div
+                      style="
+                        max-width: 300px;
+                        word-wrap: break-word;
+                        white-space: break-spaces;
+                      "
+                    >
+                      该流程【{{
+                        modelBaseInfo.name
+                      }}】已经发布，<br />修改后需要重新发布，请确认？
                     </div>
                   </template>
                   <Button type="primary" :disabled="saveLoading">保存</Button>
@@ -81,13 +115,17 @@
                 保存
               </Button>
 
-              <Button :disabled="currentStepValue === 0 || saveLoading" @click="handlePrev">
+              <Button
+                :disabled="currentStepValue === 0 || saveLoading"
+                @click="handlePrev"
+              >
                 上一步
               </Button>
               <Button
                 :disabled="currentStepValue > 1 || saveLoading"
                 type="primary"
-                @click="handleNext">
+                @click="handleNext"
+              >
                 下一步
               </Button>
               <Button type="default" @click="handleClose">关闭</Button>
@@ -136,8 +174,12 @@
       <div v-show="currentStepValue === 3">
         <Result status="success" title="发布成功" sub-title="流程已发布！">
           <template #extra>
-            <Button key="continue" @click="handleContinueEdit"> 继续编辑 </Button>
-            <Button key="back" type="primary" @click="handleClose"> 返回列表 </Button>
+            <Button key="continue" @click="handleContinueEdit">
+              继续编辑
+            </Button>
+            <Button key="back" type="primary" @click="handleClose">
+              返回列表
+            </Button>
           </template>
         </Result>
       </div>
@@ -146,518 +188,546 @@
 </template>
 
 <script lang="ts" setup>
-  import { ref, unref, computed, defineExpose } from 'vue';
-  import BpmnDesigner from '#/views/components/process/BpmnDesigner.vue';
-  import {
-    getByModelId,
-    loadFormBpmnStatus,
-    saveBpmnModel,
-    validateBpmnModel,
-    deployForm,
-  } from '#/api/flowable/bpmn/modelInfo';
-  import {
-    Modal,
-    Badge,
-    Button,
-    Space,
-    Row,
-    Col,
-    Steps,
-    Popconfirm,
-    Result,
-    message,
-    TypographyText,
-  } from 'ant-design-vue';
-  import ModelInfoSetting from '#/views/form/components/ModelInfoSetting.vue';
-  import FlowVariableSetting from '#/views/form/components/FlowVariableSetting.vue';
-  import { PerEnum } from '#/enums/perEnum';
-  import {useVbenModal} from '@vben/common-ui';
-  import { useClipboard } from '@vueuse/core';
-  import { getXMLAttribute, updateXMLAttribute } from '#/utils/domUtils';
-  import {useProcessSettingStore} from "#/store";
-  import BpmnModelStatus from "#/views/components/common/widgets/BpmnModelStatus.vue";
+import { ref, unref, computed } from 'vue';
+import BpmnDesigner from '#/views/components/process/BpmnDesigner.vue';
+import {
+  getByModelId,
+  loadFormBpmnStatus,
+  saveBpmnModel,
+  validateBpmnModel,
+  deployForm,
+} from '#/api/flowable/bpmn/modelInfo';
+import {
+  Modal,
+  Badge,
+  Button,
+  Space,
+  Row,
+  Col,
+  Steps,
+  Popconfirm,
+  Result,
+  message,
+  TypographyText,
+} from 'ant-design-vue';
+import ModelInfoSetting from '#/views/form/components/ModelInfoSetting.vue';
+import FlowVariableSetting from '#/views/form/components/FlowVariableSetting.vue';
+import { PerEnum } from '#/enums/perEnum';
+import { useVbenModal } from '@vben/common-ui';
+import { useClipboard } from '@vueuse/core';
+import { getXMLAttribute, updateXMLAttribute } from '#/utils/domUtils';
+import { useProcessSettingStore } from '#/store';
+import BpmnModelStatus from '#/views/components/common/widgets/BpmnModelStatus.vue';
 
-  const {getDesignerCurrentStepValue, setDesignerStepObj} = useProcessSettingStore();
-  const PerPrefix = 'Biz:';
+const { getDesignerCurrentStepValue, setDesignerStepObj } =
+  useProcessSettingStore();
+const PerPrefix = 'Biz:';
 
-  // 0保存成功，1保存中，2保存失败
-  const autoSaveStatus = ref(-1);
-  const { copy } = useClipboard({ legacy: true });
+// 0保存成功，1保存中，2保存失败
+const autoSaveStatus = ref(-1);
+const { copy } = useClipboard({ legacy: true });
 
-  const Step = Steps.Step;
-  const emit = defineEmits(['success']);
-  const currentStepValue = ref<number>(0);
-  const maxStepValue = ref<number>(0);
-  const publishLastStepValue = ref<number>(0);
+const Step = Steps.Step;
+const emit = defineEmits(['success']);
+const currentStepValue = ref<number>(0);
+const maxStepValue = ref<number>(0);
+const publishLastStepValue = ref<number>(0);
 
-  const designerStatus = ref({
-    formDesignerStatus: 0,
-    bpmnDesignerStatus: 0,
-    settingInfoStatus: 0,
-    finallyStatus: 0,
-    finallyStatusName: '',
-  });
+const designerStatus = ref({
+  formDesignerStatus: 0,
+  bpmnDesignerStatus: 0,
+  settingInfoStatus: 0,
+  finallyStatus: 0,
+  finallyStatusName: '',
+});
 
-  const publishBtnVisibility = computed(() => {
-    const { finallyStatus } = unref(designerStatus);
-    return finallyStatus === 2;
-  });
+const publishBtnVisibility = computed(() => {
+  const { finallyStatus } = unref(designerStatus);
+  return finallyStatus === 2;
+});
 
-  const processModelKey = computed(() => {
-    return modelKey.value;
-  });
+const processModelKey = computed(() => {
+  return modelKey.value;
+});
 
-  const bpmnDesignerLoadSuccess = () => {
-    // iframe.contentWindow['autoCallback'] = function (xml) {
-    //   // 开启并且流程状态 不等于 已发布
-    //   if (bpmnDesignerAutoSaveSwitch == 1 && unref(designerStatus).finallyStatus !== 3) {
-    //     autoSaveHandle();
-    //   }
-    // };
-  };
+const bpmnDesignerLoadSuccess = () => {
+  // iframe.contentWindow['autoCallback'] = function (xml) {
+  //   // 开启并且流程状态 不等于 已发布
+  //   if (bpmnDesignerAutoSaveSwitch == 1 && unref(designerStatus).finallyStatus !== 3) {
+  //     autoSaveHandle();
+  //   }
+  // };
+};
 
-  const modelId = ref('');
-  const modelKey = ref('');
-  // formType值：custom/biz/bizNoForm
-  const formType = ref('');
-  const categoryCode = ref('');
-  const processInfoDisabled = ref<boolean>(true);
-  const bpmnDesignerFrameRef = ref();
-  const saveLoading = ref(false);
+const modelId = ref('');
+const modelKey = ref('');
+// formType值：custom/biz/bizNoForm
+const formType = ref('');
+const categoryCode = ref('');
+const processInfoDisabled = ref<boolean>(true);
+const bpmnDesignerFrameRef = ref();
+const saveLoading = ref(false);
 
-  const processModelId = ref<string>('');
-  // const processModelKey = ref<string>('');
-  const processModelName = ref<string>('');
-  const modelBaseInfo = ref<Record<string, any>>({});
-  const formDesignerRef = ref();
-  const baseSettingRef = ref();
-  const flowVariableRef = ref();
+const processModelId = ref<string>('');
+// const processModelKey = ref<string>('');
+const processModelName = ref<string>('');
+const modelBaseInfo = ref<Record<string, any>>({});
+const formDesignerRef = ref();
+const baseSettingRef = ref();
+const flowVariableRef = ref();
 
-  // 是否为草稿状态
-  const dataStatusIsDraft = ref({
-    bpmnDesigner: false,
-    settingInfo: false,
-    flowVariable: false,
-    finallyStatus: false,
-  });
-  // 是否已加载状态
-  const stepLoadStatus = ref({
-    bpmnDesigner: false,
-    settingInfo: false,
-    flowVariable: false,
-  });
-  // 是否要禁用状态
-  const stepsDisabled = ref({
-    bpmnDesigner: true,
-    settingInfo: true,
-    flowVariable: false,
-  });
+// 是否为草稿状态
+const dataStatusIsDraft = ref({
+  bpmnDesigner: false,
+  settingInfo: false,
+  flowVariable: false,
+  finallyStatus: false,
+});
+// 是否已加载状态
+const stepLoadStatus = ref({
+  bpmnDesigner: false,
+  settingInfo: false,
+  flowVariable: false,
+});
+// 是否要禁用状态
+const stepsDisabled = ref({
+  bpmnDesigner: true,
+  settingInfo: true,
+  flowVariable: false,
+});
 
-  async function initData(params) {
-    // 从缓存中获取当前编辑的步骤
-    const currentStep = getDesignerCurrentStepValue(params.modelId);
-    currentStepValue.value = currentStep;
-    saveLoading.value = false;
-    maxStepValue.value = params.formType === 'bizNoForm' ? 2 : 3;
+async function initData(params) {
+  // 从缓存中获取当前编辑的步骤
+  const currentStep = getDesignerCurrentStepValue(params.modelId);
+  currentStepValue.value = currentStep;
+  saveLoading.value = false;
+  maxStepValue.value = params.formType === 'bizNoForm' ? 2 : 3;
 
-    modelKey.value = params.modelKey;
-    // formType: custom/biz
-    formType.value = params.formType;
-    processModelId.value = params.modelId;
-    modelId.value = params.modelId;
-    categoryCode.value = params.categoryCode;
+  modelKey.value = params.modelKey;
+  // formType: custom/biz
+  formType.value = params.formType;
+  processModelId.value = params.modelId;
+  modelId.value = params.modelId;
+  categoryCode.value = params.categoryCode;
 
-    // 如果是新增
-    if (!params.modelId) {
-      stepsDisabled.value = { bpmnDesigner: true, settingInfo: false, flowVariable: true };
-    } else {
-      stepsDisabled.value = { bpmnDesigner: false, settingInfo: false, flowVariable: false };
-    }
-    refreshStatus();
-    autoSaveStatus.value = -1;
-    stepLoadStatus.value = {
-      settingInfo: currentStep === 0,
-      flowVariable: currentStep === 1,
-      bpmnDesigner: currentStep === 2,
+  // 如果是新增
+  if (!params.modelId) {
+    stepsDisabled.value = {
+      bpmnDesigner: true,
+      settingInfo: false,
+      flowVariable: true,
     };
-    if (params.modelId) {
-      try {
-        const res = await getByModelId(params.modelId);
-        modelBaseInfo.value = res;
-        processModelName.value = res.name;
-      } catch (e) {
-        console.error('通过ModelId查询modelInfo失败！');
+  } else {
+    stepsDisabled.value = {
+      bpmnDesigner: false,
+      settingInfo: false,
+      flowVariable: false,
+    };
+  }
+  refreshStatus();
+  autoSaveStatus.value = -1;
+  stepLoadStatus.value = {
+    settingInfo: currentStep === 0,
+    flowVariable: currentStep === 1,
+    bpmnDesigner: currentStep === 2,
+  };
+  if (params.modelId) {
+    try {
+      const res = await getByModelId(params.modelId);
+      modelBaseInfo.value = res;
+      processModelName.value = res.name;
+    } catch (e) {
+      console.error('通过ModelId查询modelInfo失败！');
+    }
+  } else {
+    modelBaseInfo.value = {};
+  }
+}
+
+const [BasicModal, modalApi] = useVbenModal({
+  headerClass: '!py-2',
+  fullscreen: true,
+  fullscreenButton: false,
+  draggable: false,
+  closable: false,
+  footer: false,
+  onCancel() {
+    modalApi.close();
+  },
+  onClosed() {
+    dataStatusIsDraft.value = {
+      formDesigner: false,
+      bpmnDesigner: false,
+      settingInfo: false,
+      finallyStatus: false,
+    };
+    processModelId.value = '';
+    processModelName.value = '';
+    modelKey.value = '';
+    emit('success');
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = modalApi.getData<Record<string, any>>();
+      initData(values);
+      if (values) {
+        // formApi.setValues(values);
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
+    }
+  },
+});
+
+function changeLoading(loading: boolean) {
+  modalApi.setState({ loading: loading, confirmLoading: loading });
+}
+
+async function publish(modelKey: string) {
+  changeLoading(true);
+  saveLoading.value = true;
+  try {
+    const { success, msg } = await deployForm({
+      modelKey,
+      formType: unref(formType),
+    });
+    if (success) {
+      message.success({ content: msg, style: { marginTop: '40px' } });
+      publishLastStepValue.value = currentStepValue.value;
+      currentStepValue.value = 3;
     } else {
-      modelBaseInfo.value = {};
+      message.error({ content: msg, style: { marginTop: '40px' } });
+    }
+    saveLoading.value = false;
+    refreshStatus();
+  } catch (e) {
+    console.error(e);
+  } finally {
+    saveLoading.value = false;
+    changeLoading(false);
+  }
+}
+
+function handleContinueEdit() {
+  currentStepValue.value = publishLastStepValue.value;
+}
+
+function handlePublish() {
+  if (modelBaseInfo.value) {
+    publish(unref(processModelKey));
+  }
+}
+
+const getBpmnModelXml = () => {
+  return bpmnDesignerFrameRef.value.getBpmnXml().then((res) => {
+    return Promise.resolve(res);
+  });
+};
+const getIssuesMap = () => {
+  return bpmnDesignerFrameRef.value.getIssuesMap();
+};
+
+async function handleSave() {
+  if (currentStepValue.value === 0) {
+    saveBaseInfo();
+  }
+  if (currentStepValue.value === 1) {
+    saveFlowVariable();
+  }
+  if (currentStepValue.value === 2) {
+    const issues = getIssuesMap();
+    const errorLen = Object.keys(issues).length;
+    const { xml } = await getBpmnModelXml();
+    if (errorLen > 0) {
+      Modal.confirm({
+        iconType: 'warning',
+        title: '温馨提示',
+        content: `目前流程图存在 ${errorLen} 个错误, 确定要保存吗？`,
+        onOk: () => {
+          saveBpmnModelInfo(xml);
+        },
+        onCancel: () => {
+          changeLoading(false);
+          saveLoading.value = false;
+        },
+      });
+    } else {
+      await saveBpmnModelInfo(xml);
     }
   }
+  refreshStatus();
+}
 
-  const [BasicModal, modalApi] = useVbenModal({
-    headerClass: '!py-2',
-    fullscreen: true,
-    fullscreenButton: false,
-    draggable: false,
-    closable: false,
-    footer: false,
-    onCancel() {
-      modalApi.close();
-    },
-    onClosed() {
-      dataStatusIsDraft.value = {
-        formDesigner: false,
-        bpmnDesigner: false,
-        settingInfo: false,
-        finallyStatus: false,
-      };
-      processModelId.value = '';
-      processModelName.value = '';
-      modelKey.value = '';
-      emit('success');
-    },
-    onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = modalApi.getData<Record<string, any>>();
-        initData(values);
-        if (values) {
-          // formApi.setValues(values);
-          modalApi.setState({loading: false, confirmLoading: false});
-        }
-      }
-    },
-  });
+const saveBaseInfo = () => {
+  saveLoading.value = true;
+  return baseSettingRef.value
+    .handleSubmit()
+    .then((res) => {
+      modelBaseInfo.value.name = res.name;
+      processModelId.value = res.modelId;
+      processModelName.value = res.name;
+      modelId.value = res.modelId;
+      modelKey.value = res.modelKey;
+      refreshStatus();
+      saveLoading.value = false;
+      return Promise.resolve(res);
+    })
+    .catch((e) => {
+      console.error(e);
+      saveLoading.value = false;
+      return Promise.reject(e);
+    });
+};
 
-  function changeLoading(loading: boolean) {
-    modalApi.setState({loading: loading, confirmLoading: loading});
-  }
-
-  async function publish(modelKey: string) {
-    changeLoading(true);
-    saveLoading.value = true;
-    try {
-      const {success, msg} = await deployForm({modelKey, formType: unref(formType)});
-      if (success) {
-        message.success({content: msg, style: {marginTop: '40px'}});
-        publishLastStepValue.value = currentStepValue.value;
-        currentStepValue.value = 3;
+const saveFlowVariable = () => {
+  saveLoading.value = true;
+  return flowVariableRef.value
+    .handleSubmit()
+    .then((res) => {
+      saveLoading.value = false;
+      if (res) {
+        return Promise.resolve(true);
       } else {
-        message.error({content: msg, style: {marginTop: '40px'}});
+        return Promise.reject(false);
       }
+    })
+    .catch((e) => {
+      console.error(e);
+      saveLoading.value = false;
+      return Promise.reject(false);
+    });
+};
+
+/**
+ * 流程ID和名称替换
+ * @param modelXml
+ */
+const validXmlModelKey = (modelXml) => {
+  const processNode = getXMLAttribute(modelXml, 'process', 'id');
+  if (processNode) {
+    // 如果发现xml文件中modelKey与当前修改的不一致则替换
+    if (processNode.value !== unref(modelKey)) {
+      let resultXml = updateXMLAttribute(
+        modelXml,
+        'process',
+        'id',
+        unref(modelKey),
+      );
+      resultXml = updateXMLAttribute(
+        resultXml,
+        'definitions',
+        'id',
+        `Definitions_${unref(modelKey)}`,
+      );
+      resultXml = updateXMLAttribute(
+        resultXml,
+        'process',
+        'name',
+        unref(modelBaseInfo).modelName,
+      );
+      modelXml = resultXml;
+    }
+  } else {
+    const bpmnProcessNode = getXMLAttribute(modelXml, 'bpmn:process', 'id');
+    // 如果发现xml文件中modelKey与当前修改的不一致则替换
+    if (bpmnProcessNode && bpmnProcessNode.value !== unref(modelKey)) {
+      let resultXml = updateXMLAttribute(
+        modelXml,
+        'bpmn:process',
+        'id',
+        unref(modelKey),
+      );
+      resultXml = updateXMLAttribute(
+        resultXml,
+        'bpmn:definitions',
+        'id',
+        `Definitions_${unref(modelKey)}`,
+      );
+      resultXml = updateXMLAttribute(
+        resultXml,
+        'bpmn:process',
+        'name',
+        unref(modelBaseInfo).modelName,
+      );
+      modelXml = resultXml;
+    }
+  }
+  return modelXml;
+};
+
+const saveBpmnModelInfoBase = (data) => {
+  data.modelXml = validXmlModelKey(data.modelXml);
+
+  saveBpmnModel(data)
+    .then((res) => {
+      if (res.success) {
+        message.success({
+          content: '保存成功！',
+          style: { marginTop: '40px' },
+        });
+      } else {
+        message.error(res.msg);
+      }
+      changeLoading(false);
       saveLoading.value = false;
       refreshStatus();
-    } catch (e) {
+    })
+    .catch((e) => {
       console.error(e);
-    } finally {
-      saveLoading.value = false;
       changeLoading(false);
-    }
-  }
-
-  function handleContinueEdit() {
-    currentStepValue.value = publishLastStepValue.value;
-  }
-
-  function handlePublish() {
-    if (modelBaseInfo.value) {
-      publish(unref(processModelKey));
-    }
-  }
-
-  const getBpmnModelXml = () => {
-    return bpmnDesignerFrameRef.value.getBpmnXml().then((res) => {
-      return Promise.resolve(res);
+      saveLoading.value = false;
     });
-  };
-  const getIssuesMap = () => {
-    return bpmnDesignerFrameRef.value.getIssuesMap();
-  };
+};
 
-  async function handleSave() {
-    if (currentStepValue.value === 0) {
-      saveBaseInfo();
-    }
-    if (currentStepValue.value === 1) {
-      saveFlowVariable();
-    }
-    if (currentStepValue.value === 2) {
-      const issues = getIssuesMap();
-      const errorLen = Object.keys(issues).length;
-      const {xml} = await getBpmnModelXml();
-      if (errorLen > 0) {
+async function saveBpmnModelInfo(xml) {
+  const params = {
+    modelId: unref(processModelId),
+    // categoryCode: unref(categoryCode),
+    modelXml: xml,
+  };
+  saveLoading.value = true;
+  changeLoading(true);
+  try {
+    const { success, data, msg } = await validateBpmnModel(params);
+    if (success) {
+      if (data) {
+        // 如果验证成功直接保存
+        await saveBpmnModelInfoBase(params);
+      } else {
         Modal.confirm({
           iconType: 'warning',
           title: '温馨提示',
-          content: `目前流程图存在 ${errorLen} 个错误, 确定要保存吗？`,
+          content: `${msg}`,
           onOk: () => {
-            saveBpmnModelInfo(xml);
+            saveBpmnModelInfoBase(params);
           },
           onCancel: () => {
             changeLoading(false);
             saveLoading.value = false;
           },
         });
-      } else {
-        await saveBpmnModelInfo(xml);
-      }
-    }
-    refreshStatus();
-  }
-
-  const saveBaseInfo = () => {
-    saveLoading.value = true;
-    return baseSettingRef.value
-      .handleSubmit()
-      .then((res) => {
-        modelBaseInfo.value.name = res.name;
-        processModelId.value = res.modelId;
-        processModelName.value = res.name;
-        modelId.value = res.modelId;
-        modelKey.value = res.modelKey;
-        refreshStatus();
-        saveLoading.value = false;
-        return Promise.resolve(res);
-      })
-      .catch((e) => {
-        console.error(e);
-        saveLoading.value = false;
-        return Promise.reject(e);
-      });
-  };
-
-  const saveFlowVariable = () => {
-    saveLoading.value = true;
-    return flowVariableRef.value
-      .handleSubmit()
-      .then((res) => {
-        saveLoading.value = false;
-        if (res) {
-          return Promise.resolve(true);
-        } else {
-          return Promise.reject(false);
-        }
-      })
-      .catch((e) => {
-        console.error(e);
-        saveLoading.value = false;
-        return Promise.reject(false);
-      });
-  };
-
-  /**
-   * 流程ID和名称替换
-   * @param modelXml
-   */
-  const validXmlModelKey = (modelXml) => {
-    const processNode = getXMLAttribute(modelXml, 'process', 'id');
-    if (processNode) {
-      // 如果发现xml文件中modelKey与当前修改的不一致则替换
-      if (processNode.value !== unref(modelKey)) {
-        let resultXml = updateXMLAttribute(modelXml, 'process', 'id', unref(modelKey));
-        resultXml = updateXMLAttribute(
-          resultXml,
-          'definitions',
-          'id',
-          `Definitions_${unref(modelKey)}`,
-        );
-        resultXml = updateXMLAttribute(
-          resultXml,
-          'process',
-          'name',
-          unref(modelBaseInfo).modelName,
-        );
-        modelXml = resultXml;
       }
     } else {
-      const bpmnProcessNode = getXMLAttribute(modelXml, 'bpmn:process', 'id');
-      // 如果发现xml文件中modelKey与当前修改的不一致则替换
-      if (bpmnProcessNode && bpmnProcessNode.value !== unref(modelKey)) {
-        let resultXml = updateXMLAttribute(modelXml, 'bpmn:process', 'id', unref(modelKey));
-        resultXml = updateXMLAttribute(
-          resultXml,
-          'bpmn:definitions',
-          'id',
-          `Definitions_${unref(modelKey)}`,
-        );
-        resultXml = updateXMLAttribute(
-          resultXml,
-          'bpmn:process',
-          'name',
-          unref(modelBaseInfo).modelName,
-        );
-        modelXml = resultXml;
-      }
-    }
-    return modelXml;
-  };
-
-  const saveBpmnModelInfoBase = (data) => {
-    data.modelXml = validXmlModelKey(data.modelXml);
-
-    saveBpmnModel(data)
-      .then((res) => {
-        if (res.success) {
-          message.success({ content: '保存成功！', style: { marginTop: '40px' } });
-        } else {
-          message.error(res.msg);
-        }
-        changeLoading(false);
-        saveLoading.value = false;
-        refreshStatus();
-      })
-      .catch((e) => {
-        console.error(e);
-        changeLoading(false);
-        saveLoading.value = false;
-      });
-  };
-
-  async function saveBpmnModelInfo (xml) {
-    const params = {
-      modelId: unref(processModelId),
-      // categoryCode: unref(categoryCode),
-      modelXml: xml,
-    };
-    saveLoading.value = true;
-    changeLoading(true);
-    try {
-      const {success, data, msg} = await validateBpmnModel(params);
-      if (success) {
-        if (data) {
-          // 如果验证成功直接保存
-          await saveBpmnModelInfoBase(params);
-        } else {
-          Modal.confirm({
-            iconType: 'warning',
-            title: '温馨提示',
-            content: `${msg}`,
-            onOk: () => {
-              saveBpmnModelInfoBase(params);
-            },
-            onCancel: () => {
-              changeLoading(false);
-              saveLoading.value = false;
-            },
-          });
-        }
-      } else {
-        message.error(msg);
-        changeLoading(false);
-        saveLoading.value = false;
-      }
-    } catch (e) {
-      message.error('调用验证Bpmn的XML时出现异常！' + e);
-    } finally {
+      message.error(msg);
+      changeLoading(false);
       saveLoading.value = false;
     }
+  } catch (e) {
+    message.error('调用验证Bpmn的XML时出现异常！' + e);
+  } finally {
+    saveLoading.value = false;
   }
+}
 
-  if (modelId.value) {
-    // 修改可用状态
-    processInfoDisabled.value = false;
+if (modelId.value) {
+  // 修改可用状态
+  processInfoDisabled.value = false;
+}
+
+function handleStepChange(current) {
+  if (current === 0) {
+    stepLoadStatus.value.settingInfo = true;
+    stepsDisabled.value.settingInfo = false;
   }
-
-  function handleStepChange(current) {
-    if (current === 0) {
-      stepLoadStatus.value.settingInfo = true;
-      stepsDisabled.value.settingInfo = false;
-    }
-    if (current === 1) {
-      stepLoadStatus.value.flowVariable = true;
-      stepsDisabled.value.flowVariable = false;
-    }
-    if (current === 2) {
-      stepLoadStatus.value.bpmnDesigner = true;
-      stepsDisabled.value.bpmnDesigner = false;
-    }
-    setStepStore(current);
+  if (current === 1) {
+    stepLoadStatus.value.flowVariable = true;
+    stepsDisabled.value.flowVariable = false;
   }
-
-  // 设置操作步骤缓存
-  function setStepStore(current) {
-    if (unref(processModelId)) {
-      const stepSettingObj = Object.assign({});
-      stepSettingObj[`modelId_${unref(processModelId)}`] = current;
-      // processSettingStore.setDesignerStepObj(stepSettingObj);
-      setDesignerStepObj(stepSettingObj);
-    }
+  if (current === 2) {
+    stepLoadStatus.value.bpmnDesigner = true;
+    stepsDisabled.value.bpmnDesigner = false;
   }
+  setStepStore(current);
+}
 
-  function handleClose() {
-    modalApi.close();
+// 设置操作步骤缓存
+function setStepStore(current) {
+  if (unref(processModelId)) {
+    const stepSettingObj = Object.assign({});
+    stepSettingObj[`modelId_${unref(processModelId)}`] = current;
+    // processSettingStore.setDesignerStepObj(stepSettingObj);
+    setDesignerStepObj(stepSettingObj);
   }
+}
 
-  // 加载三个步骤的状态
-  function refreshStatus() {
-    if (!unref(processModelId)) {
-      designerStatus.value = {
-        bpmnDesignerStatus: 0,
-        settingInfoStatus: 0,
-        finallyStatus: 0,
-      };
-      dataStatusIsDraft.value = {
-        bpmnDesigner: true,
-        settingInfo: true,
-        finallyStatus: true,
-      };
-      return;
-    }
-    // 如果为草稿状态
-    loadFormBpmnStatus({ modelId: unref(processModelId), formType: unref(formType) }).then(
-      (res) => {
-        designerStatus.value = res;
-        dataStatusIsDraft.value = {
-          bpmnDesigner: res.bpmnDesignerStatus === 1,
-          settingInfo: res.settingInfoStatus === 1,
-          finallyStatus: res.finallyStatus === 1,
-        };
-      },
-    );
+function handleClose() {
+  modalApi.close();
+}
+
+// 加载三个步骤的状态
+function refreshStatus() {
+  if (!unref(processModelId)) {
+    designerStatus.value = {
+      bpmnDesignerStatus: 0,
+      settingInfoStatus: 0,
+      finallyStatus: 0,
+    };
+    dataStatusIsDraft.value = {
+      bpmnDesigner: true,
+      settingInfo: true,
+      finallyStatus: true,
+    };
+    return;
   }
+  // 如果为草稿状态
+  loadFormBpmnStatus({
+    modelId: unref(processModelId),
+    formType: unref(formType),
+  }).then((res) => {
+    designerStatus.value = res;
+    dataStatusIsDraft.value = {
+      bpmnDesigner: res.bpmnDesignerStatus === 1,
+      settingInfo: res.settingInfoStatus === 1,
+      finallyStatus: res.finallyStatus === 1,
+    };
+  });
+}
 
-  async function handleNext () {
-    if (unref(designerStatus).finallyStatus === 3) {
-      unref(currentStepValue) <= unref(maxStepValue) && currentStepValue.value++;
-      handleStepChange(unref(currentStepValue));
-      return;
-    }
-    if (unref(currentStepValue) === 0) {
-      saveBaseInfo().then(() => {
-        unref(currentStepValue) <= unref(maxStepValue) && currentStepValue.value++;
-        handleStepChange(unref(currentStepValue));
-      });
-      return;
-    }
-    if (unref(currentStepValue) === 1) {
-      saveFlowVariable().then(() => {
-        unref(currentStepValue) <= unref(maxStepValue) && currentStepValue.value++;
-        handleStepChange(unref(currentStepValue));
-      });
-      return;
-    }
-    if (unref(currentStepValue) === 2) {
-      const {xml} = await getBpmnModelXml();
-      await saveBpmnModelInfo(xml);
-      unref(currentStepValue) <= unref(maxStepValue) && currentStepValue.value++;
-      handleStepChange(unref(currentStepValue));
-      return;
-    }
+async function handleNext() {
+  if (unref(designerStatus).finallyStatus === 3) {
     unref(currentStepValue) <= unref(maxStepValue) && currentStepValue.value++;
     handleStepChange(unref(currentStepValue));
+    return;
   }
-
-  const handlePrev = () => {
-    // 如果已发布后 - 返回上一步则跳转到发布前的那个步骤
-    if (unref(currentStepValue) === unref(maxStepValue) + 1) {
-      currentStepValue.value = unref(publishLastStepValue);
-    } else {
-      currentStepValue.value --;
-    }
+  if (unref(currentStepValue) === 0) {
+    saveBaseInfo().then(() => {
+      unref(currentStepValue) <= unref(maxStepValue) &&
+        currentStepValue.value++;
+      handleStepChange(unref(currentStepValue));
+    });
+    return;
+  }
+  if (unref(currentStepValue) === 1) {
+    saveFlowVariable().then(() => {
+      unref(currentStepValue) <= unref(maxStepValue) &&
+        currentStepValue.value++;
+      handleStepChange(unref(currentStepValue));
+    });
+    return;
+  }
+  if (unref(currentStepValue) === 2) {
+    const { xml } = await getBpmnModelXml();
+    await saveBpmnModelInfo(xml);
+    unref(currentStepValue) <= unref(maxStepValue) && currentStepValue.value++;
     handleStepChange(unref(currentStepValue));
-  };
-
-  function doCopyContent(content: string) {
-    copy(content);
-    message.success('已拷贝到剪切板！');
+    return;
   }
-  defineExpose(modalApi);
+  unref(currentStepValue) <= unref(maxStepValue) && currentStepValue.value++;
+  handleStepChange(unref(currentStepValue));
+}
+
+const handlePrev = () => {
+  // 如果已发布后 - 返回上一步则跳转到发布前的那个步骤
+  if (unref(currentStepValue) === unref(maxStepValue) + 1) {
+    currentStepValue.value = unref(publishLastStepValue);
+  } else {
+    currentStepValue.value--;
+  }
+  handleStepChange(unref(currentStepValue));
+};
+
+function doCopyContent(content: string) {
+  copy(content);
+  message.success('已拷贝到剪切板！');
+}
+defineExpose(modalApi);
 </script>

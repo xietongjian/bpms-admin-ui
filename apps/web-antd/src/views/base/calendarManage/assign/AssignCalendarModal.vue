@@ -1,16 +1,21 @@
 <script lang="ts" setup>
-import { computed, defineExpose, nextTick, ref, unref } from 'vue';
-import { message } from 'ant-design-vue';
+import type { VbenFormSchema } from '#/adapter/form';
+
+import { computed, ref, unref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
-import { assignmentFormSchema } from './calendarAssign.data';
 import {
   getAvailableCalendarList,
   getCalendarTypeList,
   saveCalendarYearOrg,
   updateCalendarYearOrgRemark,
 } from '#/api/base/calendarManage/calendarAssign.api';
-import type { VbenFormSchema } from '#/adapter/form';
+
+import { assignmentFormSchema } from './calendarAssign.data';
 
 const emit = defineEmits<{
   success: [void];
@@ -32,7 +37,9 @@ const yearOptions = computed(() => {
   }));
 });
 
-const getTitle = computed(() => (unref(isUpdate) ? '编辑分配备注' : '分配日历'));
+const getTitle = computed(() =>
+  unref(isUpdate) ? '编辑分配备注' : '分配日历',
+);
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
@@ -98,7 +105,7 @@ async function initModal() {
     year: defaultYear,
   });
 
-  if (calendarTypeOptions.value.length) {
+  if (calendarTypeOptions.value.length > 0) {
     selectedType.value = calendarTypeOptions.value[0].raw;
     await formApi.setValues({ typeCode: calendarTypeOptions.value[0].value });
     await loadCalendarOptions();
@@ -126,7 +133,8 @@ async function loadTypeOptions() {
 }
 
 function findCalendarTypeByCode(typeCode?: string) {
-  return unref(calendarTypeOptions).find((item: any) => item.value === typeCode)?.raw;
+  return unref(calendarTypeOptions).find((item: any) => item.value === typeCode)
+    ?.raw;
 }
 
 async function loadCalendarOptions(keyword = '') {
@@ -183,8 +191,8 @@ async function handleSubmit() {
     modalApi.close();
     emit('success');
     message.success('保存成功');
-  } catch (e: any) {
-    message.error(e?.message || '保存失败');
+  } catch (error: any) {
+    message.error(error?.message || '保存失败');
   } finally {
     modalApi.setState({ confirmLoading: false });
   }
@@ -200,7 +208,14 @@ defineExpose(modalApi);
           v-model:value="model.typeCode"
           :disabled="isUpdate"
           :options="calendarTypeOptions"
-          @change="(e: any) => { selectedType = findCalendarTypeByCode(e.target.value); selectedCalendar = undefined; model.yearId = undefined; loadCalendarOptions(); }"
+          @change="
+            (e: any) => {
+              selectedType = findCalendarTypeByCode(e.target.value);
+              selectedCalendar = undefined;
+              model.yearId = undefined;
+              loadCalendarOptions();
+            }
+          "
         />
       </template>
       <template #year="{ fieldSchema, model }">
@@ -208,7 +223,13 @@ defineExpose(modalApi);
           v-model:value="model.year"
           :disabled="isUpdate"
           :options="yearOptions"
-          @change="() => { selectedCalendar = undefined; model.yearId = undefined; loadCalendarOptions(); }"
+          @change="
+            () => {
+              selectedCalendar = undefined;
+              model.yearId = undefined;
+              loadCalendarOptions();
+            }
+          "
         />
       </template>
       <template #yearId="{ fieldSchema, model }">
@@ -220,7 +241,17 @@ defineExpose(modalApi);
           placeholder="请选择可分配日历"
           :options="getYearIdOptions()"
           @search="loadCalendarOptions"
-          @change="(val: string, option: any) => { const cal = option?.raw || calendarOptions.find((item: any) => item.id === val); selectedCalendar = cal; if (cal?.year && model.year !== String(cal.year)) { model.year = String(cal.year); } }"
+          @change="
+            (val: string, option: any) => {
+              const cal =
+                option?.raw ||
+                calendarOptions.find((item: any) => item.id === val);
+              selectedCalendar = cal;
+              if (cal?.year && model.year !== String(cal.year)) {
+                model.year = String(cal.year);
+              }
+            }
+          "
         />
       </template>
     </BasicForm>

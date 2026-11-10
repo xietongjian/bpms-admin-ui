@@ -1,7 +1,6 @@
 import type { VxeTableGridOptions } from '#/adapter/vxe-table';
 
 import { z } from '@vben/common-ui';
-import { z as zod } from 'zod';
 
 export const columns: VxeTableGridOptions['columns'] = [
   {
@@ -74,15 +73,17 @@ export const accountFormSchema = z.object({
   accountNonLocked: z.boolean().default(true),
 });
 
-export const passwordFormSchema = z.object({
-  id: z.string().optional(),
-  password: z
-    .string()
-    .min(6, '长度必需在6-32之间')
-    .max(32, '长度必需在6-32之间')
-    .regex(/^[^\u4e00-\u9fa5]+$/, '密码不能输入汉字'),
-  confirmPassword: z.string(),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: '两次输入的密码不一致',
-  path: ['confirmPassword'],
-});
+export const passwordFormSchema = z
+  .object({
+    id: z.string().optional(),
+    password: z
+      .string()
+      .min(6, '长度必需在6-32之间')
+      .max(32, '长度必需在6-32之间')
+      .regex(/^[^\u4e00-\u9fa5]+$/, '密码不能输入汉字'),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: '两次输入的密码不一致',
+    path: ['confirmPassword'],
+  });

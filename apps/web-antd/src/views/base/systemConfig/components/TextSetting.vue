@@ -1,21 +1,17 @@
-<template>
-  <div class="">
-    <BasicForm class="bg-card p-4" :schema="dynamicFormSchema" />
-  </div>
-</template>
 <script lang="ts" setup>
-import {defineProps} from 'vue';
-import {useVbenForm, z} from "#/adapter/form";
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {saveOrUpdate} from "#/api/base/systemConfig";
-import {message} from "ant-design-vue";
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm, z } from '#/adapter/form';
+import { saveOrUpdate } from '#/api/base/systemConfig';
 
 const props = defineProps({
   dataItem: {
     type: Array,
     default: () => [],
   },
-})
+});
 const dynamicFormSchema: FormSchema[] = [
   {
     fieldName: 'id',
@@ -24,8 +20,8 @@ const dynamicFormSchema: FormSchema[] = [
     defaultValue: props.dataItem.id,
     dependencies: {
       show: false,
-      triggerFields: ['id']
-    }
+      triggerFields: ['id'],
+    },
   },
   {
     fieldName: 'configValue',
@@ -35,51 +31,48 @@ const dynamicFormSchema: FormSchema[] = [
     defaultValue: props.dataItem.configValue,
     wrapperClass: 'flex-col items-start',
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(30, "字符长度不能大于30！")
-  }
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(30, '字符长度不能大于30！'),
+  },
 ];
 
-
 const PerPrefix = 'SystemConfig:';
-
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
     hideRequiredMark: true,
-    labelClass: 'text-md !font-bold'
+    labelClass: 'text-md !font-bold',
   },
   showDefaultActions: true,
   wrapperClass: 'grid-cols-1 md:grid-cols-1 lg:grid-cols-1',
   actionWrapperClass: 'mt-[26px] col-span-2 col-start-2 text-left ml-0',
   submitButtonOptions: {
-    content: '保存'
+    content: '保存',
   },
-  resetButtonOptions: {show: false},
+  resetButtonOptions: { show: false },
   layout: 'vertical',
-  handleSubmit
+  handleSubmit,
 });
-
 
 async function handleSubmit() {
   try {
     // modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
-    const {success, msg} = await saveOrUpdate(values);
+    const { success, msg } = await saveOrUpdate(values);
     if (success) {
       // 更新
-
 
       message.success(msg);
     } else {
@@ -90,5 +83,9 @@ async function handleSubmit() {
   }
 }
 </script>
-<style lang="scss" scoped>
-</style>
+<template>
+  <div class="">
+    <BasicForm class="bg-card p-4" :schema="dynamicFormSchema" />
+  </div>
+</template>
+<style lang="scss" scoped></style>

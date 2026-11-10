@@ -1,37 +1,17 @@
-<template>
-  <BasicModal
-      class="bpmn-mocker-container w-[1000px] h-full"
-      content-class="overflow-hidden"
-      @cancel="onCloseBpmnPreviewModal"
-  >
-    <template #title>
-      {{ getTitle }}
-      <LoadingOutlined v-if="modelName === ''"/>
-    </template>
-    <div class="containers h-full" ref="container">
-      <BpmnMocker
-          ref="bpmnMockerRef"
-          :theme="getTheme"
-          local="zh_CN"
-          translate-prefix="bpmn.information."
-      />
-    </div>
-  </BasicModal>
-</template>
-
 <script lang="ts" setup>
-import {computed, nextTick, ref, defineExpose} from 'vue';
-import {LoadingOutlined,} from '@ant-design/icons-vue';
-import {BpmnMocker} from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
-import {getBpmnByModelKey, getCustomFlowSequenceFlows} from "#/api/process/process";
-import {useUserStore} from '@vben/stores';
-import {useVbenModal} from '@vben/common-ui';
-import {usePreferences} from '@vben/preferences';
+import { computed, nextTick, ref } from 'vue';
 
-const {isDark} = usePreferences();
-const userStore = useUserStore();
+import { useVbenModal } from '@vben/common-ui';
+import { usePreferences } from '@vben/preferences';
+import { useUserStore } from '@vben/stores';
 
-const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
+import { LoadingOutlined } from '@ant-design/icons-vue';
+
+import {
+  getBpmnByModelKey,
+  getCustomFlowSequenceFlows,
+} from '#/api/process/process';
+import { BpmnMocker } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
 
 defineProps({
   title: {
@@ -39,7 +19,10 @@ defineProps({
     default: '流程模拟',
   },
 });
+const { isDark } = usePreferences();
+const userStore = useUserStore();
 
+const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
@@ -50,17 +33,17 @@ const [BasicModal, modalApi] = useVbenModal({
     if (isOpen) {
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
         await nextTick();
-        const {modelKey, procInstId, formData} = values;
+        const { modelKey, procInstId, formData } = values;
         const flowData = {
           modelKey,
           dataJson: JSON.stringify(formData),
           procInstId,
-          userCode: userStore?.userInfo?.userNo
+          userCode: userStore?.userInfo?.userNo,
         };
 
-        const modelInfo = await getBpmnByModelKey({modelKey});
+        const modelInfo = await getBpmnByModelKey({ modelKey });
 
         modelName.value = modelInfo.name;
         bpmnMockerRef.value?.createNewProcess(modelInfo?.modelEditorXml);
@@ -69,7 +52,7 @@ const [BasicModal, modalApi] = useVbenModal({
           const sequenceFlows = await getCustomFlowSequenceFlows(flowData);
 
           bpmnMockerRef.value?.setSequenceFlows(sequenceFlows);
-        } catch (e) {
+        } catch {
           // changeLoading(false);
         } finally {
           // changeLoading(false);
@@ -77,10 +60,8 @@ const [BasicModal, modalApi] = useVbenModal({
       }
     }
   },
-  onConfirm() {
-  },
+  onConfirm() {},
 });
-
 
 const bpmnMockerRef = ref<any>();
 
@@ -89,7 +70,7 @@ const modelName = ref('');
 const processInstanceId = ref('');
 const processModelKey = ref('');
 
-const getTitle = computed(() => '流程图-' + modelName.value);
+const getTitle = computed(() => `流程图-${modelName.value}`);
 
 function onCloseBpmnPreviewModal() {
   processModelKey.value = '';
@@ -97,14 +78,35 @@ function onCloseBpmnPreviewModal() {
   modelName.value = '';
 }
 
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
+
+<template>
+  <BasicModal
+    class="bpmn-mocker-container w-[1000px] h-full"
+    content-class="overflow-hidden"
+    @cancel="onCloseBpmnPreviewModal"
+  >
+    <template #title>
+      {{ getTitle }}
+      <LoadingOutlined v-if="modelName === ''" />
+    </template>
+    <div class="containers h-full" ref="container">
+      <BpmnMocker
+        ref="bpmnMockerRef"
+        :theme="getTheme"
+        local="zh_CN"
+        translate-prefix="bpmn.information."
+      />
+    </div>
+  </BasicModal>
+</template>
 
 <style lang="scss">
 .bpmn-mocker-container {
   overflow: visible;
 
-  g.layer-djs-grid-line{
+  g.layer-djs-grid-line {
     opacity: 0.1;
   }
 

@@ -4,54 +4,57 @@
   </BasicDrawer>
 </template>
 <script lang="ts" setup>
-  import { ref, defineExpose, defineEmits } from 'vue';
-  import {useVbenDrawer} from '@vben/common-ui';
-  import {useVbenForm} from '#/adapter/form';
-  import { formSchema } from './banner.data';
-  import { insert, update } from '#/api/portal/cms/banner';
-  import {message} from 'ant-design-vue';
-  import { getAllBoard } from '#/api/portal/cms/board';
-  import { getAllPublishRange } from '#/api/portal/cms/publishRange';
-  import { apiInfoFormSchema } from "#/views/base/apiInfo/apiInfo.data";
+import { ref } from 'vue';
+import { useVbenDrawer } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import { formSchema } from './banner.data';
+import { insert, update } from '#/api/portal/cms/banner';
+import { message } from 'ant-design-vue';
+import { getAllBoard } from '#/api/portal/cms/board';
+import { getAllPublishRange } from '#/api/portal/cms/publishRange';
+import { apiInfoFormSchema } from '#/views/base/apiInfo/apiInfo.data';
 
-  const boardList = ref();
-  const emit = defineEmits(['success'])
+const boardList = ref();
+const emit = defineEmits(['success']);
 
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      componentProps: {
-        // class: 'w-full',
-      },
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      // class: 'w-full',
+
     },
-    showDefaultActions: false,
-    layout: 'horizontal',
-    schema: formSchema,
-    wrapperClass: 'grid-cols-1',
-    fieldMappingTime: [['validTimeRange', ['startTime', 'endTime'], 'YYYY-MM-DD']],
-  });
+  },
+  showDefaultActions: false,
+  layout: 'horizontal',
+  schema: formSchema,
+  wrapperClass: 'grid-cols-1',
+  fieldMappingTime: [
+    ['validTimeRange', ['startTime', 'endTime'], 'YYYY-MM-DD'],
+  ],
+});
 
-  const [BasicDrawer, drawerApi] = useVbenDrawer({
-    destroyOnClose: true,
-    onCancel() {
-      drawerApi.close();
-    },
-    onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = drawerApi.getData<Record<string, any>>();
-        if (values) {
-          const imgPathUpload = values.imgPath ? [{url: values.imgPath }]: [];
-          const formData = {...values, imgPathUpload};
-          formApi.setValues(formData);
-          drawerApi.setState({loading: false, confirmLoading: false});
-        }
+const [BasicDrawer, drawerApi] = useVbenDrawer({
+  destroyOnClose: true,
+  onCancel() {
+    drawerApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = drawerApi.getData<Record<string, any>>();
+      if (values) {
+        const imgPathUpload = values.imgPath ? [{ url: values.imgPath }] : [];
+        const formData = { ...values, imgPathUpload };
+        formApi.setValues(formData);
+        drawerApi.setState({ loading: false, confirmLoading: false });
       }
-    },
-    onConfirm() {
-      handleSubmit();
-    },
-  });
+    }
+  },
+  onConfirm() {
+    handleSubmit();
+  },
+});
 
-  /*const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner(async (data) => {
+/*const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner(async (data) => {
     await resetFields();
     // setDrawerProps({ loading: true });
     setDrawerProps({ loading: true });
@@ -115,70 +118,70 @@
     setDrawerProps({ loading: false });
   });*/
 
-  async function handleSubmit() {
-    try {
-      const {valid} = await formApi.validate();
-      if(!valid){
-        return;
-      }
-      const values = await formApi.getValues();
-      drawerApi.setState({loading: true, confirmLoading: true});
-
-      // if(values.imgUploader && values.imgUploader.length > 0){
-      //   values.imgPath = values.imgUploader[0].filePath;
-      //   delete values.imgUploader;
-      // }
-
-      if (values.posterUploader && values.posterUploader.length > 0) {
-        values.posterPath = values.posterUploader[0].filePath;
-        delete values.posterUploader;
-      }
-
-      if (values.validTimeRange) {
-        values.startTime = values.validTimeRange[0];
-        values.endTime = values.validTimeRange[1];
-        delete values.validTimeRange;
-      }
-      values.publishRanges = values.publishRanges.map((item) => {
-        return {
-          rangeId: item.id,
-          rangeName: item.shortName,
-          // rangeType: Object.values(OrgDataType)[item.sourceType - 1],
-        };
-      });
-
-      values.status = values.status ? 1 : 0;
-
-      const formData = {...values,};
-
-      let res = {success: false, msg: '操作失败！'};
-      if (formData.id) {
-        res = await update(formData);
-      } else {
-        res = await insert(formData);
-      }
-      const {success, msg} = res;
-      if (success) {
-        message.success(msg);
-        await drawerApi.close();
-        emit('success');
-      }
-    } catch (e){
-      console.error(e);
-    } finally {
-      drawerApi.setState({loading: false, confirmLoading: false});
+async function handleSubmit() {
+  try {
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
     }
-  }
+    const values = await formApi.getValues();
+    drawerApi.setState({ loading: true, confirmLoading: true });
 
-  defineExpose(drawerApi);
+    // if(values.imgUploader && values.imgUploader.length > 0){
+    //   values.imgPath = values.imgUploader[0].filePath;
+    //   delete values.imgUploader;
+    // }
+
+    if (values.posterUploader && values.posterUploader.length > 0) {
+      values.posterPath = values.posterUploader[0].filePath;
+      delete values.posterUploader;
+    }
+
+    if (values.validTimeRange) {
+      values.startTime = values.validTimeRange[0];
+      values.endTime = values.validTimeRange[1];
+      delete values.validTimeRange;
+    }
+    values.publishRanges = values.publishRanges.map((item) => {
+      return {
+        rangeId: item.id,
+        rangeName: item.shortName,
+        // rangeType: Object.values(OrgDataType)[item.sourceType - 1],
+      };
+    });
+
+    values.status = values.status ? 1 : 0;
+
+    const formData = { ...values };
+
+    let res = { success: false, msg: '操作失败！' };
+    if (formData.id) {
+      res = await update(formData);
+    } else {
+      res = await insert(formData);
+    }
+    const { success, msg } = res;
+    if (success) {
+      message.success(msg);
+      await drawerApi.close();
+      emit('success');
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    drawerApi.setState({ loading: false, confirmLoading: false });
+  }
+}
+
+defineExpose(drawerApi);
 </script>
 <style lang="less">
-  .banner-view {
-    .ant-upload-list-picture-card {
-      .ant-upload-list-item-container {
-        height: 200px !important;
-        width: 500px !important;
-      }
+.banner-view {
+  .ant-upload-list-picture-card {
+    .ant-upload-list-item-container {
+      height: 200px !important;
+      width: 500px !important;
     }
   }
+}
 </style>

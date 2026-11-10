@@ -16,7 +16,7 @@ const [BasicModal, modalApi] = useVbenModal({
   width: 1000,
   onOpenChange: async (isOpen) => {
     if (isOpen) {
-      const data = modalApi.getData<any>();
+      const data = modalApi.getData() as any | undefined;
       modalApi.setState({ loading: true, confirmLoading: true });
       loading.value = true;
       newsInfo.value = null;
@@ -54,17 +54,12 @@ defineExpose(modalApi);
             <Row>
               <Col :span="6"> 发布人：{{ newsInfo.personalName || '-' }} </Col>
               <Col :span="6"> 发布单位：{{ newsInfo.companyName || '-' }} </Col>
-              <Col :span="6">
-                发布时间：{{ newsInfo.publishTime || '-' }}
-              </Col>
+              <Col :span="6"> 发布时间：{{ newsInfo.publishTime || '-' }} </Col>
               <Col :span="6"> 点击数：{{ newsInfo.visitCount || '0' }} </Col>
             </Row>
           </div>
           <Divider style="height: 1px; background-color: #7cb305" />
-          <div
-            class="notice-content-wrapper mt-10"
-            v-html="newsInfo.content"
-          />
+          <div class="notice-content-wrapper mt-10" v-html="newsInfo.content" />
         </div>
         <div v-else class="text-center text-2xl opacity-50">
           没有权限或新闻已删除！

@@ -1,30 +1,18 @@
-<template>
-  <div class="w-full h-auto flex flex-col">
-    <BasicTable ref="tableRef" class="flex-1">
-      <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
-      </template>
-      <template #requiredOpen="{ row }">
-        <Switch v-model:checked="row.required" />
-      </template>
-    </BasicTable>
-
-    <div class="w-[500px] m-auto mt-2" >
-      <Button
-          :loading="gridOptions.loading"
-          type="dashed"
-          class="w-full"
-          @click="handleAddRow">添加变量</Button>
-    </div>  </div>
-</template>
 <script lang="ts" setup>
-import { defineEmits, reactive, ref, unref, watch, onMounted, computed, nextTick } from 'vue';
-import { vxeFlowVariableTableColumns } from './apiInfo.data';
-import {Tag, Button, message, Switch} from 'ant-design-vue';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
-import {TableAction} from '#/components/table-action';
+import {
+  nextTick,
+  onMounted,
+  reactive,
+  ref,
+  watch,
+} from 'vue';
 
-const emit = defineEmits(['rowCountChange'])
+import { Button, message, Switch } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { TableAction } from '#/components/table-action';
+
+import { vxeFlowVariableTableColumns } from './apiInfo.data';
 
 const props = defineProps({
   variables: {
@@ -34,15 +22,17 @@ const props = defineProps({
   type: {
     type: String,
     default: 'query',
-  }
+  },
 });
+
+const emit = defineEmits(['rowCountChange']);
 
 const tableRef = ref<any>();
 
-vxeFlowVariableTableColumns.forEach(item => {
-  if(item.field === 'required'){
+vxeFlowVariableTableColumns.forEach((item) => {
+  if (item.field === 'required') {
     return;
-    if(props.type === 'path'){
+    if (props.type === 'path') {
       delete item.editRender;
     } else {
       item.editRender = {
@@ -55,7 +45,7 @@ vxeFlowVariableTableColumns.forEach(item => {
 });
 
 const gridOptions = reactive<any>({
-  id: 'VxeTable-' + (new Date().getTime()),
+  id: `VxeTable-${new Date().getTime()}`,
   maxHeight: 500,
   size: 'small',
   keepSource: true,
@@ -89,7 +79,7 @@ const gridOptions = reactive<any>({
   footerTableData: [],
   customConfig: {
     enabled: true,
-    slots: {footer: 'footerOption'}
+    slots: { footer: 'footerOption' },
   },
   validConfig: {
     autoPos: true,
@@ -105,7 +95,7 @@ const gridOptions = reactive<any>({
           const { fullData } = tableApi.grid?.getTableData();
           // 判断是否有重复的key
           const keyMap = {};
-          for (let item of fullData) {
+          for (const item of fullData) {
             if (!item.field) {
               return new Error('存在重复的字段标识');
             }
@@ -124,7 +114,7 @@ const gridOptions = reactive<any>({
   },
 });
 
-const [BasicTable, tableApi] = useVbenVxeGrid({gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ gridOptions });
 
 onMounted(async () => {
   await nextTick();
@@ -153,7 +143,7 @@ function handleAddRow() {
     label: undefined,
     required: props.type === 'path',
     helpMessage: undefined,
-    defaultValue: undefined
+    defaultValue: undefined,
   };
   tableApi.grid?.insertAt(emptyRow, -1);
 }
@@ -176,10 +166,10 @@ const createActions = (record) => {
   return actions;
 };
 watch(
-    () => props.variables,
-    (newVal, oldVal) => {
-      loadData();
-    },
+  () => props.variables,
+  (newVal, oldVal) => {
+    loadData();
+  },
 );
 
 async function handleSubmit() {
@@ -192,13 +182,16 @@ async function handleSubmit() {
     const { fullData } = tableApi.grid?.getTableData();
     // 判断是否有重复的key
     const keyMap = {};
-    for (let item of fullData) {
+    for (const item of fullData) {
       if (keyMap[item.field]) {
-        message.error({ content: '存在重复的变量标识', style: { marginTop: '40px' } });
+        message.error({
+          content: '存在重复的变量标识',
+          style: { marginTop: '40px' },
+        });
         gridOptions.loading = false;
 
-        throw Error('存在重复的变量标识');
-        return Promise.reject('存在重复的变量标识');
+        throw new Error('存在重复的变量标识');
+        throw '存在重复的变量标识';
       }
       keyMap[item.field] = true;
     }
@@ -212,7 +205,7 @@ async function handleSubmit() {
       };
     });
     gridOptions.loading = false;
-    return Promise.resolve(resultData);
+    return resultData;
   }
 
   debugger;
@@ -220,8 +213,8 @@ async function handleSubmit() {
     debugger;
   } else {
     gridOptions.loading = false;
-    throw Error('存在重复的变量标识');
-    return Promise.reject(false);
+    throw new Error('存在重复的变量标识');
+    throw false;
   }
 }
 
@@ -229,17 +222,40 @@ defineExpose({
   handleSubmit,
 });
 </script>
+<template>
+  <div class="w-full h-auto flex flex-col">
+    <BasicTable ref="tableRef" class="flex-1">
+      <template #action="{ row }">
+        <TableAction :actions="createActions(row)" />
+      </template>
+      <template #requiredOpen="{ row }">
+        <Switch v-model:checked="row.required" />
+      </template>
+    </BasicTable>
+
+    <div class="w-[500px] m-auto mt-2">
+      <Button
+        :loading="gridOptions.loading"
+        type="dashed"
+        class="w-full"
+        @click="handleAddRow"
+        >
+添加变量
+</Button>
+    </div>
+  </div>
+</template>
 <style lang="scss">
 .api-variable-setting {
-  height: 100%;
-  overflow-y: auto;
   max-width: 1200px;
+  height: 100%;
   margin: auto;
+  overflow-y: auto;
 
   .variable-table {
+    flex: 1;
     width: 100%;
     height: auto;
-    flex: 1;
   }
 }
 </style>

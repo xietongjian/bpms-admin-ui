@@ -6,7 +6,11 @@
           ref="backToStepNodeTableRef"
           :pagination="false"
           rowKey="nodeId"
-          :row-selection="{ type: 'radio', selectedRowKeys: selectedKeys, onChange: changeSelect }"
+          :row-selection="{
+            type: 'radio',
+            selectedRowKeys: selectedKeys,
+            onChange: changeSelect,
+          }"
           :columns="backToStepTableColumns"
           :data-source="backToStepNodeList"
           :scroll="{ y: 180 }"
@@ -19,10 +23,13 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import { ref, unref, defineExpose, defineEmits } from 'vue';
+import { ref, unref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { useVbenForm } from '#/adapter/form';
-import { approveBackToStepFormSchema, backToStepTableColumns } from './action.data';
+import {
+  approveBackToStepFormSchema,
+  backToStepTableColumns,
+} from './action.data';
 import { Table, message } from 'ant-design-vue';
 import { backToStep, getBackToStepNodes } from '#/api/process/process';
 
@@ -123,7 +130,9 @@ async function handleSubmit() {
 }
 
 function changeSelect(e) {
-  selectedRows.value = unref(backToStepNodeList).filter((item) => item.nodeId === e[0]);
+  selectedRows.value = unref(backToStepNodeList).filter(
+    (item) => item.nodeId === e[0],
+  );
   selectedKeys.value = e;
 }
 

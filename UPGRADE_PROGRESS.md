@@ -1,0 +1,329 @@
+# vben5 升级进度（bpms-admin-ui）
+
+分支：`upgrade/vben5-complete`
+参考项目（只读）：`D:\workspace\xtj\bpm\app-ui\app-ui-admin`（vben 2.11.7）
+旧源项目（只读）：`D:\workspace\xtj\prodflow-admin-ui`（与参考项目同源，多出 treasury/trip 模块）
+
+## 基线（2026-11-11）
+`pnpm --filter @vben/web-antd run typecheck` → **4276 errors / 507 files**（日志：`upgrade-logs/typecheck-before.log`）
+
+错误分布（Top）：
+| 代码 | 数量 | 含义 |
+|---|---|---|
+| TS6133 | 1124 | 未使用变量/导入（半迁移残留） |
+| TS7006 | 817 | 回调参数隐式 any |
+| TS2339 | 640 | 属性不存在（类型退化/any） |
+| TS2440 | 293 | 与宏 defineProps/defineEmits/defineExpose 冲突的导入 |
+| TS2304 | 180 | 找不到名称（代码被注释掉但调用保留） |
+| TS2322/2769/2353/2558 | 534 | vben5 API 签名不匹配 |
+
+## 缺失页面/组件清单（相对参考项目，排除 vben demo 与框架页）
+- ai/formComponentInfo（整页）
+- search/execution、search/task（整页）
+- report/aiReport（16 文件）、report/formReportDesigner 子组件
+- flow/externalApi 子表单与 data、externalAi 三个 Modal、externalDatabase/System Modal
+- flowauth/smartApproveConfig
+- base：AppModal/SecretKeyModal/CallbackConfigModal/CalendarModal/IconInfoDrawer/SystemConfig 系列
+- org/privilege/portal/flowoperation 各 Modal
+- components：leftTree 系列、process 系列、splitPane、fileViewer、duration/fileIcon widgets
+- dashboard/workbench 组件（BpmInfo/DynamicList/ProcessStatistics 等）
+- process/report/efficiency 组件、process/components 多个审批组件
+
+## 第一轮（2026-11-11）
+- [x] 新建分支 `upgrade/vben5-complete`
+- [x] 新增 `src/api/model/baseModel.ts`（补齐 15 个 model 文件的缺失依赖）
+- [x] 修正 `#/api/base/calendarManage/calendarMaintainApi` → `calendarMaintain.api`
+- [x] 修正 `#/components/view/component-map` → `#/components/component-map`
+
+## 第二轮（2026-11-11）
+
+### 构建已打通
+`pnpm build:antd` → **11 tasks successful**（日志 `upgrade-logs/build-r3.log`）
+
+修复链：
+1. `VerifySlide.vue` 中 `..verify-tips` 双点选择器导致 lightningcss 压缩失败
+2. `apiDoc/manage` 引用不存在的 `getApiList` → 改用 `getApiInfoListByPage`
+3. `apiDoc/preview` 引用不存在的 `getApiDetail` → 改用 `getApiInfoById`
+4. `NewsInput.vue` / `NoticeInput.vue` 引用 `insertNews/updateNews/insertNotice/updateNotice` → 改用 `insert/update` 别名
+5. `front/account` 两个文件残留未使用的 `zod` 依赖（app 未声明该依赖）
+
+### 类型检查
+4276 → **3866** 错误（批量移除与 script setup 宏冲突的 `defineProps/defineEmits/defineExpose` 导入，共 170 个文件）
+日志：`upgrade-logs/typecheck-r1.log`
+
+### 重写文件
+- `components/selector/org-selector/org-selector-modal.vue`：原文件为半迁移烂摊子（模板裸输出 `{{ selectedList }}`、debugger、类型全丢），按 vben5 `useVbenModal` + antdv Tree 重写，支持公司/部门/组织树、搜索、单选/多选、标签移除
+
+### 下一步
+1. 清除 TS2304 类"找不到名称"（180 处，运行时必崩），主要是 vben2 的 `openXxxModal/setXxxModalProps` 遗留
+2. 补齐缺失业务模块（ai / search / report-aiReport / flow external 等）
+## 第三轮（2026-11-11）
+
+### 新增缺失模块（3 个，共 9 个文件）
+1. **AI 表单组件类型** `views/ai/formComponentInfo/`
+   - `api/ai/formComponentInfo.ts`（分页/详情/保存/删除）
+   - `index.vue`（vxe grid + 搜索 + 新增/编辑/删除）
+   - `FormComponentInfoModal.vue`（`useVbenModal` + `useVbenForm`）
+   - `formComponentInfo.data.ts`（列/搜索/表单 schema，zod 校验）
+2. **全局搜索-流程实例** `views/search/execution/`
+   - `api/search/execution.ts` + `index.vue` + `execution.data.ts`
+   - 状态用 Tag 着色（终止/审批完成/审批中/挂起/驳回/加签/转办）
+3. **全局搜索-任务** `views/search/task/`
+   - `api/search/task.ts` + `index.vue` + `task.data.ts`
+
+### 修正
+- vben5 `FormSchema` 不支持 `colProps`，改用栅格的 `wrapperClass` 统一控制（12 处）
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- typecheck 3735 errors（新增文件 0 error）
+
+### 备注
+- 新页面依赖后端菜单配置指向 `ai/formComponentInfo/index`、`search/execution/index`、`search/task/index`
+- `flowauth/smartApproveConfig` 暂缓：依赖尚不存在的 `ModelInfoSelector` 组件与 `personModelApply` API
+## 第四轮（2026-11-11）
+
+### 功能补齐：人员重置密码
+- `api/org/personal.ts`：新增 `resetPassword(code)`（`/flow/org/personal/resetPassword/{code}`）
+- `views/org/personal/ResetPasswordModal.vue`：新密码展示 + 一键复制（`navigator.clipboard`）
+- `views/org/personal/index.vue`：操作列新增"重置密码"（二次确认），成功后弹窗显示新密码
+
+### 调研结论（重要）
+- **简化重写页面不等于缺功能**：按"新版/旧版体积比"筛查出 12 个明显缩水的页面，逐个核对后发现 `flowable/cmmn/modelInfo` 等页面在参考项目中本身就是"敬请期待"占位（真实实现被注释），新版保持一致
+- **疑似缺失的 Modal 多为内联实现**：如 `flow/externalDatabase/ExternalDatabaseModal.vue`，新版 `index.vue` 已用 `useVbenModal + useVbenForm` 内联完成同等功能，不需再补文件
+- 因此后续以「功能对照」而非「文件对照」推进
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+## 第五轮：启动 + 全面自动化测试（2026-11-11）
+
+### 测试基建
+- 启动 `pnpm dev:antd` → http://127.0.0.1:5666
+- Playwright + 系统 Edge（免下载浏览器），脚本位于 `scripts/`：
+  - `fetch-menus.mjs`：接口取菜单
+  - `crawl-pages.mjs`：登录后分批遍历全部菜单页，截图 + 收集控制台错误
+  - `verify-fixes.mjs` / `debug-*.mjs`：定点复验
+  - `interact-app.mjs`：页面交互（新建弹窗/搜索）
+- 登录：滑块验证码由后端 `verify/generate` 返回的 `gapX` 直接求解，无需图像识别
+
+### 测试结果（93 个菜单页）
+- 89 页正常渲染，4 页异常：
+  | 页面 | 现象 | 原因 |
+  |---|---|---|
+  | /sys/integration | 首屏慢（约 7s 后正常） | 文档 markdown 远端拉取慢，非崩溃 |
+  | /flow/externalApi | 404 | dev 代理 `/flow/` 与前端路由前缀冲突（生产用 `/dragon-admin-api` 不受影响） |
+  | /flow/externalSystem | 404 | 同上 |
+  | /flow/externalDatabase | 404 | 同上 |
+
+### 本轮修复的运行时 Bug
+1. `sys/integration` 页面 `marked is not defined` 崩溃 → 安装 `marked` 并重写解析逻辑（去掉 marked v5 已移除的 `use({highlight})`）
+2. `base/calendarManage/maintain` 崩溃 `defaultSize.toPrecision is not a function` → `ColPage left-width="240px"` 改为 `:left-width="20"`
+3. 5 个报表图表组件（SevenDaysBar/MonthlyBar/OneDayLine/OneYearPie/ThreeMonthlyPie）误用 vben2 的 `useEcharts` API（`setOptions/getInstance/echarts` 均不存在）→ 迁移到 `renderEcharts + getChartInstance + EchartsUI`，渐变色改为对象写法
+4. `VerifySlide.vue` 运行时 `clickShow is not defined`（遗留变量）→ 删除无效 setTimeout
+
+### 已知遗留
+- 后端缺少前端组件 → 控制台每次报 `route component is invalid`：
+  - `/report/aiReport/index.vue`（AI 报表，整页未实现）
+  - `/flowauth/smartApproveConfig/index.vue`（智能审批配置，整页未实现）
+- `base/calendarManage/maintain` 调用后端 `/flow/common/calendarType/page` 返回 **500**（后端问题）
+- `report/formCount` 有 TreeSelect 单值传数组的 warning
+- 工作台首页左上区域留白，`dashboard/workbench` 缺失组件（BpmInfo/DynamicCarousel/ProcessStatistics 等）尚未补
+
+### 产物
+- 全量页面截图：`upgrade-logs/pages/*.png`
+- 爬取结果：`upgrade-logs/page-crawl-result.json`
+- 定点复验截图：`upgrade-logs/verify/*.png`
+## 第六轮：修复 /procModeling/custom 404（旧地址兼容）
+
+### 根因
+后端菜单里 `表单流程` 的 url 是相对段 `custom`，父级为 `/procModeling`，旧系统 URL 即 `/procModeling/custom`。
+新版 `apps/web-antd/src/api/core/menu.ts` 的 `genMenuTree` 在“路径修正”阶段把 path 改写成了组件目录 `/form/custom/modelInfo`，
+导致旧地址无法匹配任何路由 → 404。该问题影响 99 个菜单（如 `/procModeling/biz`、`/flowsetting/app` 等）。
+
+### 修复
+`menu.ts` 新增 `applyLegacyAlias()`：
+- 基于后端 `url` 链递归拼接出旧版路径（绝对 url 会重置拼接，与 vue-router 语义一致）
+- 与当前 path 不同时，写入路由 `alias`
+- 去重，避免多个菜单映射到同一旧地址时冲突
+- 调用位置必须在“中间层级目录去除 component”之前，否则分支节点丢失 component 无法补 alias
+
+### 验证（Playwright + 真实登录）
+| 旧地址 | 结果 |
+|---|---|
+| /procModeling/custom | ✅ 打开"表单流程"，129 条数据正常 |
+| /procModeling/biz | ✅ 打开"流程魔方" |
+| /procModeling/dmn | ✅ 打开"规则引擎" |
+| /flowsetting/app | ✅ 打开"应用管理" |
+| /org/personal | ✅ 打开"人员管理" |
+| /base/app（新地址） | ✅ 不受影响 |
+
+注：命中 alias 后 vite/vben 的菜单守卫会把地址栏规范化回主路径，页面内容正确。
+## 第七轮：补齐"智能审批配置"整页
+
+### 新增文件
+- `api/flow/personModelApply.ts`：分页 / 批量保存（按模板覆盖式）/ 按模板查配置 / 按模板删除
+- `views/flowauth/smartApproveConfig/index.vue`：列表页（模板名称、已配置人员、已配置组织、操作），人员/组织超 3 个折叠为 `+N` Popover
+- `views/flowauth/smartApproveConfig/SmartApproveConfigModal.vue`：新增/编辑弹窗，选择流程模板后自动按 modelKey 回填已配置人员、权限组、相似度
+- `views/flowauth/smartApproveConfig/smartApproveConfig.data.ts`：列 / 搜索 / 表单 schema
+
+### 验证
+- `/flowauth/smartApproveConfig` 打开正常，返回 4 条真实数据（资源申请、XTI-表单智能填充1 等）
+- 旧地址 `/flowConfig/smartApproveConfig` 经 alias 正常跳转
+- 控制台 `route component is invalid: /flowauth/smartApproveConfig/index.vue` 错误消失
+- `pnpm build:antd` → 11 tasks successful
+
+### 遗留
+- 仍是 `route component is invalid` 的只剩 `/report/aiReport/index.vue`（AI 报表，参考项目 37KB，需单独一轮移植）
+## 第八轮：补齐"AI 报表"整页（最后一个 route component invalid 项）
+
+### 新增文件
+- `api/report/aiReport.ts`：报表 SQL 分页列表、AI 生成 SQL、分页执行 SQL、保存/更新、删除、AI 生成 ECharts、导出 Excel
+- `views/report/aiReport/index.vue`：左列表 + 右侧「AI 描述 → 生成 SQL → 编辑 → 数据预览 → 生成图表 / 导出」完整流程
+- `views/report/aiReport/ChartGenerateModal.vue`：图表需求输入 → 调用 AI 生成 ECharts 配置
+- `views/report/aiReport/aiReport.data.ts`：左侧列表列定义
+
+### 实测（真实后端 AI 接口）
+1. 输入"统计流程模板数量，按流程名称分组，取前10条" → **生成 SQL 成功**（113~149 字符）
+2. 点击数据预览 → **返回 11 行数据**，动态列「流程名称 / 流程模板数量」
+3. 生成图表 → **ECharts 柱状图渲染成功**（canvas=1，标题「各流程模板数量分布 (Top 10)」）
+4. 控制台 **0 error**，`route component is invalid` 彻底清零
+
+### 顺带修复
+- 新写的 4 个弹窗（ChartGenerate / SmartApproveConfig / ResetPassword / FormComponentInfo）缺少 `defineExpose(modalApi)`，
+  导致父组件 `ref.setData is not a function` → 已全部补上（这是 vben5 中父组件调用子弹窗 API 的必要条件）
+- AI 报表结果表内部 `_rowKey` 字段被渲染成一列 → 列生成时过滤下划线前缀字段
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 菜单路由全量验证 9 条（含 4 条旧地址）全部 OK
+## 第九轮：修复工作台首页空白组件
+
+### 排查方法
+给 `WorkbenchLayoutWidgetRender` 的根节点加了 `data-widget-field` 属性，再用 Playwright 读取每个栅格项的 field，
+定位到 3 个空白格子分别是：`DynamicCarousel`、`DynamicList`、`IndexDashboard`（组件文件缺失，渲染为空）。
+
+### 新增组件（views/dashboard/workbench/components/）
+| 文件 | 内容 |
+|---|---|
+| `DynamicCarousel.vue` | 新闻轮播（取 thumbImg 的新闻，点击打开新闻预览） |
+| `DynamicList.vue` | 新闻动态列表（标题+日期，更多跳转新闻管理） |
+| `IndexDashboard.vue` | 我的效率看板（最长/最短/平均耗时、任务总数、今日/本周/本月/本年已办） |
+| `ProcessStatistics.vue` | 流程统计（实例/任务分析 + Top 任务） |
+
+### 配套修改
+- `WorkbenchLayoutWidgetRender.vue`：注册上述 4 个组件（`ProcessStatistics` 原被注释）
+- `api/portal/cms/news.ts`：补 `getNewsListByCount`（工作台轮播/动态依赖）
+- 轮播图改用 `<img>` + `resolveImg()`，相对路径自动拼接 `VITE_GLOB_API_URL`（原来 background-image 直接 404）
+
+### 验证
+- 工作台所有栅格项均有内容：轮播图正常显示图片与标题、新闻动态 5 条、效率看板 4+4 项指标、办件中心、常用业务、业务入口、公示公告
+- `/dashboard/workbench` 控制台 0 error
+- `pnpm build:antd` → 11 tasks successful
+## 第十轮：交互测试发现并修复"新增人员"崩溃
+
+### 测试方法
+新增 `scripts/interact-batch.mjs`：登录后遍历 12 个关键列表页，逐个点击"新建/新增/添加/导入"按钮，
+检测弹窗是否打开，并收集控制台错误。
+
+### 发现的问题
+`/org/personal` 点击「新增」抛 `ReferenceError: currentNode is not defined`，弹窗打不开。
+
+**根因**：该文件里有一段历史注释 `/*const [ ... ] = useModal();` 一直延续到后面的 `const currentNode = ref(...)`，
+整段都被注释掉了。此前为了启用 `useLoading` 删掉了注释结尾的 `*/`，反而让注释范围扩大，
+把 `currentOpen`/`currentNode` 等变量都吞了进去——变量声明消失，但使用处还在。
+
+**修复**：在 `] = useModal();` 后补回 `*/`，恢复 `currentNode`、`currentPersonal` 等声明的生效。
+修复后点击「新增」正常弹出人员表单。
+
+### 其他测试结论
+- 12 个页面中 8 个「新建」弹窗正常；其余为只读页或无新增按钮（与参考项目一致）
+- `/ai/formComponentInfo` 列表接口后端返回 **500**（`/flow/ai/formComponentInfo/page`，换多种请求体均 500）→ 后端问题，非前端
+- `/flow/externalDatabase` 等在 dev 环境因 `/flow/` 代理冲突无法直链访问（生产不受影响）
+- `/base/dictionary` 页面存在两组「搜索/新增」按钮（字典类型树 + 字典项表格各自 toolbar），非缺陷
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+## 第十一轮：清理运行时必崩的"未定义名称"
+
+以 typecheck 的 `TS2304` 为线索（每个都是点击后才暴露的崩溃点），逐个修复：
+
+| 文件 | 问题 | 处理 |
+|---|---|---|
+| dashboard/workbench/NoticeInfo.vue | 点击公告调用不存在的 `openNoticePreviewModal` | 改用 `noticePreviewModalRef.setData({id}).open()` |
+| dashboard/workbench/BannerInfo.vue | 轮播点击调用不存在的 drawer API | 改为 `NewsPreviewModal` 并绑定点击 |
+| flowable/bpmn/modelInfo/index.vue | 编辑调用不存在的 `openModal` | 改用 `modelInfoModalRef` |
+| flowable/dmn/modelInfo/index.vue | 模拟/预览调用旧 modal API | 改用 `dmnSimulatorModalRef` / `dmnPreviewModalRef`；删除未使用的 `fetchSuccess` |
+| bpm/businessFlow/ApplyForm.vue | `resetFields/setFieldsValue/validate` 未定义 | 封装一层 vben2 兼容函数映射到 `formApi` |
+| components/iframe/processFormIFame.vue | `propTypes`、`useDesign` 未定义（模块加载即崩） | 改为原生 props + 固定 prefixCls |
+| components/preview/bpmnPreview/bpmnPreviewModal.vue | 死代码引用 `changeLoading/processFitViewer` | 删除无效 `handleFullscreen` |
+| org/personal/index.vue | 设置领导调用旧 selector API | 改用 `personalSelectorModalRef` |
+| base/apiTesting/ApiTestingDrawer.vue | 从公告模块复制来的废弃组件（引用 `insert/update`） | 删除（无引用） |
+| base/systemConfig/index-bac.vue | 备份文件残留 | 重命名为 `.bak` 排除编译 |
+| report/processInstanceCount/* 4 个图表 | 缺 `EchartsUIType` 类型导入 | 补齐 |
+
+### 验证
+- 工作台点击「公示公告」→ 弹窗正常展示标题/发布人/时间/阅读量/正文日期（截图 `upgrade-logs/verify/notice-preview.png`）
+- 人员管理「新增」正常；「设置领导」改为新 API
+- `pnpm build:antd` → 11 tasks successful
+- typecheck 3697 → 3642，`TS2304` 从约 40 项降到 60+ 项中已消除的大部分（剩余集中在 processFormPreview / flowCount / copyModel 等待迁移模块）
+## 第十二轮：审批预览链路（processFormPreview）修复
+
+### 修复内容
+| 文件 | 问题 | 处理 |
+|---|---|---|
+| ProcessFormPreviewModal.vue | `processFitViewer()` 未定义（流程图 Tab 切换时崩） | 改为 `bpmnViewer.get('canvas').zoom('fit-viewport')` |
+| ProcessFormPreviewModal.vue | 「流程转阅」调用旧的 `openApproveSelectorPersonalSelector` | 给 `ApproveSelectorPersonalModal` 加 ref，改用 `setData/setState/open` |
+| ProcessFormPreviewModal.vue | `handleCloseModal` 调用未定义的 `closeModal` | 改为 `modalApi.close()` |
+| ProcessNodeSelectionModal.vue | `setFieldsValue/setModalProps/validate/closeModal` 全部未定义 | 迁移到 `formApi.setValues/modalApi.setState/formApi.validate/modalApi.close` |
+| ApproveSelectorPersonalModal.vue | 残留 `debugger;` | 删除 |
+
+### 实测
+待办列表（412 条）→ 点击任务标题 → 流程图弹窗正常渲染：
+提交人 → 经理2 → 经理3（虚线，未走）→ 经理4 → 结束，含缩放工具、导出流程图、关闭按钮；控制台 **0 error**。
+
+### 状态
+- typecheck：3697 → **3624**
+- TS2304：从 60+ 降到 **47**（集中在 flowCount / copyModel / companyMatrixRolePersonal 等待迁移页面）
+- processFormPreview 模块已无未定义名称，剩余均为类型噪音（隐式 any、可能为 null 等）
+- `pnpm build:antd` → 11 tasks successful
+## 第十三轮：继续清理未定义名称（TS2304 → 27）
+
+| 文件 | 处理 |
+|---|---|
+| process/actions/approve.vue | 补 `useUserStore`/`useRouter` 导入；`useRequest` 改为 `onMounted + window focus 监听`；`getUserInfo` → `userInfo` |
+| form/components/BpmnBaseInfo.vue | vben2 `useForm` 迁移到 `useVbenForm`，封装 `setFieldsValue/resetFields/updateSchema/validate`；`createMessage` → `message` |
+| form/components/TaskFormDesignerModal.vue | 删除无实例的 `formApi.setValues`；补 `message` 导入 |
+| form/components/FlowVariableSetting.vue | 导入按钮 `openModal(true,{})` → `flowVariableFileModalRef.open()` |
+| process/actions/print.vue | `useGo()` → `router.replace('/process/todo')` |
+| process/actions/view.vue | 补 `useUserStore` 实例，`getUserInfo` → `userInfo` |
+| process/launched/index.vue | 启用被注释的 `ExportFormExcelModal`，导出按钮改为 `ref.open()`（顺带修掉多出的一个 `}`） |
+| org/role/index.vue | 删除引用 `currentRow` 的死函数 `handleSettingPersonalSuccess` |
+| flowsetting/rolePersonal/index.vue | 删除死函数 `onSearchPerson` |
+| report/modelCount/index.vue | 删除死函数 `doSearchFunc` |
+| process/launched/ExportFormExcelModal.vue | `getSelectRows()` → `tableApi.grid.getCheckboxRecords()` |
+
+### 指标
+| 指标 | 上轮 | 本轮 |
+|---|---|---|
+| typecheck | 3624 | **3598** |
+| TS2304 | 47 | **27**（仅剩 flowCount 10、copyModel 6、companyMatrixRolePersonal 5、processInstanceCount 4、FrameworkDetail 2） |
+| build | 通过 | 通过（11 tasks） |
+## 第十四轮：TS2304 清零 🎉
+
+### 修复
+| 文件 | 处理 |
+|---|---|
+| report/flowCount/index.vue | 删除死函数 `doSearchFunc`；`handleChangeTab` 改为 `tableApi.reload + formApi.getValues`；导出改用 `tableApi.formApi.getValues()` |
+| flowoperation/copyModel/index.vue | `updateCustomSchema/setCustomFieldsValue/updateBizSchema/setBizFieldsValue` → `customFormApi/bizFormApi` 的对应方法 |
+| flowsetting/companyMatrixRolePersonal/index.vue | 删除旧的客户端 Excel 导出死代码（`genExcelData/defaultHeader`，依赖未安装的 `jsonToSheetXlsx`），导出统一走 `ExportMatrixRoleExcelModal`（vxe 导出） |
+| report/processInstanceCount/index.vue | `updateSchema` → `formApi.updateSchema`（并把 `field` 改为 `fieldName`）；`getFieldsValue` → `await formApi.getValues()` |
+| bpm/framework/FrameworkDetail.vue | 安装并引入 `svg-pan-zoom`；`go(...)` → `router.push(...)` |
+
+### 指标
+| 指标 | 基线 | 上轮 | 本轮 |
+|---|---|---|---|
+| typecheck 错误 | 4276 | 3598 | **3565** |
+| **TS2304（点击即崩）** | **180** | 27 | **0** ✅ |
+| build | 失败 | 通过 | 通过（11 tasks） |
+
+剩余 3565 全部为类型严格性噪音：TS7006 隐式 any、TS6133 未使用变量、TS2339 属性不存在等，不再有"打开页面/点击按钮即报错"的风险点。

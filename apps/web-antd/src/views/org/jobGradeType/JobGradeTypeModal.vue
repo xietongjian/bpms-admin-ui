@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import {defineEmits, ref, defineExpose} from 'vue';
-import {formSchema} from './jobGradeType.data';
-import {saveOrUpdate} from '#/api/org/jobGradeType';
-import {useVbenForm} from "#/adapter/form";
-import {useVbenModal} from '@vben/common-ui';
-import {message} from 'ant-design-vue';
+import { ref } from 'vue';
+import { formSchema } from './jobGradeType.data';
+import { saveOrUpdate } from '#/api/org/jobGradeType';
+import { useVbenForm } from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
+import { message } from 'ant-design-vue';
 
 const emit = defineEmits(['success']);
 
@@ -26,7 +26,7 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -37,29 +37,29 @@ const [BasicModal, modalApi] = useVbenModal({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
-    const {success, msg} = await saveOrUpdate(values);
-    if(success){
+    const { success, msg } = await saveOrUpdate(values);
+    if (success) {
       message.success(msg);
       modalApi.close();
       emit('success');
-    }else {
+    } else {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
 <template>
   <BasicModal>
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>

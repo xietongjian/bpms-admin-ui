@@ -1,11 +1,10 @@
 <script lang="ts" setup>
-import { defineEmits, defineExpose } from 'vue';
 import { formSchema } from './companyType.data';
 import { saveOrUpdate } from '#/api/org/companyType';
-import {useVbenForm} from "#/adapter/form";
-import {useVbenModal} from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
 
-import {message} from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 
 const emit = defineEmits(['success', 'register']);
 
@@ -19,7 +18,7 @@ const [BasicForm, formApi] = useVbenForm({
 
 const [BasicModal, modalApi] = useVbenModal({
   fullscreenButton: false,
-  onCancel(){
+  onCancel() {
     modalApi.close();
   },
   onConfirm() {
@@ -29,38 +28,37 @@ const [BasicModal, modalApi] = useVbenModal({
     if (!isOpen) {
       return null;
     }
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
 
     const values = modalApi.getData() || {};
     await formApi.setValues(values);
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   },
 });
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
-    const { valid }  = await formApi.validate();
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
 
-    const {success, msg} = await saveOrUpdate(values);
+    const { success, msg } = await saveOrUpdate(values);
     if (success) {
       message.success(msg);
       emit('success');
       await modalApi.close();
-    } else{
+    } else {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
-
 
 <template>
   <BasicModal>

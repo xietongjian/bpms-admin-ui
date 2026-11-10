@@ -1,8 +1,8 @@
 <template>
   <BasicModal
-      :footer="null"
-      v-bind="$attrs"
-      wrap-class-name="dmn-designer-container"
+    :footer="null"
+    v-bind="$attrs"
+    wrap-class-name="dmn-designer-container"
   >
     <template #title>
       <div class="w-full">
@@ -10,7 +10,9 @@
           <Col span="8">
             <span v-if="!baseModelInfo.id">
               新建{{ dmnMode == 0 ? '决策表' : '决策服务' }}
-              <span v-if="baseModelInfo.name"> - {{ baseModelInfo.name }} </span>
+              <span v-if="baseModelInfo.name">
+                - {{ baseModelInfo.name }}
+              </span>
             </span>
             <Tooltip v-else placement="leftBottom">
               <template #title>
@@ -18,28 +20,30 @@
               </template>
               编辑{{ dmnMode == 0 ? '决策表' : '决策服务' }}
               -
-              <TypographyText @click="doCopyContent(baseModelInfo.name)">{{
-                  baseModelInfo.name
-                }}
+              <TypographyText @click="doCopyContent(baseModelInfo.name)"
+                >{{ baseModelInfo.name }}
               </TypographyText>
               -
-              <TypographyText type="secondary" @click="doCopyContent(baseModelInfo.modelKey)">{{
-                  baseModelInfo.modelKey
-                }}
+              <TypographyText
+                type="secondary"
+                @click="doCopyContent(baseModelInfo.modelKey)"
+                >{{ baseModelInfo.modelKey }}
               </TypographyText>
               -
-              <Tag :color="finallyStatusStyle.color">{{ finallyStatusStyle.statusName }}</Tag>
+              <Tag :color="finallyStatusStyle.color">{{
+                finallyStatusStyle.statusName
+              }}</Tag>
             </Tooltip>
           </Col>
           <Col span="8">
-            <div class="w-[200px] m-auto" >
+            <div class="w-[200px] m-auto">
               <Steps
-                  class="designer-steps"
-                  @change="handleStepChange"
-                  v-model:current="currentStepValue"
-                  size="small"
-                  type="navigation"
-                  :style="{ marginBottom: '0px', paddingTop: '0' }"
+                class="designer-steps"
+                @change="handleStepChange"
+                v-model:current="currentStepValue"
+                size="small"
+                type="navigation"
+                :style="{ marginBottom: '0px', paddingTop: '0' }"
               >
                 <Step>
                   <template #title>
@@ -59,30 +63,50 @@
           </Col>
           <Col span="8" class="text-right">
             <Space>
-              <Popconfirm v-access:code="PerPrefix+PerEnum.PUBLISH" v-if="publishBtnVisibility" @confirm="handlePublish">
+              <Popconfirm
+                v-access:code="PerPrefix + PerEnum.PUBLISH"
+                v-if="publishBtnVisibility"
+                @confirm="handlePublish"
+              >
                 <template #title>
-                  <div style="max-width: 300px; word-wrap: break-word; white-space: break-spaces">
+                  <div
+                    style="
+                      max-width: 300px;
+                      word-wrap: break-word;
+                      white-space: break-spaces;
+                    "
+                  >
                     确定要发布【{{ baseModelInfo.name }}】流程吗？
                   </div>
                 </template>
                 <Button color="success" :disabled="saveLoading">发布</Button>
               </Popconfirm>
               <Popconfirm
-                  v-if="designerStatus.finallyStatus === 3 && currentStepValue !== 3"
-                  @confirm="handleSaveDmnInfo"
+                v-if="
+                  designerStatus.finallyStatus === 3 && currentStepValue !== 3
+                "
+                @confirm="handleSaveDmnInfo"
               >
                 <template #title>
-                  <div style="max-width: 300px; word-wrap: break-word; white-space: break-spaces">
-                    该决策【{{ baseModelInfo.name }}】已经发布，<br/>修改后需要重新发布，请确认？
+                  <div
+                    style="
+                      max-width: 300px;
+                      word-wrap: break-word;
+                      white-space: break-spaces;
+                    "
+                  >
+                    该决策【{{
+                      baseModelInfo.name
+                    }}】已经发布，<br />修改后需要重新发布，请确认？
                   </div>
                 </template>
                 <Button type="primary" :disabled="saveLoading">保存</Button>
               </Popconfirm>
               <Button
-                  v-else-if="currentStepValue !== 3"
-                  type="primary"
-                  @click="handleSaveDmnInfo"
-                  :loading="saveLoading"
+                v-else-if="currentStepValue !== 3"
+                type="primary"
+                @click="handleSaveDmnInfo"
+                :loading="saveLoading"
               >
                 保存
               </Button>
@@ -93,22 +117,25 @@
       </div>
     </template>
     <div class="flex flex-col h-full">
-      <BasicForm/>
-      <Divider style="margin: 0; padding: 0"/>
+      <BasicForm />
+      <Divider style="margin: 0; padding: 0" />
       <div class="flex-1 p-0">
         <!--<div style="position:absolute; top: 0;left:0; z-index: 999; padding-left: 20px" class="">
           <a-button type="primary" @click="handleSaveData">保存</a-button>
         </div>-->
-<!--        <FramePage ref="dmnDesignerRef" :frameSrc="url" @on-load-success="handleLoadSuccess"/>-->
-        <DmnDesigner ref="dmnDesignerRef" @on-load-success="handleLoadSuccess" />
+        <!--        <FramePage ref="dmnDesignerRef" :frameSrc="url" @on-load-success="handleLoadSuccess"/>-->
+        <DmnDesigner
+          ref="dmnDesignerRef"
+          @on-load-success="handleLoadSuccess"
+        />
       </div>
     </div>
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import {ref, computed, nextTick, defineExpose, defineEmits, unref} from 'vue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
+import { ref, computed, nextTick, unref } from 'vue';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
 import { useClipboard } from '@vueuse/core';
 
 import {
@@ -117,9 +144,9 @@ import {
   publishDmn,
   saveOrUpdate,
 } from '#/api/flowable/dmn/modelInfo';
-import {checkEntityExist} from '#/api/flowable/bpmn/modelInfo';
+import { checkEntityExist } from '#/api/flowable/bpmn/modelInfo';
 
-import {dmnBaseFormSchema} from './modelInfo.data';
+import { dmnBaseFormSchema } from './modelInfo.data';
 import {
   Modal,
   Row,
@@ -136,14 +163,14 @@ import {
   Space,
   Popconfirm,
 } from 'ant-design-vue';
-import {PerEnum} from '#/enums/perEnum';
-import {updateXMLAttribute} from '#/utils/domUtils';
-import {usePreferences} from '@vben/preferences';
-import DmnDesigner from "#/views/components/process/DmnDesigner.vue";
+import { PerEnum } from '#/enums/perEnum';
+import { updateXMLAttribute } from '#/utils/domUtils';
+import { usePreferences } from '@vben/preferences';
+import DmnDesigner from '#/views/components/process/DmnDesigner.vue';
 
 const PerPrefix = 'Dmn:';
-const {isDark} = usePreferences();
-const {  copy } = useClipboard({ legacy: true });
+const { isDark } = usePreferences();
+const { copy } = useClipboard({ legacy: true });
 
 const Step = Steps.Step;
 
@@ -166,6 +193,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -177,12 +205,12 @@ const [BasicForm, formApi] = useVbenForm({
 });
 
 const publishBtnVisibility = computed(() => {
-  const {finallyStatus} = unref(designerStatus);
+  const { finallyStatus } = unref(designerStatus);
   return finallyStatus === 2;
 });
 
 const finallyStatusStyle = computed(() => {
-  const {finallyStatus, finallyStatusName} = unref(designerStatus);
+  const { finallyStatus, finallyStatusName } = unref(designerStatus);
   let color = 'gray';
   if (~~finallyStatus === 2) {
     color = '#2db7f5';
@@ -193,7 +221,7 @@ const finallyStatusStyle = computed(() => {
   } else {
     color = 'gray';
   }
-  return {color, statusName: finallyStatusName};
+  return { color, statusName: finallyStatusName };
 });
 
 function handleStepChange(current) {
@@ -222,12 +250,12 @@ const [BasicModal, modalApi] = useVbenModal({
     if (isOpen) {
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
-          dmnMode.value = values.dmnType;
+        dmnMode.value = values.dmnType;
 
-          formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
-        url.value = '/static/dmn/designer/index.html?modelKey=' + (values.modelId || '');
-
+        formApi.setValues(values);
+        modalApi.setState({ loading: false, confirmLoading: false });
+        url.value =
+          '/static/dmn/designer/index.html?modelKey=' + (values.modelId || '');
       }
     }
   },
@@ -247,7 +275,7 @@ const changeDesignerTheme = (iframeWindow) => {
   // 获取当前框架主题
   if (iframeWindow) {
     if (isDark.value) {
-        iframeWindow.contentDocument.body.setAttribute('arco-theme', 'dark');
+      iframeWindow.contentDocument.body.setAttribute('arco-theme', 'dark');
     } else {
       iframeWindow.contentDocument.body.removeAttribute('arco-theme');
     }
@@ -259,7 +287,7 @@ function hideViewDrdBtn(frameWindow) {
     return;
   }
   const viewDrdBtn = frameWindow.document.querySelector(
-      '.dmn-full-designer .tjs-container .view-drd',
+    '.dmn-full-designer .tjs-container .view-drd',
   );
   if (!viewDrdBtn) {
     return;
@@ -269,21 +297,26 @@ function hideViewDrdBtn(frameWindow) {
 
 async function handleSaveDmnInfo() {
   saveLoading.value = true;
-  modalApi.setState({loading: true, confirmLoading: true});
+  modalApi.setState({ loading: true, confirmLoading: true });
 
   try {
-    const {valid} = await formApi.validate();
-    if(!valid){
+    const { valid } = await formApi.validate();
+    if (!valid) {
       return;
     }
     const values = await formApi.getValues();
     try {
       // 获取XML
       // const {xml} = await unref(dmnDesignerRef).frameRef.contentWindow.exportXML();
-      const {xml} = await unref(dmnDesignerRef).getModelXml();
+      const { xml } = await unref(dmnDesignerRef).getModelXml();
 
       // 如果决策表中没有hitPolicy="UNIQUE" 则添加该属性，默认为"UNIQUE"
-      const resultXml = updateXMLAttribute(xml, 'decisionTable', 'hitPolicy', 'UNIQUE');
+      const resultXml = updateXMLAttribute(
+        xml,
+        'decisionTable',
+        'hitPolicy',
+        'UNIQUE',
+      );
 
       values.modelXml = resultXml;
     } catch (e) {
@@ -297,42 +330,49 @@ async function handleSaveDmnInfo() {
 
     // 新建时-处理key和name
     if (!values.id) {
-      values.modelXml = values.modelXml.replaceAll(/TEMP___KEY/gi, values.modelKey);
-      values.modelXml = values.modelXml.replaceAll(/TEMP___NAME/gi, values.name);
+      values.modelXml = values.modelXml.replaceAll(
+        /TEMP___KEY/gi,
+        values.modelKey,
+      );
+      values.modelXml = values.modelXml.replaceAll(
+        /TEMP___NAME/gi,
+        values.name,
+      );
     } else {
       values.modelXml = updateXMLAttribute(
-          values.modelXml,
-          'decisionService',
-          'name',
-          values.name,
+        values.modelXml,
+        'decisionService',
+        'name',
+        values.name,
       );
     }
 
-    const {data, msg, success} = await saveOrUpdate(values);
+    const { data, msg, success } = await saveOrUpdate(values);
 
     if (success && data) {
-      const {modelId, id, status, statusName} = data;
-        refreshModelStatus(modelId, status, statusName);
+      const { modelId, id, status, statusName } = data;
+      refreshModelStatus(modelId, status, statusName);
 
-        formApi.setValues({
-            modelId: modelId,
-            id: id,
-        });
+      formApi.setValues({
+        modelId: modelId,
+        id: id,
+      });
 
-        updateModelKeyValidate(id);
-        message.success(msg);
-        (await values.modelXml) &&
-        unref(dmnDesignerRef).frameRef.contentWindow.dmnModeler.importXML(values.modelXml);
+      updateModelKeyValidate(id);
+      message.success(msg);
+      (await values.modelXml) &&
+        unref(dmnDesignerRef).frameRef.contentWindow.dmnModeler.importXML(
+          values.modelXml,
+        );
     } else {
-        message.error(msg);
+      message.error(msg);
     }
   } catch (e) {
     console.error('表单验证失败！' + e);
     saveLoading.value = false;
   } finally {
     saveLoading.value = false;
-    modalApi.setState({loading: false, confirmLoading: false});
-
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
@@ -341,7 +381,7 @@ function refreshModelStatus(modelId, status, statusName) {
     designerStatus.value.finallyStatus = status || 1;
     designerStatus.value.finallyStatusName = statusName || '草稿';
   } else {
-    getByModelId({modelId}).then((res) => {
+    getByModelId({ modelId }).then((res) => {
       designerStatus.value.finallyStatus = res.status || 1;
       designerStatus.value.finallyStatusName = res.statusName || '草稿';
     });
@@ -349,36 +389,36 @@ function refreshModelStatus(modelId, status, statusName) {
 }
 
 async function handlePublish() {
-    modalApi.setState({loading: true, confirmLoading: true});
-    // loadingRef.value = true;
-    try {
-        const values = await formApi.getValues();
+  modalApi.setState({ loading: true, confirmLoading: true });
+  // loadingRef.value = true;
+  try {
+    const values = await formApi.getValues();
 
-        const {modelId} = values;
-        const {msg, success, data} = await publishDmn(modelId);
-        if (success) {
-            message.success(msg, 2);
-            refreshModelStatus(modelId, null, null);
-        } else {
-            message.error(msg, 2);
-        }
-    } catch (e) {
-        console.error(e);
-    } finally {
-        modalApi.setState({loading: false, confirmLoading: false});
+    const { modelId } = values;
+    const { msg, success, data } = await publishDmn(modelId);
+    if (success) {
+      message.success(msg, 2);
+      refreshModelStatus(modelId, null, null);
+    } else {
+      message.error(msg, 2);
     }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
+  }
 }
 
 async function initFormData() {
   // const {id, modelId, categoryCode} = unref(baseModelInfo);
-  const {id, modelId, categoryCode} = await formApi.getValues();
+  const { id, modelId, categoryCode } = await formApi.getValues();
 
   if (modelId) {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
     await nextTick();
 
     try {
-      const res = await getByModelId({modelId});
+      const res = await getByModelId({ modelId });
       res.name = res.modelName;
       baseModelInfo.value.modelKey = res.modelKey;
       baseModelInfo.value.name = res.name;
@@ -387,7 +427,7 @@ async function initFormData() {
       // xml渲染
       try {
         (await res.modelXml) &&
-        unref(dmnDesignerRef).loadModelXml(res.modelXml);
+          unref(dmnDesignerRef).loadModelXml(res.modelXml);
         setTimeout(() => {
           dmnMode.value == 0 && unref(dmnDesignerRef).hideViewDrdBtn();
         });
@@ -397,18 +437,18 @@ async function initFormData() {
       // await updateModelKeyValidate(res.id);
       await formApi.setValues(res);
     } finally {
-      modalApi.setState({loading: false, confirmLoading: false});
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   } else {
     if (categoryCode) {
       // 传入空会渲染默认xml
       const {
-        data: {modelXml},
-      } = await initDmnDiagram({key: '', name: '', dmnType: dmnMode.value});
-        modelXml && unref(dmnDesignerRef).loadModelXml(modelXml);
-        setTimeout(() => {
-          dmnMode.value == 0 && unref(dmnDesignerRef).hideViewDrdBtn();
-        });
+        data: { modelXml },
+      } = await initDmnDiagram({ key: '', name: '', dmnType: dmnMode.value });
+      modelXml && unref(dmnDesignerRef).loadModelXml(modelXml);
+      setTimeout(() => {
+        dmnMode.value == 0 && unref(dmnDesignerRef).hideViewDrdBtn();
+      });
     } else {
       Modal.warning({
         title: '提示',
@@ -424,11 +464,11 @@ async function initFormData() {
 }
 
 async function updateModelKeyValidate(id) {
-  const {updateSchema} = formApi;
+  const { updateSchema } = formApi;
   await updateSchema([
     {
       fieldName: 'name',
-      componentProps: ({formModel}) => {
+      componentProps: ({ formModel }) => {
         return {
           onChange: () => {
             baseModelInfo.value.name = formModel.name;
@@ -436,17 +476,16 @@ async function updateModelKeyValidate(id) {
         };
       },
     },
-
   ]);
 }
 
 function doCopyContent(content) {
-    try {
-        copy(content);
-        message.success("拷贝成功！")
-    } catch (e) {
-    } finally {
-    }
+  try {
+    copy(content);
+    message.success('拷贝成功！');
+  } catch (e) {
+  } finally {
+  }
 }
 
 function handleClose() {
@@ -461,4 +500,3 @@ function handleClose() {
 }
 defineExpose(modalApi);
 </script>
-

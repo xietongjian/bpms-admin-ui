@@ -1,620 +1,242 @@
-<template>
-  <BasicModal
-    class="min-h-[400px] w-[800px] overflow-y-hidden"
-    contentClass="overflow-y-hidden flex flex-col flex-1 w-full"
-  >
-    {{ selectedList }}
-
-    <div
-      class="selected-box group"
-    >
-      <template
-        v-if="selectedList && selectedList.length > 0"
-        v-for="(item, index) in selectedList"
-        :key="item.id"
-      >
-        <Tag color="processing" closable @close="removeSelectedItem(item)">
-          {{ item.shortName }}
-        </Tag>
-      </template>
-      <template v-else>
-        <span class="">请选择组织</span>
-      </template>
-    </div>
-    <div class="flex min-h-[300px] w-full flex-1 flex-col">
-      <div class="flex h-[40px] items-center">
-        <InputSearch
-          size="middle"
-          v-model:value="searchValue"
-          placeholder="请输入关键字"
-        />
-      </div>
-      <div class="mt-2 flex-1 overflow-y-auto">
-        <Tree
-          ref="treeRef"
-          title="组织"
-          search
-          block-node
-          show-search
-          :clickRowToExpand="false"
-          :treeData="treeData"
-          @check="handleCheck"
-          :selectedKeys="selectedKeys"
-          :expandedKeys="expandedKeys"
-          :auto-expand-parent="autoExpandParent"
-          @expand="onExpand"
-          @select="handleSelect"
-          :checkable="!!multiSelect"
-          :selectable="!multiSelect"
-          :checkStrictly="true"
-        >
-          <template #title="{ title }">
-            <span v-if="title.indexOf(searchValue) > -1">
-              {{ title.substring(0, title.indexOf(searchValue)) }}
-              <span style="color: #f50">{{ searchValue }}</span>
-              {{
-                title.substring(title.indexOf(searchValue) + searchValue.length)
-              }}
-            </span>
-            <span v-else>{{ title }}</span>
-          </template>
-        </Tree>
-      </div>
-    </div>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import {
-  defineEmits,
-  defineExpose,
-  defineProps,
-  computed,
-  watch,
-  reactive,
-  ref,
-  unref,
-  nextTick,
-} from 'vue';
-import { Tag, Input, Tree, Transfer } from 'ant-design-vue';
+import type { TreeProps } from 'ant-design-vue';
+
+import { computed, ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import { listToTree, forEach } from '#/utils/helper/treeHelper';
-import type { TransferProps, TreeProps } from 'ant-design-vue';
-import '../index.scss';
-import { getOrgTree, getOrgListData } from '#/api/org/dept';
-import { getCompanies, getCompaniesListData } from '#/api/org/company';
-const targetKeys = ref<string[]>([]);
-const transferDataSource: TransferProps['dataSource'] = [];
 
-const dataSource = ref(transferDataSource);
-const InputSearch = Input.Search;
-enum OrgSelectType {
-  COMPANY = '1',
-  DEPT = '2',
-  ORG = '3',
+import { Input, Tag, Tree } from 'ant-design-vue';
+
+import { getCompaniesListData } from '#/api/org/company';
+import { getOrgTree } from '#/api/org/dept';
+
+interface OrgItem {
+  id: string;
+  name?: string;
+  shortName?: string;
+  fullName?: string;
+  fullDeptName?: string;
+  fullCompanyName?: string;
+  code?: string;
+  pid?: string;
+  sourceType?: string;
+  companyId?: string;
+  companyName?: string;
+  leaderCode?: string;
+  leaderName?: string;
+  key?: string;
+  disabled?: boolean;
 }
 
-const emit = defineEmits(['change']);
-const props = defineProps({
-  title: {
-    type: String,
-    default: '人员选择',
-  },
-});
+type OrgNode = OrgItem & { children?: OrgNode[]; title?: string };
 
+const emit = defineEmits<{
+  change: [items: OrgItem[]];
+}>();
+
+const fieldNames: TreeProps['fieldNames'] = {
+  children: 'children',
+  key: 'id',
+  title: 'title',
+};
+
+const treeData = ref<OrgNode[]>([]);
+const selectedList = ref<OrgItem[]>([]);
+const selectedKeys = ref<(number | string)[]>([]);
+const expandedKeys = ref<(number | string)[]>([]);
 const searchValue = ref('');
-// 使用id，shortName进行赋值
-const selectedList = ref([]);
-const multiSelect = ref<boolean>(false);
-const treeData = ref([]);
-const selectedKeys = ref([]);
-const treeRef = ref<any>(null);
-const gData = ref<TreeProps['treeData']>(treeData);
+const multiSelect = ref(false);
 
-const expandedKeys = ref<(string | number)[]>([]);
-const autoExpandParent = ref<boolean>(true);
-const filterOption = (inputValue: string, option: any) => {
-  debugger;
-  return option.title.indexOf(inputValue) > -1;
-};
+const modalTitle = ref('选择组织');
 
-const handleSearch = (dir: string, value: string) => {
-  debugger;
-  console.log('search:', dir, value);
-};
-function isChecked(
-  selectedKeys: (string | number)[],
-  eventKey: string | number,
+const displayTree = computed(() => {
+  const keyword = searchValue.value.trim();
+  if (!keyword) {
+    return treeData.value;
+  }
+  return filterNodes(treeData.value, keyword);
+});
+
+function filterNodes(nodes: OrgNode[], keyword: string): OrgNode[] {
+  const lower = keyword.toLowerCase();
+  const result: OrgNode[] = [];
+  for (const node of nodes) {
+    const title = String(node.title ?? node.name ?? '');
+    const matched = title.toLowerCase().includes(lower);
+    const children = Array.isArray(node.children)
+      ? filterNodes(node.children, keyword)
+      : [];
+    if (matched) {
+      result.push({ ...node });
+    } else if (children.length > 0) {
+      result.push({ ...node, children });
+    }
+  }
+  return result;
+}
+
+function collectKeys(nodes: OrgNode[], keys: (number | string)[] = []) {
+  for (const node of nodes) {
+    keys.push(node.id);
+    if (Array.isArray(node.children)) {
+      collectKeys(node.children, keys);
+    }
+  }
+  return keys;
+}
+
+function toOrgItem(node: OrgNode): OrgItem {
+  return {
+    code: node.code,
+    companyId: node.companyId,
+    companyName: node.companyName,
+    disabled: node.disabled,
+    fullCompanyName: node.fullCompanyName,
+    fullDeptName: node.fullDeptName,
+    fullName: node.fullName,
+    id: node.id,
+    key: node.key ?? node.id,
+    leaderCode: node.leaderCode,
+    leaderName: node.leaderName,
+    name: node.name,
+    pid: node.pid,
+    shortName: node.shortName,
+    sourceType: node.sourceType,
+  };
+}
+
+function onCheck(
+  checked: Parameters<NonNullable<TreeProps['onCheck']>>[0],
+  info: Parameters<NonNullable<TreeProps['onCheck']>>[1],
 ) {
-  return selectedKeys.indexOf(eventKey) !== -1;
-}
-const onChecked = (
-  e: Parameters<TreeProps['onCheck']>[1] | Parameters<TreeProps['onSelect']>[1],
-  checkedKeys: string[],
-  onItemSelect: (n: any, c: boolean) => void,
-) => {
-  const { eventKey } = e.node;
-  onItemSelect(eventKey, !isChecked(checkedKeys, eventKey));
-};
-function getTree() {
-  const tree = unref(treeRef);
-  if (!tree) {
-    throw new Error('tree is null!');
+  const keys = Array.isArray(checked) ? checked : checked.checked;
+  selectedKeys.value = keys;
+  if (keys.length === 0) {
+    selectedList.value = [];
+    return;
   }
-  return tree;
+  const nodes = (info.checkedNodes ?? []) as OrgNode[];
+  selectedList.value = nodes.map((node) => toOrgItem(node));
 }
 
-const state = reactive({
-  selectedList: [],
-  selectedRowKeys: [],
-});
-
-function getFilterTree(source, list) {
-  const initData = JSON.parse(JSON.stringify(list));
-  const data = JSON.parse(JSON.stringify(source));
-  const obj = {};
-  data.forEach((item) => {
-    obj[item.id] = item;
-  });
-  //合并完整树
-  data.forEach((item) => {
-    let pid = item.pid;
-    while (pid) {
-      const parent = obj[pid];
-      if (!parent) {
-        const organParent = initData.find((item) => item.id == pid);
-        if (organParent) {
-          obj[pid] = organParent;
-          pid = organParent.pid;
-          data.push(organParent);
-        } else {
-          pid = null;
-        }
-      } else {
-        pid = null;
-      }
-    }
-  });
-  const trees = flatToTree(data, obj);
-  return { data, trees };
+function onSelect(
+  keys: (number | string)[],
+  info: Parameters<NonNullable<TreeProps['onSelect']>>[1],
+) {
+  selectedKeys.value = keys;
+  const nodes = (info.selectedNodes ?? []) as OrgNode[];
+  selectedList.value = nodes.map((node) => toOrgItem(node));
 }
 
-function flatToTree(data, obj) {
-  const trees = [];
-  data.forEach((item) => {
-    const parent = obj[item.pid];
-    if (parent) {
-      if (!item.children) {
-        item.children = [];
-      }
-      (parent.children || (parent.children = [])).push(item);
-    } else {
-      trees.push(item);
-    }
-  });
-  return trees;
+function onExpand(keys: (number | string)[]) {
+  expandedKeys.value = keys;
 }
 
-function getTreeIds(list) {
-  const ids = [];
-  list.map((item) => {
-    ids.push(item.id);
-  });
-  return ids;
+function removeSelectedItem(item: OrgItem) {
+  selectedList.value = selectedList.value.filter((it) => it.id !== item.id);
+  selectedKeys.value = selectedKeys.value.filter((key) => key !== item.id);
 }
-
-// 过滤树并得到新树，filterArrForKey({ tree: 遍历的树, searchKey: 查询依据的key, searchValue: 查询内容 })
-const filterArrForKey = ({ tree, searchKey, searchValue }) => {
-  if (!(tree && tree.length)) {
-    return [];
-  }
-  let newArr = [];
-  newArr = tree.map((item) => {
-    if (item?.[searchKey]?.toString()?.includes(searchValue)) {
-      return item;
-    }
-    if (item.children && item.children.length) {
-      const newChildren = filterArrForKey({
-        tree: item.children,
-        searchKey,
-        searchValue,
-      });
-      if (newChildren && newChildren.length) {
-        return {
-          ...item,
-          children: newChildren,
-        };
-      }
-      return null;
-    }
-    return null;
-  });
-  newArr = newArr.filter((item) => item != null);
-  return newArr;
-};
-
-const search = () => {
-  const val = searchValue.value;
-  // 获取目标节点数据
-  const flatData = treeListData.value.filter((item) => {
-    return item.title.includes(val);
-  });
-
-  // 获取目标节点与之相关的数据，以及组合后新的树形结构数据
-  const { data, trees } = getFilterTree(flatData, treeListData.value);
-
-  const ids: string[] = getTreeIds(data);
-
-  nextTick(() => {
-    treeData.value = trees;
-    if (trees) {
-      spread(ids.length, 0, ids);
-    } else {
-      expandedKeys.value = [];
-    }
-  });
-};
-
-function multiFilterTree(tree, name, isOpen) {
-  const filteredNodes = [];
-  for (const node of tree) {
-    const isNameMatch =
-      name === null || (typeof name === 'string' && node.name.includes(name));
-    const isOpenMatch = isOpen === null || node.isOpen === isOpen;
-
-    if (isNameMatch && isOpenMatch) {
-      const children = multiFilterTree(node.children, name, isOpen);
-      filteredNodes.push({
-        ...node,
-        children: children.length > 0 ? children : [],
-      });
-    } else {
-      const children = multiFilterTree(node.children, name, isOpen);
-      if (children.length > 0) {
-        filteredNodes.push({ ...node, children });
-      }
-    }
-  }
-  return filteredNodes;
-}
-
-watch(searchValue, (value) => {
-  // search();
-  const res = filterArrForKey({
-    tree: treeListData.value,
-    searchKey: 'name',
-    searchValue: searchValue.value,
-  });
-
-  debugger;
-  treeData.value = res || [];
-  /*const expanded = treeData.value
-      .map((item: TreeProps['treeData']) => {
-        debugger;
-        if (item.title.indexOf(value) > -1) {
-          debugger;
-          return getParentKey(item.key, gData.value);
-        }
-        return null;
-      })
-      .filter((item, i, self) => item && self.indexOf(item) === i);
-    debugger;
-    expandedKeys.value = expanded;
-    searchValue.value = value;
-    autoExpandParent.value = true;*/
-});
-
-function spread(num: number, index = 0, ids: string[]) {
-  const keys: string[] = [];
-  for (let i = 0; i < 50; i++) {
-    if (num <= 0) break;
-    num--;
-    index++;
-    keys.push(ids[index]);
-  }
-  if (num > 0) {
-    let timer = setTimeout(() => {
-      return spread(num, index, ids);
-    }, 600);
-  }
-  debugger;
-  expandedKeys.value = [...expandedKeys.value, ...keys];
-}
-
-const getParentKey = (id: string, tree): string | number | undefined => {
-  let parentKey;
-  for (let i = 0; i < tree.length; i++) {
-    const node = tree[i];
-    if (node.children) {
-      if (node.children.some((item) => item.id === id)) {
-        parentKey = node.id;
-      } else if (getParentKey(id, node.children)) {
-        parentKey = getParentKey(id, node.children);
-      }
-    }
-  }
-  return parentKey;
-};
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
+  title: '选择组织',
   onCancel() {
     modalApi.close();
   },
+  onConfirm() {
+    handleSubmit();
+  },
   async onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        await initData(values);
-        // baseFormApi.setValues(values);
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
+      await initData();
     }
-  },
-  onConfirm() {
-    // await baseFormApi.submitForm();
-    handleSubmit();
   },
 });
 
-const onExpand = (keys: string[]) => {
-  expandedKeys.value = keys;
-  autoExpandParent.value = false;
-};
+async function initData() {
+  const data = (modalApi.getData() ?? {}) as Record<string, any>;
+  multiSelect.value = Boolean(data.multiple);
+  modalTitle.value = data.title || '选择组织';
 
-const treeListData = ref([]);
+  const values: OrgItem[] = Array.isArray(data.values) ? data.values : [];
+  selectedList.value = values.map((item) => ({ ...item }));
+  selectedKeys.value = values.map((item) => item.id);
 
-async function initData(values) {
-  if (values.selectType === 'company') {
-    const list = await getCompanies();
-    treeData.value = list; // listToTree(list);
-    debugger;
-    treeListData.value = list; // listToTree(list);
-    if (unref(multiSelect)) {
-      setTimeout(() => {
-        // getTree()?.setCheckedKeys(selectedRowKeys);
-      }, 20);
-    } else {
-      setTimeout(() => {
-        // getTree()?.setSelectedKeys(selectedRowKeys);
-        // getTree()?.setExpandedKeys(selectedRowKeys);
-      }, 20);
-    }
+  const selectType = String(data.selectType ?? data.type ?? '');
+  const isCompany = ['1', 'company'].includes(selectType);
 
-    setTimeout(() => {
-      // getTree()?.setExpandedKeys(unref(treeData).map((item) => item.id));
-    }, 100);
-  } else {
-    const res = await getOrgListData();
-    treeData.value = res;
-    const expandKeys = [];
-    // 如果只能选择部门，则将公司的数据设置禁用
-    if (values.selectType === OrgSelectType.DEPT) {
-      forEach(res, (item) => {
-        // 只能选部门
-        item.disabled = item.sourceType === OrgSelectType.COMPANY; // 部门选择器，禁用公司的选项
-        item.sourceType === OrgSelectType.COMPANY && expandKeys.push(item.id); // 如果只能选择部门，需要将公司全部展开
-      });
-    }
-    // 部门和公司树（组织树）
-    debugger;
-    treeData.value = listToTree(res);
-    // treeListData.value = listToTree(list);
-  }
-}
+  const res: OrgNode[] = isCompany
+    ? await getCompaniesListData()
+    : await getOrgTree();
 
-/*const [registerModal, { setModalProps, closeModal }] = useModalInner(async (values) => {
-    const { selectorProps } = values;
-    // 加载已选中项
-    // selectedList.value = selectorProps.selectedList;
-    multiSelect.value = selectorProps.multiple;
-    // selectType
-    let selectedList = selectorProps.selectedList
-      ? JSON.parse(JSON.stringify(selectorProps.selectedList))
-      : [];
-    let selectedRowKeys = selectedList ? selectedList.map((item) => item.id) : [];
-    // 公司树
-    if (selectorProps.selectType === OrgSelectType.COMPANY) {
-      getCompanies()
-        .then((res) => {
-          treeData.value = res as unknown as TreeItem[];
-          if (unref(multiSelect)) {
-            setTimeout(() => {
-              getTree()?.setCheckedKeys(selectedRowKeys);
-            }, 20);
-          } else {
-            setTimeout(() => {
-              getTree()?.setSelectedKeys(selectedRowKeys);
-              getTree()?.setExpandedKeys(selectedRowKeys);
-            }, 20);
-          }
+  const disableCompany = !isCompany && ['2', 'dept'].includes(selectType);
 
-          setTimeout(() => {
-            getTree()?.setExpandedKeys(unref(treeData).map((item) => item.id));
-          }, 100);
-        })
-        .finally(() => {
-          // getTree().filterByLevel(1)
-        });
-    } else {
-      // 部门和公司树（组织树）
-      getOrgTree()
-        .then((res) => {
-          const expandKeys = [];
-          // 如果只能选择部门，则将公司的数据设置禁用
-          if (selectorProps.selectType === OrgSelectType.DEPT) {
-            forEach(res, (item) => {
-              // 只能选部门
-              item.disabled = item.sourceType === OrgSelectType.COMPANY; // 部门选择器，禁用公司的选项
-              item.sourceType === OrgSelectType.COMPANY && expandKeys.push(item.id); // 如果只能选择部门，需要将公司全部展开
-            });
-          }
-
-          treeData.value = res as unknown as TreeItem[];
-
-          if (unref(multiSelect)) {
-            setTimeout(() => {
-              unref(treeRef)?.setCheckedKeys(selectedRowKeys);
-            }, 200);
-          } else {
-            setTimeout(() => {
-              // TODO 这里有个问题：默认展开时无法展开父节点
-              console.log(selectedRowKeys);
-              getTree()?.setSelectedKeys(selectedRowKeys);
-            }, 200);
-          }
-          expandKeys.concat(selectedRowKeys);
-
-          getTree()?.setExpandedKeys(expandKeys);
-        })
-        .finally(() => {});
-    }
-
-    Object.assign(state, {
-      selectedRowKeys,
-      selectedList,
+  if (disableCompany) {
+    walk(res, (node) => {
+      node.disabled = node.sourceType === '1';
     });
-    /!*setSelectedRowKeys(selectedList.value.map(item=>item.code));
-    setProps({
-      rowSelection:{
-        type: selectorProps.multiSelect?'checkbox':'radio',
-        columnWidth: 30,
-      }
-    });*!/
-    setModalProps({
-      wrapClassName: 'selector-content',
-    });
-    //reload();
-  });*/
-
-const getTitle = computed(() => '选择人员');
-
-function handleSuccess() {
-  //reload();
-}
-
-const removeSelectedItem = ({id}) => {
-
-  const keys = state.selectedRowKeys.filter((tag) => tag !== id);
-  const selectedRowKeys = keys;
-
-  const idx = state.selectedList.findIndex((item) => item.id === id);
-  state.selectedList.splice(idx, 1);
-  Object.assign(state, {
-    selectedRowKeys,
-    selectedList: state.selectedList,
-  });
-
-  // unref(treeRef).setSelectedKeys(selectedRowKeys);
-  debugger;
-  selectedKeys.value = [];
-  // unref(treeRef).setCheckedKeys(selectedRowKeys);
-};
-
-// checkbox/radio选择
-function selectionChanged({ rows }) {
-  // selectedList.value = rows.map(item=>{return {id: item.id, code: item.code, name: item.name}});
-}
-
-function onSelectChange(selectedKeys, selectedRecords) {
-  let selectedRowKeys = selectedKeys;
-  let selectedListTemp = selectedRecords.map((item) => {
-    return { id: item.id, code: item.code, name: item.name };
-  });
-  selectedList.value = selectedListTemp;
-  /*Object.assign(state, {
-      selectedRowKeys,
-      selectedList,
-    });*/
-}
-
-// 行点击
-function rowClick(record, index, e) {
-  let selectedRowKeys = state.selectedRowKeys;
-  let selectedList = state.selectedList;
-
-  if (selectedRowKeys.length > 0) {
-    const haveKeyIdx = selectedRowKeys.indexOf(record.code);
-    if (haveKeyIdx != -1) {
-      selectedRowKeys.splice(haveKeyIdx, 1);
-      const idx = selectedList.findIndex((item) => item.code === record.code);
-      if (idx !== -1) {
-        selectedList.splice(haveKeyIdx, 1);
-      }
-    } else {
-      selectedRowKeys.push(record.code);
-      selectedList.push(record);
-    }
-  } else {
-    selectedRowKeys.push(record.code);
-    selectedList.push(record);
   }
-  Object.assign(state, {
-    selectedRowKeys,
-    selectedList,
-  });
+
+  treeData.value = res;
+  const roots = res.map((node: OrgNode) => node.id);
+  expandedKeys.value = roots;
+}
+
+function walk(nodes: OrgNode[], fn: (node: OrgNode) => void) {
+  for (const node of nodes) {
+    fn(node);
+    if (Array.isArray(node.children)) {
+      walk(node.children, fn);
+    }
+  }
 }
 
 function handleSubmit() {
-  // const selectedRows = getSelectRows();
-  emit('change', selectedList.value);
-  // closeModal();
+  emit(
+    'change',
+    selectedList.value.map((item) => ({ ...item })),
+  );
   modalApi.close();
 }
-
-// 选择树
-function handleSelect(node: any, e) {
-  let selectedRowKeys = [];
-  debugger;
-  let selectedListTemp = treeNodes2SelectedList(e.selectedNodes);
-  selectedListTemp.forEach((item) => {
-    delete item.children;
-    delete item.node;
-  });
-  selectedList.value = selectedListTemp;
-  selectedKeys.value = node;
-  // Object.assign(state, {
-  //   selectedRowKeys,
-  //   selectedList,
-  // });
-}
-
-function treeNodes2SelectedList(selectedNodes) {
-  return selectedNodes.map((item) => {
-    return {
-      code: item.code,
-      companyId: item.companyId,
-      companyName: item.companyName,
-      disabled: item.disabled,
-      id: item.id,
-      key: item.key,
-      leaderCode: item.leaderCode,
-      leaderName: item.leaderName,
-      name: item.name,
-      pid: item.pid,
-      shortName: item.shortName,
-      sourceType: item.sourceType,
-    };
-  });
-}
-
-function handleCheck(e, record, b) {
-  let selectedRowKeys = [];
-  let selectedList = [];
-  if (!multiSelect.value) {
-    selectedRowKeys = JSON.parse(
-      JSON.stringify(e.checked.length > 0 ? [e.checked[0]] : []),
-    );
-  } else {
-    selectedRowKeys = JSON.parse(JSON.stringify(e.checked));
-    selectedList = treeNodes2SelectedList(record.checkedNodes);
-  }
-  Object.assign(state, {
-    selectedRowKeys,
-    selectedList,
-  });
-}
-defineExpose(modalApi);
 </script>
-<style lang="scss">
 
-</style>
+<template>
+  <BasicModal class="w-[800px]" :title="modalTitle">
+    <div class="mb-3 flex flex-wrap items-center gap-1">
+      <template v-if="selectedList.length > 0">
+        <Tag
+          v-for="item in selectedList"
+          :key="item.id"
+          closable
+          color="processing"
+          @close="removeSelectedItem(item)"
+        >
+          {{ item.fullDeptName || item.shortName || item.name }}
+        </Tag>
+      </template>
+      <span v-else class="text-sm text-gray-400">请选择组织</span>
+    </div>
+    <div class="mb-2">
+      <Input
+        v-model:value="searchValue"
+        allow-clear
+        placeholder="请输入关键字"
+      />
+    </div>
+    <div class="h-[340px] overflow-y-auto">
+      <Tree
+        :checkable="multiSelect"
+        :check-strictly="true"
+        :expanded-keys="expandedKeys"
+        :field-names="fieldNames"
+        :selectable="!multiSelect"
+        :selected-keys="selectedKeys"
+        :tree-data="displayTree"
+        show-icon
+        @check="onCheck"
+        @expand="onExpand"
+        @select="onSelect"
+      />
+    </div>
+  </BasicModal>
+</template>

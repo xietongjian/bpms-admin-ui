@@ -1,14 +1,15 @@
 <template>
   <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="15"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
     <template #left>
       <div class="h-full bg-card overflow-y-auto">
         <BasicTree
@@ -22,7 +23,7 @@
           @select="handleSelect"
           :height="treeHeight"
         />
-<!--        <BasicTree
+        <!--        <BasicTree
             title="表单分类"
             toolbar
             search
@@ -46,8 +47,8 @@
         <Button type="primary" @click="handleExport"> 导出Excel</Button>
       </template>
 
-      <template #action="{row}">
-        <TableAction :actions="createActions(row)"/>
+      <template #action="{ row }">
+        <TableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <BpmnPreviewModal ref="bpmnPreviewModalRef" />
@@ -55,30 +56,34 @@
   </ColPage>
 </template>
 <script lang="ts" setup>
-import {ref, unref, watch, nextTick, onMounted, computed} from 'vue';
-import {TableAction} from '#/components/table-action';
-import type {Recordable} from '@vben/types';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import {PerEnum} from "#/enums/perEnum";
-import {BasicTree} from "#/components/tree";
+import { ref, unref, watch, nextTick, onMounted, computed } from 'vue';
+import { TableAction } from '#/components/table-action';
+import type { Recordable } from '@vben/types';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VbenFormProps } from '@vben/common-ui';
+import { PerEnum } from '#/enums/perEnum';
+import { BasicTree } from '#/components/tree';
 
-import {ColPage, Page} from '@vben/common-ui';
-import {useElementSize} from "@vueuse/core";
+import { ColPage, Page } from '@vben/common-ui';
+import { useElementSize } from '@vueuse/core';
 
-import {baseColumns, searchFormSchema} from './formCount.data';
+import { baseColumns, searchFormSchema } from './formCount.data';
 import {
   getCustomColumnsByFormId,
   getFormTree,
-  exportExcel,
-  //exportExcelByCode,
   getPagerModelCustomData,
+  exportExcelByCode,
 } from '#/api/report/formCount';
-import {forEach} from '#/utils/helper/treeHelper';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
-import {Button, Image, Tag, message, Tree} from 'ant-design-vue';
+import { useLoading } from '#/hooks/useLoading';
+import { downloadBlob } from '#/utils/file/download';
+import { forEach } from '#/utils/helper/treeHelper';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { Button, Image, Tag, message, Tree } from 'ant-design-vue';
 
-import {BpmnPreviewModal, ProcessFormPreviewDrawer} from '#/views/components/preview';
+import {
+  BpmnPreviewModal,
+  ProcessFormPreviewDrawer,
+} from '#/views/components/preview';
 const basicTreeRef = ref<any>(null);
 
 // import {downloadBlob} from "#/utils/file/download";
@@ -86,10 +91,10 @@ const { height } = useElementSize(basicTreeRef);
 
 const treeHeight = computed(() => {
   return height.value - 70;
-})
+});
 
 const bpmnPreviewModalRef = ref(),
-    processFormPreviewDrawerRef = ref();
+  processFormPreviewDrawerRef = ref();
 const treeData = ref<any[]>([]);
 const treeLoading = ref<boolean>(false);
 const currentModelInfo = ref<Recordable<any>>({});
@@ -110,7 +115,9 @@ const formOptions: VbenFormProps = {
     show: true,
   },
   schema: searchFormSchema,
-  fieldMappingTime: [['dateRange', ['startTime', 'endTime'], 'YYYY-MM-DD HH:mm:ss']],
+  fieldMappingTime: [
+    ['dateRange', ['startTime', 'endTime'], 'YYYY-MM-DD HH:mm:ss'],
+  ],
 };
 
 const gridOptions: VxeGridProps = {
@@ -119,17 +126,17 @@ const gridOptions: VxeGridProps = {
     labelField: 'name',
   },
   columns: baseColumns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         formValues.formId = unref(currentNode).id;
 
-        if(!formValues.formId){
+        if (!formValues.formId) {
           // message.warn('请先选择左侧表单！')
           return null;
         }
@@ -145,12 +152,12 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function createActions(row: Recordable<any>) {
   return [
-      {
-        tooltip: '查看表单',
+    {
+      tooltip: '查看表单',
       icon: 'ant-design:pic-right-outlined',
       onClick: handleViewForm.bind(null, row),
     },
@@ -171,7 +178,7 @@ async function fetch() {
   nextTick(() => {
     let categoryKeys = [];
     res &&
-    forEach(
+      forEach(
         res,
         (node) => {
           // 此设置是为了跟人员的code属性保持一致，作为已选择项的唯一判定标准
@@ -179,8 +186,8 @@ async function fetch() {
             categoryKeys.push(node.id);
           }
         },
-        {id: 'id', children: 'children', pid: 'pid'},
-    );
+        { id: 'id', children: 'children', pid: 'pid' },
+      );
     // 加载后展开节层级
     if (categoryKeys) {
       // unref(basicTreeRef).setExpandedKeys(categoryKeys);
@@ -192,13 +199,13 @@ onMounted(() => {
   fetch();
 });
 watch(
-    () => unref(currentModelInfo),
-    (v) => {
-      if (!v.modelKey) {
-        showPublishBtn.value = false;
-        showStopBtn.value = false;
-      }
-    },
+  () => unref(currentModelInfo),
+  (v) => {
+    if (!v.modelKey) {
+      showPublishBtn.value = false;
+      showStopBtn.value = false;
+    }
+  },
 );
 
 function handleViewForm(record: Recordable<any>) {
@@ -229,20 +236,20 @@ function handlePreview(record: Recordable<any>) {
   });*/
 }
 
+const [openFullLoading, closeFullLoading] = useLoading({ tip: '下载中...' });
+
 async function handleExport() {
   openFullLoading();
-  const {validate} = getForm();
-  const values = await validate();
-  values.code = unref(currentNode).code;
-  exportExcelByCode(values)
-      .then((res) => {
-        downloadBlob(res, '人员节点统计.xlsx');
-      })
-      .finally(() => {
-        setTimeout(() => {
-          closeFullLoading();
-        }, 500);
-      });
+  try {
+    const values = (await tableApi.formApi.getValues()) as Recordable<any>;
+    values.code = unref(currentNode).code;
+    const res = await exportExcelByCode(values);
+    downloadBlob(res, '人员节点统计.xlsx');
+  } finally {
+    setTimeout(() => {
+      closeFullLoading();
+    }, 500);
+  }
 }
 
 function handleSuccess() {
@@ -262,30 +269,6 @@ function changePublishStopBtnShow(status) {
   }
 }
 
-function clickRow(e) {
-  changePublishStopBtnShow(e.status);
-  currentModelInfo.value = e;
-  setSelectedRowKeys(e.id);
-}
-
-function fetchSuccess(e) {
-  clearSelectedRowKeys();
-  const selectedRows = getSelectRows();
-  if (selectedRows && selectedRows.length > 0) {
-    currentModelInfo.value = selectedRows[0];
-  } else {
-    currentModelInfo.value = {};
-  }
-}
-
-function changeSelection({keys, rows}) {
-  if (!rows[0]) {
-    return;
-  }
-  currentModelInfo.value = rows[0];
-  changePublishStopBtnShow(rows[0].status);
-}
-
 async function handleSelect(node: any, e) {
   if (!node) {
     return;
@@ -297,8 +280,8 @@ async function handleSelect(node: any, e) {
   currentNode.value = node;
 
   // 查询表单的列数据
-  const res = await getCustomColumnsByFormId({formId: node.id});
-  if(res){
+  const res = await getCustomColumnsByFormId({ formId: node.id });
+  if (res) {
     let columns = res.map((item) => {
       return {
         title: item.column_comment,
@@ -309,10 +292,10 @@ async function handleSelect(node: any, e) {
         align: 'left',
       };
     });
-    columns.push(  {
+    columns.push({
       field: 'action',
       fixed: 'right',
-      slots: {default: 'action'},
+      slots: { default: 'action' },
       title: '操作',
       width: 120,
     });
@@ -320,7 +303,6 @@ async function handleSelect(node: any, e) {
     tableApi.reload();
   }
 }
-
 </script>
 
 <style lang="scss" scoped>

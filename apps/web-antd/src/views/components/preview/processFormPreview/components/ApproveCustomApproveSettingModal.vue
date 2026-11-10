@@ -1,41 +1,27 @@
-<template>
-  <BasicModal title="自由审批" class="w-[800px]">
-    <BasicForm class="relative">
-      <template #signType="slotProps">
-<!--        <Input placeholder="请输入" v-bind="slotProps" />-->
-       aaa <Checkbox v-bind="slotProps" /> 加载
-      </template>
-    </BasicForm>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-  import { ref, computed, unref, defineExpose, defineEmits } from 'vue';
-  import {useVbenModal} from '@vben/common-ui';
-  import {useVbenForm} from '#/adapter/form';
+import { ref } from 'vue';
 
-  import { approveActionFormSchema } from './action.data';
-  import {Button, Tag, message, Input, Checkbox} from 'ant-design-vue';
-  import {
-    afterAddSign,
-    beforeAddSign,
-    delegateTask,
-    turnTask,
-    reviewTask,
-    complete,
-  } from '#/api/flowoperation/processTask';
-  import {formSchema} from "#/views/org/jobGrade/jobGrade.data";
-  // import { useGo } from '@/hooks/web/usePage';
-  // import { ResultEnum } from '#/enums/httpEnum';
+import { useVbenModal } from '@vben/common-ui';
 
-  const nextUserPrefix = 'next_user__';
-  // const isUpdate = ref(true);
-  const selectorTypeRef = ref('');
+import { Checkbox, message } from 'ant-design-vue';
 
-  const emit = defineEmits(['success']);
+import { useVbenForm } from '#/adapter/form';
+import {
+  complete,
+} from '#/api/flowoperation/processTask';
 
-  // const go = useGo();
+import { approveActionFormSchema } from './action.data';
+const emit = defineEmits(['success']);
+// import { useGo } from '@/hooks/web/usePage';
+// import { ResultEnum } from '#/enums/httpEnum';
 
-  /*const [registerForm, { setFieldsValue, resetSchema, updateSchema, resetFields, validate }] =
+const nextUserPrefix = 'next_user__';
+// const isUpdate = ref(true);
+const selectorTypeRef = ref('');
+
+// const go = useGo();
+
+/* const [registerForm, { setFieldsValue, resetSchema, updateSchema, resetFields, validate }] =
       useForm({
         labelWidth: 100,
         schemas: approveActionFormSchema,
@@ -134,94 +120,106 @@
     setModalProps({ confirmLoading: false });
   });*/
 
-  const [BasicModal, modalApi] = useVbenModal({
-    draggable: true,
-    onCancel() {
-      modalApi.close();
-    },
-    onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = modalApi.getData<Record<string, any>>();
+const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    modalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = modalApi.getData<Record<string, any>>();
+      debugger;
+      if (values) {
+        formApi.setValues(values);
         debugger;
-        if (values) {
-          formApi.setValues(values);
-          debugger;
-          modalApi.setState({loading: false, confirmLoading: false});
-        }
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
-    },
-    onConfirm() {
-      // await formApi.submitForm();
-      handleSubmit();
-    },
-  });
+    }
+  },
+  onConfirm() {
+    // await formApi.submitForm();
+    handleSubmit();
+  },
+});
 
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      componentProps: {
-        // class: 'w-full',
-      },
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      // class: 'w-full',
+
     },
-    showDefaultActions: false,
-    layout: 'horizontal',
-    schema: approveActionFormSchema,
-    wrapperClass: 'grid-cols-1',
-  });
+  },
+  showDefaultActions: false,
+  layout: 'horizontal',
+  schema: approveActionFormSchema,
+  wrapperClass: 'grid-cols-1',
+});
 
-
-  async function handleSubmit() {
-    const defaultMsg = '网络异常，请稍后再试！';
-    try {
-      modalApi.setState({loading: true, confirmLoading: true});
-      const {valid} = await formApi.validate();
-      if(!valid){
-        return;
+async function handleSubmit() {
+  const defaultMsg = '网络异常，请稍后再试！';
+  try {
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
+    }
+    const values = await formApi.getValues();
+    // 审批参数封装
+    // 封装nextUsers字段(code,name,values)
+    const nextUsers = [];
+    for (const item in values) {
+      if (item.indexOf(nextUserPrefix) === 0) {
+        const personals = values[item];
+        nextUsers.push({
+          code: item.replace(nextUserPrefix, ''),
+          values: personals.map((itm) => itm.code).join(','),
+        });
       }
-      const values = await formApi.getValues();
-      // 审批参数封装
-      // 封装nextUsers字段(code,name,values)
-      let nextUsers = [];
-      for (let item in values) {
-        if (item.indexOf(nextUserPrefix) === 0) {
-          const personals = values[item];
-          nextUsers.push({
-            code: item.replace(nextUserPrefix, ''),
-            values: personals.map((itm) => itm.code).join(','),
-          });
-        }
-      }
+    }
 
-      const { approveMsg, signImg, attachmentList } = values;
-      const commentAttachmentList = attachmentList.filter(item => item.status === "done" && !!item.response?.data).map(item => {
+    const { approveMsg, signImg, attachmentList } = values;
+    const commentAttachmentList = attachmentList
+      .filter((item) => item.status === 'done' && !!item.response?.data)
+      .map((item) => {
         return {
           fileName: item.name,
           fileSize: item.size,
           filePath: item.response.data,
-          fileType: item.name.split('.').pop().toUpperCase()
-        }
+          fileType: item.name.split('.').pop().toUpperCase(),
+        };
       });
-      const params = {
-        taskId: values.taskId,
-        message: approveMsg,
-        nextSequenceFlow: { code: values.flowTo },
-        nextUsers: nextUsers,
-        signatureImg: signImg,
-        commentAttachmentList
-      };
+    const params = {
+      taskId: values.taskId,
+      message: approveMsg,
+      nextSequenceFlow: { code: values.flowTo },
+      nextUsers,
+      signatureImg: signImg,
+      commentAttachmentList,
+    };
 
-      const {success, msg, data} = await complete(params);
-      if (success) {
-        message.success(msg);
-        await modalApi.close();
-        emit('success');
-      } else {
-        message.error(msg || defaultMsg);
-      }
-    } catch (e) {
-      message.error(defaultMsg);
-    } finally {
-      modalApi.setState({loading: false, confirmLoading: false});
+    const { success, msg, data } = await complete(params);
+    if (success) {
+      message.success(msg);
+      await modalApi.close();
+      emit('success');
+    } else {
+      message.error(msg || defaultMsg);
     }
+  } catch {
+    message.error(defaultMsg);
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
-  defineExpose(modalApi);
+}
+defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal title="自由审批" class="w-[800px]">
+    <BasicForm class="relative">
+      <template #signType="slotProps">
+        <!--        <Input placeholder="请输入" v-bind="slotProps" />-->
+        aaa <Checkbox v-bind="slotProps" /> 加载
+      </template>
+    </BasicForm>
+  </BasicModal>
+</template>

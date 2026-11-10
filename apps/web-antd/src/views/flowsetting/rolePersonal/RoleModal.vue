@@ -4,22 +4,22 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-  import { ref, computed, unref, defineEmits, defineExpose } from 'vue';
-  import {useVbenModal} from '@vben/common-ui';
-  import {useVbenForm} from '#/adapter/form';
-  // import { approveBackToStepFormSchema, backToStepTableColumns } from './action.data';
+import { ref, computed, unref } from 'vue';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+// import { approveBackToStepFormSchema, backToStepTableColumns } from './action.data';
 
-  // import { BasicModal, useModalInner } from '@/components/Modal';
-  // import { BasicForm, Rule, useForm } from '@/components/Form/index';
-  import { companyRoleFormSchema } from './rolePersonal.data';
-  import { saveOrUpdate, checkEntityExist } from '#/api/org/role';
-  import { getCompanies } from '#/api/org/company';
-  // import { CheckExistParams } from '#/api/model/baseModel';
-  // import { FormValidPatternEnum } from '#/enums/commonEnum';
+// import { BasicModal, useModalInner } from '@/components/Modal';
+// import { BasicForm, Rule, useForm } from '@/components/Form/index';
+import { companyRoleFormSchema } from './rolePersonal.data';
+import { saveOrUpdate, checkEntityExist } from '#/api/org/role';
+import { getCompanies } from '#/api/org/company';
+// import { CheckExistParams } from '#/api/model/baseModel';
+// import { FormValidPatternEnum } from '#/enums/commonEnum';
 
-  const emit = defineEmits(['success', 'register']);
+const emit = defineEmits(['success', 'register']);
 
-  const isUpdate = ref(true);
+const isUpdate = ref(true);
 
 /*  const [registerForm, { setFieldsValue, updateSchema, resetFields, validate }] = useForm({
     labelWidth: 100,
@@ -30,7 +30,7 @@
     },
   });*/
 
-  /*const getBaseDynamicRules = (params: CheckExistParams) => {
+/*const getBaseDynamicRules = (params: CheckExistParams) => {
     return [
       {
         trigger: 'blur',
@@ -60,42 +60,42 @@
     ] as Rule[];
   };*/
 
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      // class: 'w-full',
 
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      componentProps: {
-        // class: 'w-full',
-      },
     },
-    showDefaultActions: false,
-    layout: 'horizontal',
-    schema: companyRoleFormSchema,
-    wrapperClass: 'grid-cols-1',
-  });
+  },
+  showDefaultActions: false,
+  layout: 'horizontal',
+  schema: companyRoleFormSchema,
+  wrapperClass: 'grid-cols-1',
+});
 
-  const [BasicModal, modalApi] = useVbenModal({
-    draggable: true,
-    onCancel() {
-      modalApi.close();
-    },
-    onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = modalApi.getData<Record<string, any>>();
-        if (values) {
-          formApi.setValues(values);
-          // loadBackToStepNodes(values.taskId);
+const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    modalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = modalApi.getData<Record<string, any>>();
+      if (values) {
+        formApi.setValues(values);
+        // loadBackToStepNodes(values.taskId);
 
-          modalApi.setState({loading: false, confirmLoading: false});
-        }
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
-    },
-    onConfirm() {
-      // await formApi.submitForm();
-      handleSubmit();
-    },
-  });
+    }
+  },
+  onConfirm() {
+    // await formApi.submitForm();
+    handleSubmit();
+  },
+});
 
-  /*const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
+/*const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
     await resetFields();
     setModalProps({ confirmLoading: false });
     isUpdate.value = !!data?.isUpdate;
@@ -143,22 +143,22 @@
     }
   });*/
 
-  const getTitle = computed(() => (!unref(isUpdate) ? '新增' : '修改'));
+const getTitle = computed(() => (!unref(isUpdate) ? '新增' : '修改'));
 
-  async function handleSubmit() {
-    try {
-      modalApi.setState({ loading: true, confirmLoading: true });
-      const {valid} = await formApi.validate();
-      if(!valid){
-        return;
-      }
-      const values = await formApi.getValues();
-      await saveOrUpdate(values);
-      modalApi.close();
-      emit('success');
-    } finally {
-      modalApi.setState({ loading: false, confirmLoading: false });
+async function handleSubmit() {
+  try {
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
     }
+    const values = await formApi.getValues();
+    await saveOrUpdate(values);
+    modalApi.close();
+    emit('success');
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
-  defineExpose(modalApi);
+}
+defineExpose(modalApi);
 </script>

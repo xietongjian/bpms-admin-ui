@@ -1,15 +1,12 @@
-<template>
-  <BasicModal class="w-[600px]">
-    <BasicForm/>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import {defineEmits, defineExpose} from 'vue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from "#/adapter/form";
-import {message} from 'ant-design-vue';
-import {formSchema} from './systemConfig.data';
-import {saveOrUpdate} from '#/api/base/systemConfig';
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdate } from '#/api/base/systemConfig';
+
+import { formSchema } from './systemConfig.data';
 
 const emit = defineEmits(['success']);
 
@@ -23,7 +20,7 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -37,6 +34,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -47,24 +45,29 @@ const [BasicForm, formApi] = useVbenForm({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await formApi.validate();
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
-    const {success, msg} = await saveOrUpdate(values);
+    const { success, msg } = await saveOrUpdate(values);
     if (success) {
-      modalApi.close()
+      modalApi.close();
       message.success(msg);
       emit('success');
     } else {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-[600px]">
+    <BasicForm />
+  </BasicModal>
+</template>

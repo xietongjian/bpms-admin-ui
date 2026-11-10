@@ -1,94 +1,23 @@
-<template>
-  <div class="ml-2 mt-2" v-loading="approveActionLoading">
-    <div v-if="authPoints && authPoints.length > 0" class="relative">
-      <BasicForm/>
-      <div class="approve-ctrl-btns">
-        <Spin :spinning="authPoints.length <= 0 || approveActionLoading" >
-          <Space>
-            <!-- "[\"addsign\", \"claim\", \"turn_do\", \"refuse\", \"approve\", \"turn_read\", \"reject\", \"revoke\"]" -->
-            <!-- ["approve", "claim", "turn_do", "addsign", "reject", "revoke", "turn_read", "delegate" ] -->
-            <template v-for="item in authPoints">
-              <Button type="primary" v-if="item.sn === 'approve'" :title="item.name" @click="doApprove">
-                {{ item.name }}
-              </Button>
-              <Button type="primary" v-if="item.sn === 'claim'" :title="item.name" @click="doClaimTask">
-                {{ item.name }}
-              </Button>
-              <Button type="primary" v-if="item.sn === 'hold_task'" :title="item.name" @click="doHoldTask">
-                {{ item.name }}
-              </Button>
-              <Button type="primary" v-if="item.sn === 'un_claim'" :title="item.name" @click="doUnClaimTask">
-                {{ item.name }}
-              </Button>
-              <Button type="error" v-if="item.sn === 'stop'" :title="item.name" @click="doStop">
-                {{ item.name }}
-              </Button>
-              <Button type="primary" v-if="item.sn === 'delegate'" :title="item.name"
-                      @click="doApproveSelectPersonal('delegateTask', false)">
-                {{ item.name }}
-              </Button>
-              <Button type="primary" v-if="item.sn === 'turn_do'" :title="item.name"
-                      @click="doApproveSelectPersonal('turnTask', false)">
-                {{ item.name }}
-              </Button>
-              <!--          <Button type="primary" v-else-if="item.sn === 'after_addsign'" :title="item.name" @click="doApproveSelectPersonal('afterAddSign', true)">
-                          {{item.name}}
-                        </Button>-->
-              <Button type="primary" v-if="item.sn === 'addsign'" :title="item.name"
-                      @click="doApproveSelectPersonal('addsign', true)">
-                {{ item.name }}
-              </Button>
-              <Button danger v-if="item.sn === 'reject'" :title="item.name" @click="doBackToStep">
-                {{ item.name }}
-              </Button>
-              <!-- 拒绝操作 -->
-              <Button type="error" v-if="item.sn === 'refuse'" :title="item.name" @click="doRefuseTask">
-                {{ item.name }}
-              </Button>
-            </template>
-          </Space>
-        </Spin>
-      </div>
-    </div>
-    <div v-else class="w-full"> 无操作权限</div>
-  </div>
-
-  <ApproveSelectorPersonalModal
-      ref="approveSelectorPersonalModalRef"
-      @success="closeFormModal"
-  />
-  <ApproveCustomApproveSettingModal
-      ref="approveCustomApproveSettingRef"
-      @saveForm="handleSaveForm"
-      @success="closeFormModal"
-  />
-  <ApproveBackToStepModal
-      ref="approveBackToStepModalRef"
-      @success="closeFormModal"/>
-</template>
 <script lang="ts" setup>
-import {ref, defineProps, defineEmits, nextTick, defineExpose} from 'vue';
-import {Space, Spin, Button, message } from 'ant-design-vue';
-import ApproveSelectorPersonalModal from './ApproveSelectorPersonalModal.vue';
-import ApproveCustomApproveSettingModal from './ApproveCustomApproveSettingModal.vue';
-import ApproveBackToStepModal from './ApproveBackToStepModal.vue';
-import {useVbenForm} from '#/adapter/form';
+import { ref } from 'vue';
+
+import { Button, message, Space, Spin } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
 import {
+  claimTask,
   complete,
+  getCustomApproveSettings,
+  holdTask,
   stopProcess,
   unClaimTask,
-  claimTask,
-  holdTask,
-  getCustomApproveSettings,
 } from '#/api/flowoperation/processTask';
-import {approveMsgSchemas} from "./action.data";
 
-const approveSelectorPersonalModalRef = ref(),
-    approveCustomApproveSettingRef = ref(),
-    approveBackToStepModalRef = ref();
-const approveActionLoading = ref(false);
+import { approveMsgSchemas } from './action.data';
+import ApproveBackToStepModal from './ApproveBackToStepModal.vue';
+import ApproveCustomApproveSettingModal from './ApproveCustomApproveSettingModal.vue';
+import ApproveSelectorPersonalModal from './ApproveSelectorPersonalModal.vue';
 
-const emit = defineEmits(['success', 'changeLoading', 'approveSaveForm']);
 const props = defineProps({
   authPoints: {
     type: Array,
@@ -98,15 +27,22 @@ const props = defineProps({
     type: Object,
     default: {},
   },
-})
+});
+const emit = defineEmits(['success', 'changeLoading', 'approveSaveForm']);
+const approveBackToStepModalRef = ref();
+  const approveCustomApproveSettingRef = ref();
+  const approveSelectorPersonalModalRef = ref();
+const approveActionLoading = ref(false);
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
-    formItemClass: 'pb-2 [&_.text-destructive]:hidden [&_.text-destructive]:bottom-[20px]',
+    formItemClass:
+      'pb-2 [&_.text-destructive]:hidden [&_.text-destructive]:bottom-[20px]',
     hideLabel: true,
     hideRequiredMark: true,
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -119,33 +55,38 @@ const approveMsg = ref<string>('');
 
 // 审批操作处理
 async function doApprove() {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
-  const {valid} = await formApi.validate();
+  const { modelKey, bizId, taskId, procInstId } = props.params;
+  const { valid } = await formApi.validate();
   if (!valid) {
     return;
   }
-  const {approveMsg, signImg, attachmentList} = await formApi.getValues();
-  const commentAttachmentList = attachmentList?.filter(item => item.status === "done" && !!item.response?.data).map(item => {
-    return {
-      fileName: item.name,
-      fileSize: item.size,
-      filePath: item.response.data,
-      fileType: item.name.split('.').pop().toUpperCase()
-    }
-  }) || [];
+  const { approveMsg, signImg, attachmentList } = await formApi.getValues();
+  const commentAttachmentList =
+    attachmentList
+      ?.filter((item) => item.status === 'done' && !!item.response?.data)
+      .map((item) => {
+        return {
+          fileName: item.name,
+          fileSize: item.size,
+          filePath: item.response.data,
+          fileType: item.name.split('.').pop().toUpperCase(),
+        };
+      }) || [];
 
   const approveParams = {
-    taskId: taskId,
+    taskId,
     processInstanceId: procInstId,
     message: approveMsg,
     signatureImg: signImg,
-    commentAttachmentList
+    commentAttachmentList,
   };
 
   handleChangeLoading(true);
   // 审批前查询当前节点是否有自定义审批配置项
   // 如果有则弹出自定义审批配置弹窗
-  const {data, success, msg} = await getCustomApproveSettings({taskId: taskId});
+  const { data, success, msg } = await getCustomApproveSettings({
+    taskId,
+  });
 
   if (data && Object.keys(data).length > 0) {
     handleChangeLoading(false);
@@ -158,13 +99,15 @@ async function doApprove() {
       procInstId,
       approveSettings: data, // flow_to, next_user
       message,
-      approveMsg, signImg, attachmentList
+      approveMsg,
+      signImg,
+      attachmentList,
     });
     approveCustomApproveSettingRef.value.open();
   } else {
     const approveComplete = async () => {
       // 组装审批的数据
-      const {success, msg, data} = await complete(approveParams);
+      const { success, msg, data } = await complete(approveParams);
 
       if (success) {
         message.success(msg);
@@ -173,7 +116,7 @@ async function doApprove() {
         message.error(msg);
       }
       approveActionLoading.value = false;
-      return Promise.resolve();
+      return;
     };
     // 如果没有自定义审批配置则直接进行审批操作
 
@@ -204,9 +147,13 @@ function handleSaveForm(callback) {
 }
 
 async function doStop() {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
+  const { modelKey, bizId, taskId, procInstId } = props.params;
   emit('changeLoading', true);
-  const {data, msg, success} = await stopProcess({taskId: taskId, processInstanceId: procInstId, message: approveMsg.value});
+  const { data, msg, success } = await stopProcess({
+    taskId,
+    processInstanceId: procInstId,
+    message: approveMsg.value,
+  });
   if (success) {
     message.success(msg);
     emit('success');
@@ -216,9 +163,13 @@ async function doStop() {
 }
 
 async function doUnClaimTask() {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
+  const { modelKey, bizId, taskId, procInstId } = props.params;
   emit('changeLoading', true);
-  const {success, msg, data} = await unClaimTask({taskId: taskId, processInstanceId: procInstId, message: approveMsg.value});
+  const { success, msg, data } = await unClaimTask({
+    taskId,
+    processInstanceId: procInstId,
+    message: approveMsg.value,
+  });
   if (success) {
     message.success(msg);
     emit('success');
@@ -228,10 +179,14 @@ async function doUnClaimTask() {
 }
 
 async function doClaimTask() {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
+  const { modelKey, bizId, taskId, procInstId } = props.params;
 
   emit('changeLoading', true);
-  const {success, msg, data} = await claimTask({taskId: taskId, processInstanceId: procInstId, message: approveMsg.value});
+  const { success, msg, data } = await claimTask({
+    taskId,
+    processInstanceId: procInstId,
+    message: approveMsg.value,
+  });
   if (success) {
     message.success(msg);
     emit('success');
@@ -241,9 +196,13 @@ async function doClaimTask() {
 }
 
 async function doHoldTask() {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
+  const { modelKey, bizId, taskId, procInstId } = props.params;
   emit('changeLoading', true);
-  const {success, msg, data} = await holdTask({taskId: taskId, processInstanceId: procInstId, message: approveMsg.value});
+  const { success, msg, data } = await holdTask({
+    taskId,
+    processInstanceId: procInstId,
+    message: approveMsg.value,
+  });
   if (success) {
     message.success(msg);
     emit('success');
@@ -254,11 +213,15 @@ async function doHoldTask() {
 
 // 拒绝操作
 async function doRefuseTask() {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
+  const { modelKey, bizId, taskId, procInstId } = props.params;
 
   emit('changeLoading', true);
-  const {approveMsg} = await formApi.getValues();
-  const {data, msg, success} = await stopProcess({taskId: taskId, processInstanceId: procInstId, message: approveMsg.value});
+  const { approveMsg } = await formApi.getValues();
+  const { data, msg, success } = await stopProcess({
+    taskId,
+    processInstanceId: procInstId,
+    message: approveMsg.value,
+  });
   if (success) {
     message.success(msg);
     emit('success');
@@ -268,18 +231,18 @@ async function doRefuseTask() {
 }
 
 async function doBackToStep() {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
+  const { modelKey, bizId, taskId, procInstId } = props.params;
   const values = await formApi.getValues();
   approveBackToStepModalRef.value.setData({
     taskId,
     procInstId,
-    ...values
+    ...values,
   });
   approveBackToStepModalRef.value.open();
 }
 
 async function doApproveSelectPersonal(actionType, multiple) {
-  const {modelKey, bizId, taskId, procInstId} = props.params;
+  const { modelKey, bizId, taskId, procInstId } = props.params;
   const values = await formApi.getValues();
   approveSelectorPersonalModalRef.value.setData({
     multiple,
@@ -287,7 +250,7 @@ async function doApproveSelectPersonal(actionType, multiple) {
     taskId,
     procInstId,
     approveMsg,
-    ...values
+    ...values,
   });
   approveSelectorPersonalModalRef.value.open();
 }
@@ -297,9 +260,127 @@ function closeFormModal() {
   approveActionLoading.value = false;
 }
 
-defineExpose({getFormValues: formApi.getValues, setFormValues: formApi.setValues});
-
+defineExpose({
+  getFormValues: formApi.getValues,
+  setFormValues: formApi.setValues,
+});
 </script>
+<template>
+  <div class="ml-2 mt-2" v-loading="approveActionLoading">
+    <div v-if="authPoints && authPoints.length > 0" class="relative">
+      <BasicForm />
+      <div class="approve-ctrl-btns">
+        <Spin :spinning="authPoints.length <= 0 || approveActionLoading">
+          <Space>
+            <!-- "[\"addsign\", \"claim\", \"turn_do\", \"refuse\", \"approve\", \"turn_read\", \"reject\", \"revoke\"]" -->
+            <!-- ["approve", "claim", "turn_do", "addsign", "reject", "revoke", "turn_read", "delegate" ] -->
+            <template v-for="item in authPoints">
+              <Button
+                type="primary"
+                v-if="item.sn === 'approve'"
+                :title="item.name"
+                @click="doApprove"
+              >
+                {{ item.name }}
+              </Button>
+              <Button
+                type="primary"
+                v-if="item.sn === 'claim'"
+                :title="item.name"
+                @click="doClaimTask"
+              >
+                {{ item.name }}
+              </Button>
+              <Button
+                type="primary"
+                v-if="item.sn === 'hold_task'"
+                :title="item.name"
+                @click="doHoldTask"
+              >
+                {{ item.name }}
+              </Button>
+              <Button
+                type="primary"
+                v-if="item.sn === 'un_claim'"
+                :title="item.name"
+                @click="doUnClaimTask"
+              >
+                {{ item.name }}
+              </Button>
+              <Button
+                type="error"
+                v-if="item.sn === 'stop'"
+                :title="item.name"
+                @click="doStop"
+              >
+                {{ item.name }}
+              </Button>
+              <Button
+                type="primary"
+                v-if="item.sn === 'delegate'"
+                :title="item.name"
+                @click="doApproveSelectPersonal('delegateTask', false)"
+              >
+                {{ item.name }}
+              </Button>
+              <Button
+                type="primary"
+                v-if="item.sn === 'turn_do'"
+                :title="item.name"
+                @click="doApproveSelectPersonal('turnTask', false)"
+              >
+                {{ item.name }}
+              </Button>
+              <!--          <Button type="primary" v-else-if="item.sn === 'after_addsign'" :title="item.name" @click="doApproveSelectPersonal('afterAddSign', true)">
+                          {{item.name}}
+                        </Button>-->
+              <Button
+                type="primary"
+                v-if="item.sn === 'addsign'"
+                :title="item.name"
+                @click="doApproveSelectPersonal('addsign', true)"
+              >
+                {{ item.name }}
+              </Button>
+              <Button
+                danger
+                v-if="item.sn === 'reject'"
+                :title="item.name"
+                @click="doBackToStep"
+              >
+                {{ item.name }}
+              </Button>
+              <!-- 拒绝操作 -->
+              <Button
+                type="error"
+                v-if="item.sn === 'refuse'"
+                :title="item.name"
+                @click="doRefuseTask"
+              >
+                {{ item.name }}
+              </Button>
+            </template>
+          </Space>
+        </Spin>
+      </div>
+    </div>
+    <div v-else class="w-full">无操作权限</div>
+  </div>
+
+  <ApproveSelectorPersonalModal
+    ref="approveSelectorPersonalModalRef"
+    @success="closeFormModal"
+  />
+  <ApproveCustomApproveSettingModal
+    ref="approveCustomApproveSettingRef"
+    @save-form="handleSaveForm"
+    @success="closeFormModal"
+  />
+  <ApproveBackToStepModal
+    ref="approveBackToStepModalRef"
+    @success="closeFormModal"
+  />
+</template>
 <style lang="scss">
 .approve-files {
   .ant-upload-select {
@@ -307,24 +388,22 @@ defineExpose({getFormValues: formApi.getValues, setFormValues: formApi.setValues
     right: 12px;
     bottom: 47px;
     z-index: 10;
-
   }
 
   .ant-upload-list {
+    display: flex;
+    flex-wrap: wrap;
+
     &::before {
       display: none;
     }
 
-    display: flex;
-    flex-wrap: wrap;
-
     .ant-upload-list-item-container {
-      border-radius: 4px;
-      padding: 4px;
       height: auto !important;
+      padding: 4px;
+      border-radius: 4px;
       //min-height: 40px!important;
     }
   }
-
 }
 </style>

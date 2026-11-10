@@ -1,26 +1,26 @@
 <template>
-  <BasicModal v-bind="$attrs" >
+  <BasicModal v-bind="$attrs">
     <BasicForm />
   </BasicModal>
 </template>
 <script lang="ts" setup>
-  import { ref, computed, unref, defineExpose, defineEmits } from 'vue';
-  // import { BasicModal, useModalInner } from '@/components/Modal';
-  // import { BasicForm, Rule, useForm } from '@/components/Form/index';
-  import {useVbenModal} from '@vben/common-ui';
-  import {useVbenForm} from '#/adapter/form';
-  import {message} from 'ant-design-vue';
-  import { modelInfoFormSchema } from './modelInfo.data';
-  import { saveOrUpdate, checkEntityExist } from '#/api/flowable/bpmn/modelInfo';
-  import { getAll } from '#/api/base/app';
-  import {formSchema} from "#/views/bpm/businessFlow/businessFlowApply.data";
-  // import { useGo } from '@/hooks/web/usePage';
-  // import { CheckExistParams } from '#/api/model/baseModel';
-  // import { FormValidPatternEnum } from '@/enums/constantEnum';
+import { ref, computed, unref } from 'vue';
+// import { BasicModal, useModalInner } from '@/components/Modal';
+// import { BasicForm, Rule, useForm } from '@/components/Form/index';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import { message } from 'ant-design-vue';
+import { modelInfoFormSchema } from './modelInfo.data';
+import { saveOrUpdate, checkEntityExist } from '#/api/flowable/bpmn/modelInfo';
+import { getAll } from '#/api/base/app';
+import { formSchema } from '#/views/bpm/businessFlow/businessFlowApply.data';
+// import { useGo } from '@/hooks/web/usePage';
+// import { CheckExistParams } from '#/api/model/baseModel';
+// import { FormValidPatternEnum } from '@/enums/constantEnum';
 
-  const emit = defineEmits(['success', 'register']);
+const emit = defineEmits(['success', 'register']);
 
-  // const go = useGo();
+// const go = useGo();
 
 /*  const [registerForm, { setFieldsValue, updateSchema, resetFields, validate }] = useForm({
     labelWidth: 100,
@@ -31,67 +31,66 @@
     },
   });*/
 
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      labelWidth: 100,
-    },
-    schema: modelInfoFormSchema,
-    showDefaultActions: false,
-  });
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    labelWidth: 100,
+  },
+  schema: modelInfoFormSchema,
+  showDefaultActions: false,
+});
 
-  const getBaseDynamicRules = (params: any) => {
-    return [
-      {
-        trigger: 'blur',
-        validator: (_, value) => {
-          if (value) {
-            return checkEntityExist({
-              id: params.id,
-              field: params.field,
-              fieldValue: value,
-              fieldName: params.fieldName,
+const getBaseDynamicRules = (params: any) => {
+  return [
+    {
+      trigger: 'blur',
+      validator: (_, value) => {
+        if (value) {
+          return checkEntityExist({
+            id: params.id,
+            field: params.field,
+            fieldValue: value,
+            fieldName: params.fieldName,
+          })
+            .then((res) => {
+              if (res) {
+                return Promise.resolve();
+              } else {
+                return Promise.reject(params.fieldName + '已存在，请修改！');
+              }
             })
-              .then((res) => {
-                if (res) {
-                  return Promise.resolve();
-                } else {
-                  return Promise.reject(params.fieldName + '已存在，请修改！');
-                }
-              })
-              .catch((res) => {
-                return Promise.reject(res);
-              });
-          } else {
-            return Promise.resolve();
-          }
-        },
+            .catch((res) => {
+              return Promise.reject(res);
+            });
+        } else {
+          return Promise.resolve();
+        }
       },
-    ] as Rule[];
-  };
-
-
-  const [BasicModal, modalApi] = useVbenModal({
-    fullscreenButton: false,
-    onCancel() {
-      modalApi.close();
     },
-    onConfirm() {
-      // await baseFormApi.submitForm();
-      handleSubmit();
-    },
-    onOpenChange: async (isOpen) => {
-      if (!isOpen) {
-        return null;
-      }
-      modalApi.setState({loading: true, confirmLoading: true});
-      const formData = modalApi.getData() || {};
-      let appList = null;
-      try {
-        appList = await getAll();
-      } finally {
-      }
+  ] as Rule[];
+};
 
-      /*await formApi.updateSchema([
+const [BasicModal, modalApi] = useVbenModal({
+  fullscreenButton: false,
+  onCancel() {
+    modalApi.close();
+  },
+  onConfirm() {
+    // await baseFormApi.submitForm();
+    handleSubmit();
+  },
+  onOpenChange: async (isOpen) => {
+    if (!isOpen) {
+      return null;
+    }
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const formData = modalApi.getData() || {};
+    let appList = null;
+    try {
+      appList = await getAll();
+    } finally {
+    }
+
+    /*await formApi.updateSchema([
         {
           field: 'appSn',
           componentProps: { options: appList, labelField: 'id' },
@@ -125,32 +124,32 @@
         },
       ]);*/
 
-      formApi.setValues(formData);
+    formApi.setValues(formData);
 
-      modalApi.setState({loading: false, confirmLoading: false});
-    },
-  });
+    modalApi.setState({ loading: false, confirmLoading: false });
+  },
+});
 
-  async function handleSubmit() {
-    try {
-      modalApi.setState({loading: true, confirmLoading: true});
-      const {valid} = await formApi.validate();
-      if(!valid){
-        return;
-      }
-      const values = await formApi.getValues();
-      const {success, msg} = await saveOrUpdate(values);
-      if(success){
-        message.success(msg);
-        modalApi.close();
-        emit('success');
-      }else {
-        message.error(msg);
-      }
-      // go("/flowable/bpmn/designer?modelId=" + result.modelId);
-      // go({ name: 'BpmnDesigner', query: { modelId: result.modelId } });
-    } finally {
-      modalApi.setState({loading: false, confirmLoading: false});
+async function handleSubmit() {
+  try {
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
     }
+    const values = await formApi.getValues();
+    const { success, msg } = await saveOrUpdate(values);
+    if (success) {
+      message.success(msg);
+      modalApi.close();
+      emit('success');
+    } else {
+      message.error(msg);
+    }
+    // go("/flowable/bpmn/designer?modelId=" + result.modelId);
+    // go({ name: 'BpmnDesigner', query: { modelId: result.modelId } });
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
+}
 </script>

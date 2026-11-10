@@ -6,8 +6,16 @@ import { useVbenModal } from '@vben/common-ui';
 import { Page } from '@vben/common-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { message } from 'ant-design-vue';
-import { databaseSearchFormSchema, externalDatabaseColumns, externalDatabaseFormSchema } from './externalDatabase.data';
-import { pagerExternalDatabase, deleteExternalDatabaseById, saveOrUpdateExternalDatabase } from '#/api/flow/externalDatabase';
+import {
+  databaseSearchFormSchema,
+  externalDatabaseColumns,
+  externalDatabaseFormSchema,
+} from './externalDatabase.data';
+import {
+  pagerExternalDatabase,
+  deleteExternalDatabaseById,
+  saveOrUpdateExternalDatabase,
+} from '#/api/flow/externalDatabase';
 import { useVbenForm } from '@vben/common-ui';
 
 const [Form, formApi] = useVbenForm({
@@ -21,7 +29,9 @@ const [Modal, modalApi] = useVbenModal({
   confirmText: '确定',
   onOpenChange: async (isOpen) => {
     if (isOpen) {
-      const data = modalApi.getData<{ isUpdate: boolean; record: any }>();
+      const data = modalApi.getData() as
+        | { isUpdate: boolean; record: any }
+        | undefined;
       await formApi.resetForm();
       if (data?.record) {
         formApi.setValues(data.record);
@@ -105,12 +115,19 @@ async function handleDelete(record: any) {
       <template #action="{ row }">
         <VbenTableAction
           :actions="[
-            { label: '编辑', icon: 'clarity:note-edit-line', onClick: () => handleEdit(row) },
+            {
+              label: '编辑',
+              icon: 'clarity:note-edit-line',
+              onClick: () => handleEdit(row),
+            },
             {
               label: '删除',
               icon: 'ant-design:delete-outlined',
               color: 'error',
-              popConfirm: { title: '是否确认删除', confirm: () => handleDelete(row) },
+              popConfirm: {
+                title: '是否确认删除',
+                confirm: () => handleDelete(row),
+              },
             },
           ]"
         />

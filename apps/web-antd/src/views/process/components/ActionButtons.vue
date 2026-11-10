@@ -8,45 +8,57 @@
   </Space>
 </template>
 <script lang="ts" setup>
-  import {defineEmits, defineProps, ref, unref, defineExpose} from 'vue';
-  import {stopProcess} from "#/api/process/process";
-  // import {useLoading} from '@/components/Loading';
-  import {Space, Button, message} from 'ant-design-vue';
+import { ref, unref } from 'vue';
+import { stopProcess } from '#/api/process/process';
+import { useLoading } from '#/hooks/useLoading';
+import { Space, Button, message } from 'ant-design-vue';
 
-  const emit = defineEmits(['doLaunch', 'doSimulation', 'doSave', 'doClose', 'doStop'])
-  const props = defineProps({
-    taskId: {type: String},
-    procInstId: {type: String}
-  });
+const emit = defineEmits([
+  'doLaunch',
+  'doSimulation',
+  'doSave',
+  'doClose',
+  'doStop',
+]);
+const props = defineProps({
+  taskId: { type: String },
+  procInstId: { type: String },
+});
 
-  const loading = ref(false);
-  // 判断是否有任务ID
+const loading = ref(false);
+// 判断是否有任务ID
 
-  const canStop = ref(props.taskId && props.taskId !== '0' && props.procInstId && props.procInstId !== '0');
+const canStop = ref(
+  props.taskId &&
+    props.taskId !== '0' &&
+    props.procInstId &&
+    props.procInstId !== '0',
+);
 
-  // const [openFullLoading, closeFullLoading] = useLoading({
-  //   tip: '处理中...',
-  // });
+const [openFullLoading, closeFullLoading] = useLoading({
+  tip: '处理中...',
+});
 
-  function doLaunch() {
-    emit('doLaunch');
-  }
+function doLaunch() {
+  emit('doLaunch');
+}
 
-  function setActionLoading(status) {
-    loading.value = status;
-  }
+function setActionLoading(status) {
+  loading.value = status;
+}
 
-  function doSimulation() {
-    emit('doSimulation');
-  }
+function doSimulation() {
+  emit('doSimulation');
+}
 
-  function doSave() {
-    emit('doSave');
-  }
+function doSave() {
+  emit('doSave');
+}
 
-  function doStop() {
-    openFullLoading();
-    stopProcess({processInstanceId: props.procInstId, taskId: props.taskId}).then(res => {
+function doStop() {
+  openFullLoading();
+  stopProcess({ processInstanceId: props.procInstId, taskId: props.taskId })
+    .then((res) => {
       if (res.success) {
         message.success(res.msg, 1, () => {
           doBack();
@@ -55,17 +67,18 @@
         message.error(res.msg);
       }
       closeFullLoading();
-    }).catch(e => {
+    })
+    .catch((e) => {
       closeFullLoading();
     });
-  }
+}
 
-  // 审批成功后跳转到查看页面
-  function doBack() {
-    emit('doClose');
-  }
+// 审批成功后跳转到查看页面
+function doBack() {
+  emit('doClose');
+}
 
-  defineExpose({
-    setActionLoading
-  });
+defineExpose({
+  setActionLoading,
+});
 </script>

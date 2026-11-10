@@ -1,16 +1,16 @@
 <template>
   <BasicModal class="w-[800px]">
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import {ref, defineEmits, defineExpose} from 'vue';
-import {useVbenModal} from '@vben/common-ui';
-import {message} from 'ant-design-vue';
-import {useVbenForm} from '#/adapter/form';
-import {pValueFormSchema} from './module.data';
-import {savePValue} from '#/api/privilege/module';
-import {getAppPrivilegeValues} from '#/api/privilege/appPrivilegeValue';
+import { ref } from 'vue';
+import { useVbenModal } from '@vben/common-ui';
+import { message } from 'ant-design-vue';
+import { useVbenForm } from '#/adapter/form';
+import { pValueFormSchema } from './module.data';
+import { savePValue } from '#/api/privilege/module';
+import { getAppPrivilegeValues } from '#/api/privilege/appPrivilegeValue';
 
 const emit = defineEmits(['success', 'register']);
 const allPrivilegeValues = ref([]);
@@ -20,6 +20,7 @@ const [BasicForm, baseFormApi] = useVbenForm({
     // 所有表单项
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -37,7 +38,7 @@ const [BasicModal, modalApi] = useVbenModal({
     if (isOpen) {
       const values = modalApi.getData<Record<string, any>>();
       modalApi.setState({
-        title: '设置菜单【' + values.name + '】的权限值'
+        title: '设置菜单【' + values.name + '】的权限值',
       });
       if (values) {
         const formData = JSON.parse(JSON.stringify(values));
@@ -55,12 +56,12 @@ const [BasicModal, modalApi] = useVbenModal({
             componentProps: {
               options,
             },
-          }
+          },
         ]);
         formData.pvs = formData.pvs.map((res: any) => res.position);
 
         await baseFormApi.setValues(formData);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -71,21 +72,21 @@ const [BasicModal, modalApi] = useVbenModal({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await baseFormApi.validate();
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await baseFormApi.validate();
     if (!valid) {
       return;
     }
     const values = await baseFormApi.getValues();
 
-    const result = allPrivilegeValues.value.filter(item => {
+    const result = allPrivilegeValues.value.filter((item) => {
       return values.pvs.includes(item.position);
     });
 
     values.pvs = values.pvs.map((item: any) => {
-      return {position: item};
+      return { position: item };
     });
-    const {success, msg} = await savePValue(values);
+    const { success, msg } = await savePValue(values);
     if (success) {
       message.success(msg);
       await modalApi.close();
@@ -96,9 +97,9 @@ async function handleSubmit() {
   } catch (e) {
     console.error(e);
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>

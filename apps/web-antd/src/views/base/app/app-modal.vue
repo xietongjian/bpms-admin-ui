@@ -1,10 +1,12 @@
 <script lang="ts" setup>
-import {defineExpose, defineEmits} from 'vue';
-import {message} from 'ant-design-vue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
-import {formSchema} from './app.data';
-import {saveOrUpdate} from '#/api/base/app';
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdate } from '#/api/base/app';
+
+import { formSchema } from './app.data';
 
 const emit = defineEmits<{
   onSuccess: [void];
@@ -20,7 +22,7 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -34,6 +36,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -43,12 +46,12 @@ const [BasicForm, formApi] = useVbenForm({
 });
 
 async function handleSubmit() {
-  modalApi.setState({loading: true, confirmLoading: true});
-  const {valid} = await formApi.validate();
+  modalApi.setState({ loading: true, confirmLoading: true });
+  const { valid } = await formApi.validate();
   if (valid) {
     try {
       const values = await formApi.getValues();
-      const {msg, success} = await saveOrUpdate(values);
+      const { msg, success } = await saveOrUpdate(values);
       if (success) {
         message.success(msg);
         modalApi.close();
@@ -56,14 +59,14 @@ async function handleSubmit() {
       } else {
         message.error(msg);
       }
-    } catch (e) {
-      console.error(e);
-      message.error(e);
+    } catch (error) {
+      console.error(error);
+      message.error(error);
     } finally {
-      modalApi.setState({loading: false, confirmLoading: false});
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   }
-  modalApi.setState({loading: false, confirmLoading: false});
+  modalApi.setState({ loading: false, confirmLoading: false });
 }
 
 defineExpose(modalApi);

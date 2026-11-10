@@ -3,10 +3,11 @@
     <Card size="small" title="基础数据" :bordered="false">
       <BasicForm>
         <template #content="slotProps">
-          <TEditor placeholder="请输入"
-                   :value="slotProps.field.value"
-                   :minHeight="400"
-                   v-bind="slotProps"
+          <TEditor
+            placeholder="请输入"
+            :value="slotProps.field.value"
+            :minHeight="400"
+            v-bind="slotProps"
           />
         </template>
       </BasicForm>
@@ -25,75 +26,79 @@
   </BasicDrawer>
 </template>
 <script lang="ts" setup>
-  import { ref, unref, reactive, onMounted, watch, toRefs, defineExpose, defineEmits } from 'vue';
-  import { baseFormSchema } from './notice.data';
-  import {Card, Space, Button, message, Input} from 'ant-design-vue';
-  import { getAllBoard } from '#/api/portal/cms/board';
-  import {
-    insert,
-    update,
-    publish,
-    checkEntityExist,
-    getNoticeById,
-    getSigner,
-  } from '#/api/portal/cms/notice';
-  import NoticePreviewDrawer from './NoticePreviewDrawer.vue';
-  import NoticeFileTable from './NoticeFileTable.vue';
-  import { getAllNoticeCategory } from '#/api/portal/cms/noticeCategory';
-  import { getMySubjectList, getNoticeSubjectList } from '#/api/portal/cms/noticeSubject';
-  import { findNode } from '#/utils/helper/treeHelper';
+import { ref, unref, reactive, onMounted, watch, toRefs } from 'vue';
+import { baseFormSchema } from './notice.data';
+import { Card, Space, Button, message, Input } from 'ant-design-vue';
+import { getAllBoard } from '#/api/portal/cms/board';
+import {
+  insert,
+  update,
+  publish,
+  checkEntityExist,
+  getNoticeById,
+  getSigner,
+} from '#/api/portal/cms/notice';
+import NoticePreviewDrawer from './NoticePreviewDrawer.vue';
+import NoticeFileTable from './NoticeFileTable.vue';
+import { getAllNoticeCategory } from '#/api/portal/cms/noticeCategory';
+import {
+  getMySubjectList,
+  getNoticeSubjectList,
+} from '#/api/portal/cms/noticeSubject';
+import { findNode } from '#/utils/helper/treeHelper';
 
-  import {
-    getAllNoticeTitle,
-    getCustomNoticeTitlesBySubjectId,
-  } from '#/api/portal/cms/noticeTitle';
-  import { isEmpty } from '#/utils/is';
-  import {useVbenDrawer, useVbenModal} from '@vben/common-ui';
-  import {useVbenForm} from '#/adapter/form';
-  import dayjs from "dayjs";
-  import {TEditor} from '#/components/TEditor';
+import {
+  getAllNoticeTitle,
+  getCustomNoticeTitlesBySubjectId,
+} from '#/api/portal/cms/noticeTitle';
+import { isEmpty } from '#/utils/is';
+import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import dayjs from 'dayjs';
+import { TEditor } from '#/components/TEditor';
 
-  const emit = defineEmits(['success'])
-  const noticeFileTableRef = ref();
-  const publishStatus = ref('');
-  const noticeBaseInfo = ref({});
-  const noticePreviewDrawerRef = ref();
+const emit = defineEmits(['success']);
+const noticeFileTableRef = ref();
+const publishStatus = ref('');
+const noticeBaseInfo = ref({});
+const noticePreviewDrawerRef = ref();
 
-  const boardList = ref();
-  const loadingRef = ref(false);
-  const allCategoryList = ref();
-  const allSubjectList = ref();
-  const currentSubjectId = ref();
-  const currentCategoryId = ref();
+const boardList = ref();
+const loadingRef = ref(false);
+const allCategoryList = ref();
+const allSubjectList = ref();
+const currentSubjectId = ref();
+const currentCategoryId = ref();
 
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      componentProps: {
-        // class: 'w-full',
-      },
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      // class: 'w-full',
+
     },
-    showDefaultActions: false,
-    layout: 'horizontal',
-    schema: baseFormSchema,
-    wrapperClass: 'grid grid-cols-3',
-  });
+  },
+  showDefaultActions: false,
+  layout: 'horizontal',
+  schema: baseFormSchema,
+  wrapperClass: 'grid grid-cols-3',
+});
 
-  const [BasicDrawer, drawerApi] = useVbenDrawer({
-    closeOnClickModal: false,
-    showConfirmButton: false,
-    destroyOnClose: true,
-    onCancel() {
-      drawerApi.close();
-    },
-    async onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = drawerApi.getData<Record<string, any>>();
-        if (values) {
-          drawerApi.setState({loading: true, confirmLoading: true});
-          const tempValues = JSON.parse(JSON.stringify(values))
-          // formApi.setValues(tempValues);
-          boardList.value = await getAllBoard({ type: 1 });
-          /*await updateBaseInfoSchema([
+const [BasicDrawer, drawerApi] = useVbenDrawer({
+  closeOnClickModal: false,
+  showConfirmButton: false,
+  destroyOnClose: true,
+  onCancel() {
+    drawerApi.close();
+  },
+  async onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = drawerApi.getData<Record<string, any>>();
+      if (values) {
+        drawerApi.setState({ loading: true, confirmLoading: true });
+        const tempValues = JSON.parse(JSON.stringify(values));
+        // formApi.setValues(tempValues);
+        boardList.value = await getAllBoard({ type: 1 });
+        /*await updateBaseInfoSchema([
             {
               fieldName: 'publishBoard',
               componentProps: {
@@ -102,19 +107,19 @@
               },
             },
           ]);*/
-          await loadBaseData();
-          await loadDataById(tempValues);
-          // await loadDataById(va);
-          drawerApi.setState({loading: false, confirmLoading: false});
-        }
+        await loadBaseData();
+        await loadDataById(tempValues);
+        // await loadDataById(va);
+        drawerApi.setState({ loading: false, confirmLoading: false });
       }
-    },
-    onConfirm() {
-      handleSubmit();
-    },
-  });
+    }
+  },
+  onConfirm() {
+    handleSubmit();
+  },
+});
 
-  /*const [
+/*const [
     registerBaseInfo,
     {
       updateSchema: updateBaseInfoSchema,
@@ -151,83 +156,83 @@
     },
   );
 */
-  // 加载数据
-  async function loadDataById(params: any) {
-    if (params.id) {
-      loadingRef.value = true;
-      const res = await getNoticeById({ id: params.id });
-      res.publishTime && (res.publishTime = dayjs(res.publishTime));
-      if (res.publishRanges) {
-        res.publishRanges = res.publishRanges.map((item) => {
-          return {
-            ...item,
-            code: item.rangeId,
-            shortName: item.rangeName,
-            name: item.rangeName,
-            label: item.rangeName,
-            // sourceType: OrgDataType[item.rangeType],
-          };
-        });
-      } else {
-        res.publishRanges = [];
-      }
-      res.publishBoard = res.publishBoard.split(',');
-
-      currentCategoryId.value = res.categoryId;
-      currentSubjectId.value = res.subjectId;
-      publishStatus.value = res.publishStatus;
-
-      res.attachments.map(item => {
-        return {...item, canDown: (item.canDown===1)};
-      })
-
-      noticeFileTableRef.value.loadFileList(res.attachments);
-
-      noticeBaseInfo.value = res;
-
-      // await updateBaseInfoSchema({
-      //   fieldName: 'titleId',
-      //   component: 'ApiSelect',
-      //   componentProps: {
-      //     api: getAllNoticeTitle,
-      //     // params: {subjectId: res.subjectId}
-      //   },
-      // });
-      //
-      // await setBaseInfoFormFieldValue(res);
-      loadingRef.value = false;
-
-      await formApi.setValues(res);
-
-      // tableRef.value.setTableData(res.commonFiles);
+// 加载数据
+async function loadDataById(params: any) {
+  if (params.id) {
+    loadingRef.value = true;
+    const res = await getNoticeById({ id: params.id });
+    res.publishTime && (res.publishTime = dayjs(res.publishTime));
+    if (res.publishRanges) {
+      res.publishRanges = res.publishRanges.map((item) => {
+        return {
+          ...item,
+          code: item.rangeId,
+          shortName: item.rangeName,
+          name: item.rangeName,
+          label: item.rangeName,
+          // sourceType: OrgDataType[item.rangeType],
+        };
+      });
     } else {
+      res.publishRanges = [];
+    }
+    res.publishBoard = res.publishBoard.split(',');
 
-     /* setBaseInfoFormFieldValue({
+    currentCategoryId.value = res.categoryId;
+    currentSubjectId.value = res.subjectId;
+    publishStatus.value = res.publishStatus;
+
+    res.attachments.map((item) => {
+      return { ...item, canDown: item.canDown === 1 };
+    });
+
+    noticeFileTableRef.value.loadFileList(res.attachments);
+
+    noticeBaseInfo.value = res;
+
+    // await updateBaseInfoSchema({
+    //   fieldName: 'titleId',
+    //   component: 'ApiSelect',
+    //   componentProps: {
+    //     api: getAllNoticeTitle,
+    //     // params: {subjectId: res.subjectId}
+    //   },
+    // });
+    //
+    // await setBaseInfoFormFieldValue(res);
+    loadingRef.value = false;
+
+    await formApi.setValues(res);
+
+    // tableRef.value.setTableData(res.commonFiles);
+  } else {
+    /* setBaseInfoFormFieldValue({
         publishRanges: [],
       });*/
-    }
   }
+}
 
-  function loadSigner() {
-    getSigner({ subjectId: currentSubjectId.value, categoryId: currentCategoryId.value }).then(
-      (res) => {
-        /*setBaseInfoFormFieldValue({
+function loadSigner() {
+  getSigner({
+    subjectId: currentSubjectId.value,
+    categoryId: currentCategoryId.value,
+  }).then((res) => {
+    /*setBaseInfoFormFieldValue({
           signerNo: res.signerNo,
           signerName: res.signerName,
         });*/
-      },
-    );
-  }
+  });
+}
 
-  async function loadBaseData() {
-    // boardList.value = await getAllBoard({type: 1});
-    const subjectList = await getNoticeSubjectList({});
-    allSubjectList.value = subjectList;
+async function loadBaseData() {
+  // boardList.value = await getAllBoard({type: 1});
+  const subjectList = await getNoticeSubjectList({});
+  allSubjectList.value = subjectList;
 
-    const titleList = await getAllNoticeTitle({});
+  const titleList = await getAllNoticeTitle({});
 
-    // 渲染主体
-    /*await updateBaseInfoSchema({
+  // 渲染主体
+  /*await updateBaseInfoSchema({
       fieldName: 'subjectId',
       component: 'TreeSelect',
       componentProps: {
@@ -259,10 +264,10 @@
       },
     });*/
 
-    // 渲染所有分类
-    const categoryList = await getAllNoticeCategory({ status: true });
-    allCategoryList.value = categoryList;
-    /*await updateBaseInfoSchema({
+  // 渲染所有分类
+  const categoryList = await getAllNoticeCategory({ status: true });
+  allCategoryList.value = categoryList;
+  /*await updateBaseInfoSchema({
       fieldName: 'categoryId',
       component: 'TreeSelect',
       componentProps: {
@@ -282,11 +287,11 @@
         },
       },
     });*/
-  }
+}
 
-  onMounted(async () => {
-    // boardList.value = await getAllBoard({type: 'NOTICE'});
-    /*await updateBaseInfoSchema([
+onMounted(async () => {
+  // boardList.value = await getAllBoard({type: 'NOTICE'});
+  /*await updateBaseInfoSchema([
       {
         fieldName: 'publishBoard',
         componentProps: {
@@ -295,93 +300,97 @@
         }
       }
     ]);*/
+});
 
+async function save(status) {
+  const { valid } = await formApi.validate();
+  if (!valid) {
+    return Promise.reject(false);
+  }
+  debugger;
+  const baseInfoValues = await formApi.getValues();
+  debugger;
+  // const baseInfoValues = await formApi.getValues();
+  loadingRef.value = true;
+  baseInfoValues.publishRanges = baseInfoValues.publishRanges.map((item) => {
+    return {
+      rangeId: item.code,
+      rangeName: item.name,
+      // rangeType: item.rangeType || Object.values(OrgDataType)[item.sourceType - 1],
+    };
   });
-
-  async function save(status) {
-    const {valid} = await formApi.validate()
-    if(!valid){
-      return Promise.reject(false);
-    }
-    debugger;
-    const baseInfoValues = await formApi.getValues();
-    debugger;
-    // const baseInfoValues = await formApi.getValues();
-    loadingRef.value = true;
-    baseInfoValues.publishRanges = baseInfoValues.publishRanges.map((item) => {
-      return {
-        rangeId: item.code,
-        rangeName: item.name,
-        // rangeType: item.rangeType || Object.values(OrgDataType)[item.sourceType - 1],
-      };
-    });
-    // baseInfoValues.publishBoard = baseInfoValues.publishBoard.join(',')
-    if (noticeFileTableRef.value) {
-      console.log('table data:', noticeFileTableRef.value.getFileList());
-      baseInfoValues.attachments = noticeFileTableRef.value.getFileList().map((item, idx)=>{
+  // baseInfoValues.publishBoard = baseInfoValues.publishBoard.join(',')
+  if (noticeFileTableRef.value) {
+    console.log('table data:', noticeFileTableRef.value.getFileList());
+    baseInfoValues.attachments = noticeFileTableRef.value
+      .getFileList()
+      .map((item, idx) => {
         return {
           id: item.id,
           fileName: item.fileName,
           fileType: item.fileName?.split('.').pop(),
           filePath: item.filePath,
           fileSize: item.fileSize,
-          canDown: item.canDown?1:0,
-          orderNo: idx
+          canDown: item.canDown ? 1 : 0,
+          orderNo: idx,
         };
       });
-    }
-    baseInfoValues.publishStatus = status;
-
-    baseInfoValues.publishTime = dayjs(baseInfoValues.publishTime).format('YYYY-MM-DD HH:mm:ss');
-
-    if (baseInfoValues.id) {
-      return update(baseInfoValues);
-    } else {
-      return insert(baseInfoValues);
-    }
   }
+  baseInfoValues.publishStatus = status;
 
-  async function saveAll() {
-    const { data, msg, success } = await save(1);
-    if (success) {
-      message.success(msg);
-      loadingRef.value = false;
-    } else {
-      loadingRef.value = false;
-      message.error(msg);
-    }
+  baseInfoValues.publishTime = dayjs(baseInfoValues.publishTime).format(
+    'YYYY-MM-DD HH:mm:ss',
+  );
+
+  if (baseInfoValues.id) {
+    return update(baseInfoValues);
+  } else {
+    return insert(baseInfoValues);
   }
+}
 
-  async function submitAll() {
-    try {
-      const { data, msg, success } = await save(null);
-
-      const publishRes = await publish({ id: data.id });
-      if (publishRes.data.success) {
-        message.success(publishRes.data.msg);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      loadingRef.value = false;
-    }
+async function saveAll() {
+  const { data, msg, success } = await save(1);
+  if (success) {
+    message.success(msg);
+    loadingRef.value = false;
+  } else {
+    loadingRef.value = false;
+    message.error(msg);
   }
+}
 
-  async function handlePreview() {
-    const formValues = await formApi.getValues();
-    const attachments = noticeFileTableRef.value.getFileList();
+async function submitAll() {
+  try {
+    const { data, msg, success } = await save(null);
 
-    noticePreviewDrawerRef.value.setData({
-      isTemp: true, ...formValues,
-      publishTime: dayjs(formValues.publishTime).format('YYYY-MM-DD HH:mm:ss'),
-      attachments
-    });
-    noticePreviewDrawerRef.value.open();
-    noticePreviewDrawerRef.value.setState({
-      title: `预览 - ${formValues.title}`,
-    });
+    const publishRes = await publish({ id: data.id });
+    if (publishRes.data.success) {
+      message.success(publishRes.data.msg);
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    loadingRef.value = false;
+  }
+}
 
-    /*const fieldValues = await getBaseInfoFormFieldValue();
+async function handlePreview() {
+  const formValues = await formApi.getValues();
+  const attachments = noticeFileTableRef.value.getFileList();
+
+  noticePreviewDrawerRef.value.setData({
+    isTemp: true,
+    ...formValues,
+    publishTime: dayjs(formValues.publishTime).format('YYYY-MM-DD HH:mm:ss'),
+    attachments,
+  });
+  noticePreviewDrawerRef.value.open();
+  noticePreviewDrawerRef.value.setState({
+    title: `预览 - ${formValues.title}`,
+  });
+
+  /*const fieldValues = await getBaseInfoFormFieldValue();
     // 预览前获取数据传入预览方法
     openNoticePreviewDrawer(true, {
       isTemp: true,
@@ -396,21 +405,21 @@
       showCancelBtn: true,
       cancelText: '关闭',
     });*/
-  }
-  function handleSubmit() {
-    emit('success');
-  }
+}
+function handleSubmit() {
+  emit('success');
+}
 
-  defineExpose(drawerApi);
+defineExpose(drawerApi);
 </script>
 
 <style>
-  /*html {
+/*html {
     height: auto!important;
   }*/
 </style>
 <style lang="less" scoped>
-  .high-form {
-    padding-bottom: 48px;
-  }
+.high-form {
+  padding-bottom: 48px;
+}
 </style>

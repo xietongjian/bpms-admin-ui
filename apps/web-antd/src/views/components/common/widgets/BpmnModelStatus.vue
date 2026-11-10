@@ -1,17 +1,14 @@
-<template>
-  <Tag :color="tagColor">{{statusName}}</Tag>
-</template>
-
 <script lang="ts" setup>
 /**
  * 流程模板状态
  */
-import {computed, defineProps} from 'vue';
-import {Tag} from 'ant-design-vue';
+import { computed } from 'vue';
+
+import { Tag } from 'ant-design-vue';
 
 const props = defineProps({
-  status: {default: '', type: Number},
-  statusName: {default: '草稿', type: String},
+  status: { default: '', type: Number },
+  statusName: { default: '草稿', type: String },
 });
 
 const tagColor = computed(() => {
@@ -26,10 +23,13 @@ const tagColor = computed(() => {
     color = 'gray';
   }
   return color;
-})
+});
 
 const statusName = computed(() => {
   return props.statusName || '草稿';
-})
-
+});
 </script>
+
+<template>
+  <Tag :color="tagColor">{{ statusName }}</Tag>
+</template>

@@ -1,11 +1,12 @@
 <script lang="ts" setup>
-import { defineEmits, defineExpose} from 'vue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
 
-import {iconCategoryFormSchema} from './iconInfo.data';
-import {saveOrUpdateIconCategory} from '#/api/base/iconInfo';
-import {message} from 'ant-design-vue';
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdateIconCategory } from '#/api/base/iconInfo';
+
+import { iconCategoryFormSchema } from './iconInfo.data';
 
 const emit = defineEmits(['success']);
 
@@ -19,7 +20,7 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -33,6 +34,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -43,13 +45,13 @@ const [BasicForm, formApi] = useVbenForm({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
-    const {success, msg} = await saveOrUpdateIconCategory(values);
+    const { success, msg } = await saveOrUpdateIconCategory(values);
     if (success) {
       message.success(msg);
       modalApi.close();
@@ -58,16 +60,15 @@ async function handleSubmit() {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
 defineExpose(modalApi);
-
 </script>
 
 <template>
   <BasicModal>
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>

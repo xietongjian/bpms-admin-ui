@@ -1,139 +1,32 @@
-<template>
-  <BasicModal class="w-[1000px] h-[80%]">
-    <div class="group outline outline-1 outline-primary/80 !outline-dotted mb-2 relative">
-      <div class="flex flex-wrap gap-y-2 p-1 pr-5 max-h-24 overflow-y-auto">
-        <template
-            v-if="selectedRowsList && selectedRowsList.length > 0"
-            v-for="(item, index) in selectedRowsList"
-            :key="index"
-        >
-          <Tag color="processing" closable @close="removeSelectedItem(item.modelKey)">
-            {{ item.modelName }}
-          </Tag>
-        </template>
-        <span class="text-sm text-foreground/50 p-px" v-else>
-          请选择人员
-        </span>
-      </div>
-      <span class="h-full flex items-center absolute right-2 top-0">
-        <a class="p-1 cursor-pointer invisible group-hover:visible " @click="clearSelectedItems()"><CloseCircleOutlined /></a>
-      </span>
-    </div>
-    <div ref="selectorContainerRef" class="flex-1 flex p-0 h-0 gap-2">
-      <div class="w-[30%] flex flex-col h-full outline outline-1 outline-gray-200/20">
-        <div class="h-8 border-b leading-8 pl-2">
-          模板分类
-        </div>
-        <div class="flex-1 p-1 overflow-y-auto">
-          <Tree
-              class=""
-              :clickRowToExpand="false"
-              :treeData="treeData"
-              @select="handleSelect"
-              :fieldNames="{children: 'children', title: 'name', value: 'code'}"
-              ref="treeRef"
-          />
-        </div>
-      </div>
-      <div class="w-[70%] h-full flex flex-col">
-        <div class="h-10">
-          <Search
-              class="w-full"
-              v-model:value="searchTxt"
-              placeholder="请输入名称/编码"
-              @search="doSearchFilter"
-              @press-enter="doSearchFilter"
-              :allowClear="true"
-          />
-        </div>
-
-        <div ref="tableContainerRef" class="bg-card border flex-1">
-          <Table
-              :bordered="false"
-              size="small"
-              :rowClassName="(record, index) => (index % 2 === 1 ? 'table-striped' : null)"
-              class="ant-table-striped"
-              :row-selection="rowSelection"
-              :columns="columns"
-              :dataSource="tableData"
-              :pagination="pagination"
-              :resizable="true"
-              :scroll="{ y: tableHeight }"
-              :loading="tableLoading"
-              rowKey="modelKey"
-              :customRow="customRow"
-          >
-            <template #bodyCell="{ column, record }">
-              <template v-if="column.dataIndex === 'opt'">
-                <Popover
-                    :title="`${record.name} - 流程图`"
-                    :arrowPointAtCenter="true"
-                    @visible-change="(e) => showPopover(e, record.modelKey)"
-                    placement="right"
-                >
-                  <template #content>
-                    <Spin :spinning="popoverLoading">
-                      <div class="process-show-box">
-                        <!-- 预览流程图-->
-                        <div @mousewheel="changeScale" class="containers" ref="container">
-                          <BpmnPresetViewer
-                              ref="presetViewer"
-                              theme="light"
-                              :toolbar="false"
-                              :modelKey="record.modelKey"
-                              @viewer-init="handleViewerInit"
-                          />
-                        </div>
-                      </div>
-                    </Spin>
-                  </template>
-                  <a-button type="link" title="预览流程图" @click="(e) => e.stopPropagation()">
-                    <PictureOutlined />
-                  </a-button>
-                </Popover>
-              </template>
-            </template>
-          </Table>
-        </div>
-      </div>
-    </div>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import {
-  defineExpose,
-  computed,
-  ref,
-  defineEmits,
-  unref,
-  nextTick,
-  watch
-} from 'vue';
+import { computed, nextTick, ref, unref, watch } from 'vue';
 
-import {useVbenModal} from '@vben/common-ui';
+import { useVbenModal } from '@vben/common-ui';
 
-import {Tag, Tree, Table, Input, Popover, Spin} from 'ant-design-vue';
-import {getFlowCategoryTreeData} from '#/api/base/category';
-import {getModelInfoPageList} from '#/api/flowable/bpmn/modelInfo';
-import {columns} from './selector.data';
-import { useElementSize } from '@vueuse/core'
-import {CloseCircleOutlined, PictureOutlined} from '@ant-design/icons-vue'
+import { CloseCircleOutlined, PictureOutlined } from '@ant-design/icons-vue';
+import { useElementSize } from '@vueuse/core';
+import { Input, Popover, Spin, Table, Tag, Tree } from 'ant-design-vue';
 
-const {Search} = Input;
+import { getFlowCategoryTreeData } from '#/api/base/category';
+import { getModelInfoPageList } from '#/api/flowable/bpmn/modelInfo';
+
+import { columns } from './selector.data';
+
+const emit = defineEmits(['change']);
+
+const { Search } = Input;
 
 const tableHeight = ref(250);
 
-const emit = defineEmits(['change'])
-
-//保存被选中的行的完整数据
-const selectedRowsList = ref([])
+// 保存被选中的行的完整数据
+const selectedRowsList = ref([]);
 
 const selectorContainerRef = ref();
 
-const { width, height } = useElementSize(selectorContainerRef)
+const { width, height } = useElementSize(selectorContainerRef);
 watch(height, () => {
-  tableHeight.value = height.value-150;
-})
+  tableHeight.value = height.value - 150;
+});
 
 const [BasicModal, modalApi] = useVbenModal({
   title: '选择流程模板',
@@ -144,12 +37,13 @@ const [BasicModal, modalApi] = useVbenModal({
   },
   async onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      const {selectedList, multiple} = modalApi.getData<Record<string, any>>();
-      if(selectedList){
+      const { selectedList, multiple } =
+        modalApi.getData<Record<string, any>>();
+      if (selectedList) {
         let temp = JSON.parse(JSON.stringify(selectedList));
-        temp = temp.map(item => {
-          return {modelKey: item.value, modelName: item.label};
-        })
+        temp = temp.map((item) => {
+          return { modelKey: item.value, modelName: item.label };
+        });
         selectedRowsList.value = temp;
       } else {
         selectedRowsList.value = [];
@@ -158,9 +52,9 @@ const [BasicModal, modalApi] = useVbenModal({
       multiSelect.value = multiple;
 
       await fetchTreeData();
-      fetchPageList({keyword: ''});
+      fetchPageList({ keyword: '' });
 
-      modalApi.setState({loading: false, confirmLoading: false});
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   },
   onConfirm() {
@@ -177,38 +71,42 @@ const currentNode = ref({});
 const treeRef = ref<any>(null);
 // 保存被选中的行的id列表
 const selectedRowKeyList = computed(() => {
-  return selectedRowsList.value.map(item => item.modelKey)
-})
+  return selectedRowsList.value.map((item) => item.modelKey);
+});
 const rowSelection = computed(() => {
   return {
     preserveSelectedRowKeys: true,
     type: multiSelect.value ? 'checkbox' : 'radio',
     selectedRowKeys: selectedRowKeyList,
     onSelect: onSelectChange,
-    onSelectAll: handleSelectAll
-  }
+    onSelectAll: handleSelectAll,
+  };
 });
 function handleSelectAll(selected, selectedRows) {
-  if(selected){
-    if(selectedRows){
-      selectedRows.forEach(item => {
-        if(!item){
+  if (selected) {
+    if (selectedRows) {
+      selectedRows.forEach((item) => {
+        if (!item) {
           return;
         }
-        let itemObj = selectedRowsList.value.find(itm => itm.modelKey === item.modelKey)
+        const itemObj = selectedRowsList.value.find(
+          (itm) => itm.modelKey === item.modelKey,
+        );
         if (!itemObj) {
           selectedRowsList.value.push(genSelectedData(item));
         }
       });
     }
   } else {
-    if(tableData.value){
-      tableData.value.forEach(item => {
-        let idx = selectedRowsList.value.findIndex(itm => itm.modelKey === item.modelKey)
-        if(idx !== -1){
+    if (tableData.value) {
+      tableData.value.forEach((item) => {
+        const idx = selectedRowsList.value.findIndex(
+          (itm) => itm.modelKey === item.modelKey,
+        );
+        if (idx !== -1) {
           selectedRowsList.value.splice(idx, 1);
         }
-      })
+      });
     }
   }
 }
@@ -221,13 +119,13 @@ const queryParam = ref({
 const changePage = (page, pageSize) => {
   queryParam.value.pageSize = pageSize;
   queryParam.value.pageNum = page;
-  fetchPageList({keyword: unref(searchTxt)});
+  fetchPageList({ keyword: unref(searchTxt) });
 };
 
 const showSizeChange = (current, pageSize) => {
   queryParam.value.pageSize = pageSize;
   queryParam.value.pageNum = current;
-  fetchPageList({keyword: unref(searchTxt)});
+  fetchPageList({ keyword: unref(searchTxt) });
 };
 
 const customRow = (record) => {
@@ -262,25 +160,25 @@ async function fetchPageList(params) {
   try {
     let category = {};
     if (unref(currentNode)) {
-        category = {categoryCode: unref(currentNode).code};
+      category = { categoryCode: unref(currentNode).code };
     }
     tableLoading.value = true;
     const searchInfo = {
       query: {
         pageSize: unref(queryParam).pageSize,
-        pageNum: unref(queryParam).pageNum
+        pageNum: unref(queryParam).pageNum,
       },
       entity: {
         ...params,
         ...category,
       },
     };
-    const {rows, total} = await getModelInfoPageList(searchInfo);
+    const { rows, total } = await getModelInfoPageList(searchInfo);
     tableData.value = rows;
     unref(pagination).current = unref(queryParam).pageNum;
     unref(pagination).pageSize = unref(queryParam).pageSize;
     unref(pagination).total = total;
-  } catch (e) {
+  } catch {
     unref(pagination).total = 0;
     unref(pagination).current = 1;
     tableData.value = [];
@@ -338,11 +236,13 @@ const [registerModal, {setModalProps, closeModal, changeLoading}] = useModalInne
 
 function doSearchFilter(e) {
   queryParam.value.pageNum = 1;
-  fetchPageList({keyword: e, pageNum: 1});
+  fetchPageList({ keyword: e, pageNum: 1 });
 }
 
 const removeSelectedItem = (code) => {
-  const idx = selectedRowsList.value.findIndex((item) => item.modelKey === code);
+  const idx = selectedRowsList.value.findIndex(
+    (item) => item.modelKey === code,
+  );
   selectedRowsList.value.splice(idx, 1);
 };
 
@@ -353,25 +253,27 @@ const clearSelectedItems = () => {
 // 选择多选框选中行
 // function onSelectChange(selectedKeys: Array<object>, selectedRecords: Array<object>) {
 function onSelectChange(record, selected, selectedRows, nativeEvent) {
-  if(selected){
+  if (selected) {
     rowClick(record);
   } else {
-    let idx = selectedRowsList.value.findIndex(item => item.modelKey === record.modelKey)
+    const idx = selectedRowsList.value.findIndex(
+      (item) => item.modelKey === record.modelKey,
+    );
     selectedRowsList.value.splice(idx, 1);
   }
 }
 
 // 行点击
 function rowClick(record: any) {
-  let selectedList = JSON.parse(JSON.stringify(selectedRowsList.value));
-  let code = record.modelKey;
+  const selectedList = JSON.parse(JSON.stringify(selectedRowsList.value));
+  const code = record.modelKey;
   if (multiSelect.value) {
     if (selectedList.length > 0) {
       const idx = selectedList.findIndex((item) => item.modelKey === code);
-      if (idx !== -1) {
-        selectedList.splice(idx, 1);
-      } else {
+      if (idx === -1) {
         selectedList.push(genSelectedData(record));
+      } else {
+        selectedList.splice(idx, 1);
       }
     } else {
       selectedList.push(genSelectedData(record));
@@ -387,8 +289,8 @@ function handleSubmit() {
   modalApi.close();
 }
 
-function genSelectedData (record: any) {
-  return {modelKey: record.modelKey, modelName: record.name};
+function genSelectedData(record: any) {
+  return { modelKey: record.modelKey, modelName: record.name };
 }
 
 // 选择树
@@ -405,6 +307,124 @@ function handleSelect(keys, e) {
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-[1000px] h-[80%]">
+    <div
+      class="group outline outline-1 outline-primary/80 !outline-dotted mb-2 relative"
+    >
+      <div class="flex flex-wrap gap-y-2 p-1 pr-5 max-h-24 overflow-y-auto">
+        <template
+          v-if="selectedRowsList && selectedRowsList.length > 0"
+          v-for="(item, index) in selectedRowsList"
+          :key="index"
+        >
+          <Tag
+            color="processing"
+            closable
+            @close="removeSelectedItem(item.modelKey)"
+          >
+            {{ item.modelName }}
+          </Tag>
+        </template>
+        <span class="text-sm text-foreground/50 p-px" v-else> 请选择人员 </span>
+      </div>
+      <span class="h-full flex items-center absolute right-2 top-0">
+        <a
+          class="p-1 cursor-pointer invisible group-hover:visible"
+          @click="clearSelectedItems()"
+          ><CloseCircleOutlined /></a>
+      </span>
+    </div>
+    <div ref="selectorContainerRef" class="flex-1 flex p-0 h-0 gap-2">
+      <div
+        class="w-[30%] flex flex-col h-full outline outline-1 outline-gray-200/20"
+      >
+        <div class="h-8 border-b leading-8 pl-2">模板分类</div>
+        <div class="flex-1 p-1 overflow-y-auto">
+          <Tree
+            class=""
+            :click-row-to-expand="false"
+            :tree-data="treeData"
+            @select="handleSelect"
+            :field-names="{ children: 'children', title: 'name', value: 'code' }"
+            ref="treeRef"
+          />
+        </div>
+      </div>
+      <div class="w-[70%] h-full flex flex-col">
+        <div class="h-10">
+          <Search
+            class="w-full"
+            v-model:value="searchTxt"
+            placeholder="请输入名称/编码"
+            @search="doSearchFilter"
+            @press-enter="doSearchFilter"
+            :allow-clear="true"
+          />
+        </div>
+
+        <div ref="tableContainerRef" class="bg-card border flex-1">
+          <Table
+            :bordered="false"
+            size="small"
+            :row-class-name="
+              (record, index) => (index % 2 === 1 ? 'table-striped' : null)
+            "
+            class="ant-table-striped"
+            :row-selection="rowSelection"
+            :columns="columns"
+            :data-source="tableData"
+            :pagination="pagination"
+            :resizable="true"
+            :scroll="{ y: tableHeight }"
+            :loading="tableLoading"
+            row-key="modelKey"
+            :custom-row="customRow"
+          >
+            <template #bodyCell="{ column, record }">
+              <template v-if="column.dataIndex === 'opt'">
+                <Popover
+                  :title="`${record.name} - 流程图`"
+                  :arrow-point-at-center="true"
+                  @visible-change="(e) => showPopover(e, record.modelKey)"
+                  placement="right"
+                >
+                  <template #content>
+                    <Spin :spinning="popoverLoading">
+                      <div class="process-show-box">
+                        <!-- 预览流程图-->
+                        <div
+                          @mousewheel="changeScale"
+                          class="containers"
+                          ref="container"
+                        >
+                          <BpmnPresetViewer
+                            ref="presetViewer"
+                            theme="light"
+                            :toolbar="false"
+                            :model-key="record.modelKey"
+                            @viewer-init="handleViewerInit"
+                          />
+                        </div>
+                      </div>
+                    </Spin>
+                  </template>
+                  <a-button
+                    type="link"
+                    title="预览流程图"
+                    @click="(e) => e.stopPropagation()"
+                  >
+                    <PictureOutlined />
+                  </a-button>
+                </Popover>
+              </template>
+            </template>
+          </Table>
+        </div>
+      </div>
+    </div>
+  </BasicModal>
+</template>
 
 <style scoped lang="scss">
 [data-vxe-ui-theme='light'] .ant-table-striped :deep(.table-striped) td {
@@ -412,6 +432,6 @@ defineExpose(modalApi);
 }
 
 [data-vxe-ui-theme='dark'] .ant-table-striped :deep(.table-striped) td {
-  background-color: rgb(29, 29, 29);
+  background-color: rgb(29 29 29);
 }
 </style>

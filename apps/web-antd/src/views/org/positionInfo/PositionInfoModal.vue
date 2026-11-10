@@ -1,46 +1,46 @@
 <script lang="ts" setup>
-  import { ref, computed, unref, defineExpose, defineEmits } from 'vue';
+import { ref, computed, unref } from 'vue';
 
-  import {useVbenModal} from '@vben/common-ui';
-  import {useVbenForm} from '#/adapter/form';
-  import {message} from 'ant-design-vue';
-  import { formSchema } from './positionInfo.data';
-  import { saveOrUpdate } from '#/api/org/positionInfo';
-  import { formatToDate } from '#/utils/dateUtil';
-  import dayjs from "dayjs";
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import { message } from 'ant-design-vue';
+import { formSchema } from './positionInfo.data';
+import { saveOrUpdate } from '#/api/org/positionInfo';
+import { formatToDate } from '#/utils/dateUtil';
+import dayjs from 'dayjs';
 
-  const isUpdate = ref(true);
-  const emit = defineEmits(["success"])
+const isUpdate = ref(true);
+const emit = defineEmits(['success']);
 
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      labelWidth: 100,
-    },
-    schema: formSchema,
-    showDefaultActions: false,
-  });
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    labelWidth: 100,
+  },
+  schema: formSchema,
+  showDefaultActions: false,
+});
 
-  const [BasicModal, modalApi] = useVbenModal({
-    draggable: true,
-    onCancel() {
-      modalApi.close();
-    },
-    onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = modalApi.getData<Record<string, any>>();
-        if (values) {
-          const formData = {...values, startDate: dayjs(values.startDate)};
-          formApi.setValues(formData);
-          modalApi.setState({loading: false, confirmLoading: false});
-        }
+const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    modalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = modalApi.getData<Record<string, any>>();
+      if (values) {
+        const formData = { ...values, startDate: dayjs(values.startDate) };
+        formApi.setValues(formData);
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
-    },
-    onConfirm() {
-      // await baseFormApi.submitForm();
-      handleSubmit();
-    },
-  });
-  /*const getBaseDynamicRules = (params: any) => {
+    }
+  },
+  onConfirm() {
+    // await baseFormApi.submitForm();
+    handleSubmit();
+  },
+});
+/*const getBaseDynamicRules = (params: any) => {
     return [
       {
         trigger: 'blur',
@@ -70,7 +70,7 @@
     ] as Rule[];
   };*/
 
-  /*const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
+/*const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data) => {
     await resetFields();
     setModalProps({ confirmLoading: false });
     isUpdate.value = !!data?.isUpdate;
@@ -112,37 +112,37 @@
     }
   });*/
 
-  const getTitle = computed(() => (!unref(isUpdate) ? '新增' : '修改'));
+const getTitle = computed(() => (!unref(isUpdate) ? '新增' : '修改'));
 
-  async function handleSubmit() {
-    try {
-      modalApi.setState({loading: true, confirmLoading: true});
+async function handleSubmit() {
+  try {
+    modalApi.setState({ loading: true, confirmLoading: true });
 
-      const { valid } = await formApi.validate();
-      if (!valid) {
-        return;
-      }
-      const values = await formApi.getValues();
-      if (values.startDate) {
-        values.startDate = formatToDate(values.startDate);
-      }
-      const {success, msg} = await saveOrUpdate(values);
-      if(success){
-        message.success(msg);
-        modalApi.close();
-        emit('success');
-      } else {
-        message.error(msg);
-      }
-    } finally {
-      modalApi.setState({loading: false, confirmLoading: false});
+    const { valid } = await formApi.validate();
+    if (!valid) {
+      return;
     }
+    const values = await formApi.getValues();
+    if (values.startDate) {
+      values.startDate = formatToDate(values.startDate);
+    }
+    const { success, msg } = await saveOrUpdate(values);
+    if (success) {
+      message.success(msg);
+      modalApi.close();
+      emit('success');
+    } else {
+      message.error(msg);
+    }
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
+}
 
-  defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
 <template>
   <BasicModal>
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>

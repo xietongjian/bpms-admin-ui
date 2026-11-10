@@ -1,10 +1,12 @@
 <script lang="ts" setup>
-import { defineExpose, defineEmits } from 'vue';
-import { message } from 'ant-design-vue';
 import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
-import { remarkFormSchema } from './calendarType.data';
 import { updateCalendarTypeRemark } from '#/api/base/calendarManage/calendarType.api';
+
+import { remarkFormSchema } from './calendarType.data';
 
 const emit = defineEmits<{
   onSuccess: [void];
@@ -53,8 +55,8 @@ async function handleSubmit() {
       } else {
         message.error(msg);
       }
-    } catch (e: any) {
-      message.error(e?.message || '保存失败');
+    } catch (error: any) {
+      message.error(error?.message || '保存失败');
     } finally {
       modalApi.setState({ loading: false, confirmLoading: false });
     }

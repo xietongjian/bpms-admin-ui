@@ -1,21 +1,28 @@
 <template>
   <BasicModal class="w-1/2">
     <div class="notice-wrapper">
-      <div v-if="noticeTitle" class="notice-red-title" v-html="noticeTitle.titleSvg"></div>
+      <div
+        v-if="noticeTitle"
+        class="notice-red-title"
+        v-html="noticeTitle.titleSvg"
+      ></div>
 
       <h1 class="notice-title">{{ noticeInfo?.title }}</h1>
 
       <div>
-        发布部门：{{ noticeInfo.deptName }} 发布单位：{{ noticeInfo.companyName }} 签发人：{{
-          noticeInfo.signerName
+        发布部门：{{ noticeInfo.deptName }} 发布单位：{{
+          noticeInfo.companyName
         }}
+        签发人：{{ noticeInfo.signerName }}
       </div>
 
       <div class="notice-content" v-html="noticeInfo.content"></div>
 
       <div class="notice-footer">
         <div class="">{{ noticeInfo.subjectName }}</div>
-        <div class="mt-2">{{ formatToDate(noticeInfo.publishTime, 'YYYY年MM月DD日') }}</div>
+        <div class="mt-2">
+          {{ formatToDate(noticeInfo.publishTime, 'YYYY年MM月DD日') }}
+        </div>
         <img class="notice-signatureImg" :src="noticeSubject.signatureImg" />
       </div>
 
@@ -29,39 +36,39 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-  import { ref, computed, unref, defineExpose } from 'vue';
-  import { getNoticeById } from '#/api/portal/cms/notice';
-  import { getNoticeTitleById } from '#/api/portal/cms/noticeTitle';
-  import { getNoticeSubjectById } from '#/api/portal/cms/noticeSubject';
-  import { formatToDate } from '#/utils/dateUtil';
-  // import {getAllCommonFile} from "#/api/portal/cms/commonFile";
-  import {useVbenModal} from '@vben/common-ui';
-  const noticeInfo = ref({});
-  const noticeFiles = ref({});
-  const noticeTitle = ref({});
-  const noticeSubject = ref({});
+import { ref, computed, unref } from 'vue';
+import { getNoticeById } from '#/api/portal/cms/notice';
+import { getNoticeTitleById } from '#/api/portal/cms/noticeTitle';
+import { getNoticeSubjectById } from '#/api/portal/cms/noticeSubject';
+import { formatToDate } from '#/utils/dateUtil';
+// import {getAllCommonFile} from "#/api/portal/cms/commonFile";
+import { useVbenModal } from '@vben/common-ui';
+const noticeInfo = ref({});
+const noticeFiles = ref({});
+const noticeTitle = ref({});
+const noticeSubject = ref({});
 
-  const [BasicModal, modalApi] = useVbenModal({
-    draggable: true,
-    onCancel() {
-      modalApi.close();
-    },
-    onOpenChange(isOpen: boolean) {
-      if (isOpen) {
-        const values = modalApi.getData<Record<string, any>>();
-        if (values) {
-          // formApi.setValues(values);
-          modalApi.setState({loading: false, confirmLoading: false});
-        }
+const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    modalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = modalApi.getData<Record<string, any>>();
+      if (values) {
+        // formApi.setValues(values);
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
-    },
-    onConfirm() {
-      // await formApi.submitForm();
-      // handleSubmit();
-    },
-  });
+    }
+  },
+  onConfirm() {
+    // await formApi.submitForm();
+    // handleSubmit();
+  },
+});
 
-  /*const [registerNoticePreviewModal, { setModalProps }] = useModalInner(async (data) => {
+/*const [registerNoticePreviewModal, { setModalProps }] = useModalInner(async (data) => {
     setModalProps({ confirmLoading: false });
 
     // 临时预览，未保存的时候预览
@@ -87,7 +94,7 @@
     }
   });*/
 
-  /*export default defineComponent({
+/*export default defineComponent({
     name: 'NoticePreviewModal',
     components: { BasicModal },
     emits: ['success', 'register'],
@@ -104,43 +111,43 @@
       };
     },
   });*/
-  defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
 
 <style lang="less" scoped>
-  .notice-wrapper {
+.notice-wrapper {
+  margin: auto;
+  .notice-red-title {
+    width: 800px;
+    height: 80px;
     margin: auto;
-    .notice-red-title {
-      width: 800px;
-      height: 80px;
-      margin: auto;
-    }
-    .notice-title {
-      font-size: 20px;
-      font-weight: bold;
-      text-align: center;
-    }
-    .notice-content {
-      margin: auto;
-      overflow-wrap: break-word;
-      white-space: normal;
-    }
-    .notice-footer {
-      clear: both;
+  }
+  .notice-title {
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+  }
+  .notice-content {
+    margin: auto;
+    overflow-wrap: break-word;
+    white-space: normal;
+  }
+  .notice-footer {
+    clear: both;
+    position: relative;
+    float: right;
+    text-align: center;
+    margin-top: 80px;
+    height: 150px;
+    .notice-signatureImg {
       position: relative;
-      float: right;
-      text-align: center;
-      margin-top: 80px;
-      height: 150px;
-      .notice-signatureImg {
-        position: relative;
-        top: -120px;
-        width: 200px;
-        height: 200px;
-      }
-    }
-    .notice-files {
-      clear: both;
+      top: -120px;
+      width: 200px;
+      height: 200px;
     }
   }
+  .notice-files {
+    clear: both;
+  }
+}
 </style>

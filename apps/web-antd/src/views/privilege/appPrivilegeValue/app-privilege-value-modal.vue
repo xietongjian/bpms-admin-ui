@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import {defineEmits, ref, defineExpose} from 'vue';
-import {saveOrUpdate} from '#/api/privilege/appPrivilegeValue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from "#/adapter/form";
-import {formSchema} from './appPrivilegeValue.data';
-import {message} from 'ant-design-vue';
+import { ref } from 'vue';
+import { saveOrUpdate } from '#/api/privilege/appPrivilegeValue';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
+import { formSchema } from './appPrivilegeValue.data';
+import { message } from 'ant-design-vue';
 
 const emit = defineEmits(['success', 'register']);
 
@@ -16,6 +16,7 @@ const [BasicForm, formApi] = useVbenForm({
     // 所有表单项
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -33,7 +34,7 @@ const [BasicModal, modalApi] = useVbenModal({
     if (!isOpen) {
       return null;
     }
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
 
     const values = modalApi.getData<Record<string, any>>();
     isUpdate.value = !!values.id;
@@ -42,9 +43,9 @@ const [BasicModal, modalApi] = useVbenModal({
     }
     if (values) {
       formApi.setValues(values);
-      modalApi.setState({loading: false, confirmLoading: false});
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   },
   onConfirm() {
     // await baseFormApi.submitForm();
@@ -54,22 +55,22 @@ const [BasicModal, modalApi] = useVbenModal({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await formApi.validate();
-    if(!valid){
+    modalApi.setState({ loading: true, confirmLoading: true });
+    const { valid } = await formApi.validate();
+    if (!valid) {
       return;
     }
     const values = await formApi.getValues();
-    const {success, msg} = await saveOrUpdate(values);
-    if(success){
+    const { success, msg } = await saveOrUpdate(values);
+    if (success) {
       modalApi.close();
       emit('success');
       message.success(msg);
-    }else {
+    } else {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
@@ -78,6 +79,6 @@ defineExpose(modalApi);
 
 <template>
   <BasicModal class="w-[600px]">
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>

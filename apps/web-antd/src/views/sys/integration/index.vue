@@ -1,6 +1,6 @@
 <template>
   <Page auto-content-height>
-    <div class="w-full ">
+    <div class="w-full">
       <!--      <MarkdownViewer :value="docContent" />-->
       <div v-html="docContentHtml" class="markdown-body markdown-content"></div>
 
@@ -23,10 +23,11 @@
   </Page>
 </template>
 <script lang="ts" setup>
-import {computed, ref, unref, onMounted, nextTick, watch} from 'vue';
-import {getIntegrationDoc} from "#/api/sys/integration";
-import {useRouter} from 'vue-router';
-import {Page} from '@vben/common-ui';
+import { computed, ref, unref, onMounted, nextTick, watch } from 'vue';
+import { getIntegrationDoc } from '#/api/sys/integration';
+import { useRouter } from 'vue-router';
+import { Page } from '@vben/common-ui';
+import { marked } from 'marked';
 // import Markdown from 'vue3-markdown-it';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/dark.css';
@@ -35,17 +36,17 @@ import 'highlight.js/styles/github.css';
 // import {Marked} from 'marked'
 // import {markedHighlight} from "marked-highlight";
 // import { VMarkdownView } from 'vue3-markdown'
-import 'highlight.js/styles/atom-one-dark.css'
+import 'highlight.js/styles/atom-one-dark.css';
 
-import {usePreferences} from '@vben/preferences';
+import { usePreferences } from '@vben/preferences';
 
 // import 'vue3-markdown/dist/vue3-markdown.css'
 
 const markdownOptions = {
   highlight: true,
-}
+};
 
-const {isDark} = usePreferences();
+const { isDark } = usePreferences();
 
 const getTheme = computed(() => {
   if (isDark) {
@@ -53,7 +54,7 @@ const getTheme = computed(() => {
   } else {
     switchHighlightTheme('github');
   }
-  return (isDark.value ? 'dark' : 'light');
+  return isDark.value ? 'dark' : 'light';
 });
 
 watch(isDark, (darkMode) => {
@@ -62,10 +63,9 @@ watch(isDark, (darkMode) => {
   } else {
     switchHighlightTheme('light');
   }
-})
+});
 
-
-const {currentRoute} = useRouter();
+const { currentRoute } = useRouter();
 
 const loading = ref(true);
 
@@ -94,23 +94,17 @@ onMounted(async () => {
       }
     })
 * */
-marked.use({
-  highlight: (code) => {
-    return hljs.highlightAuto(code).value;
-  }
-});
-
 const docContentHtml = computed(() => {
-      return marked.parse(docContent.value);
-    }
-);
+  // marked v5+ 不再支持 use({ highlight })，代码高亮交由容器内的 highlight.js 主题控制
+  return marked.parse(docContent.value, { async: false }) as string;
+});
 
 async function loadDocContent() {
   try {
     loading.value = true;
     const fileName = unref(currentRoute).path.split('/').pop();
     const url = `/docs/integration/${fileName}/index.md`;
-    const {data} = await getIntegrationDoc({url});
+    const { data } = await getIntegrationDoc({ url });
     docContent.value = data;
   } catch (e) {
     console.error(e);
@@ -121,7 +115,7 @@ async function loadDocContent() {
 
 function switchHighlightTheme(newTheme) {
   // 移除所有旧的主题样式
-  document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+  document.querySelectorAll('link[rel="stylesheet"]').forEach((link) => {
     if (link.href.includes('/highlight.js/styles/')) {
       link.remove();
     }
@@ -136,7 +130,8 @@ function switchHighlightTheme(newTheme) {
   // 加载新主题样式
   const themeLink2 = document.createElement('link');
   themeLink2.rel = 'stylesheet';
-  themeLink2.href = 'node_modules/github-markdown-css/github-markdown-' + newTheme + '.css';
+  themeLink2.href =
+    'node_modules/github-markdown-css/github-markdown-' + newTheme + '.css';
   document.head.appendChild(themeLink2);
 
   // 重新渲染所有高亮代码

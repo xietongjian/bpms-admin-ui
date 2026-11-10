@@ -1,22 +1,23 @@
-
 <script lang="ts" setup>
-import { ref, defineOptions } from 'vue';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import { getAppPrivilegeValues, deleteByIds } from '#/api/privilege/appPrivilegeValue';
+import { ref } from 'vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VbenFormProps } from '@vben/common-ui';
+import {
+  getAppPrivilegeValues,
+  deleteByIds,
+} from '#/api/privilege/appPrivilegeValue';
 import { PerEnum } from '#/enums/perEnum';
 import type { Recordable } from '@vben/types';
 import { columns } from './appPrivilegeValue.data';
 import AppPrivilegeValueModal from './app-privilege-value-modal.vue';
 import { TableAction } from '#/components/table-action';
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
-import {Page} from "@vben/common-ui";
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { Page } from '@vben/common-ui';
 import { useAccess } from '@vben/access';
-import {Button} from 'ant-design-vue';
+import { Button } from 'ant-design-vue';
 
-const PerPrefix = "AppPrivilegeValue:";
+const PerPrefix = 'AppPrivilegeValue:';
 const appPrivilegeValueModalRef = ref();
-
 
 const gridOptions: VxeGridProps<any> = {
   checkboxConfig: {
@@ -27,14 +28,14 @@ const gridOptions: VxeGridProps<any> = {
     enabled: false,
   },
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         return await getAppPrivilegeValues();
       },
     },
@@ -46,18 +47,18 @@ const gridOptions: VxeGridProps<any> = {
   // },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ gridOptions });
 
 function handleCreate() {
   appPrivilegeValueModalRef.value.setData({});
   appPrivilegeValueModalRef.value.open();
-  appPrivilegeValueModalRef.value.setState({title: '新增'});
+  appPrivilegeValueModalRef.value.setState({ title: '新增' });
 }
 
 function handleEdit(record: Recordable<any>) {
   appPrivilegeValueModalRef.value.setData(record);
   appPrivilegeValueModalRef.value.open();
-  appPrivilegeValueModalRef.value.setState({title: '修改'});
+  appPrivilegeValueModalRef.value.setState({ title: '修改' });
 }
 
 function handleDelete(record: Recordable<any>) {
@@ -97,9 +98,15 @@ function createActions(record: Recordable<any>) {
 
 <template>
   <Page auto-content-height>
-    <BasicTable table-title="权限值列表" >
+    <BasicTable table-title="权限值列表">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增 </Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+        >
+          新增
+        </Button>
       </template>
 
       <template #action="{ row }">
@@ -107,6 +114,9 @@ function createActions(record: Recordable<any>) {
       </template>
     </BasicTable>
 
-    <AppPrivilegeValueModal ref="appPrivilegeValueModalRef" @success="handleSuccess" />
+    <AppPrivilegeValueModal
+      ref="appPrivilegeValueModalRef"
+      @success="handleSuccess"
+    />
   </Page>
 </template>

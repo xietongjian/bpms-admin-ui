@@ -6,17 +6,32 @@ import { useVbenModal } from '@vben/common-ui';
 import { Page } from '@vben/common-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { message } from 'ant-design-vue';
-import { systemAiTypeSearchFormSchema, externalAiTypeColumns, externalAiTypeFormSchema } from './externalAiType.data';
-import { pageListFlowNodeType, deleteFlowNodeType, saveOrUpdateFlowNodeType } from '#/api/flow/externalAi';
+import {
+  systemAiTypeSearchFormSchema,
+  externalAiTypeColumns,
+  externalAiTypeFormSchema,
+} from './externalAiType.data';
+import {
+  pageListFlowNodeType,
+  deleteFlowNodeType,
+  saveOrUpdateFlowNodeType,
+} from '#/api/flow/externalAi';
 import { useVbenForm } from '@vben/common-ui';
 
-const [Form, formApi] = useVbenForm({ commonConfig: { labelWidth: 100 }, schema: externalAiTypeFormSchema });
+const [Form, formApi] = useVbenForm({
+  commonConfig: { labelWidth: 100 },
+  schema: externalAiTypeFormSchema,
+});
 
 const [Modal, modalApi] = useVbenModal({
-  showCancelButton: false, showConfirmButton: true, confirmText: '确定',
+  showCancelButton: false,
+  showConfirmButton: true,
+  confirmText: '确定',
   onOpenChange: async (isOpen) => {
     if (isOpen) {
-      const data = modalApi.getData<{ isUpdate: boolean; record: any }>();
+      const data = modalApi.getData() as
+        | { isUpdate: boolean; record: any }
+        | undefined;
       await formApi.resetForm();
       if (data?.record) formApi.setValues(data.record);
     }
@@ -28,40 +43,85 @@ const [Modal, modalApi] = useVbenModal({
     modalApi.setState({ confirmLoading: true });
     try {
       const { success, msg } = await saveOrUpdateFlowNodeType(values);
-      if (success) { message.success(msg); modalApi.close(); reloadGrid(); }
-      else message.error(msg);
-    } finally { modalApi.setState({ confirmLoading: false }); }
+      if (success) {
+        message.success(msg);
+        modalApi.close();
+        reloadGrid();
+      } else message.error(msg);
+    } finally {
+      modalApi.setState({ confirmLoading: false });
+    }
   },
 });
 
 const formOptions: VbenFormProps = {
-  showCollapseButton: false, submitOnEnter: true, commonConfig: { labelWidth: 60 },
-  wrapperClass: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3', actionWrapperClass: 'pl-2',
+  showCollapseButton: false,
+  submitOnEnter: true,
+  commonConfig: { labelWidth: 60 },
+  wrapperClass: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
+  actionWrapperClass: 'pl-2',
   schema: systemAiTypeSearchFormSchema,
 };
 
 let reloadGrid: () => void;
 const gridOptions: VxeGridProps = {
-  columns: externalAiTypeColumns, columnConfig: { resizable: true }, height: 'auto',
-  keepSource: true, border: false, stripe: true, showOverflow: false,
-  proxyConfig: { ajax: { query: async ({ page }, formValues) => await pageListFlowNodeType({ ...formValues, pageSize: page.pageSize, pageNum: page.currentPage }) } },
+  columns: externalAiTypeColumns,
+  columnConfig: { resizable: true },
+  height: 'auto',
+  keepSource: true,
+  border: false,
+  stripe: true,
+  showOverflow: false,
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues) =>
+        await pageListFlowNodeType({
+          ...formValues,
+          pageSize: page.pageSize,
+          pageNum: page.currentPage,
+        }),
+    },
+  },
 };
 const [BasicTable, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
 reloadGrid = reload;
 
-function handleCreate() { modalApi.setData({ isUpdate: false, record: null }); modalApi.open(); }
-function handleEdit(record: any) { modalApi.setData({ isUpdate: true, record }); modalApi.open(); }
-async function handleDelete(record: any) { await deleteFlowNodeType({ id: record.id }); await reload(); }
+function handleCreate() {
+  modalApi.setData({ isUpdate: false, record: null });
+  modalApi.open();
+}
+function handleEdit(record: any) {
+  modalApi.setData({ isUpdate: true, record });
+  modalApi.open();
+}
+async function handleDelete(record: any) {
+  await deleteFlowNodeType({ id: record.id });
+  await reload();
+}
 </script>
 
 <template>
   <Page auto-content-height>
     <BasicTable table-title="AI节点类型" @create="handleCreate">
       <template #action="{ row }">
-        <VbenTableAction :actions="[
-          { label: '编辑', icon: 'clarity:note-edit-line', onClick: () => handleEdit(row) },
-          { label: '删除', icon: 'ant-design:delete-outlined', color: 'error', popConfirm: { title: '是否确认删除', confirm: () => handleDelete(row) } },
-        ]" />
+        <VbenTableAction
+          :actions="[
+            {
+              label: '编辑',
+              icon: 'clarity:note-edit-line',
+              onClick: () => handleEdit(row),
+            },
+            {
+              label: '删除',
+              icon: 'ant-design:delete-outlined',
+              color: 'error',
+              popConfirm: {
+                title: '是否确认删除',
+                confirm: () => handleDelete(row),
+              },
+            },
+          ]"
+        />
       </template>
     </BasicTable>
     <Modal><Form /></Modal>

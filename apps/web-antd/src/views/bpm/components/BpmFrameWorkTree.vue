@@ -1,83 +1,31 @@
-<template>
-  <div class="bg-card h-full" v-loading="treeLoading">
-    <div class="h-full n-naive-framework-tree flex flex-col">
-      <div class="p-2 border-b flex items-center justify-between" title="流程体系/架构" toolbar :search="false" :expandAll="expandAll">
-        <div class="flex-1 text-md font-bold">
-          流程体系/架构
-        </div>
-        <div class="">
-          <slot name="header" >流程体系/架构</slot>
-        </div>
-      </div>
-      <div
-          class="overflow-y-auto flex-1 h-10"
-          :spinning="treeLoading"
-          tip="加载中..."
-      >
-        <DirectoryTree
-            block-node
-            :showIcon="false"
-            v-model:expandedKeys="expandedKeys"
-            :selectedKeys="selectedKeys"
-            :treeData="treeData"
-            @select="handleClick"
-            :loadData="asyncLoadData"
-            :draggable="draggable"
-            :render-prefix="renderIcon"
-            :render-suffix="renderActions"
-            :allow-drop="allowDrop"
-            block-line
-            key-field="id"
-            label-field="name"
-            @dragstart="$emit('dragstart', $event)"
-            @drop="$emit('drop', $event)"
-        >
-          <template #icon="record">
-<!--            {{record.extra.type}}-->
-
-          </template>
-          <template #title="record">
-            <div class="flex items-start group relative leading-7 gap-1">
-              <span class="w-4">
-                <ApartmentOutlined class="text-[#1890ff]"/>
-              </span>
-              <span class="flex-1 !break-all" :title="record.name">
-                {{record.name}}
-              </span>
-              <div class="flex items-center leading-7 justify-between gap-2 invisible group-hover:visible h-full inline-block">
-                <slot name="actions" :node="record"></slot>
-              </div>
-            </div>
-          </template>
-<!--          <template #empty>
-            <Empty :image="Empty.PRESENTED_IMAGE_SIMPLE" class="!mt-4"/>
-          </template>-->
-        </DirectoryTree>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script setup lang="ts">
-import {computed, defineSlots, defineEmits, onMounted, ref, h} from 'vue';
-import type {PropType} from 'vue';
-import {Empty, Spin, Tree, Dropdown, Menu, DirectoryTree} from 'ant-design-vue';
-// import { createTheme, NConfigProvider, NTree, treeDark } from 'naive-ui';
-// import TreeHeader from '@/components/Tree/src/components/TreeHeader.vue';
-import {findNode, getAllParentKeys} from '#/utils/helper/treeHelper';
+import type { PropType } from 'vue';
+
+import { computed, h, onMounted, ref } from 'vue';
+
+import { usePreferences } from '@vben/preferences';
+
+import {
+  ApartmentOutlined,
+  NodeExpandOutlined,
+  RetweetOutlined,
+} from '@ant-design/icons-vue';
+import {
+  DirectoryTree,
+  Menu,
+} from 'ant-design-vue';
+
 import {
   getChildrenBpmnFlow,
   getChildrenTreeNodes,
   getOneTwoLeftTreeNodes,
 } from '#/api/bpm/businessflow';
-import {ApartmentOutlined, PlusOutlined, MoreOutlined, NodeExpandOutlined, RetweetOutlined} from '@ant-design/icons-vue';
-import {isArray} from '#/utils/is';
-import {usePreferences} from '@vben/preferences';
+// import { createTheme, NConfigProvider, NTree, treeDark } from 'naive-ui';
+// import TreeHeader from '@/components/Tree/src/components/TreeHeader.vue';
+import { findNode, getAllParentKeys } from '#/utils/helper/treeHelper';
+import { isArray } from '#/utils/is';
 
-defineOptions({name: 'BpmFrameWorkTree'});
-
-const {isDark} = usePreferences();
-const MenuItem = Menu.Item;
+defineOptions({ name: 'BpmFrameWorkTree' });
 
 const prop = defineProps({
   draggable: {
@@ -97,10 +45,19 @@ const prop = defineProps({
     default: undefined,
   },
 });
-const emit = defineEmits(['select', 'contextmenu', 'bind', 'unbind', 'dragstart', 'drop']);
+const emit = defineEmits([
+  'select',
+  'contextmenu',
+  'bind',
+  'unbind',
+  'dragstart',
+  'drop',
+]);
 const slot = defineSlots<{
   actions(props: { node: any }): any;
 }>();
+const { isDark } = usePreferences();
+const MenuItem = Menu.Item;
 
 const treeTheme = computed(() => {
   // return isDark.value ? createTheme([treeDark]) : undefined;
@@ -113,7 +70,9 @@ const expandedKeys = ref<string[]>([]);
 const selectedKeys = ref<string[]>([]);
 
 function expandAll(expandAll: boolean) {
-  expandedKeys.value = expandAll ? getAllParentKeys(treeData.value) : ([] as string[]);
+  expandedKeys.value = expandAll
+    ? getAllParentKeys(treeData.value)
+    : ([] as string[]);
 }
 
 // 节点事件配置
@@ -132,11 +91,8 @@ function handleClick(selectedKeys, e) {
   }, 200);
 }
 
-
-function handleMoreMenuClick() {
-
-}
-const nodeProps = ({option}) => {
+function handleMoreMenuClick() {}
+const nodeProps = ({ option }) => {
   return {
     onClick() {
       clearClickTimer();
@@ -175,25 +131,27 @@ const nodeProps = ({option}) => {
 };
 
 // 渲染节点前置图标
-function renderIcon({option}) {
+function renderIcon({ option }) {
   const type = option.extra.type;
   if (type === '1') {
-    return h(ApartmentOutlined, {style: {color: '#d4b106'}});
+    return h(ApartmentOutlined, { style: { color: '#d4b106' } });
   }
   if (type === '2') {
-    return h(ApartmentOutlined, {style: {color: '#1890ff'}});
+    return h(ApartmentOutlined, { style: { color: '#1890ff' } });
   }
   if (type === '3') {
-    return h(RetweetOutlined, {style: {color: option.extra.status ? '#1890ff' : '#d4b106'}});
+    return h(RetweetOutlined, {
+      style: { color: option.extra.status ? '#1890ff' : '#d4b106' },
+    });
   }
   if (type === '4') {
-    return h(NodeExpandOutlined, {style: {color: '#1890ff'}});
+    return h(NodeExpandOutlined, { style: { color: '#1890ff' } });
   }
 }
 
 // 渲染操作按钮
-function renderActions({option}) {
-  return slot.actions({node: option});
+function renderActions({ option }) {
+  return slot.actions({ node: option });
 }
 
 // 初始数据加载
@@ -203,8 +161,8 @@ async function fetch() {
     const res = await getOneTwoLeftTreeNodes();
     treeData.value = res;
     expandedKeys.value = getAllParentKeys(res);
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     treeLoading.value = false;
   }
@@ -218,48 +176,48 @@ function asyncLoadData(treeNode) {
     // 1. 查询流程建模的绑定流程
     if (type === 3 && prop.maxLevel > 3) {
       getChildrenBpmnFlow(id)
-          .then((children) => {
-            if (children?.length) {
-              children.forEach((i) => (i.isLeaf = true));
-              treeNode.dataRef.isLeaf = false;
-              treeNode.dataRef.children = children;
-            } else {
-              treeNode.dataRef.children = [];
-              treeNode.dataRef.isLeaf = true;
-            }
-            resolve();
-          })
-          .catch(() => resolve());
+        .then((children) => {
+          if (children?.length) {
+            children.forEach((i) => (i.isLeaf = true));
+            treeNode.dataRef.isLeaf = false;
+            treeNode.dataRef.children = children;
+          } else {
+            treeNode.dataRef.children = [];
+            treeNode.dataRef.isLeaf = true;
+          }
+          resolve();
+        })
+        .catch(() => resolve());
       return;
     }
     // 2. 查询下级子节点及业务流程
     if (type < 3) {
       getChildrenTreeNodes(prop.type, id)
-          .then((res = []) => {
-            const children = res.filter((i) => {
-              const level = i.extra.type * 1;
-              if (i.extra.isLeaf === 'true') {
-                i.isLeaf = true;
-                return level <= prop.maxLevel;
-              }
-              if (prop.maxLevel === 3) {
-                i.isLeaf = level === 3;
-                return level <= prop.maxLevel;
-              }
-              i.isLeaf = level === 4;
+        .then((res = []) => {
+          const children = res.filter((i) => {
+            const level = i.extra.type * 1;
+            if (i.extra.isLeaf === 'true') {
+              i.isLeaf = true;
               return level <= prop.maxLevel;
-            });
-            if (children.length) {
-              // children.forEach((i) => (i.isLeaf = i.extra.isLeaf === 'true'));
-              treeNode.dataRef.isLeaf = false;
-              treeNode.dataRef.children = children;
-            } else {
-              treeNode.dataRef.children = [];
-              treeNode.dataRef.isLeaf = true;
             }
-            resolve();
-          })
-          .catch(() => resolve());
+            if (prop.maxLevel === 3) {
+              i.isLeaf = level === 3;
+              return level <= prop.maxLevel;
+            }
+            i.isLeaf = level === 4;
+            return level <= prop.maxLevel;
+          });
+          if (children.length > 0) {
+            // children.forEach((i) => (i.isLeaf = i.extra.isLeaf === 'true'));
+            treeNode.dataRef.isLeaf = false;
+            treeNode.dataRef.children = children;
+          } else {
+            treeNode.dataRef.children = [];
+            treeNode.dataRef.isLeaf = true;
+          }
+          resolve();
+        })
+        .catch(() => resolve());
       return;
     }
     // 3. 其他情况下，默认是子节点
@@ -311,8 +269,8 @@ async function handleReload(node) {
       target.children = children;
       target.isLeaf = !children?.length;
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
 }
 
@@ -330,13 +288,16 @@ function handleDelete(node) {
   if (parent && parent.children) {
     parent.children = parent.children.filter((n) => n.id !== node.id);
   }
-  if (!parent.children.length) {
+  if (parent.children.length === 0) {
     parent.isLeaf = true;
   }
 }
 
 function handleOpen(node) {
-  if (node.isLeaf || (Array.isArray(node.chidren) && node.children.length === 0)) {
+  if (
+    node.isLeaf ||
+    (Array.isArray(node.chidren) && node.children.length === 0)
+  ) {
     return;
   }
   if (!node.children) {
@@ -368,3 +329,68 @@ defineExpose({
   handleDelete,
 });
 </script>
+
+<template>
+  <div class="bg-card h-full" v-loading="treeLoading">
+    <div class="h-full n-naive-framework-tree flex flex-col">
+      <div
+        class="p-2 border-b flex items-center justify-between"
+        title="流程体系/架构"
+        toolbar
+        :search="false"
+        :expandAll="expandAll"
+      >
+        <div class="flex-1 text-md font-bold">流程体系/架构</div>
+        <div class="">
+          <slot name="header">流程体系/架构</slot>
+        </div>
+      </div>
+      <div
+        class="overflow-y-auto flex-1 h-10"
+        :spinning="treeLoading"
+        tip="加载中..."
+      >
+        <DirectoryTree
+          block-node
+          :show-icon="false"
+          v-model:expanded-keys="expandedKeys"
+          :selected-keys="selectedKeys"
+          :tree-data="treeData"
+          @select="handleClick"
+          :load-data="asyncLoadData"
+          :draggable="draggable"
+          :render-prefix="renderIcon"
+          :render-suffix="renderActions"
+          :allow-drop="allowDrop"
+          block-line
+          key-field="id"
+          label-field="name"
+          @dragstart="$emit('dragstart', $event)"
+          @drop="$emit('drop', $event)"
+        >
+          <template #icon="record">
+            <!--            {{record.extra.type}}-->
+          </template>
+          <template #title="record">
+            <div class="flex items-start group relative leading-7 gap-1">
+              <span class="w-4">
+                <ApartmentOutlined class="text-[#1890ff]" />
+              </span>
+              <span class="flex-1 !break-all" :title="record.name">
+                {{ record.name }}
+              </span>
+              <div
+                class="flex items-center leading-7 justify-between gap-2 invisible group-hover:visible h-full inline-block"
+              >
+                <slot name="actions" :node="record"></slot>
+              </div>
+            </div>
+          </template>
+          <!--          <template #empty>
+            <Empty :image="Empty.PRESENTED_IMAGE_SIMPLE" class="!mt-4"/>
+          </template>-->
+        </DirectoryTree>
+      </div>
+    </div>
+  </div>
+</template>

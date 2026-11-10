@@ -1,12 +1,11 @@
 <script lang="ts" setup>
-import { computed, defineEmits, ref, unref } from 'vue';
-import {message} from 'ant-design-vue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
 
-import {
-  saveOrUpdateApiCategory,
-} from '#/api/base/apiInfo';
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdateApiCategory } from '#/api/base/apiInfo';
 
 import { apiCategoryFormSchema } from './apiInfo.data';
 
@@ -22,7 +21,7 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -36,6 +35,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -46,7 +46,7 @@ const [BasicForm, formApi] = useVbenForm({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -61,13 +61,13 @@ async function handleSubmit() {
       message.error(msg);
     }
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
 <template>
-  <BasicModal >
+  <BasicModal>
     <BasicForm />
   </BasicModal>
 </template>

@@ -4,7 +4,7 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import { ref, defineExpose, defineEmits } from 'vue';
+import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { useVbenForm } from '#/adapter/form';
 import { message } from 'ant-design-vue';
@@ -24,7 +24,13 @@ const [BasicModal, modalApi] = useVbenModal({
     if (isOpen) {
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
-        const { actionType, taskId, procInstId, message: msg, approveSettings } = values;
+        const {
+          actionType,
+          taskId,
+          procInstId,
+          message: msg,
+          approveSettings,
+        } = values;
         selectorTypeRef.value = actionType;
 
         let customFields = [];

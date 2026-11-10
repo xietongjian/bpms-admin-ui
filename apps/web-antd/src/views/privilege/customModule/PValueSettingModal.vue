@@ -1,15 +1,15 @@
 <template>
   <BasicModal v-bind="$attrs" :title="getTitle" @ok="handleSubmit">
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import {ref, computed, unref, defineEmits, defineExpose} from 'vue';
-import {useVbenForm} from "#/adapter/form";
-import {useVbenModal} from '@vben/common-ui';
-import {pValueFormSchema} from './module.data';
-import {savePValue} from '#/api/privilege/module';
-import {getAppPrivilegeValues} from '#/api/privilege/appPrivilegeValue';
+import { ref, computed, unref } from 'vue';
+import { useVbenForm } from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
+import { pValueFormSchema } from './module.data';
+import { savePValue } from '#/api/privilege/module';
+import { getAppPrivilegeValues } from '#/api/privilege/appPrivilegeValue';
 
 const emit = defineEmits(['success']);
 
@@ -25,10 +25,10 @@ const [BasicModal, modalApi] = useVbenModal({
       formApi.resetForm();
       const formData = modalApi.getData<Record<string, any>>();
 
-      modalApi.setState({loading: true, confirmLoading: true});
+      modalApi.setState({ loading: true, confirmLoading: true });
       modalApi.setState({
-        title: '设置菜单【' + formData.name + '】的权限值'
-      })
+        title: '设置菜单【' + formData.name + '】的权限值',
+      });
 
       if (unref(isUpdate)) {
         formApi.setValues(formData);
@@ -50,7 +50,7 @@ const [BasicModal, modalApi] = useVbenModal({
           pvs: value,
         });
       }
-      modalApi.setState({loading: false, confirmLoading: false});
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   },
   onConfirm() {
@@ -63,6 +63,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -71,26 +72,25 @@ const [BasicForm, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 
-
 const getTitle = computed(() => (!unref(isUpdate) ? '新增' : '设置权限值'));
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
 
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
     values.pvs = values.pvs.map((item: any) => {
-      return {position: item};
+      return { position: item };
     });
     await savePValue(values);
     modalApi.close();
     emit('success');
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 

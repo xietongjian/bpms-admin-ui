@@ -1,8 +1,9 @@
 <script lang="ts" setup>
-import { defineExpose } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { Descriptions } from 'ant-design-vue';
-import { errorLogSchema /*, renderPopoverCell */ } from './serviceErrorLog.data';
+import {
+  errorLogSchema /*, renderPopoverCell */,
+} from './serviceErrorLog.data';
 import { JsonPreview } from '#/components/CodeEditor';
 
 const [BasicModal, modalApi] = useVbenModal({
@@ -36,7 +37,12 @@ defineExpose(modalApi);
         :label="item.label"
         :label-style="{ minWidth: '100px' }"
       >
-        <template v-if="(item.key === 'requestInfo' || item.key === 'errorInfo') && modalApi.getData()?.[item.key + 'Json']">
+        <template
+          v-if="
+            (item.key === 'requestInfo' || item.key === 'errorInfo') &&
+            modalApi.getData()?.[item.key + 'Json']
+          "
+        >
           <JsonPreview :data="modalApi.getData()?.[item.key + 'Json']" />
         </template>
         <template v-else>

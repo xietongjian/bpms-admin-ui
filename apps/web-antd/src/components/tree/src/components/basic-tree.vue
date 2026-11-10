@@ -2,7 +2,9 @@
 import type { MenuProps } from 'ant-design-vue';
 import type { TreeProps } from 'ant-design-vue/es/tree/Tree';
 import type { FieldNames } from 'ant-design-vue/es/vc-cascader';
+
 import type { VNode } from 'vue';
+
 import type {
   BasicTreeProps,
   TreeActionType,
@@ -21,15 +23,16 @@ import {
   useAttrs,
   watch,
   watchEffect,
-  defineEmits,
 } from 'vue';
 // import { Scrollbar } from '@vben/common-ui';
 // import { VbenIcon, VbenScrollbar } from '@vben/common-ui';
 
 import { IconifyIcon } from '@vben/icons';
-import { cn } from '@vben/utils'
-import {filter, findNode, treeToList} from '#/utils/helper/treeHelper';
-import { useDebounceFn, useWindowSize } from '@vueuse/core';
+import { cn, diff } from '@vben/utils';
+
+// import { LucideEllipsisVertical } from '#/components/icons';
+import { MoreOutlined } from '@ant-design/icons-vue';
+import { useDebounceFn } from '@vueuse/core';
 import {
   Button,
   Card,
@@ -42,16 +45,13 @@ import {
   Space,
   Tree,
 } from 'ant-design-vue';
-import {isArray, isString} from '#/utils/is';
-import { omit} from '#/utils';
-import { diff } from '@vben/utils';
 
 import { HighlightText } from '#/components/highlight-text';
-// import { LucideEllipsisVertical } from '#/components/icons';
-import {MoreOutlined} from '@ant-design/icons-vue'
 import { useTree } from '#/components/tree/src/hooks/useTree';
 import { ToolbarEnum } from '#/components/tree/src/types';
-
+import { omit } from '#/utils';
+import { filter, treeToList } from '#/utils/helper/treeHelper';
+import { isArray, isString } from '#/utils/is';
 
 defineOptions({
   inheritAttrs: false,
@@ -408,7 +408,7 @@ defineExpose(instance);
     :head-style="props.headStyle"
     :size="props.size"
     :title="props.title"
-    :bodyStyle="{flex: 1, height: 0, overflowY: 'auto'}"
+    :body-style="{ flex: 1, height: 0, overflowY: 'auto' }"
   >
     <template #extra>
       <Space class="pl-2">
@@ -440,16 +440,14 @@ defineExpose(instance);
         </Dropdown>
       </Space>
     </template>
-    <div
-      class="h-full flex flex-col"
-    >
+    <div class="h-full flex flex-col">
       <Tree
-          v-if="!getNotFound"
-          v-bind="getBindValues"
-          :show-icon="false"
-          :tree-data="getTreeSearchData"
-          class="h-full height-0 flex-1 overflow-y-auto"
-          @select="handleSelect"
+        v-if="!getNotFound"
+        v-bind="getBindValues"
+        :show-icon="false"
+        :tree-data="getTreeSearchData"
+        class="h-full height-0 flex-1 overflow-y-auto"
+        @select="handleSelect"
       >
         <template #title="{ title, icon }">
           <TreeIcon :icon="icon" />

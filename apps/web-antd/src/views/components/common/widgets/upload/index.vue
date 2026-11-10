@@ -1,3 +1,45 @@
+<script lang="ts" setup>
+import type { UploadChangeParam } from 'ant-design-vue';
+
+import { useAccessStore } from '@vben/stores';
+
+import { CloseOutlined, PaperClipOutlined } from '@ant-design/icons-vue';
+import { message, Tooltip, TypographyLink, Upload } from 'ant-design-vue';
+
+import ProcessFileItem from '#/views/components/common/widgets/processFileItem/index.vue';
+
+const emit = defineEmits<{
+  change: [string];
+}>();
+
+const modelValue = defineModel({ default: [], type: Array });
+
+const accessStore = useAccessStore();
+
+const headers = {
+  accept: 'application/json, text/plain, */*',
+  authorization: accessStore.accessToken,
+  flowtoken: accessStore.accessToken,
+};
+
+const handleChange = (info: UploadChangeParam) => {
+  if (info.file.status !== 'uploading') {
+    // console.log(info.file, info.fileList);
+  }
+  if (info.file.status === 'done') {
+    if (info.file.response.success) {
+      message.success(`${info.file.name} 文件上传成功！`);
+    } else {
+      message.error(`${info.file.name} 文件上传失败.`);
+      info.file.status = 'error';
+    }
+  } else if (info.file.status === 'error') {
+    message.error(`${info.file.name} 文件上传失败.`);
+  }
+};
+
+defineExpose({});
+</script>
 <template>
   <div>
     <Upload
@@ -21,7 +63,7 @@
             :file-status="file.status"
             :file-percent="file.percent"
           />
-          <div class="absolute hidden -right-1 -top-2 group-hover:block ">
+          <div class="absolute hidden -right-1 -top-2 group-hover:block">
             <a href="javascript:;" @click="actions.remove">
               <CloseOutlined />
             </a>
@@ -31,80 +73,33 @@
     </Upload>
   </div>
 </template>
-<script lang="ts" setup>
-import { defineEmits, defineModel, defineExpose} from 'vue';
-import {
-  message,
-  TypographyLink,
-  Upload,
-  Tooltip
-} from 'ant-design-vue';
-import type { UploadChangeParam } from 'ant-design-vue';
-import { useAccessStore } from '@vben/stores';
-
-import {
-  CloseOutlined,
-  PaperClipOutlined
-} from '@ant-design/icons-vue'
-import ProcessFileItem from '#/views/components/common/widgets/processFileItem/index.vue';
-
-const emit = defineEmits<{
-  change: [string];
-}>();
-
-const modelValue = defineModel({ default: [], type: Array });
-
-const accessStore = useAccessStore();
-
-const headers = {
-  accept: 'application/json, text/plain, */*',
-  authorization: accessStore.accessToken,
-  flowtoken: accessStore.accessToken
-};
-
-const handleChange = (info: UploadChangeParam) => {
-  if (info.file.status !== 'uploading') {
-    // console.log(info.file, info.fileList);
-  }
-  if (info.file.status === 'done') {
-    if (info.file.response.success) {
-      message.success(`${info.file.name} 文件上传成功！`);
-    } else{
-      message.error(`${info.file.name} 文件上传失败.`);
-      info.file.status = 'error';
-    }
-  } else if (info.file.status === 'error') {
-    message.error(`${info.file.name} 文件上传失败.`);
-  }
-};
-
-defineExpose({
-
-});
-</script>
-<style lang="scss" >
+<style lang="scss">
 .approve-attachment-form-item {
   position: initial;
 
   > div {
     overflow: visible;
-    .approve-attachment-wrapper{
+
+    .approve-attachment-wrapper {
       position: initial;
     }
   }
+
   .ant-upload-select {
     position: absolute;
-    bottom: 48px;
     right: 20px;
+    bottom: 48px;
     z-index: 9;
   }
-  .ant-upload-list{
-    &::before{
-      content: none;
-    }
+
+  .ant-upload-list {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+
+    &::before {
+      content: none;
+    }
   }
 }
 </style>

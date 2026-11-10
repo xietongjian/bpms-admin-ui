@@ -1,14 +1,14 @@
 <template>
   <BasicDrawer class="xl:w-[40%] md:w-[80%]">
-    <BasicForm/>
+    <BasicForm />
   </BasicDrawer>
 </template>
 <script lang="ts" setup>
-import { ref, computed, unref, defineEmits, defineExpose } from 'vue';
+import { ref, computed, unref } from 'vue';
 import { formSchema } from './module.data';
 import { saveOrUpdate } from '#/api/privilege/module';
-import {useVbenForm} from "#/adapter/form";
-import {useVbenDrawer} from "@vben/common-ui";
+import { useVbenForm } from '#/adapter/form';
+import { useVbenDrawer } from '@vben/common-ui';
 
 const emit = defineEmits(['success', 'register']);
 
@@ -23,24 +23,26 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
     if (isOpen) {
       const values = drawerApi.getData<Record<string, any>>();
       if (values) {
-        if(values.id){
-          values.moduleType = values.component === 'LAYOUT' ? 'dictionary' : 'menu';
+        if (values.id) {
+          values.moduleType =
+            values.component === 'LAYOUT' ? 'dictionary' : 'menu';
         }
-        formApi.setValues({...values});
-        drawerApi.setState({loading: false, confirmLoading: false});
+        formApi.setValues({ ...values });
+        drawerApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
   onConfirm() {
     // await baseFormApi.submitForm();
     handleSubmit();
-  }
+  },
 });
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -135,9 +137,9 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
 const getTitle = computed(() => (!unref(isUpdate) ? '新增' : '修改'));
 async function handleSubmit() {
   try {
-    drawerApi.setState({loading: true, confirmLoading: true});
+    drawerApi.setState({ loading: true, confirmLoading: true });
     const { valid } = await formApi.validate();
-    if(!valid){
+    if (!valid) {
       return;
     }
     const values = await formApi.getValues();
@@ -154,8 +156,8 @@ async function handleSubmit() {
   } catch (error) {
     console.error(error);
   } finally {
-    drawerApi.setState({loading: false, confirmLoading: false});
+    drawerApi.setState({ loading: false, confirmLoading: false });
   }
 }
-defineExpose(drawerApi)
+defineExpose(drawerApi);
 </script>

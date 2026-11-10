@@ -1,23 +1,18 @@
-<template>
-  <BasicModal class="w-[600px]">
-    <BasicForm/>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import {ref, computed, unref, defineEmits, defineExpose} from 'vue';
+import { ref } from 'vue';
 
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
 
-import {formSchema} from './listener.data';
+import { useVbenForm } from '#/adapter/form';
 import {
-  saveOrUpdate,
-  checkEntityExist,
   getExpressionTypes,
   getListenerTypes,
+  saveOrUpdate,
 } from '#/api/base/flowListener';
 
-const emit = defineEmits(['success'])
+import { formSchema } from './listener.data';
+
+const emit = defineEmits(['success']);
 const isUpdate = ref(true);
 
 const [BasicModal, modalApi] = useVbenModal({
@@ -31,7 +26,7 @@ const [BasicModal, modalApi] = useVbenModal({
       if (values) {
         await initFormOptions(values);
         await formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -62,8 +57,9 @@ async function initFormOptions(formData) {
           formApi.updateSchema([
             {
               fieldName: 'value',
-              label: expressionTypeMap[typeof e == 'string' ? e : e.target.value],
-            }
+              label:
+                expressionTypeMap[typeof e === 'string' ? e : e.target.value],
+            },
           ]);
         },
       },
@@ -81,6 +77,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -89,7 +86,7 @@ const [BasicForm, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 
-/*const [registerForm, { resetFields, updateSchema, setFieldsValue, validate }] = useForm({
+/* const [registerForm, { resetFields, updateSchema, setFieldsValue, validate }] = useForm({
   labelWidth: 100,
   schemas: formSchema,
   showActionButtonGroup: false,
@@ -192,9 +189,9 @@ const [registerModal, { setModalProps, closeModal }] = useModalInner(async (data
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
 
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
@@ -203,9 +200,14 @@ async function handleSubmit() {
     modalApi.close();
     emit('success');
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-[600px]">
+    <BasicForm />
+  </BasicModal>
+</template>

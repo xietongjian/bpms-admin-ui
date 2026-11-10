@@ -1,28 +1,26 @@
 <script setup lang="ts">
 import {
-  ref,
-  watch,
-  unref,
-  defineProps,
-  useAttrs,
-  onMounted,
   computed,
-  watchEffect,
+  onMounted,
+  ref,
+  unref,
+  useAttrs,
+  watch,
 } from 'vue';
-import { SearchOutlined, CloseCircleOutlined } from '@ant-design/icons-vue';
-import OrgSelectorModal from './org-selector-modal.vue';
-import { ApiComponent } from '@vben/common-ui';
 
-import { Select, TreeSelect, Tooltip, Tag, Popover } from 'ant-design-vue';
+import { CloseCircleOutlined, SearchOutlined } from '@ant-design/icons-vue';
+import { objectOmit } from '@vueuse/core';
+import { Select, TreeSelect } from 'ant-design-vue';
 
 import { getCompaniesListData, getCompanyTreeData } from '#/api/org/company';
-import { getOrgListData, getOrgTree } from '#/api/org/dept';
+import { getOrgListData } from '#/api/org/dept';
 import { forEach } from '#/utils/helper/treeHelper';
-import { objectOmit } from '@vueuse/core';
+
+import OrgSelectorModal from './org-selector-modal.vue';
 
 interface Props {
   multiple?: boolean;
-  type?: 'org' | 'company' | 'dept';
+  type?: 'company' | 'dept' | 'org';
   /**
    * 是否弹窗选择数据
    */
@@ -44,6 +42,10 @@ const props = withDefaults(defineProps<Props>(), {
   selectType: '',
 });
 
+const emit = defineEmits<{
+  change: [string];
+}>();
+
 onMounted(() => {
   !props.selectOnModal && initData();
 });
@@ -52,10 +54,6 @@ const selectorDataList = ref([]);
 const selectorRef = ref();
 const orgSelectorModalRef = ref();
 const treeData = ref([]);
-const emit = defineEmits<{
-  change: [string];
-}>();
-
 const modelValue = defineModel({ default: [], type: Array });
 
 const currentSelect = ref(undefined);
@@ -72,7 +70,7 @@ function handleFilterTreeNode(searchValue: string, treeNode: any) {
   return treeNode?.title?.indexOf(searchValue) > -1;
 }
 
-/*watchEffect(() => {
+/* watchEffect(() => {
   // debugger;
   currentSelect.value = modelValue.value;
 });
@@ -177,14 +175,18 @@ const bindProps = computed(() => {
 
 const api = computed(() => {
   switch (props.type) {
-    case 'company':
+    case 'company': {
       return getCompanyTreeData;
-    case 'dept':
+    }
+    case 'dept': {
       return getOrgListData;
-    case 'org':
+    }
+    case 'org': {
       return getOrgListData;
-    default:
+    }
+    default: {
       return getOrgListData;
+    }
   }
 });
 
@@ -249,12 +251,12 @@ function changeSelectItem() {}
         class="w-full"
         :open="false"
         :mode="props.multiple ? 'multiple' : 'tags'"
-        :allowClear="true"
-        :labelInValue="true"
-        maxTagPlaceholder=""
+        :allow-clear="true"
+        :label-in-value="true"
+        max-tag-placeholder=""
         @change="changeSelectItem"
         @click="openSelectorModal"
-        :showArrow="true"
+        :show-arrow="true"
       >
         <template #clearIcon>
           <CloseCircleOutlined @click="clearSelectedList" />
@@ -301,22 +303,22 @@ function changeSelectItem() {}
           </template>
       </ApiComponent>-->
       <TreeSelect
-        labelField="name"
-        valueField="id"
+        label-field="name"
+        value-field="id"
         ref="selectorRef"
-        searchPlaceholder="请选择"
+        search-placeholder="请选择"
         v-model:value="modelValue"
         :placeholder="placeholder"
-        :treeCheckStrictly="props.multiple"
-        showCheckedStrategy="SHOW_ALL"
+        :tree-check-strictly="props.multiple"
+        show-checked-strategy="SHOW_ALL"
         class="w-full"
         :multiple="props.multiple"
-        :allowClear="true"
-        :labelInValue="props.multiple"
+        :allow-clear="true"
+        :label-in-value="props.multiple"
         :tree-data="treeData"
-        :treeDataSimpleMode="{ id: 'id', pId: 'pid', rootPId: null }"
-        :showSearch="true"
-        :filterTreeNode="handleFilterTreeNode"
+        :tree-data-simple-mode="{ id: 'id', pId: 'pid', rootPId: null }"
+        :show-search="true"
+        :filter-tree-node="handleFilterTreeNode"
       >
         <!--        <template #tagRender="{ label, closable, onClose, option }">
           <Popover :z-index="1200">

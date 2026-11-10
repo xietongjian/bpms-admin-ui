@@ -5,7 +5,11 @@
         <Col span="16">
           <Space>
             <span class="launch-header-title">
-              {{ t('process.message.editDataTitle', { title: flowBaseInfo?.procInstName || flowBaseInfo?.name }) }}
+              {{
+                t('process.message.editDataTitle', {
+                  title: flowBaseInfo?.procInstName || flowBaseInfo?.name,
+                })
+              }}
             </span>
           </Space>
         </Col>
@@ -27,10 +31,17 @@
     <div class="form-data-edit-container">
       <div class="bg-white launch-header p-2">
         <div class="p-2 launch-header-desc" style="padding-top: 0">
-          <Tag>{{ t('common.owningDepartment') }}：{{ flowBaseInfo.ownDeptName || '-' }}</Tag>
+          <Tag
+            >{{ t('common.owningDepartment') }}：{{
+              flowBaseInfo.ownDeptName || '-'
+            }}</Tag
+          >
           <Tag>
             {{ t('common.processBp') }}：
-            <EmpInfo :no="flowBaseInfo.processDockingNo" :name="flowBaseInfo.processDockingName">
+            <EmpInfo
+              :no="flowBaseInfo.processDockingNo"
+              :name="flowBaseInfo.processDockingName"
+            >
               {{ flowBaseInfo.processDockingName || '-' }}
             </EmpInfo>
           </Tag>
@@ -49,7 +60,7 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import { ref, unref, nextTick, defineEmits, defineExpose } from 'vue';
+import { ref, unref, nextTick } from 'vue';
 import { Space, Tag, Row, Col, Modal, Button } from 'ant-design-vue';
 import { useVbenModal } from '@vben/common-ui';
 import FormContainer from '#/views/process/components/FormContainer.vue';
@@ -104,12 +115,15 @@ const [BasicModal, modalApi] = useVbenModal({
 
 function initData() {
   const { modelKey, procInstId, bizId } = unref(processBaseInfo);
-  getProdModelInfoByModelKeyAndProcInstId({ modelKey, procInstId: procInstId || '' }).then(
-    (res) => {
-      flowBaseInfo.value = res;
-      unref(formContainerRef)?.fetchFormData(unref(processBaseInfo));
-      nextTick(() => {
-        getActivityFormItemDefByFormDefId({ modelKey, procInstId }).then((formItems) => {
+  getProdModelInfoByModelKeyAndProcInstId({
+    modelKey,
+    procInstId: procInstId || '',
+  }).then((res) => {
+    flowBaseInfo.value = res;
+    unref(formContainerRef)?.fetchFormData(unref(processBaseInfo));
+    nextTick(() => {
+      getActivityFormItemDefByFormDefId({ modelKey, procInstId }).then(
+        (formItems) => {
           if (formItems && formItems.length > 0) {
             setTimeout(() => {
               const hideFields: string[] = [];
@@ -126,7 +140,10 @@ function initData() {
               });
               const generateForm = unref(formContainerRef)?.getGenerateForm();
               if (generateForm) {
-                generateForm.disabled([...editFields, ...requiredFields], false);
+                generateForm.disabled(
+                  [...editFields, ...requiredFields],
+                  false,
+                );
                 generateForm.display([...hideFields]);
                 requiredFields.forEach((itm: any) => {
                   generateForm.setOptions(itm.fieldName, {
@@ -135,17 +152,19 @@ function initData() {
                   generateForm.setRules(itm.fieldName, [
                     {
                       required: true,
-                      message: t('process.message.missingRequiredField', { field: itm.labelName }),
+                      message: t('process.message.missingRequiredField', {
+                        field: itm.labelName,
+                      }),
                     },
                   ]);
                 });
               }
             }, 500);
           }
-        });
-      });
-    },
-  );
+        },
+      );
+    });
+  });
 
   nextTick(() => {
     window['currentUser'] = null;
@@ -159,10 +178,16 @@ function initData() {
       countDown(res, () => {});
     };
     window['onSubmitFail'] = (res: any) => {
-      Modal.error({ title: t('process.title.prompt'), content: (res && res.msg) || t('process.message.submitFormFailed') });
+      Modal.error({
+        title: t('process.title.prompt'),
+        content: (res && res.msg) || t('process.message.submitFormFailed'),
+      });
     };
     window['onSaveFail'] = (res: any) => {
-      Modal.error({ title: t('process.title.prompt'), content: (res && res.msg) || t('process.message.saveDataFailed') });
+      Modal.error({
+        title: t('process.title.prompt'),
+        content: (res && res.msg) || t('process.message.saveDataFailed'),
+      });
     };
   });
 }
@@ -198,7 +223,10 @@ async function doSubmit(status: string) {
     const validate = status === '2';
     const fData = await unref(formContainerRef)?.getFormData(validate);
     const { bizId, procInstId, modelKey } = unref(processBaseInfo);
-    const formData = { defaultFormDataVo: { code: bizId }, makFormDataVo: fData };
+    const formData = {
+      defaultFormDataVo: { code: bizId },
+      makFormDataVo: fData,
+    };
     const data = { dataJson: JSON.stringify(formData), procInstId, modelKey };
     const res = await updateCustomFormData(data);
     if (res && res.data) {
@@ -211,11 +239,17 @@ async function doSubmit(status: string) {
         modalApi.close();
         emit('success', status);
       } else {
-        Modal.error({ title: t('process.title.prompt'), content: res.data.msg });
+        Modal.error({
+          title: t('process.title.prompt'),
+          content: res.data.msg,
+        });
         submitLoading.value = false;
       }
     } else {
-      Modal.error({ title: t('process.title.prompt'), content: t('common.submitFormError') });
+      Modal.error({
+        title: t('process.title.prompt'),
+        content: t('common.submitFormError'),
+      });
       submitLoading.value = false;
     }
   } catch (e) {

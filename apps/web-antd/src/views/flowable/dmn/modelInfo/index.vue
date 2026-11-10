@@ -1,38 +1,39 @@
 <template>
   <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="15"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
     <template #left>
-      <FlowCategoryTree @select="handleSelect"/>
+      <FlowCategoryTree @select="handleSelect" />
     </template>
     <div class="bg-card h-full ml-2">
-      <BasicTable >
+      <BasicTable>
         <template #toolbar-tools>
           <div class="flex flex-row gap-2">
-            <div v-access:code="PerPrefix+PerEnum.ADD">
+            <div v-access:code="PerPrefix + PerEnum.ADD">
               <Dropdown>
                 <Button type="primary" @click.prevent>
                   新增
-                  <DownOutlined/>
+                  <DownOutlined />
                 </Button>
                 <template #overlay>
                   <Menu @click="handleCreate">
                     <MenuItem key="0">
                       <template #icon>
-                        <InsertRowAboveOutlined style="color: #108ee9"/>
+                        <InsertRowAboveOutlined style="color: #108ee9" />
                       </template>
                       决策表
                     </MenuItem>
                     <MenuItem key="1">
                       <template #icon>
-                        <ClusterOutlined style="color: purple"/>
+                        <ClusterOutlined style="color: purple" />
                       </template>
                       决策服务
                     </MenuItem>
@@ -47,10 +48,10 @@
               </template>
               <div>
                 <Popconfirm
-                    :title="`确定要发布决策引擎【${currentModelInfo.name}】吗？`"
-                    @confirm="handlePublish"
-                    type="primary"
-                    :disabled="!showPublishBtn"
+                  :title="`确定要发布决策引擎【${currentModelInfo.name}】吗？`"
+                  @confirm="handlePublish"
+                  type="primary"
+                  :disabled="!showPublishBtn"
                 >
                   <Button type="primary">发布</Button>
                 </Popconfirm>
@@ -62,11 +63,11 @@
               </template>
               <div>
                 <Popconfirm
-                    :title="`确定要停用决策引擎【${currentModelInfo.name}】吗？`"
-                    @confirm="handleStop"
-                    color="error"
-                    type="danger"
-                    :disabled="!showStopBtn"
+                  :title="`确定要停用决策引擎【${currentModelInfo.name}】吗？`"
+                  @confirm="handleStop"
+                  color="error"
+                  type="danger"
+                  :disabled="!showStopBtn"
                 >
                   <Button type="primary" danger>停用</Button>
                 </Popconfirm>
@@ -74,49 +75,64 @@
             </Tooltip>
           </div>
         </template>
-        <template #action="{row}">
-          <TableAction :actions="createActions(row)"/>
+        <template #action="{ row }">
+          <TableAction :actions="createActions(row)" />
         </template>
-        <template #name="{row}">
+        <template #name="{ row }">
           <!-- 0决策表1决策服务 -->
-          <Tooltip :title="row.dmnType == 0 ? '决策表' : row.dmnType == 1 ? '决策服务' : ''">
-            <InsertRowAboveOutlined v-if="row.dmnType == 0" style="color: #108ee9"/>
-            <ClusterOutlined v-else-if="row.dmnType == 1" style="color: purple"/>
+          <Tooltip
+            :title="
+              row.dmnType == 0 ? '决策表' : row.dmnType == 1 ? '决策服务' : ''
+            "
+          >
+            <InsertRowAboveOutlined
+              v-if="row.dmnType == 0"
+              style="color: #108ee9"
+            />
+            <ClusterOutlined
+              v-else-if="row.dmnType == 1"
+              style="color: purple"
+            />
           </Tooltip>
           {{ row.name }}
         </template>
-        <template #status="{row}">
-          <Tag :color="row.status == 2 ? '#2db7f5' : row.status == 3 ? '#87d068' : row.status == 4 ? '#f50' : 'gray'">{{ row.statusName }}</Tag>
+        <template #status="{ row }">
+          <Tag
+            :color="
+              row.status == 2
+                ? '#2db7f5'
+                : row.status == 3
+                  ? '#87d068'
+                  : row.status == 4
+                    ? '#f50'
+                    : 'gray'
+            "
+            >{{ row.statusName }}</Tag
+          >
         </template>
       </BasicTable>
     </div>
-    <DmnDesignerModal
-        ref="dmnDesignerModalRef"
-        @success="handleSuccess"/>
+    <DmnDesignerModal ref="dmnDesignerModalRef" @success="handleSuccess" />
     <CodePreviewModal
-        ref="codePreviewModalRef"
-        :minHeight="200"
-        @success="handleSuccess"
+      ref="codePreviewModalRef"
+      :minHeight="200"
+      @success="handleSuccess"
     />
-    <DmnSimulatorModal
-        ref="dmnSimulatorModalRef"
-        :minHeight="200"/>
-    <DmnPreviewModal
-        ref="dmnPreviewModalRef"
-        :minHeight="200"/>
+    <DmnSimulatorModal ref="dmnSimulatorModalRef" :minHeight="200" />
+    <DmnPreviewModal ref="dmnPreviewModalRef" :minHeight="200" />
   </ColPage>
 </template>
 <script lang="ts" setup>
-import {ref, unref, watch, nextTick} from 'vue';
-import {PerEnum} from '#/enums/perEnum';
-import type {Recordable} from '@vben/types';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
-import {ColPage, Page, useVbenModal} from '@vben/common-ui';
-import {TableAction} from '#/components/table-action';
+import { ref, unref, watch, nextTick } from 'vue';
+import { PerEnum } from '#/enums/perEnum';
+import type { Recordable } from '@vben/types';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { VxeGridProps, VxeGridListeners } from '#/adapter/vxe-table';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { ColPage, Page, useVbenModal } from '@vben/common-ui';
+import { TableAction } from '#/components/table-action';
 
-import {Tag, Button, Popconfirm, Tooltip, message} from 'ant-design-vue';
+import { Tag, Button, Popconfirm, Tooltip, message } from 'ant-design-vue';
 
 import {
   getDmnPagerModel,
@@ -132,18 +148,22 @@ import DmnDesignerModal from './DmnDesignerModal.vue';
 import DmnSimulatorModal from './DmnSimulatorModal.vue';
 import DmnPreviewModal from '#/views/components/preview/dmnPreview/index.vue';
 import CodePreviewModal from '#/views/components/preview/codePreview/index.vue';
-import {Dropdown, Menu} from 'ant-design-vue';
+import { Dropdown, Menu } from 'ant-design-vue';
 
-import {columns, searchFormSchema} from './modelInfo.data';
+import { columns, searchFormSchema } from './modelInfo.data';
 
-import {InsertRowAboveOutlined, ClusterOutlined, DownOutlined} from '@ant-design/icons-vue';
+import {
+  InsertRowAboveOutlined,
+  ClusterOutlined,
+  DownOutlined,
+} from '@ant-design/icons-vue';
 
 const PerPrefix = 'Dmn:';
 
 const dmnDesignerModalRef = ref(),
-    codePreviewModalRef = ref(),
-    dmnSimulatorModalRef = ref(),
-    dmnPreviewModalRef = ref();
+  codePreviewModalRef = ref(),
+  dmnSimulatorModalRef = ref(),
+  dmnPreviewModalRef = ref();
 
 const MenuItem = Menu.Item;
 
@@ -171,7 +191,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps = {
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   border: false,
   keepSource: true,
@@ -185,9 +205,9 @@ const gridOptions: VxeGridProps = {
   },
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         currentModelInfo.value = {};
-        formValues.categoryCode = currentCategory.value?.code
+        formValues.categoryCode = currentCategory.value?.code;
         return await getDmnPagerModel({
           query: {
             pageNum: page.currentPage,
@@ -201,35 +221,39 @@ const gridOptions: VxeGridProps = {
 };
 
 const gridEvents: VxeGridListeners = {
-  radioChange: ({row}) => {
+  radioChange: ({ row }) => {
     clickRow(row);
-  }
+  },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions, gridEvents});
+const [BasicTable, tableApi] = useVbenVxeGrid({
+  formOptions,
+  gridOptions,
+  gridEvents,
+});
 
 watch(
-    () => unref(currentModelInfo),
-    (v) => {
-      if (!v.modelKey) {
-        showPublishBtn.value = false;
-        showStopBtn.value = false;
-      }
-    },
+  () => unref(currentModelInfo),
+  (v) => {
+    if (!v.modelKey) {
+      showPublishBtn.value = false;
+      showStopBtn.value = false;
+    }
+  },
 );
 
 /**
  * key: 0决策表1决策服务
  * @param key
  */
-function handleCreate({key}) {
+function handleCreate({ key }) {
   if (!unref(currentCategory).code) {
     message.warning('请选择分类！', 2);
     return;
   }
   dmnDesignerModalRef.value.setData({
     categoryCode: unref(currentCategory).code,
-    dmnType: key
+    dmnType: key,
   });
   dmnDesignerModalRef.value.open();
   dmnDesignerModalRef.value.setState({
@@ -239,8 +263,8 @@ function handleCreate({key}) {
 
 async function handleViewXml(record: Recordable<any>, e) {
   e.stopPropagation();
-  const res = await getByModelId({modelId: record.modelId});
-  codePreviewModalRef.value.setData({code: res.modelXml, type: 'xml'});
+  const res = await getByModelId({ modelId: record.modelId });
+  codePreviewModalRef.value.setData({ code: res.modelXml, type: 'xml' });
   codePreviewModalRef.value.open();
   codePreviewModalRef.value.setState({
     title: `查看【${record.name}】的XML`,
@@ -250,45 +274,29 @@ async function handleViewXml(record: Recordable<any>, e) {
 function handleSimulate(record: Recordable, e) {
   e.stopPropagation();
   dmnSimulatorModalRef.value.setData({
-
+    isUpdate: false,
+    record,
   });
-  dmnSimulatorModalRef.value.open();
   dmnSimulatorModalRef.value.setState({
     title: `模拟决策【${record.name}】`,
   });
-  openDmnSimulatorModal(true, {
-    record,
-    isUpdate: false,
-  });
-  setDmnSimulatorModalProps({
-    width: 900,
-    height: 400,
-    minHeight: 200,
-    title: `模拟决策【${record.name}】`,
-    showOkBtn: false,
-    cancelText: '关闭',
-  });
+  dmnSimulatorModalRef.value.open();
 }
 
 function handlePreview(record: Recordable, e) {
   e.stopPropagation();
-
-  openDmnPreviewModal(true, {
+  dmnPreviewModalRef.value.setData({
     ...record,
     isUpdate: false,
   });
-  setDmnPreviewModalProps({
-    width: 900,
-    height: 400,
-    minHeight: 400,
+  dmnPreviewModalRef.value.setState({
     title: `预览决策【${record.name}】`,
-    showOkBtn: false,
-    cancelText: '关闭',
   });
+  dmnPreviewModalRef.value.open();
 }
 
-function createActions(record: Recordable<any>){
-  const {status} = record;
+function createActions(record: Recordable<any>) {
+  const { status } = record;
   let actions = [
     /*{
     icon: 'ant-design:play-square-outlined',
@@ -336,7 +344,7 @@ function createActions(record: Recordable<any>){
 
 // FIXME 删除决策引擎的接口暂未实现
 async function handleDelete(record: Recordable<any>) {
-  const {success, msg} = await deleteByIds([record.id]);
+  const { success, msg } = await deleteByIds([record.id]);
   if (success) {
     tableApi.reload();
     message.success(msg);
@@ -345,19 +353,18 @@ async function handleDelete(record: Recordable<any>) {
 
 async function publish(modelId) {
   loadingRef.value = true;
-  const {success, msg} = await publishDmn(modelId);
+  const { success, msg } = await publishDmn(modelId);
   if (success) {
     message.success(msg, 2);
     tableApi.reload();
   } else {
     message.error(msg, 2);
   }
-
 }
 
 async function stop(id) {
   loadingRef.value = true;
-  const {success, msg} = await stopDmn(id);
+  const { success, msg } = await stopDmn(id);
   if (success) {
     message.success(msg, 2);
     handleSuccess();
@@ -395,7 +402,11 @@ async function handleStop(record: Recordable<any>) {
 }
 
 function handleEditDmn(record: Recordable<any>) {
-  dmnDesignerModalRef.value.setData({modelId: record.modelId, id: record.id, dmnType: record.dmnType});
+  dmnDesignerModalRef.value.setData({
+    modelId: record.modelId,
+    id: record.id,
+    dmnType: record.dmnType,
+  });
   dmnDesignerModalRef.value.open();
   dmnDesignerModalRef.value.setState({
     title: `编辑决策`,
@@ -408,23 +419,13 @@ function handleEditDmn1(record: Recordable<any>) {
 }
 
 function handleSuccess() {
-  let searchInfo = {categoryCode: unref(currentCategory).code || ''};
-  tableApi.reload({searchInfo});
-}
-
-function fetchSuccess(e) {
-  clearSelectedRowKeys();
-  const selectedRows = getSelectRows();
-  if (selectedRows && selectedRows.length > 0) {
-    currentModelInfo.value = selectedRows[0];
-  } else {
-    currentModelInfo.value = {};
-  }
+  let searchInfo = { categoryCode: unref(currentCategory).code || '' };
+  tableApi.reload({ searchInfo });
 }
 
 function handleSelect(node: any) {
   currentCategory.value = node;
-  let searchInfo = {categoryCode: node ? node.code : ''};
+  let searchInfo = { categoryCode: node ? node.code : '' };
   tableApi.reload(searchInfo);
 }
 function changePublishStopBtnShow(status) {
@@ -459,7 +460,7 @@ function clickRow(row: Recordable<any>) {
   }
 }
 
-function changeSelection({keys, rows}) {
+function changeSelection({ keys, rows }) {
   if (!rows[0]) {
     return;
   }

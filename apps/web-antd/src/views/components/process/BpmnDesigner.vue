@@ -1,28 +1,34 @@
 <template>
   <div class="h-full h-full">
-    <Spin wrapperClassName="h-full w-full custom-spin-container" :spinning="loading" size="large">
-      <iframe class="!w-full !h-full border-0" :src="frameSrc" ref="frameRef"></iframe>
+    <Spin
+      wrapperClassName="h-full w-full custom-spin-container"
+      :spinning="loading"
+      size="large"
+    >
+      <iframe
+        class="!w-full !h-full border-0"
+        :src="frameSrc"
+        ref="frameRef"
+      ></iframe>
     </Spin>
   </div>
 </template>
 
 <script lang="ts" setup>
-import {ref, unref, onMounted, nextTick, defineExpose, defineEmits, watch, computed} from 'vue';
-import {Spin, message} from 'ant-design-vue';
-import {getViewportOffset} from '#/utils/domUtils';
+import { ref, unref, onMounted, nextTick, watch, computed } from 'vue';
+import { Spin, message } from 'ant-design-vue';
+import { getViewportOffset } from '#/utils/domUtils';
 // import { useWindowSizeFn } from '@vben/hooks';
-import {useAccessStore} from '@vben/stores';
+import { useAccessStore } from '@vben/stores';
 
 // import { useDesign } from '@/hooks/web/useDesign';
 // import { getToken } from '@/utils/auth';
-import {getBpmnByModelId} from '#/api/flowable/bpmn/modelInfo';
+import { getBpmnByModelId } from '#/api/flowable/bpmn/modelInfo';
 // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
-import {usePreferences} from '@vben/preferences';
+import { usePreferences } from '@vben/preferences';
 
-
-const {isDark} = usePreferences();
+const { isDark } = usePreferences();
 const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
-
 
 const bpmnModeler = ref<any>();
 const issuesMap = ref({});
@@ -42,8 +48,7 @@ const props = defineProps({
   },
   onLoad: {
     type: Function,
-    default: () => {
-    },
+    default: () => {},
   },
 });
 
@@ -70,7 +75,7 @@ function calcHeight() {
   if (!iframe) {
     return;
   }
-  let {top} = getViewportOffset(iframe);
+  let { top } = getViewportOffset(iframe);
   top += 2;
   topRef.value = top;
   heightRef.value = window.innerHeight - top;
@@ -114,7 +119,7 @@ function init() {
 }
 
 const initCallback = (modeler) => {
-  modeler.on('linting.completed', ({issues}) => {
+  modeler.on('linting.completed', ({ issues }) => {
     issuesMap.value = issues;
     console.log(issues);
   });
@@ -153,19 +158,19 @@ const loadModelXml = async () => {
   }
   loading.value = true;
   try {
-    const res = await getBpmnByModelId({modelId: props.modelId});
+    const res = await getBpmnByModelId({ modelId: props.modelId });
 
     if (bpmnModeler.value) {
       bpmnModeler.value
-          .importXML(res.modelXml)
-          .then(() => {
-            bpmnModeler.value?.get('canvas').zoom('fit-viewport', {});
-            loading.value = false;
-          })
-          .catch((e) => {
-            message.error('加载设计器XML失败！', e);
-            loading.value = false;
-          });
+        .importXML(res.modelXml)
+        .then(() => {
+          bpmnModeler.value?.get('canvas').zoom('fit-viewport', {});
+          loading.value = false;
+        })
+        .catch((e) => {
+          message.error('加载设计器XML失败！', e);
+          loading.value = false;
+        });
 
       updateModelInfo();
     } else {
@@ -184,19 +189,27 @@ async function updateModelInfo() {
   if (!iframeContentWindow || !iframeContentWindow.updateModelInfo) {
     return;
   }
-  console.log('更新流程信息: ', {modelKey: props.modelKey, modelName: props.modelName});
+  console.log('更新流程信息: ', {
+    modelKey: props.modelKey,
+    modelName: props.modelName,
+  });
   // 新增内容，手动设置模板id和名称
-  iframeContentWindow.updateModelInfo({id: props.modelKey, name: props.modelName});
+  iframeContentWindow.updateModelInfo({
+    id: props.modelKey,
+    name: props.modelName,
+  });
 }
 
 const getBpmnXml = () => {
-  return bpmnModeler.value.saveXML({format: true});
+  return bpmnModeler.value.saveXML({ format: true });
 };
 
 const hideSaveBtn = (iframe) => {
   const iframeWindow = iframe.contentWindow;
   if (iframeWindow) {
-    const btns = iframeWindow.document.querySelector('.bpmn-toolbar .arco-btn-group');
+    const btns = iframeWindow.document.querySelector(
+      '.bpmn-toolbar .arco-btn-group',
+    );
     if (btns) {
       if (btns.children) {
         if (btns.children[0].innerText === '保存') {
@@ -230,9 +243,9 @@ onMounted(() => {
 });
 
 watch(
-    () => props.modelKey,
-    () => updateModelInfo(),
-    {immediate: true},
+  () => props.modelKey,
+  () => updateModelInfo(),
+  { immediate: true },
 );
 
 defineExpose({

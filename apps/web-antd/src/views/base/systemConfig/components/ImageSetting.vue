@@ -1,21 +1,17 @@
-<template>
-  <div class="">
-    <BasicForm class="bg-card p-4" :schema="dynamicFormSchema"/>
-  </div>
-</template>
 <script lang="ts" setup>
-import {defineProps} from 'vue';
-import {useVbenForm, z} from "#/adapter/form";
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {saveOrUpdate} from "#/api/base/systemConfig";
-import {message, Modal} from "ant-design-vue";
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import { message, Modal } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdate } from '#/api/base/systemConfig';
 
 const props = defineProps({
   dataItem: {
     type: Object,
     default: () => {},
   },
-})
+});
 const dynamicFormSchema: FormSchema[] = [
   {
     fieldName: 'id',
@@ -24,8 +20,8 @@ const dynamicFormSchema: FormSchema[] = [
     defaultValue: props.dataItem.id,
     dependencies: {
       show: false,
-      triggerFields: ['id']
-    }
+      triggerFields: ['id'],
+    },
   },
   {
     component: 'Upload',
@@ -45,24 +41,26 @@ const dynamicFormSchema: FormSchema[] = [
     // formItemClass: 'w-full ![&_>div]:w-full ![&_>label]:text-2xl',
     fieldName: 'imageValue',
     label: props.dataItem.configName,
-    defaultValue: props.dataItem.imageBase64 ? [{url: props.dataItem.imageBase64}] : [],
+    defaultValue: props.dataItem.imageBase64
+      ? [{ url: props.dataItem.imageBase64 }]
+      : [],
     description: props.dataItem.remark,
     renderComponentContent: () => {
       return {
         default: () => '点击上传图片',
       };
     },
-  }
+  },
 ];
 
 const PerPrefix = 'SystemConfig:';
 
-function getAccepts () {
+function getAccepts() {
   if (props.dataItem.configSn === 'SYS_FAVICON_IMG') {
     return '.ico';
   }
   return '.png';
-};
+}
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
@@ -77,22 +75,22 @@ const [BasicForm, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1 md:grid-cols-1 lg:grid-cols-1',
   actionWrapperClass: 'col-span-1 col-start-0 text-left ml-0',
   submitButtonOptions: {
-    content: '保存'
+    content: '保存',
   },
-  resetButtonOptions: {show: false},
+  resetButtonOptions: { show: false },
   layout: 'vertical',
-  handleSubmit
+  handleSubmit,
 });
 
 async function handleSubmit() {
   try {
     // modalApi.setState({loading: true, confirmLoading: true});
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
-    const {id, imageValue} = await formApi.getValues();
-    if(imageValue.length > 0){
+    const { id, imageValue } = await formApi.getValues();
+    if (imageValue.length > 0) {
       const reader = new FileReader();
       reader.readAsArrayBuffer(imageValue[0].originFileObj);
       // 文件读取成功完成后的处理
@@ -107,9 +105,9 @@ async function handleSubmit() {
         }
         const params = {
           id,
-          image: fileByteArray
-        }
-        const {success, msg} = await saveOrUpdate(params);
+          image: fileByteArray,
+        };
+        const { success, msg } = await saveOrUpdate(params);
         formApi.setState({
           submitButtonOptions: { loading: false },
         });
@@ -120,9 +118,9 @@ async function handleSubmit() {
         }
       };
     } else {
-      handleRemoveImg({id});
+      handleRemoveImg({ id });
     }
-  } catch (e) {
+  } catch {
     formApi.setState({
       submitButtonOptions: { loading: false },
     });
@@ -138,14 +136,17 @@ const handleRemoveImg = (record: any) => {
         formApi.setState({
           submitButtonOptions: { loading: true },
         });
-        const {success, msg} = await saveOrUpdate({id: record.id, image: []});
-        if(success){
+        const { success, msg } = await saveOrUpdate({
+          id: record.id,
+          image: [],
+        });
+        if (success) {
           message.success('删除成功，按Ctrl+F5强制刷新页面才能生效');
         } else {
           message.error(msg);
         }
-      } catch (e) {
-        console.error(e);
+      } catch (error) {
+        console.error(error);
       } finally {
         formApi.setState({
           submitButtonOptions: { loading: false },
@@ -158,6 +159,10 @@ const handleRemoveImg = (record: any) => {
   });
 };
 </script>
+<template>
+  <div class="">
+    <BasicForm class="bg-card p-4" :schema="dynamicFormSchema" />
+  </div>
+</template>
 
-<style lang="scss" scoped>
-</style>
+<style lang="scss" scoped></style>

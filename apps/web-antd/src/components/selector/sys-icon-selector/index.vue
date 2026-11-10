@@ -1,12 +1,28 @@
 <script setup lang="ts">
 import type { VNode } from 'vue';
+
 import { computed, ref, unref, useAttrs, watch, watchEffect } from 'vue';
+
 import { usePagination } from '@vben/hooks';
-import {Popover, Empty, Input, Segmented, Button, Pagination} from 'ant-design-vue';
-import {getIconInfoListByPage, getIconCategoryListData} from "#/api/base/iconInfo";
-import { objectOmit, refDebounced, watchDebounced } from '@vueuse/core';
+
 // import { fetchIconsData } from './icons';
-import {CloseOutlined, StopOutlined, PictureOutlined} from '@ant-design/icons-vue'
+import {
+  CloseOutlined,
+  PictureOutlined,
+} from '@ant-design/icons-vue';
+import { objectOmit, refDebounced, watchDebounced } from '@vueuse/core';
+import {
+  Empty,
+  Input,
+  Pagination,
+  Popover,
+  Segmented,
+} from 'ant-design-vue';
+
+import {
+  getIconCategoryListData,
+  getIconInfoListByPage,
+} from '#/api/base/iconInfo';
 interface Props {
   pageSize?: number;
   /** 图标集的名字 */
@@ -82,7 +98,7 @@ watchDebounced(
   { immediate: true, debounce: 500, maxWait: 1000 },
 );
 
-/*const currentList = computed(() => {
+/* const currentList = computed(() => {
   try {
     if (props.prefix) {
       if (
@@ -107,8 +123,10 @@ watchDebounced(
 });*/
 
 const showList = computed(() => {
-  return currentList.value.filter((item) =>
-    item.name.includes(keywordDebounce.value)||item.sn.includes(keywordDebounce.value),
+  return currentList.value.filter(
+    (item) =>
+      item.name.includes(keywordDebounce.value) ||
+      item.sn.includes(keywordDebounce.value),
   );
 });
 
@@ -141,7 +159,7 @@ const handleClick = (iconObj: any) => {
   close();
 };
 
-function handleClear(e){
+function handleClear(e) {
   e.preventDefault();
   e.stopPropagation();
   modelValue.value = '';
@@ -175,8 +193,8 @@ function handleOpenChange(val) {
 
 function loadCategories() {
   getIconCategoryListData().then((res) => {
-    categories.value = res.map(item => {
-      return { ...item, value: item.id, title: item.name, label: item.name }
+    categories.value = res.map((item) => {
+      return { ...item, value: item.id, title: item.name, label: item.name };
     });
     categories.value.unshift({
       value: '',
@@ -191,18 +209,18 @@ async function loadData() {
     const params = {
       entity: {
         keyword: keywordDebounce.value,
-        categoryId: categoryId.value
+        categoryId: categoryId.value,
       },
       query: {
         pageNum: unref(pagination).current,
         pageSize: unref(pagination).pageSize,
-      }
+      },
     };
     const res = await getIconInfoListByPage(params);
     currentList.value = res.rows;
     pagination.value.total = res.total;
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     loading.value = false;
   }
@@ -229,11 +247,10 @@ const searchInputProps = computed(() => {
 function updateCurrentSelect(v: string) {
   currentSelect.value = v;
   const eventKey = `onUpdate:${props.modelValueProp}`;
-  if (attrs[eventKey] && isFunction(attrs[eventKey])) {
+  if (attrs[eventKey] && typeof attrs[eventKey] === 'function') {
     attrs[eventKey](v);
   }
 }
-
 
 const getBindAttrs = computed(() => {
   return objectOmit(attrs, [`onUpdate:${props.modelValueProp}`]);
@@ -243,15 +260,25 @@ defineExpose({ toggleOpenState, open, close });
 </script>
 <template>
   <Popover
-    @openChange="handleOpenChange"
+    @open-change="handleOpenChange"
     trigger="click"
     v-model:open="visible"
-    overlayClassName="max-w-[700px]"
+    overlay-class-name="max-w-[700px]"
   >
-    <div class="group bg-card relative size-20 border border-dotted hover:border-primary rounded flex justify-center items-center cursor-pointer">
-      <img v-if="!!currentSelect" :src="currentSelect" class="size-16 object-cover margin-auto"/>
+    <div
+      class="group bg-card relative size-20 border border-dotted hover:border-primary rounded flex justify-center items-center cursor-pointer"
+    >
+      <img
+        v-if="!!currentSelect"
+        :src="currentSelect"
+        class="size-16 object-cover margin-auto"
+      />
       <PictureOutlined v-else class="text-4xl opacity-30" />
-      <div v-if="!!currentSelect" @click="handleClear" class="group-hover:visible invisible rounded-full p-[1px] bg-primary/10 hover:bg-primary/20 absolute top-0 right-0 text-primary">
+      <div
+        v-if="!!currentSelect"
+        @click="handleClear"
+        class="group-hover:visible invisible rounded-full p-[1px] bg-primary/10 hover:bg-primary/20 absolute top-0 right-0 text-primary"
+      >
         <CloseOutlined class="text-red-500" />
       </div>
     </div>
@@ -259,60 +286,74 @@ defineExpose({ toggleOpenState, open, close });
       <div class="flex flex-col">
         <div class="mb-2 flex w-full">
           <component
-              v-if="inputComponent"
-              :is="inputComponent"
-              v-bind="searchInputProps"
+            v-if="inputComponent"
+            :is="inputComponent"
+            v-bind="searchInputProps"
           />
           <Input
-              v-else
-              class="h-8 w-full"
-              :placeholder="'请选择图标'"
-              v-model="keyword"
+            v-else
+            class="h-8 w-full"
+            placeholder="请选择图标"
+            v-model="keyword"
           />
         </div>
         <div class="overflow-x-auto">
           <Segmented
-              v-model:value="categoryId"
-              :options="categories"
-              @change="fetchSysIconListByCategory"
+            v-model:value="categoryId"
+            :options="categories"
+            @change="fetchSysIconListByCategory"
           >
-            <template #label="{value, title}">
+            <template #label="{ value, title }">
               {{ title }}
             </template>
           </Segmented>
         </div>
-        <div v-loading="loading" v-if="currentList.length > 0" class="max-h-[258px] p-2 overflow-y-auto min-h-40 min-w-200">
+        <div
+          v-loading="loading"
+          v-if="currentList.length > 0"
+          class="max-h-[258px] p-2 overflow-y-auto min-h-40 min-w-200"
+        >
           <div class="grid w-full grid-cols-10 gap-2 justify-items-center">
             <div
-                class="bg-card cursor-pointer rounded hover:ring hover:ring-2 hover:ring-primary hover:ring-primary/90 p-[1px]"
-                :class="{'ring-2 ring-primary ring-primary/60': currentSelect === item.icon}"
-                v-for="(item, index) in currentList"
-                :key="index"
-                :title="item.name"
-                @click="handleClick(item)"
+              class="bg-card cursor-pointer rounded hover:ring hover:ring-2 hover:ring-primary hover:ring-primary/90 p-[1px]"
+              :class="{
+                'ring-2 ring-primary ring-primary/60':
+                  currentSelect === item.icon,
+              }"
+              v-for="(item, index) in currentList"
+              :key="index"
+              :title="item.name"
+              @click="handleClick(item)"
             >
-              <img :alt="item.name" :src="item.icon" class="w-10 h-10 object-cover" />
+              <img
+                :alt="item.name"
+                :src="item.icon"
+                class="w-10 h-10 object-cover"
+              />
             </div>
           </div>
         </div>
 
         <template v-else>
-          <div class="flex-col-center text-muted-foreground border w-full min-w-[517px] p-4">
-            <Empty/>
+          <div
+            class="flex-col-center text-muted-foreground border w-full min-w-[517px] p-4"
+          >
+            <Empty />
           </div>
         </template>
         <div
-            v-if="pagination.total >= pagination.pageSize"
-            class="flex-center flex justify-end border-t py-2 pr-3"
+          v-if="pagination.total >= pagination.pageSize"
+          class="flex-center flex justify-end border-t py-2 pr-3"
         >
           <Pagination
-              :pageSizeOptions="['50', '100', '150', '200', '500']"
-              :defaultPageSize="50"
-              @change="handlePageChange"
-              @showSizeChange="handleShowSizeChange"
-              size="small"
-              v-model:current="pagination.current"
-              :total="pagination.total" />
+            :page-size-options="['50', '100', '150', '200', '500']"
+            :default-page-size="50"
+            @change="handlePageChange"
+            @show-size-change="handleShowSizeChange"
+            size="small"
+            v-model:current="pagination.current"
+            :total="pagination.total"
+          />
         </div>
       </div>
     </template>

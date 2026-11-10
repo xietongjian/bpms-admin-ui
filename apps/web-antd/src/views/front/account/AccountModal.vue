@@ -2,7 +2,6 @@
 import { nextTick, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { z as zod } from 'zod';
 
 import { Button, Form, FormItem, Input, message, Switch } from 'ant-design-vue';
 
@@ -63,7 +62,12 @@ modalApi.onEvent((ev) => {
 
 <template>
   <BasicModal :title="title" :destroy-on-close="true">
-    <Form ref="formRef" :model="formData" layout="vertical" style="max-width: 500px">
+    <Form
+      ref="formRef"
+      :model="formData"
+      layout="vertical"
+      style="max-width: 500px"
+    >
       <FormItem label="用户名[工号]" name="username">
         <Input v-model:value="formData.username" placeholder="请输入用户名" />
       </FormItem>

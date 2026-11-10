@@ -1,12 +1,11 @@
 <script lang="ts" setup>
-import {defineEmits, defineExpose} from 'vue';
-import {formSchema} from './positionSeq.data';
-import {saveOrUpdate} from '#/api/org/positionSeq';
-import {message} from 'ant-design-vue';
-import {useVbenForm} from "#/adapter/form";
-import {useVbenModal} from '@vben/common-ui';
+import { formSchema } from './positionSeq.data';
+import { saveOrUpdate } from '#/api/org/positionSeq';
+import { message } from 'ant-design-vue';
+import { useVbenForm } from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
 
-const emit = defineEmits(['success'])
+const emit = defineEmits(['success']);
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
@@ -26,7 +25,7 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -38,14 +37,14 @@ const [BasicModal, modalApi] = useVbenModal({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
 
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
-    const {success, msg} = await saveOrUpdate(values);
+    const { success, msg } = await saveOrUpdate(values);
     if (success) {
       message.success(msg);
       modalApi.close();
@@ -53,16 +52,15 @@ async function handleSubmit() {
     } else {
       message.error(msg);
     }
-
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
 <template>
   <BasicModal>
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>

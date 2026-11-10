@@ -1,110 +1,47 @@
-<template>
-  <BasicModal >
-    <template #title>
-      <div style="width: 100%">
-        <Row>
-          <Col span="10">
-            <span v-if="!modelBaseInfo.name">
-              新建{{ dataType === 'framework' ? '架构' : '体系' }}
-            </span>
-            <Tooltip v-else placement="leftBottom">
-              <template #title>
-                {{ modelBaseInfo.name }}
-              </template>
-              编辑 -
-              <TypographyText @click="doCopyContent(modelBaseInfo.name)">{{
-                  modelBaseInfo.name
-                }}
-              </TypographyText>
-            </Tooltip>
-          </Col>
-          <Col span="4">
-            <Steps
-                class="designer-steps"
-                v-model:current="currentStepValue"
-                size="small"
-                type="navigation"
-                :style="{ marginBottom: '0px', paddingTop: '0' }"
-            >
-              <Step>
-                <template #title>
-                  <Badge color="#f50" :offset="[5, 0]">
-                    设计{{ dataType === 'framework' ? '架构' : '体系' }}
-                  </Badge>
-                </template>
-              </Step>
-            </Steps>
-          </Col>
-          <Col span="10" style="text-align: right">
-            <Space>
-              <Button type="primary" @click="handleSave" :loading="saveBtnLoading"> 保存</Button>
-              <Button type="default" @click="handleClose">关闭</Button>
-            </Space>
-          </Col>
-        </Row>
-      </div>
-    </template>
-
-    <div class="flex h-full">
-      <div class="w-full bg-white">
-        <IntegralDesigner
-            ref="logicFlowRef"
-            :minimap="minimap"
-            :panel="false"
-            :theme="isDark ? 'dark' : 'light'"
-            :file-name="modelBaseInfo.name"
-            translate-prefix="logicflow.base."
-            @data-changed="handleSave"
-        />
-      </div>
-
-      <div
-          class="w-1/3 bg-card ml-4 p-2 base-info-box overflow-y-auto"
-          :class="{ 'base-info-box-collapse': collapseBaseInfo }"
-          style="padding-top: 10px; height: 100%; overflow-y: scroll"
-          v-loading="formLoading"
-      >
-        <Tooltip
-            :title="collapseBaseInfo ? '展开' : '收起'"
-            @click="collapseBaseInfo = !collapseBaseInfo"
-        >
-          <span style="cursor: pointer" class="font-bold text-md">
-            <MenuFoldOutlined v-show="collapseBaseInfo"/><!-- 左箭头 -->
-            <MenuUnfoldOutlined v-show="!collapseBaseInfo"/><!-- 右箭头 -->
-            基本信息
-          </span>
-        </Tooltip>
-
-        <BasicForm v-show="!collapseBaseInfo" class="!mt-4"/>
-      </div>
-    </div>
-  </BasicModal>
-</template>
-
 <script lang="ts" setup>
-import {defineEmits, defineExpose, nextTick, ref, shallowRef, unref} from 'vue';
-// import { BasicModal, useModalInner } from '@/components/Modal';
-import {useVbenModal} from '@vben/common-ui';
-import {usePreferences} from '@vben/preferences';
-import {useClipboard} from '@vueuse/core';
+import { nextTick, ref, shallowRef, unref } from 'vue';
 
-import {flowFrameworkFormSchema, flowSystemFormSchema, formSchemaBusiness} from './framework.data';
-import {Badge, Button, Col, message, Row, Space, Steps, Tooltip, TypographyText} from 'ant-design-vue';
+// import { BasicModal, useModalInner } from '@/components/Modal';
+import { useVbenModal } from '@vben/common-ui';
+import { usePreferences } from '@vben/preferences';
+
+import { MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons-vue';
+import { useClipboard } from '@vueuse/core';
+import {
+  Badge,
+  Button,
+  Col,
+  message,
+  Row,
+  Space,
+  Steps,
+  Tooltip,
+  TypographyText,
+} from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { getAllParentsById, getById, saveOrUpdate } from '#/api/bpm/framework';
 // import { useMessage } from '@/hooks/web/useMessage';
-import {getLfLocalStorage, IntegralDesigner} from '#/assets/logicflow/lf-designer';
-import {MenuFoldOutlined, MenuUnfoldOutlined} from '@ant-design/icons-vue';
-import {getAllParentsById, getById, saveOrUpdate} from '#/api/bpm/framework';
-import {useVbenForm} from "#/adapter/form";
+import {
+  getLfLocalStorage,
+  IntegralDesigner,
+} from '#/assets/logicflow/lf-designer';
+
+import {
+  flowFrameworkFormSchema,
+  flowSystemFormSchema,
+  formSchemaBusiness,
+} from './framework.data';
+const emit = defineEmits(['success', 'register']);
+
 // import { BasicForm, useForm } from '@/components/Form';
 // import { copyText } from '#/utils/copyTextToClipboard';
 // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
-const {copy} = useClipboard({legacy: true});
+const { copy } = useClipboard({ legacy: true });
 
-const {isDark} = usePreferences();
+const { isDark } = usePreferences();
 const Step = Steps.Step;
 const currentStepValue = ref<number>(0);
-
-const emit = defineEmits(['success', 'register']);
 
 const minimap = ref(getLfLocalStorage('minimap'));
 const collapseBaseInfo = ref(false);
@@ -131,8 +68,8 @@ const [BasicForm, formApi] = useVbenForm({
 });
 
 async function loadShowHeader(frameworkId) {
-  const headerResult = await getAllParentsById({frameworkId});
-  allParentsFramework.value = headerResult.reverse();
+  const headerResult = await getAllParentsById({ frameworkId });
+  allParentsFramework.value = headerResult.toReversed();
   // await setFieldsValue({
   //   processSystemId: systemId,
   // });
@@ -140,7 +77,7 @@ async function loadShowHeader(frameworkId) {
 
 async function doCopyContent(content) {
   await copy(content);
-  message.success("已复制到剪切板！");
+  message.success('已复制到剪切板！');
 }
 
 // 获取xml
@@ -159,7 +96,7 @@ async function loadBaseInfo(id, type, pid) {
     // 编辑时加载数据
     mainId.value = id;
     formLoading.value = true;
-    formData = await getById({id});
+    formData = await getById({ id });
 
     isUpdate.value = true;
     await loadShowHeader(id);
@@ -195,7 +132,7 @@ async function loadBaseInfo(id, type, pid) {
   } else {
     if (type === 'framework') {
       await loadShowHeader(pid);
-      await formApi.setValues({pid: pid || ''});
+      await formApi.setValues({ pid: pid || '' });
     }
   }
 
@@ -203,8 +140,8 @@ async function loadBaseInfo(id, type, pid) {
 
   try {
     graphData = JSON.parse(formData.diagramsInfoXml || '{}');
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
 
   await nextTick();
@@ -214,8 +151,8 @@ async function loadBaseInfo(id, type, pid) {
   setTimeout(() => {
     try {
       logicFlowRef.value?.importNewData(graphData);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
     }
   }, 300);
 }
@@ -224,7 +161,6 @@ async function loadBaseInfo(id, type, pid) {
     dataType.value = data.type;
     loadBaseInfo(data.id, data.type, data.pid);
   });*/
-
 
 const [BasicModal, modalApi] = useVbenModal({
   title: '-',
@@ -260,13 +196,13 @@ async function getProcessDesignerSvgXml() {
 async function genValues(values) {
   values.diagramsInfoXml = await getProcessDesignerSvgXml();
 
-  //选择人员
+  // 选择人员
   if (values.ownerPersonal && values.ownerPersonal.length > 0) {
     const personal = values.ownerPersonal[0];
     values.ownerCode = personal.code;
     values.ownerName = personal.name;
   }
-  //选择部门
+  // 选择部门
   if (values.ownerDept && values.ownerDept.length > 0) {
     const dept = values.ownerDept[0];
     values.deptId = dept.id;
@@ -280,13 +216,13 @@ async function handleSave() {
   try {
     // changeLoading(true);
     saveBtnLoading.value = true;
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
     const values = await formApi.getValues();
     await genValues(values);
-    const {data, success, msg} = await saveOrUpdate(values);
+    const { data, success, msg } = await saveOrUpdate(values);
     if (success) {
       message.success(msg);
       mainId.value = data.id;
@@ -300,8 +236,8 @@ async function handleSave() {
     }
     // changeLoading(false);
     saveBtnLoading.value = false;
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
     collapseBaseInfo.value = false;
     // changeLoading(false);
     saveBtnLoading.value = false;
@@ -316,6 +252,94 @@ function handleClose() {
 
 defineExpose(modalApi);
 </script>
+
+<template>
+  <BasicModal>
+    <template #title>
+      <div style="width: 100%">
+        <Row>
+          <Col span="10">
+            <span v-if="!modelBaseInfo.name">
+              新建{{ dataType === 'framework' ? '架构' : '体系' }}
+            </span>
+            <Tooltip v-else placement="leftBottom">
+              <template #title>
+                {{ modelBaseInfo.name }}
+              </template>
+              编辑 -
+              <TypographyText @click="doCopyContent(modelBaseInfo.name)">
+{{ modelBaseInfo.name }}
+              </TypographyText>
+            </Tooltip>
+          </Col>
+          <Col span="4">
+            <Steps
+              class="designer-steps"
+              v-model:current="currentStepValue"
+              size="small"
+              type="navigation"
+              :style="{ marginBottom: '0px', paddingTop: '0' }"
+            >
+              <Step>
+                <template #title>
+                  <Badge color="#f50" :offset="[5, 0]">
+                    设计{{ dataType === 'framework' ? '架构' : '体系' }}
+                  </Badge>
+                </template>
+              </Step>
+            </Steps>
+          </Col>
+          <Col span="10" style="text-align: right">
+            <Space>
+              <Button
+                type="primary"
+                @click="handleSave"
+                :loading="saveBtnLoading"
+              >
+                保存
+</Button>
+              <Button type="default" @click="handleClose">关闭</Button>
+            </Space>
+          </Col>
+        </Row>
+      </div>
+    </template>
+
+    <div class="flex h-full">
+      <div class="w-full bg-white">
+        <IntegralDesigner
+          ref="logicFlowRef"
+          :minimap="minimap"
+          :panel="false"
+          :theme="isDark ? 'dark' : 'light'"
+          :file-name="modelBaseInfo.name"
+          translate-prefix="logicflow.base."
+          @data-changed="handleSave"
+        />
+      </div>
+
+      <div
+        class="w-1/3 bg-card ml-4 p-2 base-info-box overflow-y-auto"
+        :class="{ 'base-info-box-collapse': collapseBaseInfo }"
+        style=" height: 100%;padding-top: 10px; overflow-y: scroll"
+        v-loading="formLoading"
+      >
+        <Tooltip
+          :title="collapseBaseInfo ? '展开' : '收起'"
+          @click="collapseBaseInfo = !collapseBaseInfo"
+        >
+          <span style="cursor: pointer" class="font-bold text-md">
+            <MenuFoldOutlined v-show="collapseBaseInfo" /><!-- 左箭头 -->
+            <MenuUnfoldOutlined v-show="!collapseBaseInfo" /><!-- 右箭头 -->
+            基本信息
+          </span>
+        </Tooltip>
+
+        <BasicForm v-show="!collapseBaseInfo" class="!mt-4" />
+      </div>
+    </div>
+  </BasicModal>
+</template>
 
 <style lang="less">
 @import '#/assets/logicflow/style.css';

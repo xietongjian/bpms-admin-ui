@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { DescItem } from './types';
-
 import type { PropType } from 'vue';
+
+import type { DescItem } from './types';
 
 import { Descriptions, DescriptionsItem } from 'ant-design-vue';
 
-import { componentMap } from '#/components/view/component-map';
+import { componentMap } from '#/components/component-map';
 
 defineProps({
   title: { type: String, default: '' },

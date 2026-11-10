@@ -1,51 +1,14 @@
-<template>
-  <div class="w-full">
-    <Select
-        v-bind="$attrs"
-        v-model:value="modelValue"
-        :open="false"
-        :options="[]"
-        :mode="selectMode"
-        :allowClear="true"
-        :placeholder="placeholder"
-        :labelInValue="true"
-        maxTagPlaceholder=""
-        @click="openSelectorModal"
-        :showArrow="true"
-        :showSearch="true"
-        class="w-full [&_.ant-select-selection-overflow]:gap-1 "
-    >
-      <template #tagRender="{ value, label, closable, onClose }">
-        <Tag class="personal-multiple-tag leading-6 text-sm me-0"
-             color="processing"
-             :closable="closable"
-             @close="onClose"
-        >
-          <!--            <template #icon>
-                        <UserOutlined/>
-                      </template>-->
-          <template #closeIcon>
-            <CloseOutlined class="!cursor-pointer text-red-600"/>
-          </template>
-          <span>{{ label }}</span>
-        </Tag>
-      </template>
-      <template #clearIcon>
-        <CloseCircleOutlined @click="clearSelectedList"/>
-      </template>
-      <template #suffixIcon>
-        <SearchOutlined style="color: #666"/>
-      </template>
-    </Select>
-
-    <SelectorModal ref="selectorModalRef" @change="handleChange"/>
-  </div>
-</template>
 <script lang="ts" setup>
-import { defineEmits, defineProps, ref, watch, watchEffect} from 'vue';
+import { ref, watch, watchEffect } from 'vue';
+
+import {
+  CloseCircleOutlined,
+  CloseOutlined,
+  SearchOutlined,
+} from '@ant-design/icons-vue';
+import { Select, Tag } from 'ant-design-vue';
+
 import SelectorModal from './SelectorModal.vue';
-import {Select, Tag} from 'ant-design-vue';
-import {CloseCircleOutlined, CloseOutlined, SearchOutlined, UserOutlined,} from '@ant-design/icons-vue';
 
 interface Props {
   /**
@@ -74,6 +37,17 @@ interface Props {
   change?: Function;
 }
 
+const props = withDefaults(defineProps<Props>(), {
+  multiple: false,
+  type: 'bpmn',
+  closeOnSelect: false,
+  selectOnModal: false,
+  modalTitle: '选择流程模板',
+  placeholder: '请选择流程模板',
+});
+const emit = defineEmits<{
+  change: [object];
+}>();
 /**
  * [{
  *   value: '001', label: '请假流程', type: 'bpmn',
@@ -81,38 +55,25 @@ interface Props {
  *   value: '002', label: '出差流程', type: 'bpmn',
  * }]
  */
-const modelValue = defineModel({default: [], type: Array});
+const modelValue = defineModel({ default: [], type: Array });
 const currentSelect = ref<any[]>();
 
-const emit = defineEmits<{
-  change: [object];
-}>();
-
 const selectorModalRef = ref();
-const props = withDefaults(defineProps<Props>(), {
-  multiple: false,
-  type: 'bpmn',
-  closeOnSelect: false,
-  selectOnModal: false,
-  modalTitle: '选择流程模板',
-  placeholder: '请选择流程模板'
-});
-
 const selectMode = ref<string>('multiple');
 
 watch(
-    () => modelValue.value,
-    (v) => {
-      const val = v.map(item => {
-        return {
-          ...item
-        }
-      })
-      emit('change', val);
-      if (typeof props.change === 'function') {
-        props.change(val);
-      }
-    },
+  () => modelValue.value,
+  (v) => {
+    const val = v.map((item) => {
+      return {
+        ...item,
+      };
+    });
+    emit('change', val);
+    if (typeof props.change === 'function') {
+      props.change(val);
+    }
+  },
 );
 watchEffect(() => {
   currentSelect.value = modelValue.value;
@@ -120,11 +81,11 @@ watchEffect(() => {
 
 function handleChange(items: any[]) {
   const selectedItems = JSON.parse(JSON.stringify(items));
-  const result = selectedItems.map(item => {
+  const result = selectedItems.map((item) => {
     return {
       label: item.modelName,
       value: item.modelKey,
-    }
+    };
   });
   modelValue.value = result;
   currentSelect.value = result;
@@ -143,8 +104,52 @@ function openSelectorModal() {
     selectedList: currentSelect.value,
   });
   selectorModalRef.value.setState({
-    title: props.modalTitle
+    title: props.modalTitle,
   });
   selectorModalRef.value.open();
 }
 </script>
+<template>
+  <div class="w-full">
+    <Select
+      v-bind="$attrs"
+      v-model:value="modelValue"
+      :open="false"
+      :options="[]"
+      :mode="selectMode"
+      :allow-clear="true"
+      :placeholder="placeholder"
+      :label-in-value="true"
+      max-tag-placeholder=""
+      @click="openSelectorModal"
+      :show-arrow="true"
+      :show-search="true"
+      class="w-full [&_.ant-select-selection-overflow]:gap-1"
+    >
+      <template #tagRender="{ value, label, closable, onClose }">
+        <Tag
+          class="personal-multiple-tag leading-6 text-sm me-0"
+          color="processing"
+          :closable="closable"
+          @close="onClose"
+        >
+          <!--            <template #icon>
+                        <UserOutlined/>
+                      </template>-->
+          <template #closeIcon>
+            <CloseOutlined class="!cursor-pointer text-red-600" />
+          </template>
+          <span>{{ label }}</span>
+        </Tag>
+      </template>
+      <template #clearIcon>
+        <CloseCircleOutlined @click="clearSelectedList" />
+      </template>
+      <template #suffixIcon>
+        <SearchOutlined style="color: #666" />
+      </template>
+    </Select>
+
+    <SelectorModal ref="selectorModalRef" @change="handleChange" />
+  </div>
+</template>

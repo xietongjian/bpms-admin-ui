@@ -1,0 +1,76 @@
+[
+  {
+    "create": "ok",
+    "errors": [],
+    "name": "应用管理",
+    "path": "/base/app"
+  },
+  {
+    "create": "no-dialog",
+    "errors": ["[pageerror] currentNode is not defined"],
+    "name": "人员管理",
+    "path": "/org/personal"
+  },
+  {
+    "create": "ok",
+    "errors": [],
+    "name": "部门管理",
+    "path": "/org/dept"
+  },
+  {
+    "create": "ok",
+    "errors": [],
+    "name": "账号管理",
+    "path": "/privilege/account"
+  },
+  {
+    "create": "ok",
+    "errors": [],
+    "name": "新闻管理",
+    "path": "/portal/cms/news"
+  },
+  {
+    "create": "error: TimeoutError: locator.click: Timeout 5000ms exceeded.\nCall l",
+    "errors": [],
+    "name": "数据字典",
+    "path": "/base/dictionary"
+  },
+  {
+    "create": "error: Error: page.goto: net::ERR_HTTP_RESPONSE_CODE_FAILURE at htt",
+    "errors": [],
+    "name": "外部接口",
+    "path": "/flow/externalDatabase"
+  },
+  {
+    "create": "no-button",
+    "errors": [],
+    "name": "模板管理",
+    "path": "/flowoperation/processDefinition"
+  },
+  {
+    "create": "ok",
+    "errors": [],
+    "name": "表单字段类型",
+    "path": "/base/formFieldType"
+  },
+  {
+    "create": "ok",
+    "errors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "name": "表单组件类型",
+    "path": "/ai/formComponentInfo"
+  },
+  {
+    "create": "ok",
+    "errors": [],
+    "name": "智能审批配置",
+    "path": "/flowauth/smartApproveConfig"
+  },
+  {
+    "create": "no-button",
+    "errors": [],
+    "name": "流程实例查询",
+    "path": "/search/execution"
+  }
+]

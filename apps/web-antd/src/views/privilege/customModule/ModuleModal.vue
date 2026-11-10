@@ -1,15 +1,15 @@
 <template>
   <BasicModal v-bind="$attrs" :title="getTitle" @ok="handleSubmit">
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import {ref, computed, unref, defineEmits, defineExpose} from 'vue';
-import {useVbenForm} from "#/adapter/form";
-import {useVbenModal} from '@vben/common-ui';
-import {formSchema} from './module.data';
-import {saveOrUpdate} from '#/api/privilege/module';
-import {getModelInfoByModelKey} from '#/api/flowable/bpmn/modelInfo';
+import { ref, computed, unref } from 'vue';
+import { useVbenForm } from '#/adapter/form';
+import { useVbenModal } from '@vben/common-ui';
+import { formSchema } from './module.data';
+import { saveOrUpdate } from '#/api/privilege/module';
+import { getModelInfoByModelKey } from '#/api/flowable/bpmn/modelInfo';
 
 const emit = defineEmits(['success', 'register']);
 
@@ -26,7 +26,7 @@ const [BasicModal, modalApi] = useVbenModal({
 
       await formApi.resetForm();
       // setModalProps({ loading: true, confirmLoading: true });
-      modalApi.setState({loading: true, confirmLoading: true});
+      modalApi.setState({ loading: true, confirmLoading: true });
 
       // 通过流程标识 获取流程信息组装流程选择器的参数
       if (unref(isUpdate)) {
@@ -37,7 +37,9 @@ const [BasicModal, modalApi] = useVbenModal({
           moduleType = 'menu';
           if (formData.sn) {
             try {
-              const modelInfo = await getModelInfoByModelKey({modelKey: formData.sn});
+              const modelInfo = await getModelInfoByModelKey({
+                modelKey: formData.sn,
+              });
               if (modelInfo) {
                 formData.modelInfoSelector = [
                   {
@@ -59,7 +61,7 @@ const [BasicModal, modalApi] = useVbenModal({
           moduleType,
         });
       }
-      modalApi.setState({loading: false, confirmLoading: false});
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   },
   onConfirm() {
@@ -72,6 +74,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -85,17 +88,17 @@ const getTitle = computed(() => (!unref(isUpdate) ? '新增' : '修改'));
 function randomString(e) {
   e = e || 32;
   let t = 'ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678',
-      a = t.length,
-      n = '';
+    a = t.length,
+    n = '';
   for (let i = 0; i < e; i++) n += t.charAt(Math.floor(Math.random() * a));
   return n;
 }
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
 
-    const {valid} = await formApi.validate();
+    const { valid } = await formApi.validate();
     if (!valid) {
       return;
     }
@@ -127,9 +130,9 @@ async function handleSubmit() {
     modalApi.close();
     emit('success');
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>

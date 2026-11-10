@@ -1,5 +1,5 @@
 <template>
-  <div class="border border-y-0 h-full m-auto flex max-w-[1200px] flex-row" >
+  <div class="border border-y-0 h-full m-auto flex max-w-[1200px] flex-row">
     <div class="h-full !w-[200px] border-r">
       <Menu
         id="modelInfoSettingMenu"
@@ -61,8 +61,6 @@ import {
   unref,
   watch,
   onMounted,
-  defineEmits,
-  defineExpose,
   computed,
   nextTick,
 } from 'vue';
@@ -114,7 +112,7 @@ const showStatusList = [
 const loadingRef = ref(false);
 const selectedKeys = ref<string[]>(['basicTitleId']);
 const modelInfoSettingScrollRef = ref<any>(null);
-const { y } = useScroll(modelInfoSettingScrollRef)
+const { y } = useScroll(modelInfoSettingScrollRef);
 
 const items = ref([
   {
@@ -142,6 +140,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
     labelWidth: 120,
   },
@@ -352,13 +351,14 @@ async function loadFormData(modelId) {
       }
 
       const applyCompanies = JSON.parse(res.applyCompanies || '[]') || [];
-      applyCompanies && applyCompanies.forEach((item) => {
-        item.shortName = item.orgName;
-        item.id = item.orgId;
-        item.key = item.orgId;
-        item.label = item.orgName;
-        item.sourceType = item.orgType;
-      });
+      applyCompanies &&
+        applyCompanies.forEach((item) => {
+          item.shortName = item.orgName;
+          item.id = item.orgId;
+          item.key = item.orgId;
+          item.label = item.orgName;
+          item.sourceType = item.orgType;
+        });
 
       const superuser = res.superuser ? JSON.parse(res.superuser) : [];
       superuser &&
@@ -530,4 +530,3 @@ defineExpose({
   handleSubmit,
 });
 </script>
-

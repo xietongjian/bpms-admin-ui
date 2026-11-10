@@ -1,17 +1,19 @@
 <template>
   <BasicModal class="w-[800px]" contentClass="">
-    <BasicTable class="[&_.vxe-grid--form-wrapper>div]:pb-3 [&_.vxe-grid--form-wrapper form]:bg-red">
+    <BasicTable
+      class="[&_.vxe-grid--form-wrapper>div]:pb-3 [&_.vxe-grid--form-wrapper form]:bg-red"
+    >
     </BasicTable>
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import {ref, defineEmits, nextTick} from 'vue';
-import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
+import { ref, nextTick } from 'vue';
+import type { VxeGridProps, VxeGridListeners } from '#/adapter/vxe-table';
+import type { VbenFormProps } from '@vben/common-ui';
 
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
-import {message} from 'ant-design-vue';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { message } from 'ant-design-vue';
 import dayjs from 'dayjs';
 
 const emit = defineEmits(['success']);
@@ -58,7 +60,7 @@ const searchFormSchema = [
       allowClear: true,
     },
     labelWidth: 60,
-    colProps: {span: 18},
+    colProps: { span: 18 },
   },
 ];
 
@@ -66,7 +68,7 @@ const gridOptions: VxeGridProps<any> = {
   showHeaderOverflow: true,
   showOverflow: false,
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   checkboxConfig: {
     highlight: true,
     labelField: 'name',
@@ -97,7 +99,7 @@ const formOptions: VbenFormProps = {
   schema: searchFormSchema,
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({gridOptions, formOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ gridOptions, formOptions });
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
@@ -107,15 +109,14 @@ const [BasicModal, modalApi] = useVbenModal({
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
       const values = modalApi.getData<Record<string, any>>();
-      const {roles} = values;
+      const { roles } = values;
 
       setTimeout(() => {
-        const {reloadData} = tableApi.grid;
+        const { reloadData } = tableApi.grid;
         reloadData(roles);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       });
     } else {
-
     }
   },
   onConfirm() {
@@ -139,7 +140,7 @@ async function handleOk() {
     return;
   }
 
-  const {openExport, exportData, getFullData} = tableApi.grid;
+  const { openExport, exportData, getFullData } = tableApi.grid;
 
   const nowDate = dayjs().format('YYYYMMDDHHmmssSSS');
 
@@ -151,7 +152,7 @@ async function handleOk() {
     download: true,
     type: 'xlsx',
     isHeader: true,
-    data: getFullData()
+    data: getFullData(),
     /*original: false,
     message: false,
     isHeader: true,

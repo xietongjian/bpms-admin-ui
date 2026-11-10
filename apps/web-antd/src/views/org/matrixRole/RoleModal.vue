@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-import {computed, defineEmits, defineExpose, ref, unref} from 'vue';
-import {useVbenModal} from '@vben/common-ui';
-import {useVbenForm} from "#/adapter/form";
+import { computed, ref, unref } from 'vue';
+import { useVbenModal } from '@vben/common-ui';
+import { useVbenForm } from '#/adapter/form';
 
-import {roleFormSchema} from './role.data';
-import {saveOrUpdate} from '#/api/org/role';
+import { roleFormSchema } from './role.data';
+import { saveOrUpdate } from '#/api/org/role';
 
 const emit = defineEmits(['success']);
 
@@ -20,7 +20,7 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         formApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
       }
     }
   },
@@ -34,6 +34,7 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
+
     },
   },
   showDefaultActions: false,
@@ -41,7 +42,6 @@ const [BasicForm, formApi] = useVbenForm({
   schema: roleFormSchema,
   wrapperClass: 'grid-cols-1',
 });
-
 
 /*const getBaseDynamicRules = (params: any) => {
   return [
@@ -115,7 +115,7 @@ const [BasicForm, formApi] = useVbenForm({
 
 async function handleSubmit() {
   try {
-    modalApi.setState({loading: true, confirmLoading: true});
+    modalApi.setState({ loading: true, confirmLoading: true });
     const { valid } = await formApi.validate();
     if (!valid) {
       return;
@@ -128,14 +128,14 @@ async function handleSubmit() {
     modalApi.close();
     emit('success');
   } finally {
-    modalApi.setState({loading: false, confirmLoading: false});
+    modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
 
-defineExpose(modalApi)
+defineExpose(modalApi);
 </script>
 <template>
   <BasicModal>
-    <BasicForm/>
+    <BasicForm />
   </BasicModal>
 </template>

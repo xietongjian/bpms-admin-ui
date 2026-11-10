@@ -1,52 +1,17 @@
-<template>
-  <div class="w-full">
-    <Select
-        v-bind="$attrs"
-        :value="modelValue"
-        :open="false"
-        :mode="selectMode"
-        :allowClear="true"
-        :placeholder="placeholder"
-        :labelInValue="true"
-        maxTagPlaceholder=""
-        @click="openSelectorModal"
-        :showArrow="true"
-        class="w-full [&_.ant-select-selection-overflow]:gap-1 "
-    >
-      <template #tagRender="{ value: val, label, closable, onClose, option }">
-        <EmpInfo :no="val" :name="label">
-          <Tag class="personal-multiple-tag leading-6 text-sm me-0"
-              color="processing"
-              :closable="closable"
-              @close="onClose"
-          >
-            <template #icon>
-              <UserOutlined/>
-            </template>
-            <template #closeIcon>
-              <CloseOutlined class="!cursor-pointer" style="color: #ed6f6f"/>
-            </template>
-            <span style="">{{ label }}</span>
-          </Tag>
-        </EmpInfo>
-      </template>
-      <template #clearIcon>
-        <CloseCircleOutlined @click="clearSelectedList"/>
-      </template>
-      <template #suffixIcon>
-        <SearchOutlined style="color: #666"/>
-      </template>
-    </Select>
-
-    <PersonalSelectorModal ref="personalSelectorModalRef" @change="handleChange"/>
-  </div>
-</template>
 <script lang="ts" setup>
-import { defineEmits, defineProps, ref, watch, watchEffect} from 'vue';
+import { ref, watch, watchEffect } from 'vue';
+
+import {
+  CloseCircleOutlined,
+  CloseOutlined,
+  SearchOutlined,
+  UserOutlined,
+} from '@ant-design/icons-vue';
+import { Select, Tag } from 'ant-design-vue';
+
+import { EmpInfo } from '#/views/components/EmpInfo';
+
 import PersonalSelectorModal from './PersonalSelectorModal.vue';
-import {Select, Tag} from 'ant-design-vue';
-import {CloseCircleOutlined, CloseOutlined, SearchOutlined, UserOutlined,} from '@ant-design/icons-vue';
-import {EmpInfo} from '#/views/components/EmpInfo';
 
 interface Props {
   /**
@@ -58,7 +23,7 @@ interface Props {
    * personal 只选择人员
    * mix 混合，可选择人员，也可选择组织
    */
-  type?: 'personal' | 'mix';
+  type?: 'mix' | 'personal';
   /**
    * 选中时关闭弹窗，只有单选，是否弹窗选择为true时才生效
    */
@@ -75,6 +40,17 @@ interface Props {
   change?: Function;
 }
 
+const props = withDefaults(defineProps<Props>(), {
+  multiple: false,
+  type: 'personal',
+  closeOnSelect: false,
+  selectOnModal: false,
+  modalTitle: '选择人员',
+  placeholder: '请选择人员',
+});
+const emit = defineEmits<{
+  change: [object];
+}>();
 /**
  * [{
  *         value: '001', label: '张三', type: 'personal',
@@ -82,33 +58,20 @@ interface Props {
  *         value: '002', label: '李四', type: 'personal',
  *       }]
  */
-const modelValue = defineModel({default: [], type: Array});
+const modelValue = defineModel({ default: [], type: Array });
 const currentSelect = ref<any[]>();
 
-const emit = defineEmits<{
-  change: [object];
-}>();
-
 const personalSelectorModalRef = ref();
-const props = withDefaults(defineProps<Props>(), {
-  multiple: false,
-  type: 'personal',
-  closeOnSelect: false,
-  selectOnModal: false,
-  modalTitle: '选择人员',
-  placeholder: '请选择人员'
-});
-
 const selectMode = ref<string>('multiple');
 
 watch(
-    () => modelValue.value,
-    (v) => {
-      emit('change', v);
-      if (typeof props.change === 'function') {
-        props.change(v);
-      }
-    },
+  () => modelValue.value,
+  (v) => {
+    emit('change', v);
+    if (typeof props.change === 'function') {
+      props.change(v);
+    }
+  },
 );
 watchEffect(() => {
   currentSelect.value = modelValue.value;
@@ -116,7 +79,7 @@ watchEffect(() => {
 
 function handleChange(items: any[]) {
   const selectedItems = JSON.parse(JSON.stringify(items));
-  const result = selectedItems.map(item => {
+  const result = selectedItems.map((item) => {
     return {
       label: item.name || item.label,
       value: item.code || item.value,
@@ -131,7 +94,7 @@ function handleChange(items: any[]) {
       leaderCode: item.leaderCode,
       leaderName: item.leaderName,
       name: item.name,
-    }
+    };
   });
   modelValue.value = result;
   currentSelect.value = result;
@@ -150,8 +113,55 @@ function openSelectorModal() {
     selectedList: currentSelect.value,
   });
   personalSelectorModalRef.value.setState({
-    title: props.modalTitle
+    title: props.modalTitle,
   });
   personalSelectorModalRef.value.open();
 }
 </script>
+<template>
+  <div class="w-full">
+    <Select
+      v-bind="$attrs"
+      :value="modelValue"
+      :open="false"
+      :mode="selectMode"
+      :allow-clear="true"
+      :placeholder="placeholder"
+      :label-in-value="true"
+      max-tag-placeholder=""
+      @click="openSelectorModal"
+      :show-arrow="true"
+      class="w-full [&_.ant-select-selection-overflow]:gap-1"
+    >
+      <template #tagRender="{ value: val, label, closable, onClose, option }">
+        <EmpInfo :no="val" :name="label">
+          <Tag
+            class="personal-multiple-tag leading-6 text-sm me-0"
+            color="processing"
+            :closable="closable"
+            @close="onClose"
+          >
+            <template #icon>
+              <UserOutlined />
+            </template>
+            <template #closeIcon>
+              <CloseOutlined class="!cursor-pointer" style="color: #ed6f6f" />
+            </template>
+            <span style="">{{ label }}</span>
+          </Tag>
+        </EmpInfo>
+      </template>
+      <template #clearIcon>
+        <CloseCircleOutlined @click="clearSelectedList" />
+      </template>
+      <template #suffixIcon>
+        <SearchOutlined style="color: #666" />
+      </template>
+    </Select>
+
+    <PersonalSelectorModal
+      ref="personalSelectorModalRef"
+      @change="handleChange"
+    />
+  </div>
+</template>

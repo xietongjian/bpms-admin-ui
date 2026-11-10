@@ -4,7 +4,6 @@
   </BasicModal>
 </template>
 <script lang="ts" setup>
-import { defineEmits, defineExpose } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 import { useVbenForm } from '#/adapter/form';
 import { message } from 'ant-design-vue';

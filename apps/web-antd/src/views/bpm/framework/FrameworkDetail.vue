@@ -1,9 +1,170 @@
+<script lang="ts" setup>
+import { onMounted, ref, unref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { Page } from '@vben/common-ui';
+
+import {
+  CaretDownOutlined,
+  CaretUpOutlined,
+  MinusOutlined,
+  PlusOutlined,
+  RetweetOutlined,
+  RightOutlined,
+} from '@ant-design/icons-vue';
+import { message, Space } from 'ant-design-vue';
+// import { useGo } from '@/hooks/web/usePage';
+// import { useMessage } from '@/hooks/web/useMessage';
+import svgPanZoom from 'svg-pan-zoom';
+
+// import { useTabs } from '@/hooks/web/useTabs';
+import { getById } from '#/api/bpm/framework';
+
+// import { Description } from '@/components/Description/index';
+import { detailSchema } from './framework.data';
+
+const router = useRouter();
+const allParentsFrameworkAndSystem = ref([]);
+const svgImgCode = ref('');
+const currentRoute = useRoute();
+const {
+  query: { id, dataType },
+} = unref(currentRoute);
+const businessFlowApply = ref({});
+const panZoomTrigger = ref({});
+const showBaseInfoVisible = ref(false);
+// const { setTitle, closeCurrent } = useTabs();
+
+onMounted(() => {
+  getById({ id }).then((res) => {
+    businessFlowApply.value = res;
+    loadShowHeader(res?.frameworkId);
+    loadSvgXml(res?.diagramsInfoXml);
+  });
+});
+
+function loadShowHeader(frameworkId) {
+  /* getBusinessFlowApplyByFrameworkId({frameworkId}).then(res=> {
+      allParentsFrameworkAndSystem.value = res.treeNodes.reverse();
+    });*/
+}
+
+function loadSvgXml(svgXml) {
+  document.querySelector('#svgContainer').innerHTML = svgXml; // res为从服务器获取的xml字符串
+  const svgObj = document.querySelector('#svgContainer').querySelector('svg');
+
+  svgObj?.setAttribute('id', 'svg-trigger');
+  svgObj?.setAttribute('width', '100%');
+  svgObj?.setAttribute('height', '100%');
+
+  try {
+    panZoomTrigger.value = svgPanZoom('#svg-trigger');
+  } catch (error) {
+    console.error(error);
+  }
+  /*
+    // 用法示例
+    svgPanZoom('#svg-triger', {
+      zoomEnabled: true,
+      fit: true,
+      controlIconsEnabled: true,
+      contain:true
+    });
+    */
+}
+
+function handleBaseInfoVisible() {
+  showBaseInfoVisible.value = !unref(showBaseInfoVisible);
+  setTimeout(() => {
+    const myEvent = new Event('resize');
+    window.dispatchEvent(myEvent);
+  }, 200);
+}
+
+function handleBack() {
+  // closeCurrent();
+  // go();
+  router.push({ name: 'ProcessFramework' });
+}
+function handleSvgZoomIn() {
+  try {
+    panZoomTrigger.value?.zoomIn();
+  } catch {
+    message.error('图形加载失败！无法操作！');
+  }
+}
+function handleSvgZoomReset() {
+  try {
+    panZoomTrigger.value?.resetZoom();
+    panZoomTrigger.value?.fit();
+    panZoomTrigger.value?.center();
+  } catch {
+    message.error('图形加载失败！无法操作！');
+  }
+}
+function handleSvgZoomOut() {
+  try {
+    panZoomTrigger.value?.zoomOut();
+  } catch {
+    message.error('图形加载失败！无法操作！');
+  }
+}
+
+// 编辑流程
+function handleEditFlow() {
+  // go("/bpm/framework/designer?id=" + businessFlow.value.id);
+  router.push({
+    name: 'FrameworkDesigner',
+    query: { id: unref(businessFlowApply).id },
+  });
+}
+
+// 审批记录
+function historicalRecords() {}
+/* export default defineComponent({
+    components: {
+      Tooltip,
+      CaretUpOutlined,
+      CaretDownOutlined,
+      PageWrapper,
+      Space,
+      RightOutlined,
+      Description,
+      PlusOutlined,
+      MinusOutlined,
+      RetweetOutlined,
+      OneToOneOutlined,
+    },
+    setup() {
+      const go = useGo();
+      const { createMessage } = useMessage();
+
+
+      return {
+        allParentsFrameworkAndSystem,
+        businessFlowApply,
+        detailSchema,
+        svgImgCode,
+        dataType,
+        handleBack,
+        handleEditFlow,
+        historicalRecords,
+        handleSvgZoomIn,
+        handleSvgZoomReset,
+        handleSvgZoomOut,
+        handleBaseInfoVisible,
+        showBaseInfoVisible,
+      };
+    },
+  });*/
+</script>
 <template>
-  <Page auto-content-height
-    fixedHeight
-    contentBackground
-    contentFullHeight
-    contentClass="p-2"
+  <Page
+    auto-content-height
+    fixed-height
+    content-background
+    content-full-height
+    content-class="p-2"
     class="custom-wrapper-content"
     style="overflow: hidden"
   >
@@ -58,171 +219,10 @@
           </a-button>
         </Space>
       </div>
-      <div id="svgContainer" class="svg-container"> </div>
+      <div id="svgContainer" class="svg-container"></div>
     </div>
   </Page>
 </template>
-<script lang="ts" setup>
-  import { defineComponent, onMounted, ref, unref } from 'vue';
-  import {Page} from '@vben/common-ui';
-  import { useRoute } from 'vue-router';
-  import {
-    getBusinessFlowApplyByFrameworkId,
-    getBusinessFlowApplyDetailById,
-  } from '#/api/bpm/businessFlowApply';
-  import { getBusinessFlowDetailById } from '#/api/bpm/businessflow';
-  import {
-    RightOutlined,
-    PlusOutlined,
-    MinusOutlined,
-    RetweetOutlined,
-    OneToOneOutlined,
-    CaretUpOutlined,
-    CaretDownOutlined,
-  } from '@ant-design/icons-vue';
-  // import { Description } from '@/components/Description/index';
-  import { detailSchema } from './framework.data';
-  import { Space, Button, Tooltip, message, Descriptions } from 'ant-design-vue';
-  // import { useGo } from '@/hooks/web/usePage';
-  // import { useMessage } from '@/hooks/web/useMessage';
-  // import svgPanZoom from 'svg-pan-zoom';
-  // import { useTabs } from '@/hooks/web/useTabs';
-  import { getById } from '#/api/bpm/framework';
-  import {useRouter} from 'vue-router';
-
-
-  const router = useRouter();
-  const allParentsFrameworkAndSystem = ref([]);
-  const svgImgCode = ref('');
-  const currentRoute = useRoute();
-  const {
-    query: { id, dataType },
-  } = unref(currentRoute);
-  const businessFlowApply = ref({});
-  const panZoomTrigger = ref({});
-  const showBaseInfoVisible = ref(false);
-  // const { setTitle, closeCurrent } = useTabs();
-
-  onMounted(() => {
-    getById({ id }).then((res) => {
-      businessFlowApply.value = res;
-      loadShowHeader(res?.frameworkId);
-      loadSvgXml(res?.diagramsInfoXml);
-    });
-  });
-
-  function loadShowHeader(frameworkId) {
-    /*getBusinessFlowApplyByFrameworkId({frameworkId}).then(res=> {
-      allParentsFrameworkAndSystem.value = res.treeNodes.reverse();
-    });*/
-  }
-
-  function loadSvgXml(svgXml) {
-    document.getElementById('svgContainer').innerHTML = svgXml; //res为从服务器获取的xml字符串
-    const svgObj = document.getElementById('svgContainer').querySelector('svg');
-
-    svgObj?.setAttribute('id', 'svg-trigger');
-    svgObj?.setAttribute('width', '100%');
-    svgObj?.setAttribute('height', '100%');
-
-    try {
-      panZoomTrigger.value = svgPanZoom('#svg-trigger');
-    } catch (e) {
-      console.error(e);
-    }
-    /*
-    // 用法示例
-    svgPanZoom('#svg-triger', {
-      zoomEnabled: true,
-      fit: true,
-      controlIconsEnabled: true,
-      contain:true
-    });
-    */
-  }
-
-  function handleBaseInfoVisible() {
-    showBaseInfoVisible.value = !unref(showBaseInfoVisible);
-    setTimeout(() => {
-      const myEvent = new Event('resize');
-      window.dispatchEvent(myEvent);
-    }, 200);
-  }
-
-  function handleBack() {
-    // closeCurrent();
-    // go();
-    router.push({ name: 'ProcessFramework' });
-  }
-  function handleSvgZoomIn() {
-    try {
-      panZoomTrigger.value?.zoomIn();
-    } catch (e) {
-      message.error('图形加载失败！无法操作！');
-    }
-  }
-  function handleSvgZoomReset() {
-    try {
-      panZoomTrigger.value?.resetZoom();
-      panZoomTrigger.value?.fit();
-      panZoomTrigger.value?.center();
-    } catch (e) {
-      message.error('图形加载失败！无法操作！');
-    }
-  }
-  function handleSvgZoomOut() {
-    try {
-      panZoomTrigger.value?.zoomOut();
-    } catch (e) {
-      message.error('图形加载失败！无法操作！');
-    }
-  }
-
-  // 编辑流程
-  function handleEditFlow() {
-    // go("/bpm/framework/designer?id=" + businessFlow.value.id);
-    go({ name: 'FrameworkDesigner', query: { id: unref(businessFlowApply).id } });
-  }
-
-  //审批记录
-  function historicalRecords() {}
-  /*export default defineComponent({
-    components: {
-      Tooltip,
-      CaretUpOutlined,
-      CaretDownOutlined,
-      PageWrapper,
-      Space,
-      RightOutlined,
-      Description,
-      PlusOutlined,
-      MinusOutlined,
-      RetweetOutlined,
-      OneToOneOutlined,
-    },
-    setup() {
-      const go = useGo();
-      const { createMessage } = useMessage();
-
-
-      return {
-        allParentsFrameworkAndSystem,
-        businessFlowApply,
-        detailSchema,
-        svgImgCode,
-        dataType,
-        handleBack,
-        handleEditFlow,
-        historicalRecords,
-        handleSvgZoomIn,
-        handleSvgZoomReset,
-        handleSvgZoomOut,
-        handleBaseInfoVisible,
-        showBaseInfoVisible,
-      };
-    },
-  });*/
-</script>
 <style lang="less">
 /*  .custom-wrapper-content {
     .ant-page-header-content {
@@ -231,7 +231,7 @@
   }*/
 </style>
 <style lang="less" scoped>
-  /*.custom-wrapper-content:hover .base-info-ctrl-box {
+/*.custom-wrapper-content:hover .base-info-ctrl-box {
     opacity: 1;
   }
   .base-info-ctrl-box {
