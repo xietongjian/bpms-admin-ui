@@ -1,10 +1,9 @@
 <template>
-  <div ref="chartRef" :style="{ height, width }"></div>
+  <EchartsUI ref="chartRef" :height="height" :width="width" />
 </template>
 <script lang="ts" setup>
   import { onMounted, ref } from 'vue';
-  import type { Ref } from 'vue';
-  // import { useECharts } from '@/hooks/web/useECharts';
+    // import { useECharts } from '@/hooks/web/useECharts';
   import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
   import { basicProps } from './props';
@@ -12,11 +11,11 @@
   defineProps({
     ...basicProps,
   });
-  const chartRef = ref<HTMLDivElement | null>(null);
-  const { setOptions } = useEcharts(chartRef as Ref<HTMLDivElement>);
+  const chartRef = ref<EchartsUIType>();
+  const { renderEcharts } = useEcharts(chartRef);
 
   onMounted(() => {
-    setOptions({
+    renderEcharts({
       tooltip: {
         trigger: 'axis',
         axisPointer: {

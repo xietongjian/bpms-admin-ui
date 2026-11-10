@@ -416,3 +416,28 @@
 - `views/process/report/deptEfficiency/components/*` 6 个组件仍使用错误的 API 文件（`/flow/deptEfficiency/*`，实际端点不存在）
   且沿用了 vben2 的 `useEcharts(...).setOptions`，需要按本轮方式重写（下一轮处理）
 - `api/flow/deptEfficiency.ts` 中的自造端点应删除或改为真实端点
+## 第十八轮：部门流程效率页重写（清理伪造 API 与失效组件）
+
+### 排查
+`views/process/report/deptEfficiency/` 下 6 个图表组件全部：
+- 调用**不存在的端点** `/flow/deptEfficiency/*`（真实端点位于 `/flow/mongo/bpr/task|procInst/*`）
+- 使用 vben2 的 `useEcharts(...).setOptions`（vben5 无此方法）
+- 期待后端直接返回 `{legend, xAxis, series}` 这种 ECharts 配置（实际返回业务数据）
+
+### 处理
+1. 用探测脚本确认真实端点与返回结构（`startOfMonth` 需 `YYYY-MM-DD HH:mm:ss` 格式，ISO 会 400）：
+   - `getDeptEfficiencySharding` → `{deptStats:[{topDeptName,avgDuration}], overallAvg}`
+   - `getDeptProcessStats` → `{deptStats:[{topDeptName,rejectCount}], overallRejectAvg}`
+   - `getFishedCompletedStats` → `[{topDeptName,completedProcessCount,...}]`
+   - `getTopProcDefByCompletionRate` → `[{processDefinitionName,completionRate,...}]`
+   - `getCurrentMonthEfficiencyData` → `{efficiencyIndex,averageDuration,approvedCount,rejectionRate}`
+   - `getDeptEfficiencyNode` → 需要 `orgId`，否则返回 `data:null`
+2. 重写 `deptEfficiency/index.vue`：日期范围（按月）+ 部门下拉（过滤）+ 查询，4 指标卡 + 5 图表 + 节点时效（选部门后）
+3. **删除** 6 个失效组件目录与 `index.less`
+4. **删除** 伪造的 `api/flow/deptEfficiency.ts`（已无引用）
+
+### 实测
+- 效率指数 85%、平均耗时 39.4 小时、审批通过 22、驳回率 6.7%
+- 部门流程效率/质量/完成量/完成率/月度趋势图表均正常渲染
+- 控制台 0 error，`pnpm build:antd` → 11 tasks successful
+- 已提交：`c2e166e25`

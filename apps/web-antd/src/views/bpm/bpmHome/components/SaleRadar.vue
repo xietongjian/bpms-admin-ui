@@ -1,6 +1,6 @@
 <template>
   <Card title="销售统计" :loading="loading">
-    <div ref="chartRef" :style="{ width, height }"></div>
+    <EchartsUI ref="chartRef" :height="height" :width="width" />
   </Card>
 </template>
 <script lang="ts" setup>
@@ -22,15 +22,15 @@ import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
     },
   });
 
-  const chartRef = ref<HTMLDivElement | null>(null);
-  const { setOptions } = useEcharts(chartRef as Ref<HTMLDivElement>);
+  const chartRef = ref<EchartsUIType>();
+  const { renderEcharts } = useEcharts(chartRef);
   watch(
     () => props.loading,
     () => {
       if (props.loading) {
         return;
       }
-      setOptions({
+      renderEcharts({
         legend: {
           bottom: 0,
           data: ['Visits', 'Sales'],

@@ -1,12 +1,11 @@
 <template>
   <Card title="成交占比" :loading="loading">
-    <div ref="chartRef" :style="{ width, height }"></div>
+    <EchartsUI ref="chartRef" :height="height" :width="width" />
   </Card>
 </template>
 <script lang="ts" setup>
   import { ref, watch } from 'vue';
-  import type { Ref } from 'vue';
-  import { Card } from 'ant-design-vue';
+    import { Card } from 'ant-design-vue';
   // import { useECharts } from '@/hooks/web/useECharts';
   import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
@@ -23,8 +22,8 @@
     },
   });
 
-  const chartRef = ref<HTMLDivElement | null>(null);
-  const { setOptions } = useEcharts(chartRef as Ref<HTMLDivElement>);
+  const chartRef = ref<EchartsUIType>();
+  const { renderEcharts } = useEcharts(chartRef);
 
   watch(
     () => props.loading,
@@ -32,7 +31,7 @@
       if (props.loading) {
         return;
       }
-      setOptions({
+      renderEcharts({
         tooltip: {
           trigger: 'item',
         },
