@@ -14,16 +14,9 @@ for (const line of lines) {
   );
   if (!m) continue;
   const [, file, lineNo, col, code, msg] = m;
-  const nameMatch = msg.match(
-    /'([^']+)' is declared but its value is never read/,
-  );
+  const nameMatch = msg.match(/'([^']+)' is declared but its value is never read/);
   const entry = byFile.get(file) || [];
-  entry.push({
-    code,
-    col: Number(col),
-    line: Number(lineNo),
-    name: nameMatch?.[1],
-  });
+  entry.push({ code, col: Number(col), line: Number(lineNo), name: nameMatch?.[1] });
   byFile.set(file, entry);
 }
 
@@ -40,26 +33,29 @@ for (const [rel, diags] of byFile) {
     continue;
   }
   const eol = content.includes('\r\n') ? '\r\n' : '\n';
-  let arr = content.split(/\r?\n/);
+  const arr = content.split(/\r?\n/);
 
-  // 构建 import 块索引
   const blocks = [];
   for (let i = 0; i < arr.length; i++) {
     if (/^\s*import\b/.test(arr[i])) {
       let end = i;
-      while (
-        end < arr.length &&
-        !/from\s+['"][^'"]+['"]\s*;?\s*$/.test(arr[end])
-      )
+      const isComplete = (s) =>
+        /from\s+['"][^'"]+['"]\s*;?\s*(\/\/.*)?$/.test(s) ||
+        /^\s*import\s+['"][^'"]+['"]\s*;?\s*$/.test(s);
+      let guard = 0;
+      while (end < arr.length && !isComplete(arr[end]) && guard < 40) {
         end++;
-      blocks.push({ end, start: i });
-      i = end;
+        guard++;
+      }
+      if (end < arr.length && isComplete(arr[end])) {
+        blocks.push({ end, start: i });
+        i = end;
+      }
     }
   }
 
   const findBlock = (ln) => blocks.find((b) => ln >= b.start && ln <= b.end);
 
-  // 从后往前处理，避免行号偏移
   const sorted = [...diags].sort((a, b) => b.line - a.line || b.col - a.col);
 
   for (const d of sorted) {
@@ -70,14 +66,29 @@ for (const [rel, diags] of byFile) {
 
     if (d.code === 'TS6133' && d.name) {
       const lineText = arr[ln];
-      // 只处理明显是导入说明符的行
+      // 仅处理导入语句行或纯说明符行，避免误删函数/变量声明
+      const looksLikeSpecifierOnly = /^\s*[\w$,\s{}*]+$/.test(lineText);
+      if (!/^\s*import\b/.test(lineText) && !looksLikeSpecifierOnly) continue;
       const idPattern = new RegExp(
         `\\b${d.name.replaceAll(/[$]/g, '\\$&')}\\b`,
       );
       if (!idPattern.test(lineText)) continue;
 
+      const isDefaultOrNamespace =
+        /^\s*import\s+(type\s+)?[\w$]+\s+from\s+['"]/.test(lineText) ||
+        /^\s*import\s+\*\s+as\s+[\w$]+\s+from\s+['"]/.test(lineText);
+
+      if (isDefaultOrNamespace) {
+        arr.splice(ln, 1);
+        removedBlocks++;
+        continue;
+      }
+
+      if (!lineText.includes('{')) {
+        continue;
+      }
+
       let newLine = lineText.replace(idPattern, '');
-      // 清理多余逗号
       newLine = newLine
         .replace(/,\s*,/g, ',')
         .replace(/,\s*}/g, ' }')
@@ -93,7 +104,6 @@ for (const [rel, diags] of byFile) {
       }
       removedNames++;
     } else if (d.code === 'TS6192' || d.code === 'TS6198') {
-      // 整条 import 未使用 → 删除整个块
       arr.splice(block.start, block.end - block.start + 1);
       removedBlocks++;
     }

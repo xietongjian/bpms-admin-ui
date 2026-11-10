@@ -35,3 +35,4 @@ declare global {
   /** 导出的 Excel 数据结构 */
   type ExcelData = Record<string, any>;
 }
+export {};

@@ -327,3 +327,28 @@
 | build | 失败 | 通过 | 通过（11 tasks） |
 
 剩余 3565 全部为类型严格性噪音：TS7006 隐式 any、TS6133 未使用变量、TS2339 属性不存在等，不再有"打开页面/点击按钮即报错"的风险点。
+## 第十五轮：批量清理尝试与回归修复
+
+### 1. 未使用导入批量清理（脚本 codemod）
+编写 `scripts/fix-unused-imports.mjs`，解析 `vue-tsc` 的 TS6133/TS6192 诊断，自动从 import 语句中移除未使用标识符。
+
+- 第一版一次清理后 typecheck 从 3565 → **3219**，构建通过
+- 但**第二次迭代清理时误删了仍在使用的导入**（`import  from '...'` 语法错误，以及 `useVbenForm` 等被误删），
+  且 `oxfmt` 在 pre-commit 阶段把 `types/global.d.ts` 的 `export {};` 弄丢，导致全局类型失效、TS2304 从 0 反弹到 50
+- **已全部回滚**（`git checkout -- apps/web-antd/src`），恢复 `export {};`，回到 TS2304 = 0 的稳定状态
+
+> 结论：这类 codemod 在 vue-tsc 诊断 + 模板/注释混杂的场景下不够可靠，后续改为小批量人工清理。
+
+### 2. 「我发起的」页面导出弹窗崩溃修复
+- 启用 `ExportFormExcelModal` 后页面白屏：模板里 `t('component.excel.exportModalTitle')` 没有 i18n 实例 → 改为固定中文标题
+- 表单 schema 使用不存在的 `ModelInfoSelector` 组件 → 改为 `Input`
+- 导出弹窗确认按钮改用 `getRadioRecord()` 取选中行，并在成功后 `modalApi.close()`
+- 父页面 `handleExportSuccess` 先提示已选数据量（后端暂未提供按模板导出接口，代码内标 TODO）
+- 验证：`/process/launched` 正常渲染（文本 1845 字符），控制台 0 error
+
+### 3. 全量回归
+- 93 个菜单页重新爬取：88 页通过，3 页为 dev 代理 `/flow/` 冲突（生产无影响），1 页为文档页需较长加载时间
+- `pnpm build:antd` → 11 tasks successful
+
+### 4. 仓库卫生
+- `upgrade-logs/`（截图与日志）已加入 `.gitignore` 并移出版本索引

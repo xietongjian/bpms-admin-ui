@@ -12,11 +12,25 @@ enum Api {
 }
 
 /**
+ * 组装分页参数：后端要求 { query, entity }
+ */
+function buildPageParams(params: any, extraEntity: Record<string, any> = {}) {
+  const query = {
+    pageNum: params?.pageNum || 1,
+    pageSize: params?.pageSize || 10,
+  };
+  const entity = { ...(params || {}), ...extraEntity };
+  delete entity.pageNum;
+  delete entity.pageSize;
+  return { entity, query };
+}
+
+/**
  * 日历类型分页
  * @param params
  */
 export async function getCalendarTypePage(params: any) {
-  return requestClient.post<any>(Api.CalendarTypePage, params);
+  return requestClient.post<any>(Api.CalendarTypePage, buildPageParams(params));
 }
 
 /**
@@ -24,7 +38,7 @@ export async function getCalendarTypePage(params: any) {
  * @param params
  */
 export async function getCalendarYearPage(params: any) {
-  return requestClient.post<any>(Api.CalendarYearPage, params);
+  return requestClient.post<any>(Api.CalendarYearPage, buildPageParams(params));
 }
 
 /**

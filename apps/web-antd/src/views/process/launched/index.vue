@@ -101,7 +101,7 @@
         />-->
     <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
 
-    <ExportFormExcelModal ref="exportFormExcelModalRef" />
+    <ExportFormExcelModal ref="exportFormExcelModalRef" @success="handleExportSuccess" />
   </Page>
 </template>
 <script lang="ts" setup>
@@ -119,6 +119,7 @@ import {
   Popover,
   Tooltip,
   TypographyLink,
+  message,
 } from 'ant-design-vue';
 import { DownloadOutlined, PartitionOutlined } from '@ant-design/icons-vue';
 import {
@@ -225,6 +226,11 @@ function handleExport() {
     width: 900,
   });
   exportFormExcelModalRef.value?.open();
+}
+
+function handleExportSuccess({ selectedRows }: { selectedRows: any[] }) {
+  // TODO 后端暂未提供按模板导出我发起的流程数据接口，先提示已选数据量
+  message.info(`已选择 ${selectedRows?.length ?? 0} 条数据，导出接口待后端提供`);
 }
 
 function handleViewForm(record: Recordable<any>) {

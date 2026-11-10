@@ -1,8 +1,5 @@
 <template>
-  <BasicModal
-    wrapClassName="export-form-data-modal"
-    :title="t('component.excel.exportModalTitle')"
-  >
+  <BasicModal wrapClassName="export-form-data-modal" title="导出表单数据">
     <BasicTable> </BasicTable>
   </BasicModal>
 </template>
@@ -47,7 +44,7 @@ const searchFormSchema: FormSchema[] = [
   {
     fieldName: 'formCode',
     label: '选择模板',
-    component: 'ModelInfoSelector',
+    component: 'Input',
     require: true,
     componentProps: {
       multiple: false,
@@ -145,8 +142,10 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
 
 const [BasicModal, modalApi] = useVbenModal({
   fullscreenButton: false,
+  onConfirm() {
+    handleOk();
+  },
   // onCancel: handleCancel,
-  // onConfirm: handleConfirm,
   onOpenChange: async (isOpen) => {
     if (!isOpen) {
       return null;
@@ -165,7 +164,8 @@ const [BasicModal, modalApi] = useVbenModal({
   });*/
 
 async function handleOk() {
-  const selectedRows = (tableApi?.grid?.getCheckboxRecords?.() ?? []) as any[];
+  const row = tableApi?.grid?.getRadioRecord?.() ?? null;
+  const selectedRows = row ? [row] : [];
   if (selectedRows.length <= 0) {
     message.warn('请选择要导出的数据！');
     return;
@@ -173,6 +173,7 @@ async function handleOk() {
   emit('success', {
     selectedRows,
   });
+  modalApi.close();
 }
 </script>
 
