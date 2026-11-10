@@ -352,3 +352,67 @@
 
 ### 4. 仓库卫生
 - `upgrade-logs/`（截图与日志）已加入 `.gitignore` 并移出版本索引
+## 第十六轮：30 页交互回归 + 日历模块 500 修复
+
+### 交互回归（30 个关键页面）
+`scripts/interact-batch.mjs` 扩展为 30 个页面，逐个点击「新建/新增/添加/导入」并检测弹窗与报错：
+- 21 页弹窗正常、0 报错
+- 5 页无新增按钮（只读页，符合预期）
+- 4 页存在报错，定位如下
+
+### 修复：日历模块 3 个页面接口 500
+**根因**：分页接口参数结构错误。后端要求 `{ query: {pageNum,pageSize}, entity: {...} }`，
+新版页面传的是扁平对象 `{ pageNum, pageSize, ... }`，后端取 `query` 时 NPE → 500。
+
+涉及文件：
+- `api/base/calendarManage/calendarMaintain.api.ts`（类型分页、年分页）
+- `api/base/calendarManage/calendarType.api.ts`
+- `api/base/calendarManage/calendarAssign.api.ts`
+
+统一补 `buildPageParams()` 包装后实测：
+| 页面 | 结果 |
+|---|---|
+| /base/calendarManage/assign | 8 行数据，0 error |
+| /base/calendarManage/type | 3 行数据，0 error |
+| /base/calendarManage/maintain | 无 500，列表需先选类型 |
+
+### 其他发现（未处理）
+- `/ai/formComponentInfo` 列表接口仍 500（后端 `/flow/ai/formComponentInfo/page` 异常）
+- `/base/category` 有 TreeSelect 单值传数组 warning
+- `/base/dictionary` 存在两组「搜索/新增」按钮，首个被遮挡导致点击超时（布局层次问题）
+- `/org/positionInfo`、`/org/jobGrade` 的新增不是弹窗（可能跳转页面）
+
+### 状态
+- `pnpm build:antd` → 11 tasks successful
+- 已提交检查点：`ebdc8bd29`
+## 第十七轮：流程效率页从"假数据"改造为真实数据
+
+### 排查结论（上一轮 4 个 WARN 的定性）
+- `/base/dictionary`：三级联动（分类树 + 字典表 + 字典项），未选分类时「新增」按钮本就应该禁用 → 测试脚本点击禁用按钮超时，非缺陷
+- `/org/positionInfo`、`/org/jobGrade`：新增前必须先选左侧树节点，未选时弹 warning → 非缺陷
+
+### 发现：流程效率页是写死的假数据
+`views/process/report/efficiency/index.vue` 原实现直接在前端硬编码「技术部 120 / 财务部 80 / 平均效率 83%」等假数据，
+看起来已完成，实际与后端无任何交互。
+
+### 改造
+1. 新增 `api/flow/efficiency.ts`（参考老项目端点）：
+   - `/flow/mongo/bpr/task/getDeptEfficiencySharding`（部门效率）
+   - `/flow/mongo/bpr/task/getDeptProcessStats`（质量/驳回）
+   - `/flow/mongo/bpr/task/getFishedCompletedStats`（完成量 TOP）
+   - `/flow/mongo/bpr/task/getDeptMonthlyStats`（月度趋势）
+   - `/flow/mongo/bpr/procInst/getCurrentMonthEfficiencyData`（效率总览）
+   - `/flow/mongo/bpr/procInst/getTopProcDefByCompletionRate`（完成率 TOP）
+2. 重写页面：本月/本年切换 + 4 个指标卡 + 5 个 ECharts 图表（部门效率、质量、完成量、完成率、月度趋势），
+   使用 `EchartsUI + useEcharts().renderEcharts`（vben5 正确用法）
+
+### 实测（真实数据）
+- 效率指数 85%、平均耗时 39.4 小时、审批通过 22、驳回率 6.7%
+- 部门流程效率：信息中心 / 总裁办公室 / 外部账号
+- 部门流程质量：驳回数 3；完成量/完成率 TOP 图表均正常渲染
+- 控制台 0 error，`pnpm build:antd` → 11 tasks successful
+
+### 遗留
+- `views/process/report/deptEfficiency/components/*` 6 个组件仍使用错误的 API 文件（`/flow/deptEfficiency/*`，实际端点不存在）
+  且沿用了 vben2 的 `useEcharts(...).setOptions`，需要按本轮方式重写（下一轮处理）
+- `api/flow/deptEfficiency.ts` 中的自造端点应删除或改为真实端点
