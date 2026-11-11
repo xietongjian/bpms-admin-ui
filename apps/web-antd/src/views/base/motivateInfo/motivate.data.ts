@@ -8,7 +8,7 @@ export const columns: VxeGridProps['columns'] = [
   { field: 'author', title: '短语作者', width: 150, align: 'center' },
   { field: 'createTime', title: '创建时间', width: 170, align: 'center' },
   {
-    cellRender: { name: 'VbenTableAction' },
+    slots: { default: 'action' },
     field: 'action',
     fixed: 'right',
     title: '操作',

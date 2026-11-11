@@ -82,7 +82,7 @@ export const columns: VxeGridProps['columns'] = [
     align: 'center',
   },
   {
-    cellRender: { name: 'VbenTableAction' },
+    slots: { default: 'action' },
     field: 'action',
     fixed: 'right',
     title: '操作',

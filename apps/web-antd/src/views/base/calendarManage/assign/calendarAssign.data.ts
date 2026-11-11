@@ -11,7 +11,7 @@ export const assignmentColumns: VxeGridProps['columns'] = [
   { field: 'createTime', title: '创建时间', width: 170, align: 'center' },
   { field: 'updateTime', title: '更新时间', width: 170, align: 'center' },
   {
-    cellRender: { name: 'VbenTableAction' },
+    slots: { default: 'action' },
     field: 'action',
     fixed: 'right',
     title: '操作',

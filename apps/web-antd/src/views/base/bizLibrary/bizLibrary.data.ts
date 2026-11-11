@@ -16,7 +16,7 @@ export const columns: VxeGridProps['columns'] = [
     slots: { default: 'status' },
   },
   {
-    cellRender: { name: 'VbenTableAction' },
+    slots: { default: 'action' },
     field: 'action',
     fixed: 'right',
     title: '操作',

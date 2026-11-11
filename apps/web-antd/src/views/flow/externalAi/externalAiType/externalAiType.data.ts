@@ -12,7 +12,7 @@ export const externalAiTypeColumns: VxeTableGridOptions['columns'] = [
   { field: 'code', title: '编码', align: 'left', minWidth: 150 },
   { field: 'orderNo', title: '排序号', align: 'center', width: 100 },
   { field: 'createTime', title: '创建时间', width: 180, align: 'center' },
-  { cellRender: { name: 'VbenTableAction' }, field: 'action', fixed: 'right', title: '操作', width: 140 },
+  { slots: { default: 'action' }, field: 'action', fixed: 'right', title: '操作', width: 140 },
 ];
 
 export const externalAiTypeFormSchema = [

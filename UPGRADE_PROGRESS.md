@@ -805,3 +805,27 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 ### 遗留
 - 各协议的「可视化字段编辑器」尚未做（当前用 JSON 编辑 + 类型模板兜底），
   参考项目有 REST/DB/DUBBO/MQ/WS/SC 六套独立表单
+## 第三十三轮：外部系统 / 外部数据库页修复
+
+### 1. 操作列空白
+两个页面的列配置都用 `cellRender: { name: 'VbenTableAction' }`，但模板提供的是 `#action` 插槽，
+两者没有绑定关系 → 操作列始终空白。改为 `slots: { default: 'action' }` 后编辑/删除图标正常显示。
+
+### 2. 缺「新增」入口
+虽然 `@create="handleCreate"` 绑定了，但表格工具栏没有渲染新增按钮（无 toolbar 配置）。
+补 `#toolbar-tools` 插槽 + 主色按钮。
+
+### 3. 弹窗里的 ID 字段与重复按钮
+- `componentProps: { hidden: true }` 对 vben5 表单无效 → 改为 `dependencies: { show: false }`
+- 表单自带「重置 / 提交」按钮与弹窗底部「确定」重复 → `showDefaultActions: false`
+
+### 实测
+- 外部系统列表：2 条数据，操作列图标可用
+- 外部数据库：新增弹窗只剩名称/类型/地址/用户名/密码/描述，底部单个「确定」按钮
+- 控制台无业务错误
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `2da8461d2`
+
+### 备注
+数据库弹窗的「类型」下拉在截图中显示为空（未展开时 placeholder 未显示），
+选项数据本身存在（MySQL/Oracle/SQLServer/PostgreSQL），待后续确认是否组件 wrapper 覆盖了 placeholder。

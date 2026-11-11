@@ -9,7 +9,7 @@ export const calendarTypeColumns: VxeGridProps['columns'] = [
   { field: 'sortNo', title: '排序', width: 100, align: 'center' },
   { field: 'remark', title: '备注', minWidth: 200, align: 'left' },
   {
-    cellRender: { name: 'VbenTableAction' },
+    slots: { default: 'action' },
     field: 'action',
     fixed: 'right',
     title: '操作',

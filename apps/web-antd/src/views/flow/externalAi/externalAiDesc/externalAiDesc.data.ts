@@ -13,7 +13,7 @@ export const externalAiDescColumns: VxeTableGridOptions['columns'] = [
   { field: 'nodeName', title: '所属节点', align: 'left', minWidth: 150 },
   { field: 'orderNo', title: '排序号', align: 'center', width: 100 },
   { field: 'createTime', title: '创建时间', width: 180, align: 'center' },
-  { cellRender: { name: 'VbenTableAction' }, field: 'action', fixed: 'right', title: '操作', width: 140 },
+  { slots: { default: 'action' }, field: 'action', fixed: 'right', title: '操作', width: 140 },
 ];
 
 export const externalAiDescFormSchema = [
