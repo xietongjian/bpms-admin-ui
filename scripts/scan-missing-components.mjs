@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 const files = execSync(
@@ -6,7 +6,7 @@ const files = execSync(
   { encoding: 'utf8' },
 )
   .split('\n')
-  .filter(Boolean);
+  .filter((f) => f && existsSync(f));
 
 const GLOBAL_TAGS = new Set([
   'Component',

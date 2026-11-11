@@ -493,3 +493,33 @@
 - `pnpm build:antd` → 11 tasks successful
 - 外部接口页 0 error，三个 dev 路由均返回 200
 - 已提交 `4f075ea32`
+## 第二十一轮：扫描"模板用了但没导入"的组件（静默空白）
+
+### 方法
+新增 `scripts/scan-missing-components.mjs`：用正则提取每个 .vue 模板里的大写标签（先剔除 HTML 注释），
+再检查 `<script>` 中是否出现同名标识符，输出可疑清单（40 → 剔除注释后 10）。
+
+### 修复
+| 文件 | 缺失组件 | 处理 |
+|---|---|---|
+| process/actions/approve.vue | BaseActionButtons、ApproveActionButtons | 补导入（审批页操作按钮区原本整块空白） |
+| process/actions/view.vue | BaseActionButtons | 补导入 |
+| form/components/TaskFormDesignerModal.vue | Button | 补 antd Button 导入 |
+| base/apiInfo/index.vue | Col | 补 antd Col 导入 |
+| privilege/group/GroupAccountListModal.vue | Authority、PopConfirmButton、TableAction | 用 antd `Popconfirm + Button` 替代 vben2 组件，补 TableAction 导入 |
+| privilege/sysOperRecord/SysOperRecordModal.vue | DescriptionsItem | 补 antd DescriptionsItem 导入 |
+| bpm/businessFlow/index.vue | Icon | 补 `#/components/icon` 导入 |
+
+### 顺带修复：业务建模左树文字竖排
+`businessFlow/index.vue` 左侧树用了 `class="w-3/10"`，在 20% 宽的列里只剩约 6% 宽度，导致每个汉字换行。
+改为 `w-full h-full` 后恢复正常（测试流程体系架构 → test / 电梯拆零回购）。
+
+### 未处理
+- `components/selector/flow-model-selector/SelectorModal.vue` 使用 vben2 的 `BpmnPresetViewer`（vben5 无此资源），
+  该弹窗的流程图预览部分需单独迁移
+- `views/process/index.vue` 是未挂路由的旧流程中心页（引用 PageWrapper 等 vben2 组件），建议后续删除
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 业务建模、用户组、审批相关页面截图核对正常
+- 已提交 `20cc51345`

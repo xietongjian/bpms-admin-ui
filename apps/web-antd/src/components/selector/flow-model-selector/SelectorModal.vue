@@ -11,6 +11,7 @@ import { getFlowCategoryTreeData } from '#/api/base/category';
 import { getModelInfoPageList } from '#/api/flowable/bpmn/modelInfo';
 
 import { columns } from './selector.data';
+import { BpmnPresetViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
 
 const emit = defineEmits(['change']);
 

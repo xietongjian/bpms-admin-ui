@@ -1,24 +1,10 @@
 <template>
   <Page auto-content-height>
-    <div class="w-full">
-      <!--      <MarkdownViewer :value="docContent" />-->
-      <div v-html="docContentHtml" class="markdown-body markdown-content"></div>
-
-      <!--      <Markdown
-                html
-                linkify
-                typographer
-                highlight
-                :source="docContent"
-                :options="markdownOptions"
-            />-->
-
-      <!--      <VMarkdownView
-                html
-                :mode="getTheme"
-                :content="docContent"
-                :options="markdownOptions"
-            ></VMarkdownView>-->
+    <div v-if="loading" class="flex h-full items-center justify-center">
+      <Spin size="large" tip="文档加载中..." />
+    </div>
+    <div v-else class="w-full">
+      <div class="markdown-body markdown-content" v-html="docContentHtml"></div>
     </div>
   </Page>
 </template>
@@ -29,6 +15,7 @@ import { useRouter } from 'vue-router';
 import { Page } from '@vben/common-ui';
 import { marked } from 'marked';
 // import Markdown from 'vue3-markdown-it';
+import { Spin } from 'ant-design-vue';
 import hljs from 'highlight.js';
 import 'highlight.js/styles/dark.css';
 import 'highlight.js/styles/github.css';
