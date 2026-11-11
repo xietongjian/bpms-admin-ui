@@ -17,14 +17,17 @@ const isUpdate = ref(false);
 const formData = ref<Record<string, any>>({});
 const formRef = ref();
 const loading = ref(false);
+const title = ref('新增账号');
 
 const [BasicModal, modalApi] = useVbenModal({
   title: '编辑账号',
   confirmLoading: false,
   onOpenChange: async (open) => {
     if (open) {
-      isUpdate.value = modalApi.getState()?.isUpdate ?? false;
-      const data = modalApi.getData() || {};
+      const data = (modalApi.getData() || {}) as Record<string, any>;
+      isUpdate.value = data.isUpdate ?? false;
+      title.value = isUpdate.value ? '编辑账号' : '新增账号';
+      modalApi.setState({ title: title.value });
       if (data.record) {
         formData.value = { ...data.record };
       } else {
@@ -50,14 +53,6 @@ const [BasicModal, modalApi] = useVbenModal({
 });
 
 defineExpose(modalApi);
-
-const title = ref('新增');
-
-modalApi.onEvent((ev) => {
-  if (ev.type === 'state') {
-    title.value = modalApi.getState()?.title || '编辑账号';
-  }
-});
 </script>
 
 <template>

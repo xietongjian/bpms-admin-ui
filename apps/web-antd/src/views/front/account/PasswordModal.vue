@@ -46,12 +46,6 @@ defineExpose(modalApi);
 
 const title = ref('设置密码');
 
-modalApi.onEvent((ev) => {
-  if (ev.type === 'state') {
-    title.value = modalApi.getState()?.title || '设置密码';
-  }
-});
-
 const validateConfirmPassword = (_rule: any, value: string) => {
   if (!value) {
     return Promise.reject('确认密码不能为空');

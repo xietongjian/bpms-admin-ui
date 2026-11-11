@@ -102,7 +102,7 @@ function handleSuccess() {
     <BasicTable>
       <template #action="{ row }">
         <VbenTableAction
-          :items="[
+          :actions="[
             {
               auth: `${PerPrefix}${PerEnum.UPDATE}`,
               label: '设置密码',

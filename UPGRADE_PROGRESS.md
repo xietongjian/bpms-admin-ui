@@ -600,3 +600,24 @@
 - `pnpm build:antd` → 11 tasks successful
 - typecheck 3417，**TS2304 = 0**
 - 已提交 `151dee8ac`
+## 第二十五轮：前台新闻/公告中心修复
+
+### 1. 发布时间列空白（新闻中心 + 公告中心）
+`portal/front/{news,notice}/data.ts` 的列配置用了 `formatter: 'formatTime'`，
+但项目里**没有注册名为 formatTime 的 vxe 格式化器**，导致整列为空。
+改为函数格式化：`({ cellValue }) => formatToDate(cellValue, 'YYYY-MM-DD HH:mm')`。
+
+### 2. 公告中心的连锁报错
+`portal/front/notice/list.vue` 的分类下拉用了 `options: async () => {...}`，
+vben 表单并不支持异步函数形式的 options，引发：
+- `toRaw(...).slice is not a function`
+- `Cannot read properties of null (reading 'component')`
+- 表格一直转圈、分页显示「共 0 条记录」
+
+改为 `options: []`，在 `onMounted` 中拉取分类后通过 `tableApi.formApi.updateSchema([...])` 回填。
+
+### 实测
+- 新闻中心：4 条记录，标题可点击预览
+- 公告中心：3 条记录，发布时间正常显示，分类下拉已加载，**0 error**，分页「共 3 条记录」
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `d46a994ee`

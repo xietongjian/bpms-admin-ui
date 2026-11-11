@@ -14,7 +14,6 @@ export const columns: VxeTableGridOptions['columns'] = [
     field: 'name',
     width: 120,
     align: 'left',
-    slots: { default: 'name' },
   },
   {
     title: '手机',
