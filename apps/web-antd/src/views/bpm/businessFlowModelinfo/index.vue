@@ -12,7 +12,7 @@
     <template #left>
       <BpmFrameWorkTree
           ref="frameWorkTree"
-          class="w-3/10 xl:3/10"
+          class="w-full h-full"
           type="3"
           :draggable="false"
           :max-level="4"

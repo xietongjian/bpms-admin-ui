@@ -342,7 +342,7 @@ defineExpose({
       >
         <div class="flex-1 text-md font-bold">流程体系/架构</div>
         <div class="">
-          <slot name="header">流程体系/架构</slot>
+          <slot name="header" />
         </div>
       </div>
       <div

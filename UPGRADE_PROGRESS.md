@@ -856,3 +856,28 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 
 ### 累计
 操作列空白类问题共修复 **12 个页面**。
+## 第三十五轮：表单组件注册扫描 + 6 个旧组件名兼容
+
+### 新工具
+`scripts/scan-form-components.mjs`：提取所有 `component: 'Xxx'` 的表单字段，与 `adapter/component/index.ts`
+的注册表比对，找出「schema 里写了但根本没注册」的组件。
+
+### 发现并修复
+| 旧组件名 | 使用位置 | 处理 |
+|---|---|---|
+| `ModelInfoSelector` | 业务流程申请表单「绑定流程」 | 映射到已有的 `FlowModelSelector` |
+| `OrgPersonalSelector` | 公告主体表单 | 映射到 `PersonalSelector` |
+| `RadioButtonGroup` | 业务流程/流程模型表单 | 用 antd `RadioGroup` + `optionType="button"` 实现 |
+| `PositionSelector` | 业务流程表单 | 用 `ApiComponent` 拉 `/flow/org/positionInfo/getPagerModel` |
+| `RoleSelector` | 业务流程表单 | 用 `ApiComponent` 拉 `/flow/org/role/getPagerModel` |
+| `UploadFile` | 轮播图/新闻/公告主体 | 映射到已有上传组件（带预览） |
+
+修复前这些字段在表单里**完全空白**（vben 表单遇到未注册组件不渲染、不报错）。
+
+### 复扫结果
+剩余告警为误报：`VbenInput`/`VbenInputPassword`/`VbenPinInput`/`VbenCheckbox` 由 `@vben/form-ui` 内置提供；
+`MsgNotify`/`StrengthMeter` 所在 schema 已不在任何页面使用。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `748444e4f`
