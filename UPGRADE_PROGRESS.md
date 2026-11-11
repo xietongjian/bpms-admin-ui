@@ -724,3 +724,23 @@ flowoperation/processModel、form/components/modelInfo、org/role、privilege/gr
 - `pnpm build:antd` → 11 tasks successful
 - `scan-legacy-api.mjs` 已无 `customRender` 命中
 - 已提交 `00f9800be`
+## 第三十轮：交互回归 + 日历维护页修复
+
+### 交互回归（30 个页面）
+- 22 页 OK（新增弹窗正常打开、0 error）
+- 剩余 WARN 均为测试脚本误判：
+  - `/org/positionInfo`、`/org/jobGrade`：必须先选左侧树节点（未选时弹 warning）
+  - `/base/dictionary`：未选分类时「新增」为禁用态
+  - `/privilege/account`：按钮文案是「新建」而非「新增」
+  - 若干只读页（`/search/execution`、`/process/todo` 等）无新增按钮
+
+### 修复：日历维护页 `this.grid.commitProxy is not a function`
+`fetchCalendarTypes()` 在 `onMounted` 中先请求分类，随后立即 `reload()`，
+此时 vxe 表格的代理尚未初始化，抛 `commitProxy is not a function`。
+
+改为封装 `reload()`：轮询等待 `gridApi.grid.commitProxy` 可用后再刷新（最多 20 次 × 50ms）。
+复测后该异常消失（仅剩第三方资源加载超时，非应用问题）。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `608bc0267`

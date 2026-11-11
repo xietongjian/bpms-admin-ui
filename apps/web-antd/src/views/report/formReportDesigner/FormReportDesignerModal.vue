@@ -22,6 +22,17 @@ import {
 const emit = defineEmits<{ success: [] }>();
 
 const currentId = ref<string>();
+const currentAlias = ref<string>();
+const columnMeta = ref<Record<string, string>>({});
+
+function genAlias() {
+  const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let value = '';
+  for (let i = 0; i < 8; i++) {
+    value += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `alias_${value}`;
+}
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 100 },
@@ -38,6 +49,12 @@ const [BasicForm, formApi] = useVbenForm({
       fieldName: 'name',
       label: '报表名称',
       rules: 'required',
+    },
+    {
+      component: 'Input',
+      componentProps: { placeholder: '可选，例如 xzl' },
+      fieldName: 'categoryCode',
+      label: '分类编码',
     },
     {
       component: 'Select',
@@ -66,13 +83,15 @@ const [BasicForm, formApi] = useVbenForm({
     },
     {
       component: 'Textarea',
-      componentProps: { placeholder: '高级：WHERE 条件 JSON，可留空', rows: 3 },
+      componentProps: { placeholder: '高级：WHERE 条件 JSON，默认 []', rows: 3 },
+      defaultValue: '[]',
       fieldName: 'whereJson',
       label: 'WHERE条件',
     },
     {
       component: 'Textarea',
-      componentProps: { placeholder: '高级：ORDER BY 排序 JSON，可留空', rows: 3 },
+      componentProps: { placeholder: '高级：ORDER BY 排序 JSON，默认 []', rows: 3 },
+      defaultValue: '[]',
       fieldName: 'orderJson',
       label: '排序条件',
     },
@@ -94,6 +113,8 @@ const [BasicModal, modalApi] = useVbenModal({
       | { id?: string; isUpdate?: boolean; record?: Record<string, any> };
     await formApi.resetForm();
     currentId.value = data?.id;
+    currentAlias.value = undefined;
+    columnMeta.value = {};
     await loadTableOptions();
 
     if (data?.id) {
@@ -130,6 +151,11 @@ async function loadColumnOptions(mainTable: string, selected: string[] = []) {
     return;
   }
   const columns = await getColumnsByTableName(mainTable).catch(() => []);
+  const meta: Record<string, string> = {};
+  (columns || []).forEach((column: any) => {
+    meta[column.columnName] = column.columnComment || column.columnName;
+  });
+  columnMeta.value = { ...columnMeta.value, ...meta };
   await formApi.updateSchema([
     {
       componentProps: {
@@ -152,28 +178,42 @@ async function fillForm(detail: Record<string, any>) {
   let selectedColumns: string[] = [];
   try {
     const tables = JSON.parse(detail.tableJson || '[]');
-    mainTable = tables.find((item: any) => item.isMainTable)?.tableName || tables[0]?.tableName || '';
+    const main = tables.find((item: any) => item.isMainTable) || tables[0];
+    mainTable = main?.tableName || '';
+    currentAlias.value = main?.tableNameAlias || undefined;
+    // 保留原有明细表的 join 描述，避免编辑时丢失
+    currentTables.value = tables;
   } catch {
     /* ignore */
   }
   try {
     const columns = JSON.parse(detail.columnJson || '[]');
-    selectedColumns = columns.map((item: any) => item.columnName || item.field || item);
+    selectedColumns = columns.map((item: any) => item.dataIndex);
+    const meta: Record<string, string> = {};
+    columns.forEach((item: any) => {
+      if (item.dataIndex) {
+        meta[item.dataIndex] = item.title || item.dataIndex;
+      }
+    });
+    columnMeta.value = meta;
   } catch {
     /* ignore */
   }
 
   await formApi.setValues({
+    categoryCode: detail.categoryCode || '',
     columns: selectedColumns,
     id: detail.id,
     mainTable,
     name: detail.name,
-    orderJson: detail.orderJson || '',
+    orderJson: detail.orderJson || '[]',
     orderNo: detail.orderNo ?? 0,
-    whereJson: detail.whereJson || '',
+    whereJson: detail.whereJson || '[]',
   });
   await loadColumnOptions(mainTable, selectedColumns);
 }
+
+const currentTables = ref<any[]>([]);
 
 async function handleSubmit() {
   const { valid } = await formApi.validate();
@@ -186,16 +226,40 @@ async function handleSubmit() {
     return;
   }
 
+  const alias = currentAlias.value || genAlias();
+  const selectedColumns: string[] = values.columns || [];
+
+  // 主表信息 + 原有 join 表信息
+  const tables = (currentTables.value || []).filter(
+    (item) => item && item.tableName !== values.mainTable,
+  );
   const tableJson = JSON.stringify([
-    { isMainTable: true, tableName: values.mainTable },
+    {
+      isMainTable: true,
+      tableName: values.mainTable,
+      tableNameAlias: alias,
+      tableNameJoin: '',
+      tableNameJoinField: '',
+    },
+    ...tables.map((item) => ({ ...item, isMainTable: false })),
   ]);
+
   const columnJson = JSON.stringify(
-    (values.columns || []).map((columnName: string) => ({ columnName })),
+    selectedColumns.map((columnName, index) => ({
+      align: 'left',
+      dataIndex: columnName,
+      orderNo: index + 1,
+      resizable: true,
+      tableNameAlias: alias,
+      title: columnMeta.value[columnName] || columnName,
+      width: 151,
+    })),
   );
 
   modalApi.setState({ confirmLoading: true });
   try {
     const result = await saveFormInfoSql({
+      categoryCode: values.categoryCode || '',
       columnJson,
       id: currentId.value,
       name: values.name,
@@ -205,13 +269,13 @@ async function handleSubmit() {
       tableJson,
       whereJson: values.whereJson || '[]',
     });
-    if (result?.success !== false) {
-      message.success('保存成功');
-      modalApi.close();
-      emit('success');
-    } else {
+    if (result?.success === false) {
       message.error(result?.msg || '保存失败');
+      return;
     }
+    message.success('保存成功');
+    modalApi.close();
+    emit('success');
   } finally {
     modalApi.setState({ confirmLoading: false });
   }
