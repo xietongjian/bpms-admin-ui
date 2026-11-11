@@ -722,6 +722,31 @@ async function initComponentAdapter() {
     },
     PersonalSelector: withDefaultPlaceholder(PersonalSelector, 'select', {}),
     FlowModelSelector: withDefaultPlaceholder(FlowModelSelector, 'select', {}),
+    // 兼容旧名称：流程模板选择
+    ModelInfoSelector: withDefaultPlaceholder(FlowModelSelector, 'select', {}),
+    // 兼容旧名称：组织人员选择
+    OrgPersonalSelector: withDefaultPlaceholder(PersonalSelector, 'select', {}),
+    // 兼容旧名称：单选按钮组
+    RadioButtonGroup: (props, { attrs, slots }) =>
+      h(RadioGroup, { optionType: 'button', ...props, ...attrs }, slots),
+    // 兼容旧名称：岗位选择
+    PositionSelector: withDefaultPlaceholder(ApiComponent, 'select', {
+      api: '/flow/org/positionInfo/getPagerModel',
+      labelField: 'name',
+      params: { entity: {}, query: { pageNum: 1, pageSize: 500 } },
+      resultField: 'rows',
+      valueField: 'id',
+    }),
+    // 兼容旧名称：角色选择
+    RoleSelector: withDefaultPlaceholder(ApiComponent, 'select', {
+      api: '/flow/org/role/getPagerModel',
+      labelField: 'name',
+      params: { entity: {}, query: { pageNum: 1, pageSize: 500 } },
+      resultField: 'rows',
+      valueField: 'id',
+    }),
+    // 兼容旧名称：文件上传
+    UploadFile: withPreviewUpload(),
     SysIconSelector: withDefaultPlaceholder(SysIconSelector, 'select', {
       iconSlot: 'addonAfter',
       inputComponent: Input,

@@ -829,3 +829,30 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 ### 备注
 数据库弹窗的「类型」下拉在截图中显示为空（未展开时 placeholder 未显示），
 选项数据本身存在（MySQL/Oracle/SQLServer/PostgreSQL），待后续确认是否组件 wrapper 覆盖了 placeholder。
+## 第三十四轮：9 个页面的操作列批量修复
+
+上一轮发现「`cellRender: { name: 'VbenTableAction' }` + 模板 `#action` 插槽」不匹配会导致操作列空白，
+本轮对全项目做了同类扫描，又找出 **9 个页面**存在完全相同的问题：
+
+| 页面 | 数据文件 |
+|---|---|
+| 业务库 | base/bizLibrary |
+| 日历分配 | base/calendarManage/assign |
+| 日历类型 | base/calendarManage/type |
+| 文件管理 | base/fileManager |
+| 激励信息 | base/motivateInfo |
+| AI 描述 | flow/externalAi/externalAiDesc |
+| AI 节点 | flow/externalAi/externalAiNode |
+| AI 类型 | flow/externalAi/externalAiType |
+| 服务错误日志 | flowoperation/serviceErrorLogInfo |
+
+统一把 `cellRender: { name: 'VbenTableAction' }` 改为 `slots: { default: 'action' }`。
+
+### 实测
+- 文件管理：25 条记录，操作列「下载 / 删除」按钮正常显示
+- 业务库、日历分配页面截图核对正常
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `6836348dc`
+
+### 累计
+操作列空白类问题共修复 **12 个页面**。
