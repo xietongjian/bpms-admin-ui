@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, shallowRef } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
-import { BpmnViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
 import { Row, Col, message } from 'ant-design-vue';
 import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
 import { processNodeSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
@@ -239,7 +239,7 @@ defineExpose(modalApi);
 </template>
 
 <style lang="scss">
-//@import '@/assets/bpmn/viewer/lib/style.css';
+//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 .bpmn-container-fill {
   min-height: inherit;
   position: relative;

@@ -10,7 +10,7 @@ import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
 import { is } from 'bpmn-js/lib/util/ModelUtil';
 
 import { useVbenForm } from '#/adapter/form';
-import { BpmnViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
 // import { BasicForm, useForm } from '@/components/Form';
 import { processNodeSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
 
@@ -246,7 +246,7 @@ defineExpose(modalApi);
 </template>
 
 <style lang="scss">
-//@import '@/assets/bpmn/viewer/lib/style.css';
+//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 .bpmn-container-fill {
   position: relative;
   min-height: inherit;

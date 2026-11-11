@@ -69,7 +69,7 @@
   // import { useModal } from '@/components/Modal';
   // import { useTabs } from '@/hooks/web/useTabs';
   import ApproveHistoryModal from '#/views/flowoperation/processInst/ApproveHistoryModal.vue';
-  import { BpmnViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer';
+  import { BpmnViewer } from '@dragon-x/bpmn-viewer';
   // import { BasicForm, useForm } from '@/components/Form';
   import {useVbenForm} from '#/adapter/form';
 

@@ -38,7 +38,7 @@ import {
   getCustomFormInfoVoByModelKeyAndBusinessKey,
 } from '#/api/flowoperation/processTask';
 import { getBizDataInfoByBusinessKeyAndModelKey } from '#/api/form/bizForm';
-// import { BpmnPresetViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+// import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
 import { updateCustomFormData } from '#/api/process/customForm';
 // import {useUserStore} from "@/store/modules/user";
@@ -921,7 +921,7 @@ defineExpose(modalApi);
 </style>
 
 <style lang="scss">
-//@import '@/assets/bpmn/viewer/lib/style.css';
+//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 .form-bpmn-container {
   position: relative;
   width: 100%;

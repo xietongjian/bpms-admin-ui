@@ -11,9 +11,9 @@ import {
 } from '@ant-design/icons-vue';
 import { Button, Space } from 'ant-design-vue';
 
-import { BpmnPresetViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 
-import '#/assets/bpmn/viewer/lib/bpmn-viewer.css';
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 defineProps({
   title: {
@@ -209,7 +209,7 @@ async function init(modelKey, procInstId) {
 </template>
 
 <style lang="scss">
-//@import '#/assets/bpmn/viewer/lib/style.css';
+//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 .bpmn-viewer-container {
   overflow: visible;
 

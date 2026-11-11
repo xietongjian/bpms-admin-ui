@@ -140,7 +140,7 @@ import { Icon } from '#/components/icon';
   import { deleteBusinessFlowById, moveBusinessFlowToFrame } from '#/api/bpm/businessflow';
   import { getBusinessFlowById, publishProcess } from '#/api/bpm/businessFlowApply';
   import {ColPage} from '@vben/common-ui';
-  import { BpmnViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer';
+  import { BpmnViewer } from '@dragon-x/bpmn-viewer';
   import { IntegralDesigner } from '#/assets/logicflow/lf-designer';
   import { getById } from '#/api/bpm/framework';
   import { Button, Dropdown, Descriptions, DescriptionsItem, Empty, Menu, MenuItem, Modal, Spin, Tooltip, message } from 'ant-design-vue';
@@ -369,7 +369,7 @@ import { Icon } from '#/components/icon';
 <style lang="scss" scoped>
   @import '#/assets/logicflow/style.css';
   @import '#/assets/hilight-js/index.css';
-  @import '#/assets/bpmn/viewer/lib/bpmn-viewer.css';
+  @import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 </style>
 <style lang="scss" scoped>
 /*  .content-container {

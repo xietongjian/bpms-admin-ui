@@ -10,7 +10,7 @@ import {
 } from '@ant-design/icons-vue';
 import { Button, Dropdown, Menu } from 'ant-design-vue';
 
-// import { BpmnPresetViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+// import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 // import ApproveHistoryTimeLine from '#/views/components/process/ApproveHistoryTimeLine.vue';
 import BpmnPreviewContainer from './bpmnPreviewContainer.vue';
 const bpmnPreviewContainerRef = ref();

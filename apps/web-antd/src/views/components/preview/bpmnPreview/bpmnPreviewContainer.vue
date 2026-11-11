@@ -13,7 +13,8 @@ import {
 import { useElementSize } from '@vueuse/core';
 import { Button, Space } from 'ant-design-vue';
 
-import { BpmnPresetViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 defineProps({
   title: {
@@ -244,7 +245,7 @@ defineExpose({ downloadProcess });
 </template>
 
 <style lang="scss">
-//@import '#/assets/bpmn/viewer/lib/style.css';
+//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 .bpmn-viewer-container {
   overflow: visible;
 

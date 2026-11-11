@@ -34,6 +34,7 @@
     "@codemirror/state": "^6.7.1",
     "@codemirror/theme-one-dark": "catalog:",
     "@codemirror/view": "^6.43.6",
+    "@dragon-x/bpmn-viewer": "1.1.1",
     "@tanstack/vue-query": "catalog:",
     "@vben/access": "workspace:*",
     "@vben/common-ui": "workspace:*",

@@ -24,9 +24,9 @@
 <script lang="ts" setup>
 import {computed, nextTick, ref} from 'vue';
 import {LoadingOutlined,} from '@ant-design/icons-vue';
-import {BpmnMocker} from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+import {BpmnMocker} from '@dragon-x/bpmn-viewer';
 import {getBpmnByModelKey, getCustomFlowSequenceFlows} from "#/api/process/process";
-import '#/assets/bpmn/viewer/lib/bpmn-viewer.css';
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 import {useUserStore} from '@vben/stores';
 import { useAuthStore } from '#/store';
 
@@ -146,7 +146,7 @@ function onCloseBpmnPreviewModal() {
 </script>
 
 <style lang="scss">
-//@import '#/assets/bpmn/viewer/lib/bpmn-viewer.css';
+//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 .bpmn-viewer-container {
   .bpmn-viewer__toolbar {

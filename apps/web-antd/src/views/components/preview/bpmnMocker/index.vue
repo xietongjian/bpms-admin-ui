@@ -11,7 +11,7 @@ import {
   getBpmnByModelKey,
   getCustomFlowSequenceFlows,
 } from '#/api/process/process';
-import { BpmnMocker } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js';
+import { BpmnMocker } from '@dragon-x/bpmn-viewer';
 
 defineProps({
   title: {

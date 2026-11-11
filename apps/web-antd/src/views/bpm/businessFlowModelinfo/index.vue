@@ -125,7 +125,7 @@ import {
   MenuUnfoldOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
-import {BpmnViewer} from '#/assets/bpmn/viewer/lib/bpmn-viewer';
+import {BpmnViewer} from '@dragon-x/bpmn-viewer';
 import {IntegralDesigner} from '#/assets/logicflow/lf-designer';
 // import { Description } from '@/components/Description';
 import {detailSystemViewSchema, detailViewSchema} from '#/views/bpm/framework/framework.data';
@@ -303,7 +303,7 @@ async function handleDetails(node: Recordable<any>) {
 <style lang="scss">
 @import '#/assets/logicflow/style.css';
 @import '#/assets/hilight-js/index.css';
-@import '#/assets/bpmn/viewer/lib/bpmn-viewer.css';
+@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 </style>
 <style lang="scss" scoped>
 .content-container {
