@@ -572,3 +572,31 @@
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `e9fc530e5`
+## 第二十四轮：报表接口复核、伪造 API 清理、图表类型回归修复
+
+### 1. 报表设计器 500 复核
+用 Playwright 监听页面与弹窗打开期间的所有 >=400 响应，结果**为空**——上一轮的 500 未能复现（应为偶发或首次加载时后端预热）。
+报表列表、设计弹窗、主表/字段接口均正常。
+
+### 2. 删除伪造 API
+`api/report/formReport.ts` 中的端点 `/flow/report/formReportDesigner/*` 后端不存在且已无任何引用，直接删除。
+
+### 3. 修复图表组件类型导入（回归）
+第六轮把 6 个分析图表组件从 `useECharts/setOptions` 迁移到 `EchartsUI/renderEcharts` 时，
+补 `EchartsUIType` 类型导入的判断写成了「文件是否包含该字符串」，
+而文件里已有 `ref<EchartsUIType>()` 用法 → 判断为真 → **导入从未添加**，留下 6 处 TS2304。
+
+已修正判断条件并补上导入：SaleRadar、SalesProductPie、VisitAnalysis、VisitAnalysisBar、VisitRadar、VisitSource。
+
+### 4. 静态页面扫描
+新增 `scan-static-pages.mjs`：找出「有表格/图表但未引用任何 API」的页面。结果只剩 vben 自带的 analytics 演示组件
+与 demo/coding，无其他业务伪实现。
+
+### 5. 未采用的方案（记录教训）
+尝试写"安全版"未使用导入清理脚本（按标识符在文件内出现次数判断），
+试跑后 TS2304 从 0 反弹到 88——多行 import 块边界识别仍会误吞后续代码，已整体回滚。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- typecheck 3417，**TS2304 = 0**
+- 已提交 `151dee8ac`

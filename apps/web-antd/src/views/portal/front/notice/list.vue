@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { onMounted, ref } from 'vue';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 import { Page } from '@vben/common-ui';
@@ -27,15 +27,7 @@ const formOptions: VbenFormProps = {
       label: '分类',
       componentProps: {
         placeholder: '请选择分类',
-        options: async () => {
-          const categories = await getAllNoticeCategory({});
-          const opts = categories.map((item: any) => ({
-            label: item.name,
-            value: item.id,
-          }));
-          opts.unshift({ label: '全部', value: '' });
-          return opts;
-        },
+        options: [],
         allowClear: true,
       },
     },
@@ -98,7 +90,23 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable] = useVbenVxeGrid({ formOptions, gridOptions });
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+onMounted(async () => {
+  try {
+    const categories = await getAllNoticeCategory({});
+    const options = (categories || []).map((item: any) => ({
+      label: item.name,
+      value: item.id,
+    }));
+    options.unshift({ label: '??', value: '' });
+    await tableApi.formApi.updateSchema([
+      { componentProps: { allowClear: true, options }, fieldName: 'categoryId' },
+    ]);
+  } catch {
+    // ???????????
+  }
+});
 
 function openPreview(record: any) {
   noticePreviewModalRef.value?.setData({ id: record.id });
