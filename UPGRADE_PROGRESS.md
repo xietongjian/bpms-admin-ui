@@ -881,3 +881,18 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `748444e4f`
+## 第三十六轮：业务关联页布局修复 + 全量回归
+
+### 修复
+| 问题 | 处理 |
+|---|---|
+| 「业务关联」页左树文字逐字竖排（与之前「业务建模」同样的 `w-3/10` 嵌在 20% 列里） | 改为 `w-full h-full` |
+| 左树顶部标题「流程体系/架构」重复两次（组件内写死 + 插槽默认值相同） | 插槽默认值改为空 `<slot name="header" />` |
+
+### 全量回归（93 个菜单页）
+- **92 页通过**
+- 仅 `/sys/integration`（集成企业微信）因文档接口慢在爬取等待窗口内未渲染完，页面本身已有加载态
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `6fe449495`
