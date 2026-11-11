@@ -1,23 +1,59 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
-import { useVbenModal } from '@vben/common-ui';
-import { Page } from '@vben/common-ui';
+
+import { ref } from 'vue';
+
+import { Page, useVbenForm, useVbenModal } from '@vben/common-ui';
+
+import { Button, message } from 'ant-design-vue';
+
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { useVbenForm } from '@vben/common-ui';
-import { message } from 'ant-design-vue';
-import { TableAction } from '#/components/table-action';
 import {
-  pagerExternalApi,
   deleteExternalApi,
+  getApiById,
+  getExternalApiCategoryList,
+  pagerExternalApi,
   saveOrUpdateExternalApi,
 } from '#/api/flow/externalApi';
+import { getAllExternalSystem } from '#/api/flow/externalSystem';
+import { TableAction } from '#/components/table-action';
+
+const API_TYPES = [
+  { label: 'REST 接口', value: 'REST' },
+  { label: '数据库', value: 'DB' },
+  { label: 'Dubbo 服务', value: 'DUBBO' },
+  { label: '消息队列', value: 'MQ' },
+  { label: 'WebService', value: 'WS' },
+  { label: 'SpringCloud', value: 'SC' },
+];
+
+/** 各协议 apiStructure 默认结构 */
+const TYPE_TEMPLATES: Record<string, Record<string, any>> = {
+  DB: { method: 'POST', sql: '', url: '' },
+  DUBBO: { interfaceName: '', methodName: '', params: [] },
+  MQ: { method: 'POST', queue: '', url: '' },
+  REST: { method: 'GET', url: '' },
+  SC: {
+    groupName: 'DEFAULT',
+    method: 'POST',
+    namespaceId: '',
+    serverAddr: '',
+    serviceId: '',
+    url: '',
+  },
+  WS: { method: 'POST', namespace: '', url: '' },
+};
 
 const [Form, formApi] = useVbenForm({
-  commonConfig: { labelWidth: 100 },
+  commonConfig: { componentProps: { class: 'w-full' }, labelWidth: 110 },
   schema: [
-    { component: 'Input', fieldName: 'id', componentProps: { hidden: true } },
+    {
+      component: 'Input',
+      dependencies: { show: false, triggerFields: ['id'] },
+      fieldName: 'id',
+      label: 'ID',
+    },
     {
       component: 'Input',
       fieldName: 'name',
@@ -25,70 +61,193 @@ const [Form, formApi] = useVbenForm({
       rules: 'required',
     },
     {
-      component: 'Input',
-      fieldName: 'code',
-      label: '接口编码',
+      component: 'Select',
+      componentProps: {
+        onChange: (value: string) => applyTypeTemplate(value),
+        options: API_TYPES,
+        placeholder: '请选择协议类型',
+      },
+      defaultValue: 'REST',
+      fieldName: 'type',
+      label: '协议类型',
       rules: 'required',
     },
     {
       component: 'Select',
-      fieldName: 'method',
-      label: '请求方式',
-      rules: 'required',
-      componentProps: {
-        options: [
-          { label: 'GET', value: 'GET' },
-          { label: 'POST', value: 'POST' },
-          { label: 'PUT', value: 'PUT' },
-          { label: 'DELETE', value: 'DELETE' },
-        ],
-      },
+      componentProps: { allowClear: true, options: [], placeholder: '请选择所属系统', showSearch: true },
+      fieldName: 'systemId',
+      label: '所属系统',
     },
     {
-      component: 'Input',
-      fieldName: 'url',
-      label: '接口地址',
-      rules: 'required',
+      component: 'Select',
+      componentProps: { allowClear: true, options: [], placeholder: '请选择分类', showSearch: true },
+      fieldName: 'categoryId',
+      label: '接口分类',
     },
     {
       component: 'Textarea',
+      componentProps: { placeholder: 'JSON，例如 {"url":"","method":"GET"}', rows: 4 },
+      defaultValue: '{}',
+      fieldName: 'apiStructure',
+      label: '接口结构',
+    },
+    {
+      component: 'Textarea',
+      componentProps: { placeholder: 'JSON 数组，例如 [{"name":"token","value":""}]', rows: 2 },
+      defaultValue: '[]',
+      fieldName: 'headerStructure',
+      label: '请求头',
+    },
+    {
+      component: 'Textarea',
+      componentProps: { placeholder: 'JSON 数组，描述入参', rows: 2 },
+      defaultValue: '[]',
+      fieldName: 'inputStructure',
+      label: '入参结构',
+    },
+    {
+      component: 'Textarea',
+      componentProps: { placeholder: 'JSON 数组，描述出参', rows: 2 },
+      defaultValue: '[]',
+      fieldName: 'outStructure',
+      label: '出参结构',
+    },
+    {
+      component: 'Input',
+      componentProps: { placeholder: '可选，保存返回值的变量名' },
+      fieldName: 'variableName',
+      label: '结果变量',
+    },
+    { component: 'Switch', fieldName: 'isToken', label: '需要令牌' },
+    { component: 'Switch', fieldName: 'ignoreException', label: '忽略异常' },
+    {
+      component: 'Textarea',
+      componentProps: { rows: 2 },
       fieldName: 'description',
       label: '描述',
-      componentProps: { rows: 3 },
     },
   ],
+  showDefaultActions: false,
+  wrapperClass: 'grid-cols-2 gap-x-4',
 });
 
 const [Modal, modalApi] = useVbenModal({
-  showCancelButton: false,
-  showConfirmButton: true,
-  confirmText: '确定',
+  draggable: true,
+  onCancel: () => modalApi.close(),
+  onConfirm: () => handleSubmit(),
   onOpenChange: async (isOpen) => {
-    if (isOpen) {
-      const data = modalApi.getData() as
-        | { isUpdate: boolean; record: any }
-        | undefined;
-      await formApi.resetForm();
-      if (data?.record) formApi.setValues(data.record);
+    if (!isOpen) {
+      return;
     }
-  },
-  onConfirm: async () => {
-    const { valid } = await formApi.validate();
-    if (!valid) return;
-    const values = formApi.getValues();
-    modalApi.setState({ confirmLoading: true });
-    try {
-      const { success, msg } = await saveOrUpdateExternalApi(values);
-      if (success) {
-        message.success(msg);
-        modalApi.close();
-        reloadGrid();
-      } else message.error(msg);
-    } finally {
-      modalApi.setState({ confirmLoading: false });
+    const data = modalApi.getData() as
+      | undefined
+      | { isUpdate?: boolean; record?: Record<string, any> };
+    await formApi.resetForm();
+    await loadOptions();
+    if (!data?.record?.id) {
+      await formApi.setValues({
+        apiStructure: JSON.stringify(TYPE_TEMPLATES.REST),
+        type: 'REST',
+      });
     }
+    if (data?.record?.id) {
+      const detail =
+        (await getApiById(data.record.id).catch(() => null)) || data.record;
+      await formApi.setValues({
+        ...detail,
+        apiStructure: detail.apiStructure || '{}',
+        headerStructure: detail.headerStructure || '[]',
+        inputStructure: detail.inputStructure || '[]',
+        outStructure: detail.outStructure || '[]',
+      });
+    }
+    modalApi.setState({ title: data?.isUpdate ? '编辑外部接口' : '新增外部接口' });
   },
 });
+
+async function loadOptions() {
+  const [systems, categories] = await Promise.all([
+    getAllExternalSystem().catch(() => []),
+    getExternalApiCategoryList().catch(() => []),
+  ]);
+  await formApi.updateSchema([
+    {
+      componentProps: {
+        allowClear: true,
+        options: (systems || []).map((item: any) => ({
+          label: item.name,
+          value: item.id,
+        })),
+        placeholder: '请选择所属系统',
+        showSearch: true,
+      },
+      fieldName: 'systemId',
+    },
+    {
+      componentProps: {
+        allowClear: true,
+        options: (categories || []).map((item: any) => ({
+          label: item.name,
+          value: item.id,
+        })),
+        placeholder: '请选择分类',
+        showSearch: true,
+      },
+      fieldName: 'categoryId',
+    },
+  ]);
+}
+
+async function applyTypeTemplate(type: string) {
+  const values = (await formApi.getValues()) as Record<string, any>;
+  const current = values.apiStructure;
+  if (current && current !== '{}' && current.trim() !== '') {
+    return;
+  }
+  await formApi.setValues({
+    apiStructure: JSON.stringify(TYPE_TEMPLATES[type] || {}),
+  });
+}
+
+function parseJson(value: string, label: string) {
+  try {
+    return JSON.parse(value || '[]');
+  } catch {
+    message.error(`${label} 不是合法的 JSON`);
+    throw new Error(`${label} invalid`);
+  }
+}
+
+async function handleSubmit() {
+  const { valid } = await formApi.validate();
+  if (!valid) {
+    return;
+  }
+  const values = (await formApi.getValues()) as Record<string, any>;
+  modalApi.setState({ confirmLoading: true });
+  try {
+    const payload = {
+      ...values,
+      apiStructure: typeof values.apiStructure === 'string'
+        ? JSON.stringify(parseJson(values.apiStructure, '接口结构'))
+        : JSON.stringify(values.apiStructure || {}),
+      headerStructure: JSON.stringify(parseJson(values.headerStructure, '请求头')),
+      inputStructure: JSON.stringify(parseJson(values.inputStructure, '入参结构')),
+      outStructure: JSON.stringify(parseJson(values.outStructure, '出参结构')),
+      status: values.status ?? 1,
+    };
+    const res = await saveOrUpdateExternalApi(payload);
+    if (res?.success === false) {
+      message.error(res?.msg || '保存失败');
+      return;
+    }
+    message.success(res?.msg || '保存成功');
+    modalApi.close();
+    reloadGrid();
+  } finally {
+    modalApi.setState({ confirmLoading: false });
+  }
+}
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -105,18 +264,9 @@ const formOptions: VbenFormProps = {
     },
     {
       component: 'Select',
-      fieldName: 'method',
-      label: '请求方式',
-      componentProps: {
-        options: [
-          { label: '全部', value: '' },
-          { label: 'GET', value: 'GET' },
-          { label: 'POST', value: 'POST' },
-          { label: 'PUT', value: 'PUT' },
-          { label: 'DELETE', value: 'DELETE' },
-        ],
-        allowClear: true,
-      },
+      fieldName: 'type',
+      label: '协议类型',
+      componentProps: { allowClear: true, options: API_TYPES, placeholder: '全部' },
     },
   ],
 };
@@ -174,23 +324,27 @@ const gridOptions: VxeGridProps = {
       query: async ({ page }, formValues) =>
         await pagerExternalApi({
           ...formValues,
-          pageSize: page.pageSize,
           pageNum: page.currentPage,
+          pageSize: page.pageSize,
         }),
     },
   },
 };
-const [BasicTable, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
-let reloadGrid = reload;
+
+const [BasicTable, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+const reloadGrid = () => gridApi.reload();
 
 function handleCreate() {
   modalApi.setData({ isUpdate: false, record: null });
   modalApi.open();
 }
+
 function handleEdit(record: any) {
   modalApi.setData({ isUpdate: true, record });
   modalApi.open();
 }
+
 async function handleDelete(record: any) {
   await deleteExternalApi(record.id);
   await reloadGrid();
@@ -200,6 +354,9 @@ async function handleDelete(record: any) {
 <template>
   <Page auto-content-height>
     <BasicTable table-title="外部接口管理" @create="handleCreate">
+      <template #toolbar-tools>
+        <Button type="primary" @click="handleCreate">新增</Button>
+      </template>
       <template #action="{ row }">
         <TableAction
           :actions="[
@@ -221,6 +378,8 @@ async function handleDelete(record: any) {
         />
       </template>
     </BasicTable>
-    <Modal><Form /></Modal>
+    <Modal>
+      <Form />
+    </Modal>
   </Page>
 </template>

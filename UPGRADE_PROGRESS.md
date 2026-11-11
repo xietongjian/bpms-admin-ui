@@ -744,3 +744,36 @@ flowoperation/processModel、form/components/modelInfo、org/role、privilege/gr
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `608bc0267`
+## 第三十一轮：报表设计器对齐真实数据结构（重要修正）
+
+### 发现：上一版会写坏报表配置
+通过 `getFormInfoSqlById` 探到真实结构：
+```json
+tableJson : [{tableName, isMainTable, tableNameJoin, tableNameAlias, tableNameJoinField}]
+columnJson: [{align, title, width, orderNo, dataIndex, resizable, tableNameAlias}]
+whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
+```
+而上一版写入的是 `columnJson: [{columnName}]`、`tableJson: [{tableName, isMainTable}]`，
+**字段名和别名都不对**，编辑后保存会让报表无法执行 SQL。
+
+### 本轮修正
+1. 保存时生成完整结构：
+   - 自动生成/沿用 `tableNameAlias`（`alias_xxxxxxxx`），并保留原有 JOIN 表配置
+   - `columnJson` 输出 `dataIndex/title/width/151/orderNo/tableNameAlias/resizable`
+   - 新增「分类编码」字段（对应 `categoryCode`）
+2. 编辑时正确回填：主表按 `isMainTable` 识别，查询列按 `dataIndex` 回显，列标题取 `title`，
+   WHERE/排序 JSON 原样保留
+3. 预览改为真实契约：
+   ```json
+   { id, formInfoSql: <报表对象>, params: { query: { pageNum, pageSize, sqlOrderBy: {} }, entity: [] } }
+   ```
+   并支持按 `columnJson` 渲染列、分页
+
+### 实测（真实数据「人员数据」）
+- 编辑弹窗正确回填：分类编码 `xzl`、主表「人员信息表」、11 个查询列（主键/业务工号/工号/真实姓名/岗位编码/电话/邮箱/公司名称/部门名称/状态/性别）、排序 100、WHERE 条件 JSON
+- 预览接口返回 `{total: 0, rows: []}`——因为该报表的 whereJson 带隐藏过滤条件（code between ["333","444"]），0 行是**正确结果**
+- 控制台 0 业务错误
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `721572893`

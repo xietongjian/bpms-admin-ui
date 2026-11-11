@@ -6,6 +6,10 @@ enum Api {
   DeleteExternalApiById = '/flow/external/api/deleteById/',
   SaveOrUpdateExternalApi = '/flow/external/api/saveOrUpdate',
   GetApiById = '/flow/external/api/getById/',
+  GetCategoryList = '/flow/external/category/getAll',
+  SaveOrUpdateCategory = '/flow/external/category/saveOrUpdate',
+  DeleteCategoryById = '/flow/external/category/deleteById/',
+  TestApi = '/flow/external/api/test/saveAndRunExternalApi',
 }
 
 export const getAllExternalApi = () => {
@@ -33,4 +37,24 @@ export const saveOrUpdateExternalApi = (params: any) => {
 
 export const getApiById = (id: number) => {
   return requestClient.post(Api.GetApiById + id);
+};
+
+/** 接口分类列表 */
+export const getExternalApiCategoryList = () => {
+  return requestClient.post(Api.GetCategoryList);
+};
+
+/** 保存/更新接口分类 */
+export const saveOrUpdateExternalApiCategory = (params: any) => {
+  return requestClient.post(Api.SaveOrUpdateCategory, params);
+};
+
+/** 删除接口分类 */
+export const deleteExternalApiCategory = (id: number) => {
+  return requestClient.post(Api.DeleteCategoryById + id, {});
+};
+
+/** 保存并测试接口 */
+export const saveAndTestExternalApi = (params: any) => {
+  return requestClient.post(Api.TestApi, params);
 };
