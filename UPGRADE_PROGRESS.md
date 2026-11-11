@@ -955,3 +955,42 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 - 后端：`http://47.106.196.177:8888`（通过 dev 代理 `/dragon-api`、`/flow/`）
 - 前端 dev：`http://127.0.0.1:5666`
 - dev 代理已为 `/flow/externalApi|externalSystem|externalDatabase` 增加 SPA 旁路，避免路由与接口前缀冲突
+## 第三十八轮：移植「流程发起 AI 填表助手」
+
+### 参考实现
+- `views/process/components/FormAiChat.vue`（悬浮机器人 + 可拖拽对话面板）
+- `api/flow/chat.ts` 的 `chatStream`（NDJSON/SSE 流式解析，支持 `formData` 结构化返回）
+- `views/process/actions/LaunchModal.vue` 中通过 `@fill` 回填表单
+
+### 本项目移植内容
+1. **新增 `api/flow/chat.ts`**
+   - `genMsgId()` 生成消息 id
+   - `chatStream()`：`fetch` + SSE/NDJSON 大括号状态机解析
+   - token 取自 `useAccessStore().accessToken`，请求头 `Authorization: Bearer <token>` + 兼容旧头 `flowtoken`
+   - baseURL 用 `useAppConfig().apiURL`（dev 为 `/dragon-api`），因此请求走 `apiURL + '/flow/api/form/chatModel'`
+2. **新增 `views/process/components/FormAiChat.vue`**
+   - 悬浮球可拖拽（位置记忆 localStorage）、面板可拖拽、关闭时 abort 流
+   - Markdown 渲染（marked 同步模式）、打字中动画、错误提示
+   - 发送时先取 `getFormData(false)` 的当前表单值随请求带给后端
+3. **`FormContainer.vue`** 新增 `getGenerateForm()` 暴露，供父组件操作 generateForm 实例
+4. **`LaunchModal.vue`** 接入：
+   - `aiChatVisible` 随弹窗打开/关闭切换（关闭即销毁，自动 abort）
+   - 仅 `flowBaseInfo.formType === 0`（自定义表单）时渲染
+   - `getFormDataForAi()` 读取当前值；`handleAiFill(data)` 按本地字段白名单过滤后 `setData`
+
+### 实测（真实后端）
+- 发起「XTJ-表单智能填充1」→ 右下角出现机器人悬浮球，点击展开对话面板
+- 发送「请把公司名填成"测试科技有限公司"，银行卡号填 6222021234567890」
+- 聊天接口 `POST /dragon-api/flow/api/form/chatModel` 返回 **200**，流式回复内容正常
+- **表单被成功回填**：公司名 = 测试科技有限公司，银行卡号 = 6222021234567890
+- AI 回复：「已为您填写：公司名「测试科技有限公司」，银行卡号「6222021234567890」…」
+- 控制台无 AI 相关报错
+
+### 已知问题（与本次移植无关）
+表单设计器 `form-making` 的字典数据源在渲染「可用币种」字段时报
+`getDictDataSourceOptions` 的 `forEach of null`（页面打开、未使用 AI 时即出现），
+属该表单的字典配置/接口返回问题，后续可单独排查。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `e0a3d7ac2`
