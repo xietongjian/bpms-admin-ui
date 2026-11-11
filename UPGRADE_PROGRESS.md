@@ -994,3 +994,28 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `e0a3d7ac2`
+## 第三十九轮：BPMN 预览改用 npm 包 `@dragon-x/bpmn-viewer`
+
+### 改造内容
+参考项目通过 npm 包使用 BPMN 查看器（`import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer'`），
+本项目原先引用本地 `src/assets/bpmn/viewer/lib/bpmn-viewer.js`。
+
+1. 安装依赖：`@dragon-x/bpmn-viewer@^1.1.1`（npmmirror 只同步到 1.0.5，改从 registry.npmjs.org 安装）
+2. 全量替换 12 个文件的引用：
+   - `from '#/assets/bpmn/viewer/lib/bpmn-viewer.js'` → `from '@dragon-x/bpmn-viewer'`
+   - `import '#/assets/bpmn/viewer/lib/bpmn-viewer.css'` → `import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css'`
+   - `@import` 形式同步替换
+   涉及：flow-model-selector、businessFlow（index/detail）、businessFlowModelinfo、bpmnMocker（2）、
+   bpmnPreview（3）、processFormPreview（2）、flowoperation/processTask/ProcessNodeSelectionModal
+3. `bpmnPreviewContainer.vue` 补充 CSS 引入（原先只有 index.vue 引了样式）
+4. 本地 `src/assets/bpmn/viewer` 目录暂时保留（与参考项目一致，已无代码引用）
+
+### 实测
+- `/flowable/bpmn/modelInfo` 点击「流程图预览」→ 弹窗正常渲染流程图（提交人→张三→李四），导出菜单可用
+- `/bpm/businessFlow` 左树选择后右侧 `BpmnViewer` 正常渲染，缩放控件 100% 可用
+- 控制台 0 业务错误
+- `pnpm build:antd` → 11 tasks successful
+
+### 提交
+- `9f7a84a1b` 改用 npm 包
+- `59e4b48e7` 版本范围改为 `^1.1.1`
