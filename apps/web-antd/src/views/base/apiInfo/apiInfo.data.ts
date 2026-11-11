@@ -5,8 +5,8 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
 import {CodeEditor, MODE} from '#/components/CodeEditor';
 // import { CodeEditor, MODE } from '#/components/CodeEditor';
 
-import { Tag } from 'ant-design-vue';
-import { h, markRaw } from 'vue';
+
+import { markRaw } from 'vue';
 import {getApiCategoryListData} from "#/api/base/apiInfo";
 import RequestUrl from "#/views/base/bizTokenConfig/component/request-url.vue";
 

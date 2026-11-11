@@ -896,3 +896,25 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `6fe449495`
+## 第三十七轮：核心审批流程端到端验证 + 视图差异比对
+
+### 1. 待办审批链路（真实数据）
+- `/process/todo` 列表：**412 条**待办
+- 点击流程标题 → 打开「查看流程」抽屉，正常渲染：
+  - 基本信息（发起人/单位/部门/电话/时间）
+  - 表单信息
+  - 审批信息（含手写签名图片）
+  - 审批意见输入 + 常用意见快捷标签（同意/好的/确认/通过…）
+  - 操作按钮：审批、转办、加签、驳回、委派，以及 打印表单/催办/转阅
+- 控制台 **0 业务错误**（仅第三方资源超时）
+
+### 2. 视图文件差异比对
+新增 `scripts/diff-views-with-reference.mjs`，对比参考项目 `src/views` 与本项目：
+- 共 327 个文件差异，其中绝大多数是 vben 官方 demo 页（demo/*）
+- 业务相关差异仅两类，均为「结构性差异」或已知遗留：
+  - `process/report/*/components/*`：已改用页面内联图表实现
+  - `flow/externalApi/components/*BasicForm.vue`（6 个协议表单）与 `report/formReportDesigner/components/*`（JOIN/WHERE 配置）：已知遗留
+- 结论：**没有整块缺失的业务模块**
+
+### 验证
+- 已提交 `a62d54ba3`

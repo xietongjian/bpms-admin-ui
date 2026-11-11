@@ -60,7 +60,7 @@
 </template>
 
 <script lang="ts" setup>
-import { h } from 'vue';
+
 import { Table, Tag, Tabs } from 'ant-design-vue';
 
 const TabPane = Tabs.TabPane;

@@ -1,6 +1,6 @@
 import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import {h} from 'vue'
+
+
 import {Tag, Tree, Table, Input, Checkbox, Radio} from 'ant-design-vue';
 
 
