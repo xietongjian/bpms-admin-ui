@@ -3,7 +3,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { onMounted, ref } from 'vue';
+import { nextTick, onMounted, ref } from 'vue';
 
 import { ColPage, useVbenForm, useVbenModal } from '@vben/common-ui';
 
@@ -165,7 +165,20 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, { reload }] = useVbenVxeGrid({ formOptions, gridOptions });
+const [BasicTable, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
+
+/** 等表格代理初始化完成后再刷新，避免 mount 阶段调用 reload 报 commitProxy 错误 */
+async function reload() {
+  for (let i = 0; i < 20; i++) {
+    await nextTick();
+    const grid: any = (gridApi as any)?.grid;
+    if (grid && typeof grid.commitProxy === 'function') {
+      await (gridApi as any).reload();
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 
 async function fetchCalendarTypes() {
   typeLoading.value = true;
@@ -174,6 +187,7 @@ async function fetchCalendarTypes() {
     calendarTypes.value = res?.rows || res?.result?.items || [];
     if (calendarTypes.value.length > 0) {
       selectedType.value = calendarTypes.value[0];
+      await nextTick();
       await reload();
     }
   } finally {

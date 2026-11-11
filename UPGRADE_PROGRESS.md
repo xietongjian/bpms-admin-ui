@@ -699,3 +699,28 @@ flowoperation/processModel、form/components/modelInfo、org/role、privilege/gr
 - `pnpm build:antd` → 11 tasks successful
 - 轮播图管理页 0 error，列显示正常
 - 已提交 `99bd09c51`
+## 第二十九轮：剩余 customRender 列全部替换
+
+### 处理清单（逐个手工替换，不再用批量脚本直接改文件）
+
+| 文件 | 列 | 新写法 |
+|---|---|---|
+| base/apiInfo/apiInfo.data.ts | 请求方式 | `formatter: ({ cellValue }) => cellValue` |
+| base/apiInfo/components/ApiDocContainer.vue | 是否必填 | `formatter` 输出「是/否」 |
+| base/apiTesting/apiInfo.data.ts | 方式 | `formatter: ({ row }) => ~~row.status === 1 ? 'GET' : 'POST'` |
+| bpm/businessFlowModelinfo/businessFlowModelinfo.data.ts（2 处） | 状态 | `formatter` 映射 草稿/待发布/已发布/停用 |
+| flowable/bpmn/modelInfo/modelInfo.data.ts | 状态 | `formatter: ({ row }) => row.statusName` |
+| flowable/cmmn/modelInfo/modelInfo.data.ts | 状态 | 同上 |
+| flowoperation/processModel/modelInfo.data.ts | 状态 | 同上 |
+| form/components/modelInfo.data.ts | 状态 | 同上 |
+| privilege/group/components/setDataAcl.data.ts | 数据来源 | `formatter` 输出「公司/部门」 |
+| org/role/role.data.ts | 名称 | `formatter` 输出「名称 - [编码]」；同时把 `slots: { customRender: 'action' }` 修为 `slots: { default: 'action' }` |
+| components/selector/{flow-model,org,personal}/selector.data.ts | 状态/性别 | 分别改为 `formatter` |
+
+### 实测
+`/flowable/bpmn/modelInfo`（流程引擎）：217 条记录，「状态」列正常显示 已发布/待发布/草稿，操作列图标齐全，控制台 0 error。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- `scan-legacy-api.mjs` 已无 `customRender` 命中
+- 已提交 `00f9800be`
