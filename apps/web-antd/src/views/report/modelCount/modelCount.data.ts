@@ -34,22 +34,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'formType',
     width: 120,
     align: 'center',
-    customRender: ({ record }) => {
-      const { formType } = record;
-      let color = '';
-      if (null === formType) {
-        color = 'gray';
-      } else if (~~formType === 0) {
-        color = '#108ee9';
-      } else if (~~formType === 1) {
-        color = 'green';
-      } else if (~~formType === 2) {
-        color = 'red';
-      } else {
-        color = 'gray';
-      }
-      return h(Tag, { color: color }, () => FormTypeEnum[record.formType] || '未知');
-    },
+    formatter: ({ cellValue }) => FormTypeEnum[cellValue] || '未知',
   },
   /*{
     title: '系统',

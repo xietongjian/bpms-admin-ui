@@ -645,3 +645,27 @@ vben5 的 ModalApi 没有该方法 → 打开页面即报 `modalApi.onEvent is n
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `4e8651b1d`
+## 第二十七轮：表格列插槽/渲染器扫描与修复
+
+### 新工具
+`scripts/scan-missing-slots.mjs`：扫描列配置里的 `slots: { default: 'xxx' }`，
+比对同目录（对 .ts 数据文件取整个目录的 .vue）模板中是否真的存在 `#xxx` 插槽。
+先剔除注释，避免把注释掉的 slots 当成问题。
+
+### 修复
+| 文件 | 问题 | 处理 |
+|---|---|---|
+| bpm/businessFlow/businessFlowApply.data.ts | status 列声明了 `#status` 插槽但模板没有；formColumns 里还用 vben2 的 `customRender`（vxe 不识别） | 改为 `formatter` + 状态文案映射（草稿/审批中/审批结束/终止） |
+| bpm/businessFlowModelinfo/businessFlowModelinfo.data.ts | 同上，status 列 slots + customRender | 改为 `formatter`（待发布/已发布） |
+| flowoperation/serviceErrorLogInfo/serviceErrorLog.data.ts | nodeName/requestInfo/errorInfo 三列声明插槽但模板无对应插槽 → 整列空白 | 移除 slots 声明，直接渲染字段 |
+
+### 复扫结果
+剩余告警均为误报或演示页：
+- `ApiInfoVariables.vue`（子组件透传插槽）
+- `demo/coding/*`（演示页）
+- `org/role` 的 `customName`（表头插槽，vxe 中表头 slot 用法待确认）
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 业务建模页 0 error
+- 已提交 `d69834204`

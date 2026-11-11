@@ -43,12 +43,12 @@ export const columns: VxeGridProps['columns'] = [
     field: 'linkType',
     width: 80,
     align: 'center',
-    customRender: ({ record }) => {
-      const status = record.linkType;
-      const enable = ~~status === 1;
-      const color = enable ? 'green' : '#faad14';
-      const text = enable ? '打开新页面' : '覆盖当前页';
-      return h(Tag, { color: color }, () => text);
+    cellRender: {
+      name: 'CellTag',
+      options: [
+        { color: 'green', label: '打开新页面', value: 1 },
+        { color: 'warning', label: '覆盖当前页', value: 0 },
+      ],
     },
   },
   // {
