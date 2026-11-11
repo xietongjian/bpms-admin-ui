@@ -6,6 +6,7 @@
   
   // import { useECharts } from '@/hooks/web/useECharts';
   import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import type { EchartsUIType } from '@vben/plugins/echarts';
 
   import { basicProps } from './props';
 

@@ -8,6 +8,7 @@
   
   import { Card } from 'ant-design-vue';
   import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
+import type { EchartsUIType } from '@vben/plugins/echarts';
 
   // import { useECharts } from '@/hooks/web/useECharts';
 

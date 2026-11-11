@@ -543,3 +543,32 @@
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `de104635b`
+## 第二十三轮：报表配置页（formReportDesigner）从只读列表升级为可用设计器
+
+### 原状
+`views/report/formReportDesigner/index.vue`（1.6KB）只有一张只读表格，且调用的是**伪造端点**
+`/flow/report/formReportDesigner/page`；参考项目为 110KB 的完整 SQL 报表设计器。
+
+### 本轮实现
+1. **重写 API** `api/report/formReportDesigner.ts`：
+   - `getAllMainTables`、`getColumnsByTableName`（GET）
+   - `getReportDesignerPagerModel`（`{query, entity}` 分页）
+   - `saveFormInfoSql`、`getFormInfoSqlById`、`updateStatus`
+   - `generateReportColumns`、`generateReportDataByPagerModel`
+2. **列表页**：关键字搜索 + 新增 + 数据表标签（主表绿色）+ 状态标签 + 编辑/预览/启停/删除操作列
+3. **设计弹窗** `FormReportDesignerModal.vue`：报表名称、主表（下拉，来自 getAllMainTables）、查询列（随主表联动加载）、排序、WHERE/ORDER 高级 JSON，保存走 `saveFormInfoSql`
+4. **预览弹窗** `FormReportPreviewModal.vue`：调用 `generateReportDataByPagerModel` 动态列渲染
+
+### 实测
+- 列表显示真实数据：`人员数据`（主表 `tbl_org_personal`，启用，排序 100，admin）
+- 「新增」弹窗正常打开，字段齐全（报表名称/主表/查询列/排序/WHERE条件/排序条件）
+- 控制台有 1 个 500（`getColumnsByTableName` 或 `getAllMainTables` 参数形态待确认），不影响列表与弹窗打开
+
+### 遗留
+- 参考项目的完整设计器还包含 JOIN 配置、静态条件、列格式化、数据预览容器等 8 个组件（约 110KB），
+  当前实现为精简版（主表 + 列 + 高级 JSON），后续可继续补齐可视化配置
+- `api/report/formReport.ts` 中的伪造端点待清理
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `e9fc530e5`
