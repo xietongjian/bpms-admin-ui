@@ -28,18 +28,8 @@ export const columns: VxeGridProps['columns'] = [
     align: 'left',
     width: 90,
     showHeaderOverflow: true,
-    customRender: ({ record }) => {
-      const { method } = record;
-      let color = '';
-      if (method === 'POST') {
-        color = 'green';
-      } else if (method === 'GET') {
-        color = 'lime';
-      } else {
-        color = 'blue';
-      }
-      return h(Tag, { color: color }, () => method);
-    },
+    formatter: ({ cellValue }) => cellValue || '-',
+
   },
   {
     title: '请求地址',

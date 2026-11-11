@@ -79,12 +79,8 @@ const commonColumns = [
     title: '是否必填',
     dataIndex: 'required',
     key: 'required',
-    customRender: ({ record }: any) => {
-      const required = record.required === true;
-      const color = required ? 'green' : 'default';
-      const text = required ? '是' : '否';
-      return h(Tag, { color }, () => text);
-    },
+    formatter: ({ cellValue }) => (cellValue === true ? '是' : '否'),
+
   },
   { title: '默认值', dataIndex: 'defaultValue', key: 'defaultValue' },
   { title: '备注', dataIndex: 'helpMessage', key: 'helpMessage' },

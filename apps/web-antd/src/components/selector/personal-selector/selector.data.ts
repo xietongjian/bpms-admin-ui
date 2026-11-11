@@ -20,13 +20,7 @@ export const columns = [
     title: '性别',
     dataIndex: 'sex',
     width: 50,
-    customRender: ({ record }) => {
-      const status = record.sex;
-      const enable = ~~status === 1;
-      const color = enable ? 'green' : 'red';
-      const text = enable ? '男' : '女';
-      return h(Tag, { color: color }, () => text);
-    },
+    formatter: ({ cellValue }) => (~~cellValue === 1 ? '男' : '女'),
   },
   {
     title: '公司',

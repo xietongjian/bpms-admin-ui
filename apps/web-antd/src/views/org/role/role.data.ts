@@ -45,16 +45,15 @@ export const personalColumns: VxeGridProps['columns'] = [
     title: '操作',
     field: 'action',
     width: 50,
-    slots: { customRender: 'action' },
+    slots: { default: 'action' },
   },
   {
     field: 'name',
     align: 'left',
     width: 200,
     slots: { title: 'customName' },
-    customRender: ({ record }) => {
-      return record.name + ' - [' + record.code + ']';
-    },
+    formatter: ({ row }) => `${row.name} - [${row.code}]`,
+
   },
   {
     title: '所属公司',

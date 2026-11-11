@@ -669,3 +669,33 @@ vben5 的 ModalApi 没有该方法 → 打开页面即报 `modalApi.onEvent is n
 - `pnpm build:antd` → 11 tasks successful
 - 业务建模页 0 error
 - 已提交 `d69834204`
+## 第二十八轮：PageWrapper 兼容组件 + 遗留 customRender 列
+
+### 1. 审批相关页面的 PageWrapper
+`views/process/actions/{index,print,view}.vue` 的模板使用了 `<PageWrapper>`（带 `#title`/`#extra` 插槽），
+但 vben5 没有该组件、import 也早已注释 → 整页失去布局容器（Vue 只警告不报错）。
+
+新增兼容组件 `src/components/page-wrapper/index.vue`：支持 `title` 属性与 `#title` / `#extra` 插槽，
+在这 3 个页面中导入使用。
+
+### 2. 列渲染修复
+| 文件 | 列 | 处理 |
+|---|---|---|
+| portal/cms/banner/banner.data.ts | 跳转方式（旧 customRender 返回 Tag） | 改用 `cellRender: { name: 'CellTag', options }`，实测显示绿色「打开新页面」标签 |
+| report/modelCount/modelCount.data.ts | 表单类型 | 改用 `formatter` 输出文案 |
+
+### 3. 未完成：其余 12 个文件仍有 vben2 `customRender`
+`customRender` 在 vxe-table 中不生效，会导致整列空白。尝试用脚本批量迁移为 `cellRender + params.render`
+并注册 `CellCustom` 渲染器，**两次尝试均失败**：
+- 第一次：解析箭头函数体时把参数解构的 `{` 当作函数体开头，改坏 13 个文件
+- 第二次：`slots: { customRender: 'action' }` 被误判为函数，改坏 role.data.ts
+- 打补丁后能构建通过，但运行时渲染器未被调用（列显示原始值），未定位到原因
+
+已全部回滚。剩余需逐个手工处理（每个约 10 行）：
+selector（3 个）、apiInfo、apiTesting、businessFlowModelinfo、flowable/bpmn、flowable/cmmn、
+flowoperation/processModel、form/components/modelInfo、org/role、privilege/group/setDataAcl。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 轮播图管理页 0 error，列显示正常
+- 已提交 `99bd09c51`

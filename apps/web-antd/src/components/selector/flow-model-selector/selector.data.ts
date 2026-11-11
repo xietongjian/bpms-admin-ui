@@ -21,20 +21,7 @@ export const columns = [
     dataIndex: 'statusName',
     width: 80,
     align: 'center',
-    customRender: ({ record }) => {
-      const { status, statusName } = record;
-      let color = '';
-      if (~~status === 2) {
-        color = 'warning';
-      } else if (~~status === 3) {
-        color = 'success';
-      } else if (~~status === 4) {
-        color = 'error';
-      } else {
-        color = 'gray';
-      }
-      return h(Tag, { color: color }, () => statusName);
-    },
+    formatter: ({ row }) => row.statusName || '-',
   },
   {
     title: '系统',

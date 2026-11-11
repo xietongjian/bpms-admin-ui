@@ -64,25 +64,9 @@ export const formColumns: VxeGridProps['columns'] = [
     align: 'left',
     title: '状态',
     width: 80,
-    customRender: ({ record }) => {
-      const { status } = record;
-      let statusName = '草稿';
-      let color = '';
-      if (~~status === 2) {
-        color = 'yellow';
-        statusName = '待发布';
-      } else if (~~status === 3) {
-        color = 'green';
-        statusName = '已发布';
-      } else if (~~status === 4) {
-        color = 'red';
-        statusName = '停用';
-      } else {
-        color = 'gray';
-      }
+    formatter: ({ cellValue }) =>
+      ({ 2: '待发布', 3: '已发布', 4: '停用' })[~~cellValue] || '草稿',
 
-      return h(Tag, { color: color }, () => statusName);
-    },
   },
   {
     title: '模型key',
@@ -95,18 +79,9 @@ export const formColumns: VxeGridProps['columns'] = [
     field: 'formType',
     align: 'left',
     width: 120,
-    customRender: ({ record }) => {
-      const { formType } = record;
-      let formTypeName = '自定义流程';
-      let color = '';
-      if (formType === 1) {
-        formTypeName = '业务流程';
-        color = 'green';
-      } else {
-        color = 'blue';
-      }
-      return h(Tag, { color: color }, () => formTypeName);
-    },
+    formatter: ({ cellValue }) =>
+      ({ 2: '待发布', 3: '已发布', 4: '停用' })[~~cellValue] || '草稿',
+
   },
 ];
 

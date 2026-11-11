@@ -48,13 +48,8 @@ export const departmentSelectorColumns = [
     dataIndex: 'sourceType',
     align: 'center',
     width: 150,
-    customRender: ({ record }: any) => {
-      return h(
-        Tag,
-        { color: record.sourceType == 1 ? 'purple' : 'cyan' },
-        () => (record.sourceType == 1 ? '公司' : '部门'),
-      );
-    },
+    formatter: ({ row }) => (~~row.sourceType === 1 ? '公司' : '部门'),
+
   },
   {
     title: '部门编码',

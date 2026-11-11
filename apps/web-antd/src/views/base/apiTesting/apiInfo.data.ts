@@ -33,13 +33,8 @@ export const columns: VxeGridProps['columns'] = [
     title: '请求方式',
     field: 'method',
     width: 80,
-    customRender: ({ record }) => {
-      const status = record.status;
-      const enable = ~~status === 1;
-      const color = enable ? 'green' : 'red';
-      const text = enable ? 'GET' : 'POST';
-      return h(Tag, { color: color }, () => text);
-    },
+    formatter: ({ row }) => (~~row.status === 1 ? 'GET' : 'POST'),
+
   },
   {
     title: '接口描述',
