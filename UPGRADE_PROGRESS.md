@@ -523,3 +523,23 @@
 - `pnpm build:antd` → 11 tasks successful
 - 业务建模、用户组、审批相关页面截图核对正常
 - 已提交 `20cc51345`
+## 第二十二轮：清空组件扫描告警 + 全量回归
+
+### 修复
+| 文件 | 处理 |
+|---|---|
+| components/selector/flow-model-selector/SelectorModal.vue | 补 `import { BpmnPresetViewer } from '#/assets/bpmn/viewer/lib/bpmn-viewer.js'`（原本模板引用但未导入，流程图预览空白） |
+| views/process/index.vue | 删除（未挂路由的旧流程中心页，引用 vben2 `PageWrapper`）；保留 `index.scss`，因为 print.vue 等仍 `@use '../index.scss'` |
+| views/sys/integration/index.vue | 增加 `Spin` 加载态（文档接口较慢，此前首屏空白） |
+
+`scan-missing-components.mjs` 复扫后仅剩 1 条（`BatchCategoryView` 递归引用自身），属 Vue 按文件名自引用的正常写法，非缺陷。
+
+### 全量回归（93 个菜单页）
+- **92 页通过**
+- 仅 `/sys/integration` 因文档接口较慢在爬取的等待时间内未完成（已加加载态，实际 7s 内可显示）
+
+相比此前 4 个失败页（3 个 dev 代理冲突 + 1 个慢页），现在 dev 环境 `/flow/externalApi`、`/flow/externalSystem`、`/flow/externalDatabase` 均可正常访问。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `de104635b`
