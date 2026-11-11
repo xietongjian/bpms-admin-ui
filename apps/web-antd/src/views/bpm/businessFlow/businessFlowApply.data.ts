@@ -6,6 +6,13 @@ import { h } from 'vue';
 import { OrderNoDefaultEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
 import {z} from "@vben/common-ui";
 
+const STATUS_TEXT: Record<string, string> = {
+  BJ: '审批结束',
+  CG: '草稿',
+  SPZ: '审批中',
+  ZZ: '终止',
+};
+
 export const columns: VxeGridProps['columns'] = [
   {
     title: '名称',
@@ -36,7 +43,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'status',
     width: 80,
     align: 'center',
-    slots: { default: 'status'}
+    formatter: ({ cellValue }) => STATUS_TEXT[cellValue] || cellValue || '-',
   },
   {
     title: '创建时间',
@@ -64,24 +71,7 @@ export const formColumns: VxeGridProps['columns'] = [
     align: 'left',
     title: '状态',
     width: 80,
-    customRender: ({ record }) => {
-      const { status } = record;
-      let statusName = '草稿';
-      let color = '';
-      if (status === 'ZZ') {
-        statusName = '终止';
-        color = 'red';
-      } else if (status === 'BJ') {
-        color = 'yellow';
-        statusName = '审批结束';
-      } else if (status === 'SPZ') {
-        color = 'green';
-        statusName = '审批中';
-      } else if (status === 'CG') {
-        color = 'blue';
-      }
-      return h(Tag, { color: color }, () => statusName);
-    },
+    formatter: ({ cellValue }) => STATUS_TEXT[cellValue] || cellValue || '-',
   },
   {
     title: '流程负责人',

@@ -35,19 +35,8 @@ export const columns: VxeGridProps['columns'] = [
     field: 'status',
     width: 80,
     align: 'left',
-    slots: {default: 'status'},
-    customRender: ({ record }) => {
-      const { status } = record;
-      let statusName = '待发布';
-      let color = '';
-      if (~~status === 0) {
-        color = 'yellow';
-      } else if (~~status === 1) {
-        color = 'green';
-        statusName = '已发布';
-      }
-      return h(Tag, { color: color }, () => statusName);
-    },
+    formatter: ({ cellValue }) =>
+      ~~cellValue === 1 ? '已发布' : ~~cellValue === 0 ? '待发布' : '-',
   },
   {
     title: '创建时间',

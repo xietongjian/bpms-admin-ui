@@ -621,3 +621,27 @@ vben 表单并不支持异步函数形式的 options，引发：
 - 公告中心：3 条记录，发布时间正常显示，分类下拉已加载，**0 error**，分页「共 3 条记录」
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `d46a994ee`
+## 第二十六轮：账号管理页修复（3 处）
+
+### 1. `modalApi.onEvent` 不存在
+`front/account/AccountModal.vue`、`PasswordModal.vue` 调用了 vben2 的 `modalApi.onEvent(...)`，
+vben5 的 ModalApi 没有该方法 → 打开页面即报 `modalApi.onEvent is not a function`（3 次）。
+
+改为在 `onOpenChange` 中设置标题与 isUpdate：
+`modalApi.getState()?.isUpdate` 也改为 `modalApi.getData()?.isUpdate`（setData 传的是 data 而非 state）。
+
+### 2. 操作列空白
+`<VbenTableAction :items="[...]">` —— vben5 的 TableActionProps 属性名是 **actions**，`items` 不被识别 → 整列空白。
+改为 `:actions`，设置密码/修改/删除三个图标按钮正常显示。
+
+### 3. 姓名列空白
+`account.data.ts` 的 name 列声明了 `slots: { default: 'name' }`，但模板中没有 `#name` 插槽 → 整列空白。
+移除 slots 声明，直接渲染字段。
+
+### 实测
+账号管理页 16 条记录：用户名、姓名（xr财务部/诸葛亮/超级管理员…）、手机、启用/过期/锁定/证书状态全部正常，
+操作列三个按钮可用，控制台 0 error。
+
+### 验证
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `4e8651b1d`

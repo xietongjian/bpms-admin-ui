@@ -56,21 +56,18 @@ export const columns: VxeGridProps['columns'] = [
     title: '节点名称',
     minWidth: 200,
     align: 'left',
-    slots: { default: 'nodeName' },
   },
   {
     field: 'requestInfo',
     title: '请求信息',
     minWidth: 200,
     align: 'left',
-    slots: { default: 'requestInfo' },
   },
   {
     field: 'errorInfo',
     title: '错误信息',
     minWidth: 220,
     align: 'left',
-    slots: { default: 'errorInfo' },
   },
   {
     field: 'processInstanceId',
