@@ -777,3 +777,31 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 ### 验证
 - `pnpm build:antd` → 11 tasks successful
 - 已提交 `721572893`
+## 第三十二轮：外部接口协议表单补齐
+
+### 原状
+`views/flow/externalApi/index.vue` 的弹窗只有 name/code/method/url 四个字段，
+与后端契约不符：后端用 `type`（REST/DB/DUBBO/MQ/WS/SC）+ `apiStructure`（JSON 字符串）
++ `headerStructure` / `inputStructure` / `outStructure`（JSON 数组）+ `systemId` / `categoryId`。
+
+### 本轮实现
+1. **API 模块补齐**：新增 `getExternalApiCategoryList`、`saveOrUpdateExternalApiCategory`、
+   `deleteExternalApiCategory`、`saveAndTestExternalApi`
+2. **弹窗重写**（两列布局，一屏可容纳全部字段）：
+   - 接口名称、协议类型（6 种）、所属系统（下拉，来自 `getAllExternalSystem`）、接口分类（下拉）
+   - 接口结构 / 请求头 / 入参结构 / 出参结构（JSON 编辑器，带格式校验）
+   - 结果变量、需要令牌、忽略异常、描述
+   - 切换协议类型时按类型预填 `apiStructure` 模板（如 SC 预填 serverAddr/namespaceId/serviceId 等）
+   - 新建默认 REST 模板 `{"method":"GET","url":""}`
+3. 列表筛选由「请求方式」改为「协议类型」，地址/请求方式从 `apiStructure` 解析展示
+
+### 实测
+- 列表 3 条真实数据正常
+- 新增弹窗字段完整（截图核对），接口结构默认 `{"method":"GET","url":""}`
+- `/flow/externalApi` 控制台 0 业务错误
+- `pnpm build:antd` → 11 tasks successful
+- 已提交 `cc4970863`
+
+### 遗留
+- 各协议的「可视化字段编辑器」尚未做（当前用 JSON 编辑 + 类型模板兜底），
+  参考项目有 REST/DB/DUBBO/MQ/WS/SC 六套独立表单

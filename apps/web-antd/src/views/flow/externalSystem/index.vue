@@ -5,7 +5,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import { useVbenModal } from '@vben/common-ui';
 import { Page } from '@vben/common-ui';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 import {
   searchFormSchema,
   externalSystemColumns,
@@ -22,6 +22,7 @@ import { VbenTableAction } from '#/adapter/vxe-table';
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 100 },
   schema: externalSystemFormSchema,
+  showDefaultActions: false,
 });
 
 const [Modal, modalApi] = useVbenModal({
@@ -113,6 +114,9 @@ async function handleDelete(record: any) {
 <template>
   <Page auto-content-height>
     <BasicTable table-title="外部系统列表" @create="handleCreate">
+      <template #toolbar-tools>
+        <Button type="primary" @click="handleCreate">新增</Button>
+      </template>
       <template #action="{ row }">
         <VbenTableAction
           :actions="[

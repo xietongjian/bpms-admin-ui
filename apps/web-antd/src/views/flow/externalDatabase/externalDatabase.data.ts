@@ -33,8 +33,8 @@ export const externalDatabaseColumns: VxeTableGridOptions['columns'] = [
   { field: 'description', title: '描述', align: 'left', minWidth: 150 },
   { field: 'createTime', title: '创建时间', width: 180, align: 'center' },
   {
-    cellRender: { name: 'VbenTableAction' },
     field: 'action',
+    slots: { default: 'action' },
     fixed: 'right',
     title: '操作',
     width: 140,
@@ -42,7 +42,12 @@ export const externalDatabaseColumns: VxeTableGridOptions['columns'] = [
 ];
 
 export const externalDatabaseFormSchema = [
-  { component: 'Input', fieldName: 'id', label: 'ID', componentProps: { hidden: true } },
+  {
+    component: 'Input',
+    dependencies: { show: false, triggerFields: [''] },
+    fieldName: 'id',
+    label: 'ID',
+  },
   {
     component: 'Input',
     fieldName: 'name',
