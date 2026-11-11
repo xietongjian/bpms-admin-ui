@@ -414,5 +414,7 @@
   defineExpose({
     getFormData,
     fetchFormData,
+    /** 供 AI 填表等场景直接操作 generateForm 实例（getData/setData） */
+    getGenerateForm: () => unref(generateFormRef),
   });
 </script>

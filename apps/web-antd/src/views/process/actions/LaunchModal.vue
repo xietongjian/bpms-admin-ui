@@ -71,6 +71,14 @@
     </div>
 
     <BpmnMocker ref="bpmnMockerRef" />
+
+    <!-- AI 填表助手：仅自定义表单(formType=0)且弹窗打开时显示 -->
+    <FormAiChat
+      v-if="aiChatVisible && flowBaseInfo.formType === 0"
+      :model-key="processBaseInfo.modelKey"
+      :get-form-data="getFormDataForAi"
+      @fill="handleAiFill"
+    />
   </BasicModal>
 </template>
 <script lang="ts" setup>
@@ -97,6 +105,7 @@ import { EmpInfo } from '#/views/components/EmpInfo';
 import { useUserStore } from '@vben/stores';
 import { changeURLPar } from '#/utils/domUtils';
 import BpmnMocker from '#/views/components/preview/bpmnMocker/index.vue';
+import FormAiChat from '#/views/process/components/FormAiChat.vue';
 
 const emit = defineEmits(['success']);
 const userStore = useUserStore();
@@ -109,6 +118,8 @@ const launchHeaderAfixed = ref(false);
 const submitLoading = ref(false);
 const actionButtonsRef = ref();
 const approvalHistoryVisible = ref(false);
+// AI 助手仅在弹窗打开期间挂载，关闭即销毁（自动 abort 流式请求、重置会话）
+const aiChatVisible = ref(false);
 // launch/:modelKey/:procInstId/:bizId/:taskId/:formType
 // const userStore = useUserStore();
 
@@ -148,9 +159,12 @@ const [BasicModal, modalApi] = useVbenModal({
         };
         approvalHistoryVisible.value = !!values.procInstId;
         await initData();
+        // 表单渲染完成后再挂载 AI 助手，避免读取不到 generateForm 实例
+        aiChatVisible.value = true;
         modalApi.setState({ loading: false, confirmLoading: false });
       }
     } else {
+      aiChatVisible.value = false;
       changeLaunchUrl('', '');
     }
   },
@@ -161,6 +175,48 @@ const [BasicModal, modalApi] = useVbenModal({
 });
 
 const approvalHistoryRef = ref<HTMLElement | null>(null);
+
+/**
+ * 获取表单当前数据供 AI 使用（generateForm.getData(false)）。
+ * 含用户已填写的值，属运行时状态，后端无法推导，必须前端提供。
+ */
+async function getFormDataForAi() {
+  const gf = unref(formContainerRef)?.getGenerateForm?.();
+  if (!gf) return {};
+  return await gf.getData(false);
+}
+
+/**
+ * AI 回填表单：
+ * 1) 用本地 getData(false) 的顶层 key 集合做白名单兜底，过滤 LLM 幻觉字段
+ *    （setData 对未知路径静默跳过，不报错，问题会潜伏到提交才暴露，必须显式拦截）
+ * 2) setData 原生支持点号路径，但数组容器（subform/table）在空数组时静默失败
+ */
+async function handleAiFill(data: Record<string, any>) {
+  if (!data || typeof data !== 'object') return;
+  try {
+    const gf = unref(formContainerRef)?.getGenerateForm?.();
+    if (!gf) return;
+    const current = await gf.getData(false);
+    const allowedRoots = new Set(Object.keys(current || {}));
+    const safe: Record<string, any> = {};
+    Object.keys(data).forEach((key) => {
+      const root = key.split('.')[0] as string;
+      if (allowedRoots.has(root)) {
+        safe[key] = data[key];
+      }
+    });
+    if (Object.keys(safe).length === 0) {
+      message.warning('AI 未返回有效字段，无法回填');
+      return;
+    }
+    await gf.setData(safe);
+    message.success('数据已回填，请核对');
+  } catch (error) {
+    console.error('[LaunchModal] AI 回填失败', error);
+    message.error('回填失败，请重试');
+  }
+}
 
 function getUrlValue(val) {
   return val == '0' ? '' : val;
