@@ -1,55 +1,18 @@
-<template>
-  <BasicModal
-    contentClass="overflow-hidden m-0 p-0 pt-2"
-    class="w-[70%] min-w-[500px] min-h-[80%] h-[500px]"
-  >
-    <div class="h-full w-full">
-      <BasicTable>
-        <template #pvs="{ row }">
-          <AclCheckboxGroup
-            @change-check-all-status="handleChangeCheckAllStatus"
-            :checkboxList="
-              row.pvs.map((item) => {
-                return {
-                  label: item.name,
-                  value: item.position,
-                  checked: item.flag,
-                };
-              })
-            "
-            :groupId="aclObj.id"
-            :moduleSn="row.sn"
-            :moduleId="row.id"
-          />
-        </template>
-        <template #pvsHeader="{ column }">
-          <div class="text-center" style="text-align: center">
-            <span class="float-start">
-              <Checkbox
-                v-model:checked="checkAllBox"
-                :indeterminate="indeterminate"
-                @click="checkAll"
-                >全选</Checkbox
-              >
-            </span>
-            <span> 操作权限 </span>
-          </div>
-        </template>
-      </BasicTable>
-    </div>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref, unref } from 'vue';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { aclColumns } from './group.data';
-import AclCheckboxGroup from './AclCheckboxGroup.vue';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
+import { ref, unref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
 
 import { Checkbox } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getModuleAclsByGroupId, setAllAcl } from '#/api/privilege/acl';
 import { forEach } from '#/utils/helper/treeHelper';
-import { useVbenModal } from '@vben/common-ui';
+
+import AclCheckboxGroup from './AclCheckboxGroup.vue';
+import { aclColumns } from './group.data';
 
 const dataSource = ref<any[]>([]);
 const aclsTableLoading = ref<boolean>(true);
@@ -91,7 +54,6 @@ const gridOptions: VxeGridProps<any> = {
   treeConfig: {
     parentField: 'pid',
     rowField: 'id',
-    transform: true,
     expandAll: true,
   },
   keepSource: true,
@@ -174,6 +136,46 @@ const checkAll = (e) => {
 };
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal
+    content-class="overflow-hidden m-0 p-0 pt-2"
+    class="w-[70%] min-w-[500px] min-h-[80%] h-[500px]"
+  >
+    <div class="h-full w-full">
+      <BasicTable>
+        <template #pvs="{ row }">
+          <AclCheckboxGroup
+            @change-check-all-status="handleChangeCheckAllStatus"
+            :checkbox-list="
+              row.pvs.map((item) => {
+                return {
+                  label: item.name,
+                  value: item.position,
+                  checked: item.flag,
+                };
+              })
+            "
+            :group-id="aclObj.id"
+            :module-sn="row.sn"
+            :module-id="row.id"
+          />
+        </template>
+        <template #pvsHeader>
+          <div class="text-center" style="text-align: center">
+            <span class="float-start">
+              <Checkbox
+                v-model:checked="checkAllBox"
+                :indeterminate="indeterminate"
+                @click="checkAll"
+                >全选</Checkbox>
+            </span>
+            <span> 操作权限 </span>
+          </div>
+        </template>
+      </BasicTable>
+    </div>
+  </BasicModal>
+</template>
 <style lang="scss">
 .acl-modal {
   .ant-modal-body {

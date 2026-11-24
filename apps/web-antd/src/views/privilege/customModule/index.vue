@@ -1,59 +1,27 @@
-<template>
-  <Page auto-content-height>
-    <BasicTable table-title="自定义菜单">
-      <template #toolbar-tools>
-        <Space>
-          <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleAdd"> 新增 </Button>
-        </Space>
-      </template>
-      <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
-      </template>
-      <template #name="{ row }">
-        <div class="flex flex-row items-center gap-1">
-          <IconifyIcon :icon="row.image || 'ant-design:ellipsis-outlined'" class="size-5" height="20" width="20"/>
-          <span>{{ row.name }}</span>
-        </div>
-      </template>
-      <template #pvs="{ row }">
-        <div class="max-h-50 overflow-y-auto">
-          <Tag class="my-1" v-for="item in row.pvs" :key="item.id" color="green">{{ item.name }}</Tag>
-        </div>
-      </template>
-      <template #status="{ row }">
-        <Tag v-if="row.status===1" color="green">启用</Tag>
-        <Tag v-else color="red">禁用</Tag>
-      </template>
-      <template #componentType="{ row }">
-        <Tag v-if="row.component==='LAYOUT'" color="blue">目录</Tag>
-        <Tag v-else color="green">菜单</Tag>
-      </template>
-      <template #showStatus="{ row }">
-        <Tag v-if="row.showStatus===1" color="green">开启</Tag>
-        <Tag v-else>关闭</Tag>
-      </template>
-    </BasicTable>
-    <ModuleModal ref="moduleDrawerRef" @success="handleSuccess"/>
-    <PValueSettingModal ref="pValueSettingModalRef"/>
-  </Page>
-</template>
 <script lang="ts" setup>
-import {nextTick, ref} from 'vue';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import {Page} from '@vben/common-ui';
-import {Button, Space, Tag, message} from 'ant-design-vue';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
-import {TableAction} from '#/components/table-action';
-import {getModules, deleteByIds} from '#/api/privilege/module';
-import {columns, searchFormSchema} from './module.data';
-import {PerEnum} from '#/enums/perEnum';
-import {IconifyIcon} from '@vben/icons';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { nextTick, ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
+
+import { Button, message, Space, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { deleteByIds, getModules } from '#/api/privilege/module';
+import { TableAction } from '#/components/table-action';
+import { PerEnum } from '#/enums/perEnum';
+
+import { columns, searchFormSchema } from './module.data';
 import ModuleModal from './ModuleModal.vue';
 import PValueSettingModal from './PValueSettingModal.vue';
 
-const PerPrefix = "Module:";
-const moduleDrawerRef = ref(), pValueSettingModalRef = ref();
+const PerPrefix = 'Module:';
+const moduleDrawerRef = ref();
+const pValueSettingModalRef = ref();
 const currentRow = ref();
 
 const formOptions: VbenFormProps = {
@@ -74,7 +42,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps = {
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   showOverflow: false,
   height: 'auto',
   keepSource: true,
@@ -88,11 +56,10 @@ const gridOptions: VxeGridProps = {
   treeConfig: {
     parentField: 'pid',
     rowField: 'id',
-    transform: true,
   },
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         return getModules({
           ...formValues,
           menuType: 2,
@@ -107,7 +74,7 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, gridApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 let treeExpanded = false;
 
@@ -122,7 +89,7 @@ function handleAdd() {
   moduleDrawerRef.value.setData({});
   moduleDrawerRef.value.open();
   moduleDrawerRef.value.setState({
-    title: '新建'
+    title: '新建',
   });
 }
 
@@ -130,7 +97,7 @@ function handleEdit(record: any) {
   moduleDrawerRef.value.setData(record);
   moduleDrawerRef.value.open();
   moduleDrawerRef.value.setState({
-    title: '修改'
+    title: '修改',
   });
 }
 
@@ -140,7 +107,7 @@ function handlePValueSuccess(pvs: any) {
 
 async function handleSuccess() {
   const expandRecords = gridApi.grid.getTreeExpandRecords();
-  const {scrollLeft, scrollTop} = gridApi.grid.getScroll();
+  const { scrollLeft, scrollTop } = gridApi.grid.getScroll();
   await gridApi.reload();
   if (expandRecords) {
     await gridApi.grid.setTreeExpand(expandRecords, true);
@@ -155,20 +122,20 @@ async function handleDelete(record: any) {
       return;
     }
     const result = await deleteByIds([record.id]);
-    const {success, msg} = result;
+    const { success, msg } = result;
     if (success) {
       message.success(msg);
       await handleSuccess();
     } else {
       message.error(msg);
     }
-  } catch (e) {
-    message.error(e);
+  } catch (error) {
+    message.error(error);
   }
 }
 
 function handleCreateChild(record: any) {
-  const title = '新增【' + record.name + '】的子菜单';
+  const title = `新增【${record.name}】的子菜单`;
   record = {
     pid: record.id,
     status: 1,
@@ -215,3 +182,55 @@ function createActions(record: any) {
   ];
 }
 </script>
+<template>
+  <Page auto-content-height>
+    <BasicTable table-title="自定义菜单">
+      <template #toolbar-tools>
+        <Space>
+          <Button
+            v-access:code="PerPrefix + PerEnum.ADD"
+            type="primary"
+            @click="handleAdd"
+          >
+            新增
+          </Button>
+        </Space>
+      </template>
+      <template #action="{ row }">
+        <TableAction :actions="createActions(row)" />
+      </template>
+      <template #name="{ row }">
+        <div class="flex flex-row items-center gap-1">
+          <IconifyIcon
+            :icon="row.image || 'ant-design:ellipsis-outlined'"
+            class="size-5"
+            height="20"
+            width="20"
+          />
+          <span>{{ row.name }}</span>
+        </div>
+      </template>
+      <template #pvs="{ row }">
+        <div class="max-h-50 overflow-y-auto flex flex-wrap gap-x-0 gap-y-2">
+          <Tag v-for="item in row.pvs" :key="item.id" color="green">
+            {{ item.name }}
+          </Tag>
+        </div>
+      </template>
+      <template #status="{ row }">
+        <Tag v-if="row.status === 1" color="green">启用</Tag>
+        <Tag v-else color="red">禁用</Tag>
+      </template>
+      <template #componentType="{ row }">
+        <Tag v-if="row.component === 'LAYOUT'" color="blue">目录</Tag>
+        <Tag v-else color="green">菜单</Tag>
+      </template>
+      <template #showStatus="{ row }">
+        <Tag v-if="row.showStatus === 1" color="green">开启</Tag>
+        <Tag v-else>关闭</Tag>
+      </template>
+    </BasicTable>
+    <ModuleModal ref="moduleDrawerRef" @success="handleSuccess" />
+    <PValueSettingModal ref="pValueSettingModalRef" />
+  </Page>
+</template>

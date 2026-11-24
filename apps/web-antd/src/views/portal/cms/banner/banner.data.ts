@@ -1,16 +1,17 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {FormValidPatternEnum} from "#/enums/commonEnum";
-import { z } from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import { h } from 'vue';
-import { Tag } from 'ant-design-vue';
-import { OrderNoDefaultEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
-import { getAllBoard } from '#/api/portal/cms/board';
-import {uploadFile} from "#/api/core/upload";
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { z } from '#/adapter/form';
+import { getAllBoard } from '#/api/portal/cms/board';
+import {
+  FormValidPatternEnum,
+  OrderNoDefaultEnum,
+  RemarkDefaultEnum,
+} from '#/enums/commonEnum';
 
 // 各频道的Banner尺寸提示
-const bannerImgHelpMsgObj = {
+export const bannerImgHelpMsgObj = {
   workbench_banner: '大小不超过2M，建议上传尺寸(像素)：288px*160px',
   news_home_banner: '大小不超过2M，建议上传尺寸(像素)：510px*248px',
   person_resource_banner: '大小不超过2M，建议上传尺寸(像素)：440px*148px',
@@ -121,7 +122,7 @@ export const formSchema: FormSchema[] = [
     dependencies: {
       triggerFields: ['id'],
       show: false,
-    }
+    },
   },
   {
     component: 'ApiSelect',
@@ -137,34 +138,13 @@ export const formSchema: FormSchema[] = [
     fieldName: 'publishBoard',
     // 界面显示的label
     label: '发布版块',
-    rules: 'selectRequired'
+    rules: 'selectRequired',
   },
   {
-    component: 'Upload',
-    componentProps: {
-      // 更多属性见：https://ant.design/components/upload-cn
-      accept: '.png,.jpg,.jpeg',
-      // 自动携带认证信息
-      customRequest: uploadFile,
-      disabled: false,
-      maxCount: 1,
-      multiple: false,
-      showUploadList: true,
-      // 上传列表的内建样式，支持四种基本样式 text, picture, picture-card 和 picture-circle
-      listType: 'picture',
-    },
-    fieldName: 'imgPathUpload',
+    component: 'Input',
+    componentProps: {},
+    fieldName: 'imgPath',
     label: '上传图片',
-    renderComponentContent: () => {
-      return {
-        default: () => '请选择图片',
-      };
-    },
-    wrapperClass: `
-      [&_.ant-upload-wrapper]:min-h-40
-      [&_.ant-upload-wrapper]:border
-      [&_.ant-upload-wrapper]:w-full
-    `,
     rules: 'required',
   },
 
@@ -173,11 +153,11 @@ export const formSchema: FormSchema[] = [
     label: '标题',
     component: 'Input',
     rules: z
-        .string({
-          required_error: '标题不能为空！'
-        })
-        .min(1, "标题不能为空！")
-        .max(255, "字符长度不能大于255！"),
+      .string({
+        required_error: '标题不能为空！',
+      })
+      .min(1, '标题不能为空！')
+      .max(255, '字符长度不能大于255！'),
     componentProps: {
       autocomplete: 'off',
     },
@@ -186,11 +166,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'shortContent',
     label: '简介',
     component: 'Textarea',
-    rules: z
-        .string()
-        .max(1024, "字符长度不能大于1024！")
-        .nullish()
-        .optional(),
+    rules: z.string().max(1024, '字符长度不能大于1024！').nullish().optional(),
     componentProps: {
       autoSize: {
         minRows: RemarkDefaultEnum.MIN_ROWS,
@@ -215,11 +191,11 @@ export const formSchema: FormSchema[] = [
     label: '跳转链接',
     component: 'Input',
     rules: z
-        .string()
-        .max(255, "字符长度不能大于255！")
-        .regex(new RegExp(FormValidPatternEnum.URL), "请输入正确的URL地址")
-        .nullish()
-        .optional(),
+      .string()
+      .max(255, '字符长度不能大于255！')
+      .regex(new RegExp(FormValidPatternEnum.URL), '请输入正确的URL地址')
+      .nullish()
+      .optional(),
     // colProps: { span: 16 },
     componentProps: {
       placeholder: 'https://xxx.xxx.com/xxxx',
@@ -248,13 +224,13 @@ export const formSchema: FormSchema[] = [
   {
     fieldName: 'publishRanges',
     label: '发布范围',
-    rules: 'selectRequired',
+    rules: 'required',
     component: 'OrgSelector',
     componentProps: {
       multiple: true,
     },
   },
-  /*{
+  /* {
     fieldName: 'posterUploader',
     label: '上传海报',
     component: 'UploadFile',

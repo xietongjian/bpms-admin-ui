@@ -89,13 +89,23 @@ const getOptions = computed(() => {
 });
 
 const bindProps = computed(() => {
+  const updateEvent = `onUpdate:${props.modelPropName}`;
+  const externalUpdateHandler = attrs[updateEvent];
   return {
     [props.modelPropName]: unref(modelValue),
     [props.optionsPropName]: unref(getOptions),
-    [`onUpdate:${props.modelPropName}`]: (val: string) => {
+    [updateEvent]: (val: string) => {
       modelValue.value = val;
+      // 当 modelPropName 非 modelValue 时，表单通过 onUpdate:value 传值，
+      // 需手动转发，否则清除/选择无法回写到外部表单（例如清除按钮失效）
+      if (
+        props.modelPropName !== 'modelValue' &&
+        isFunction(externalUpdateHandler)
+      ) {
+        externalUpdateHandler(val);
+      }
     },
-    ...objectOmit(attrs, [`onUpdate:${props.modelPropName}`]),
+    ...objectOmit(attrs, [updateEvent]),
     ...(props.visibleEvent
       ? {
           [props.visibleEvent]: handleFetchForVisible,

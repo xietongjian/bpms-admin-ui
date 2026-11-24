@@ -1,29 +1,26 @@
-<template>
-  <BasicDrawer class="w-1/2">
-    <BasicForm />
-  </BasicDrawer>
-</template>
 <script lang="ts" setup>
-import { ref } from 'vue';
-import { useVbenDrawer } from '@vben/common-ui';
-import { useVbenForm } from '#/adapter/form';
-import { formSchema } from './banner.data';
-import { insert, update } from '#/api/portal/cms/banner';
-import { message } from 'ant-design-vue';
-import { getAllBoard } from '#/api/portal/cms/board';
-import { getAllPublishRange } from '#/api/portal/cms/publishRange';
-import { apiInfoFormSchema } from '#/views/base/apiInfo/apiInfo.data';
+import { computed, ref } from 'vue';
 
-const boardList = ref();
+import { useVbenDrawer } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { insert, update } from '#/api/portal/cms/banner';
+
+import { bannerImgHelpMsgObj, formSchema } from './banner.data';
+import BannerImageUpload from './BannerImageUpload.vue';
+
 const emit = defineEmits(['success']);
+const publishBoard = ref<string>('');
+const currentHelpText = computed(
+  () =>
+    bannerImgHelpMsgObj[
+      publishBoard.value as keyof typeof bannerImgHelpMsgObj
+    ] || '',
+);
 
 const [BasicForm, formApi] = useVbenForm({
-  commonConfig: {
-    componentProps: {
-      // class: 'w-full',
-
-    },
-  },
   showDefaultActions: false,
   layout: 'horizontal',
   schema: formSchema,
@@ -31,6 +28,9 @@ const [BasicForm, formApi] = useVbenForm({
   fieldMappingTime: [
     ['validTimeRange', ['startTime', 'endTime'], 'YYYY-MM-DD'],
   ],
+  handleValuesChange(values) {
+    publishBoard.value = values?.publishBoard ?? '';
+  },
 });
 
 const [BasicDrawer, drawerApi] = useVbenDrawer({
@@ -42,8 +42,18 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
     if (isOpen) {
       const values = drawerApi.getData<Record<string, any>>();
       if (values) {
-        const imgPathUpload = values.imgPath ? [{ url: values.imgPath }] : [];
-        const formData = { ...values, imgPathUpload };
+        publishBoard.value = values.publishBoard ?? '';
+        const formData = { ...values };
+        formData.publishRanges = formData.publishRanges
+          ? formData.publishRanges.map((item: any) => ({
+              ...item,
+              id: item.rangeId,
+              shortName: item.rangeName,
+              code: item.rangeId,
+              name: item.rangeName,
+              label: item.rangeName,
+            }))
+          : [];
         formApi.setValues(formData);
         drawerApi.setState({ loading: false, confirmLoading: false });
       }
@@ -54,70 +64,6 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
   },
 });
 
-/*const [registerDrawer, { setDrawerProps, closeDrawer }] = useDrawerInner(async (data) => {
-    await resetFields();
-    // setDrawerProps({ loading: true });
-    setDrawerProps({ loading: true });
-    isUpdate.value = !!data?.isUpdate;
-    let formData = data.record;
-
-    boardList.value = await getAllBoard({ type: 3 });
-
-    if (unref(isUpdate)) {
-      // 通过条件获取发布范围
-      const publishRanges = await getAllPublishRange({
-        dataId: formData.id,
-        dataType: 'BANNER',
-      });
-
-      if (publishRanges) {
-        formData.publishRanges = publishRanges.map((item) => {
-          return {
-            ...item,
-            id: item.rangeId,
-            shortName: item.rangeName,
-            sourceType: item.rangeType,
-          };
-        });
-      } else {
-        formData.publishRanges = [];
-      }
-
-      let posterUploader = null;
-      if (formData.posterPath) {
-        posterUploader = [
-          {
-            name: 'file.name',
-            filePath: formData.posterPath,
-            fileType: formData.posterPath.split('.').pop(),
-            fileSize: 111,
-          },
-        ];
-      }
-
-      await setFieldsValue({
-        ...formData,
-        imgUploader: [
-          {
-            name: 'file.name',
-            filePath: formData.imgPath,
-            fileType: formData.imgPath ? formData.imgPath.split('.').pop() : '',
-            fileSize: 111,
-          },
-        ],
-        status: formData.status == 1,
-        posterUploader: posterUploader,
-
-        validTimeRange: [formData.startTime, formData.endTime],
-      });
-    } else {
-      setFieldsValue({
-        publishBoard: formData.publishBoard,
-      });
-    }
-    setDrawerProps({ loading: false });
-  });*/
-
 async function handleSubmit() {
   try {
     const { valid } = await formApi.validate();
@@ -126,11 +72,6 @@ async function handleSubmit() {
     }
     const values = await formApi.getValues();
     drawerApi.setState({ loading: true, confirmLoading: true });
-
-    // if(values.imgUploader && values.imgUploader.length > 0){
-    //   values.imgPath = values.imgUploader[0].filePath;
-    //   delete values.imgUploader;
-    // }
 
     if (values.posterUploader && values.posterUploader.length > 0) {
       values.posterPath = values.posterUploader[0].filePath;
@@ -154,20 +95,15 @@ async function handleSubmit() {
 
     const formData = { ...values };
 
-    let res = { success: false, msg: '操作失败！' };
-    if (formData.id) {
-      res = await update(formData);
-    } else {
-      res = await insert(formData);
-    }
+    const res = formData.id ? await update(formData) : await insert(formData);
     const { success, msg } = res;
     if (success) {
       message.success(msg);
       await drawerApi.close();
       emit('success');
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     drawerApi.setState({ loading: false, confirmLoading: false });
   }
@@ -175,6 +111,24 @@ async function handleSubmit() {
 
 defineExpose(drawerApi);
 </script>
+<template>
+  <BasicDrawer class="w-1/2">
+    <BasicForm>
+      <template #imgPath="slotProps">
+        <BannerImageUpload
+          class="banner-img-view"
+          accept=".png,.jpg,.jpeg"
+          list-type="picture-card"
+          :max-size="1"
+          :max-number="1"
+          :value="slotProps.componentField.modelValue"
+          :help-text="currentHelpText"
+          @update:value="slotProps.componentField.onChange"
+        />
+      </template>
+    </BasicForm>
+  </BasicDrawer>
+</template>
 <style lang="less">
 .banner-view {
   .ant-upload-list-picture-card {

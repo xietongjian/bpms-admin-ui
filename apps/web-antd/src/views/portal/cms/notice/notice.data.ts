@@ -1,14 +1,12 @@
-import {h} from "vue";
-import { getAllNoticeCategory } from '#/api/portal/cms/noticeCategory';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { z } from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import { getAllNoticeTitle, getCustomNoticeTitle } from '#/api/portal/cms/noticeTitle';
+import { getAllNoticeCategory } from '#/api/portal/cms/noticeCategory';
 // import {getAllNoticeCategory} from "#/api/portal/cms/noticeCategory";
 import { getAllNoticeSubject } from '#/api/portal/cms/noticeSubject';
-import { getAllBoard } from '#/api/portal/cms/board';
-import {getAllNewsCategory} from "#/api/portal/cms/newsCategory";
-import dayjs from 'dayjs';
+import { getAllNoticeTitle } from '#/api/portal/cms/noticeTitle';
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -17,7 +15,7 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 300,
     align: 'left',
     resizable: true,
-    slots: { default: 'title' }
+    slots: { default: 'title' },
   },
   {
     title: '类型',
@@ -134,7 +132,7 @@ export const searchFormSchema: FormSchema[] = [
       placeholder: '请选择发布状态',
     },
   },
-  /*{
+  /* {
     fieldName: 'publishBoard',
     label: '发布版块',
     component: 'ApiSelect',
@@ -165,8 +163,8 @@ export const baseFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: false,
-      triggerFields: ['id']
-    }
+      triggerFields: ['id'],
+    },
   },
   {
     fieldName: 'title',
@@ -176,13 +174,13 @@ export const baseFormSchema: FormSchema[] = [
       autocomplete: 'off',
     },
     rules: z
-        .string({
-          required_error: '标题不能为空！'
-        })
-        .trim()
-        .min(1, '标题不能为空！')
-        .max(256, '字符长度不能大于256！'),
-    formItemClass: 'col-span-3 '
+      .string({
+        required_error: '标题不能为空！',
+      })
+      .trim()
+      .min(1, '标题不能为空！')
+      .max(256, '字符长度不能大于256！'),
+    formItemClass: 'col-span-3 ',
   },
   {
     fieldName: 'noticeNo',
@@ -190,8 +188,8 @@ export const baseFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: false,
-      triggerFields: ['noticeNo']
-    }
+      triggerFields: ['noticeNo'],
+    },
   },
   {
     fieldName: 'categoryId',
@@ -202,7 +200,7 @@ export const baseFormSchema: FormSchema[] = [
       filterTreeNode: true,
       api: getAllNoticeCategory,
       params: { status: true },
-      class: 'w-full'
+      class: 'w-full',
     },
     formItemClass: 'col-span-1',
   },
@@ -212,8 +210,8 @@ export const baseFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: false,
-      triggerFields: ['categoryName']
-    }
+      triggerFields: ['categoryName'],
+    },
   },
   {
     fieldName: 'subjectId',
@@ -224,7 +222,7 @@ export const baseFormSchema: FormSchema[] = [
       filterTreeNode: true,
       api: getAllNoticeSubject,
       params: { status: true },
-      class: 'w-full'
+      class: 'w-full',
     },
     formItemClass: 'col-span-1',
   },
@@ -234,8 +232,8 @@ export const baseFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: false,
-      triggerFields: ['subjectName']
-    }
+      triggerFields: ['subjectName'],
+    },
   },
   {
     fieldName: 'signerNo',
@@ -243,7 +241,7 @@ export const baseFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: false,
-      triggerFields: ['signerNo']
+      triggerFields: ['signerNo'],
     },
   },
   {
@@ -271,7 +269,7 @@ export const baseFormSchema: FormSchema[] = [
       class: 'w-full',
       api: getAllNoticeTitle,
     },
-    formItemClass: 'col-span-3 '
+    formItemClass: 'col-span-3 ',
     // colProps: {
     //   span: 10,
     // },
@@ -279,12 +277,12 @@ export const baseFormSchema: FormSchema[] = [
   {
     fieldName: 'publishRanges',
     label: '发布范围',
-    rules: 'selectRequired',
+    rules: 'required',
     component: 'OrgSelector',
     componentProps: {
       multiple: true,
     },
-    formItemClass: 'col-span-3 '
+    formItemClass: 'col-span-3 ',
     // colProps: {
     //   span: 16,
     // },
@@ -298,7 +296,7 @@ export const baseFormSchema: FormSchema[] = [
       showTime: true,
       width: '100%',
     },
-    formItemClass: 'col-span-3 '
+    formItemClass: 'col-span-3 ',
     // colProps: {
     //   span: 4,
     // },
@@ -308,14 +306,14 @@ export const baseFormSchema: FormSchema[] = [
     component: 'Textarea',
     label: '内容',
     defaultValue: '',
-    /*renderComponentContent: () => {
+    /* renderComponentContent: () => {
       return {
         default: () => h('div', '分割线'),
       };
     },*/
-    formItemClass: 'col-span-3 items-baseline'
+    formItemClass: 'col-span-3 items-baseline',
     // rules: [{ required: true }],
-    /*render: ({ model, field }) => {
+    /* render: ({ model, field }) => {
       return h(Tinymce, {
         value: model[field],
         showImageUpload: false,

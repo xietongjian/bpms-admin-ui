@@ -711,11 +711,18 @@ async function initComponentAdapter() {
       modelValueProp: 'value',
     }),
     OrgSelector: (props, { attrs, slots }) => {
+      // OrgSelector 内部用 defineModel(modelValue)，而表单默认传 value/onUpdate:value，
+      // 需在此桥接，否则选择后无法回写到表单字段（导致必填校验误判为空）
+      const { value, 'onUpdate:value': onUpdateValue, ...restAttrs } = attrs;
       return h(
         OrgSelector,
         {
           ...props,
-          ...attrs,
+          ...restAttrs,
+          modelValue: value,
+          'onUpdate:modelValue': (val: any) => {
+            onUpdateValue?.(val);
+          },
         },
         slots,
       );

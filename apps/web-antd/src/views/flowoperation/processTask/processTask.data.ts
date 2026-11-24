@@ -1,8 +1,15 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {FormValidPatternEnum} from "#/enums/commonEnum";
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import dayjs from 'dayjs';
+
 import { z } from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
 import { getAll } from '#/api/base/app';
+
+const formatDateTime = ({ cellValue }) => {
+  return cellValue ? dayjs(cellValue).format('YYYY-MM-DD HH:mm:ss') : '';
+};
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -11,14 +18,14 @@ export const columns: VxeGridProps['columns'] = [
     align: 'left',
     minWidth: 300,
     resizable: true,
-    slots: {default: 'formName'}
+    slots: { default: 'formName' },
   },
   {
     title: '提交人',
     field: 'startPersonName',
     width: 100,
     align: 'center',
-    slots: {default: 'startPersonName'}
+    slots: { default: 'startPersonName' },
   },
   {
     title: '任务名称',
@@ -32,7 +39,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'assigneeName',
     align: 'center',
     minWidth: 200,
-    slots: {default: 'assigneeName'}
+    slots: { default: 'assigneeName' },
   },
   {
     title: '停留时间',
@@ -45,7 +52,7 @@ export const columns: VxeGridProps['columns'] = [
     width: 100,
     field: 'processStatusName',
     align: 'center',
-    slots: {default: 'processStatusName'}
+    slots: { default: 'processStatusName' },
   },
   {
     title: '所属系统',
@@ -54,12 +61,20 @@ export const columns: VxeGridProps['columns'] = [
     minWidth: 140,
   },
   {
+    title: '所属模板',
+    field: 'processDefinitionKey',
+    align: 'left',
+    minWidth: 140,
+    resizable: true,
+    slots: { default: 'processDefinitionKey' },
+  },
+  {
     title: '任务ID',
     field: 'taskId',
     align: 'left',
     width: 200,
     resizable: true,
-    slots: {default: 'taskId'}
+    slots: { default: 'taskId' },
   },
   {
     title: '业务单号',
@@ -67,7 +82,7 @@ export const columns: VxeGridProps['columns'] = [
     align: 'left',
     width: 200,
     resizable: true,
-    slots: {default: 'businessKey'}
+    slots: { default: 'businessKey' },
   },
   {
     title: '流程实例ID',
@@ -75,7 +90,7 @@ export const columns: VxeGridProps['columns'] = [
     align: 'left',
     width: 200,
     resizable: true,
-    slots: {default: 'processInstanceId'}
+    slots: { default: 'processInstanceId' },
   },
   {
     title: '任务创建时间',
@@ -83,6 +98,7 @@ export const columns: VxeGridProps['columns'] = [
     sorter: true,
     width: 150,
     align: 'center',
+    formatter: formatDateTime,
   },
   {
     title: '流程发起时间',
@@ -90,11 +106,12 @@ export const columns: VxeGridProps['columns'] = [
     sorter: true,
     width: 150,
     align: 'center',
+    formatter: formatDateTime,
   },
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 150,
   },
@@ -114,7 +131,7 @@ export const searchFormSchema: FormSchema[] = [
     label: '节点名称',
     component: 'Input',
     componentProps: {
-      placeholder: '请输入流程标题',
+      placeholder: '请输入节点名称',
     },
   },
   {
@@ -152,7 +169,35 @@ export const searchFormSchema: FormSchema[] = [
       allowClear: true,
       fieldNames: {
         value: 'sn',
-        label: 'name'
+        label: 'name',
+      },
+    },
+  },
+  {
+    fieldName: 'assigneeIsNull',
+    label: '审批人为空',
+    component: 'Select',
+    defaultValue: 0,
+    componentProps: {
+      options: [
+        { label: '是', value: 1 },
+        { label: '否', value: 0 },
+      ],
+      allowClear: false,
+    },
+    // 仅「运行中实例」模式下显示，切换时由 index.vue 通过 updateSchema 控制
+    dependencies: {
+      show: true,
+      triggerFields: [],
+    },
+  },
+  {
+    fieldName: 'dateRange',
+    label: '时间范围',
+    component: 'RangePicker',
+    componentProps: {
+      style: {
+        width: '100%',
       },
     },
   },
@@ -165,15 +210,15 @@ export const formSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: false,
-      triggerFields: ['id']
-    }
+      triggerFields: ['id'],
+    },
   },
   {
     fieldName: 'name',
     label: '名称',
     required: true,
     component: 'Input',
-    /*rules: [
+    /* rules: [
       {
         required: true,
         whitespace: true,
@@ -203,7 +248,7 @@ export const formSchema: FormSchema[] = [
         message: '系统URL不能为空！',
       },
       {
-        pattern: new RegExp('[a-zA-z]+://[^\\s]*'),
+        pattern: /[a-zA-z]+:\/\/[^\s]*/,
         type: 'string',
         message: '请输入正确的URL地址！',
       },
@@ -225,7 +270,7 @@ export const formSchema: FormSchema[] = [
         message: '首页URL不能为空！',
       },
       {
-        pattern: new RegExp('^\\/(\\w+\\/?)+(\\.?\\w+)?$'),
+        pattern: /^\/(\w+\/?)+(\.?\w+)?$/,
         type: 'string',
         message: '请输入正确的URL地址！！',
       },
@@ -260,10 +305,6 @@ export const formSchema: FormSchema[] = [
     label: '备注',
     fieldName: 'note',
     component: 'Textarea',
-    rules: z
-        .string()
-        .max(500, "字符长度不能大于500！")
-        .nullish()
-        .optional(),
+    rules: z.string().max(500, '字符长度不能大于500！').nullish().optional(),
   },
 ];

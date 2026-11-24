@@ -67,6 +67,13 @@
 - Vue 属性顺序：`class` 等 OTHER_ATTR 要排在 `@click` 等 EVENTS **之前**（`vue/attributes-order` 规则）
 - ⚠️ `truncate` 对 inline 元素（如 `<span>`）无效，需 block/inline-block 或 flex item，且父级链要有 `min-w-0`
 
+### 表单字段条件显隐（vben2 ifShow 的替代）
+- vben5 表单 schema 无 `ifShow`，用 `dependencies: { show: bool | fn, triggerFields: [] }`
+- ⚠️ `triggerFields` 为空时依赖只在 **schema 对象身份变化**时重新求值：
+  切换外部状态后必须调 `formApi.updateSchema([{ fieldName, dependencies: {...} }])` 替换 dependencies 才生效
+  （`form-ui/src/form-render/dependencies.ts` watch getDependencies）
+- vben5 无 `useRequest`（@vben/hooks 没有），窗口聚焦刷新用 `useWindowFocus()` + `watch`
+
 ### 导入路径约定
 - `#/adapter/vxe-table` - 表格相关
 - `#/adapter/form` - 表单相关 (zod验证)

@@ -1,61 +1,28 @@
-<template>
-  <BasicDrawer class="w-3/5">
-    <Card size="small" title="基础数据" :bordered="false">
-      <BasicForm>
-        <template #content="slotProps">
-          <TEditor
-            placeholder="请输入"
-            :value="slotProps.field.value"
-            :minHeight="400"
-            v-bind="slotProps"
-          />
-        </template>
-      </BasicForm>
-    </Card>
-
-    <Card size="small" title="附件设置" :bordered="false" class="!mt-5">
-      <NoticeFileTable ref="noticeFileTableRef" />
-    </Card>
-
-    <template #prepend-footer>
-      <Button type="primary" @click="handlePreview"> 预览 </Button>
-      <Button type="primary" @click="saveAll"> 保存草稿 </Button>
-      <Button type="primary" @click="submitAll"> 保存并发布 </Button>
-    </template>
-    <NoticePreviewDrawer ref="noticePreviewDrawerRef" />
-  </BasicDrawer>
-</template>
 <script lang="ts" setup>
-import { ref, unref, reactive, onMounted, watch, toRefs } from 'vue';
-import { baseFormSchema } from './notice.data';
-import { Card, Space, Button, message, Input } from 'ant-design-vue';
+import { onMounted, ref } from 'vue';
+
+import { useVbenDrawer } from '@vben/common-ui';
+
+import { Button, Card, message } from 'ant-design-vue';
+import dayjs from 'dayjs';
+
+import { useVbenForm } from '#/adapter/form';
 import { getAllBoard } from '#/api/portal/cms/board';
 import {
-  insert,
-  update,
-  publish,
-  checkEntityExist,
   getNoticeById,
   getSigner,
+  insert,
+  publish,
+  update,
 } from '#/api/portal/cms/notice';
-import NoticePreviewDrawer from './NoticePreviewDrawer.vue';
-import NoticeFileTable from './NoticeFileTable.vue';
 import { getAllNoticeCategory } from '#/api/portal/cms/noticeCategory';
-import {
-  getMySubjectList,
-  getNoticeSubjectList,
-} from '#/api/portal/cms/noticeSubject';
-import { findNode } from '#/utils/helper/treeHelper';
-
-import {
-  getAllNoticeTitle,
-  getCustomNoticeTitlesBySubjectId,
-} from '#/api/portal/cms/noticeTitle';
-import { isEmpty } from '#/utils/is';
-import { useVbenDrawer, useVbenModal } from '@vben/common-ui';
-import { useVbenForm } from '#/adapter/form';
-import dayjs from 'dayjs';
+import { getNoticeSubjectList } from '#/api/portal/cms/noticeSubject';
+import { getAllNoticeTitle } from '#/api/portal/cms/noticeTitle';
 import { TEditor } from '#/components/TEditor';
+
+import { baseFormSchema } from './notice.data';
+import NoticeFileTable from './NoticeFileTable.vue';
+import NoticePreviewDrawer from './NoticePreviewDrawer.vue';
 
 const emit = defineEmits(['success']);
 const noticeFileTableRef = ref();
@@ -98,7 +65,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
         const tempValues = JSON.parse(JSON.stringify(values));
         // formApi.setValues(tempValues);
         boardList.value = await getAllBoard({ type: 1 });
-        /*await updateBaseInfoSchema([
+        /* await updateBaseInfoSchema([
             {
               fieldName: 'publishBoard',
               componentProps: {
@@ -119,7 +86,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
   },
 });
 
-/*const [
+/* const [
     registerBaseInfo,
     {
       updateSchema: updateBaseInfoSchema,
@@ -162,31 +129,30 @@ async function loadDataById(params: any) {
     loadingRef.value = true;
     const res = await getNoticeById({ id: params.id });
     res.publishTime && (res.publishTime = dayjs(res.publishTime));
-    if (res.publishRanges) {
-      res.publishRanges = res.publishRanges.map((item) => {
-        return {
-          ...item,
-          code: item.rangeId,
-          shortName: item.rangeName,
-          name: item.rangeName,
-          label: item.rangeName,
-          // sourceType: OrgDataType[item.rangeType],
-        };
-      });
-    } else {
-      res.publishRanges = [];
-    }
-    res.publishBoard = res.publishBoard.split(',');
+    res.publishRanges = res.publishRanges
+      ? res.publishRanges.map((item) => {
+          return {
+            ...item,
+            code: item.rangeId,
+            shortName: item.rangeName,
+            name: item.rangeName,
+            label: item.rangeName,
+            // sourceType: OrgDataType[item.rangeType],
+          };
+        })
+      : [];
+    res.publishBoard = res.publishBoard ? res.publishBoard.split(',') : [];
 
     currentCategoryId.value = res.categoryId;
     currentSubjectId.value = res.subjectId;
     publishStatus.value = res.publishStatus;
 
-    res.attachments.map((item) => {
-      return { ...item, canDown: item.canDown === 1 };
-    });
-
-    noticeFileTableRef.value.loadFileList(res.attachments);
+    if (res.attachments) {
+      const attachments = res.attachments.map((item) => {
+        return { ...item, canDown: item.canDown === 1, name: item.fileName };
+      });
+      noticeFileTableRef.value.loadFileList(attachments);
+    }
 
     noticeBaseInfo.value = res;
 
@@ -217,7 +183,7 @@ function loadSigner() {
     subjectId: currentSubjectId.value,
     categoryId: currentCategoryId.value,
   }).then((res) => {
-    /*setBaseInfoFormFieldValue({
+    /* setBaseInfoFormFieldValue({
           signerNo: res.signerNo,
           signerName: res.signerName,
         });*/
@@ -232,7 +198,7 @@ async function loadBaseData() {
   const titleList = await getAllNoticeTitle({});
 
   // 渲染主体
-  /*await updateBaseInfoSchema({
+  /* await updateBaseInfoSchema({
       fieldName: 'subjectId',
       component: 'TreeSelect',
       componentProps: {
@@ -267,7 +233,7 @@ async function loadBaseData() {
   // 渲染所有分类
   const categoryList = await getAllNoticeCategory({ status: true });
   allCategoryList.value = categoryList;
-  /*await updateBaseInfoSchema({
+  /* await updateBaseInfoSchema({
       fieldName: 'categoryId',
       component: 'TreeSelect',
       componentProps: {
@@ -291,7 +257,7 @@ async function loadBaseData() {
 
 onMounted(async () => {
   // boardList.value = await getAllBoard({type: 'NOTICE'});
-  /*await updateBaseInfoSchema([
+  /* await updateBaseInfoSchema([
       {
         fieldName: 'publishBoard',
         componentProps: {
@@ -305,12 +271,10 @@ onMounted(async () => {
 async function save(status) {
   const { valid } = await formApi.validate();
   if (!valid) {
-    return Promise.reject(false);
+    loadingRef.value = false;
+    return { data: undefined, msg: '请完善表单信息', success: false };
   }
-  debugger;
   const baseInfoValues = await formApi.getValues();
-  debugger;
-  // const baseInfoValues = await formApi.getValues();
   loadingRef.value = true;
   baseInfoValues.publishRanges = baseInfoValues.publishRanges.map((item) => {
     return {
@@ -321,7 +285,6 @@ async function save(status) {
   });
   // baseInfoValues.publishBoard = baseInfoValues.publishBoard.join(',')
   if (noticeFileTableRef.value) {
-    console.log('table data:', noticeFileTableRef.value.getFileList());
     baseInfoValues.attachments = noticeFileTableRef.value
       .getFileList()
       .map((item, idx) => {
@@ -342,11 +305,7 @@ async function save(status) {
     'YYYY-MM-DD HH:mm:ss',
   );
 
-  if (baseInfoValues.id) {
-    return update(baseInfoValues);
-  } else {
-    return insert(baseInfoValues);
-  }
+  return baseInfoValues.id ? update(baseInfoValues) : insert(baseInfoValues);
 }
 
 async function saveAll() {
@@ -363,13 +322,19 @@ async function saveAll() {
 async function submitAll() {
   try {
     const { data, msg, success } = await save(null);
+    if (!success) {
+      message.error(msg);
+      return;
+    }
 
     const publishRes = await publish({ id: data.id });
-    if (publishRes.data.success) {
-      message.success(publishRes.data.msg);
+    if (publishRes.success) {
+      message.success(publishRes.msg);
+    } else {
+      message.error(publishRes.msg);
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     loadingRef.value = false;
   }
@@ -390,7 +355,7 @@ async function handlePreview() {
     title: `预览 - ${formValues.title}`,
   });
 
-  /*const fieldValues = await getBaseInfoFormFieldValue();
+  /* const fieldValues = await getBaseInfoFormFieldValue();
     // 预览前获取数据传入预览方法
     openNoticePreviewDrawer(true, {
       isTemp: true,
@@ -412,11 +377,38 @@ function handleSubmit() {
 
 defineExpose(drawerApi);
 </script>
+<template>
+  <BasicDrawer class="w-3/5">
+    <Card size="small" title="基础数据" :bordered="false">
+      <BasicForm>
+        <template #content="slotProps">
+          <TEditor
+            placeholder="请输入"
+            :value="slotProps.componentField.modelValue"
+            :min-height="400"
+            @change="slotProps.componentField.onChange"
+          />
+        </template>
+      </BasicForm>
+    </Card>
+
+    <Card size="small" title="附件设置" :bordered="false" class="!mt-5">
+      <NoticeFileTable ref="noticeFileTableRef" />
+    </Card>
+
+    <template #prepend-footer>
+      <Button type="primary" @click="handlePreview"> 预览 </Button>
+      <Button type="primary" @click="saveAll"> 保存草稿 </Button>
+      <Button type="primary" @click="submitAll"> 保存并发布 </Button>
+    </template>
+    <NoticePreviewDrawer ref="noticePreviewDrawerRef" />
+  </BasicDrawer>
+</template>
 
 <style>
-/*html {
+/* html {
     height: auto!important;
-  }*/
+  } */
 </style>
 <style lang="less" scoped>
 .high-form {

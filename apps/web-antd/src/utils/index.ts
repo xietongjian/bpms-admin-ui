@@ -1,9 +1,16 @@
-import type { RouteLocationNormalized, RouteRecordNormalized } from 'vue-router';
 import type { App, Component } from 'vue';
-export * from './tool';
-import { intersectionWith, isEqual, mergeWith, unionWith } from 'lodash-es';
+import type {
+  RouteLocationNormalized,
+  RouteRecordNormalized,
+} from 'vue-router';
+
 import { unref } from 'vue';
+
+import { intersectionWith, isEqual, mergeWith, unionWith } from 'lodash-es';
+
 import { isArray, isObject } from '#/utils/is';
+
+export * from './tool';
 
 export const noop = () => {};
 
@@ -27,10 +34,12 @@ export function getPopupContainer(node?: HTMLElement): HTMLElement {
 export function setObjToUrlParams(baseUrl: string, obj: any): string {
   let parameters = '';
   for (const key in obj) {
-    parameters += key + '=' + encodeURIComponent(obj[key]) + '&';
+    parameters += `${key}=${encodeURIComponent(obj[key])}&`;
   }
   parameters = parameters.replace(/&$/, '');
-  return /\?$/.test(baseUrl) ? baseUrl + parameters : baseUrl.replace(/\/?$/, '?') + parameters;
+  return baseUrl.endsWith('?')
+    ? baseUrl + parameters
+    : baseUrl.replace(/\/?$/, '?') + parameters;
 }
 
 /**
@@ -47,10 +56,13 @@ export function setObjToUrlParams(baseUrl: string, obj: any): string {
  *        - "replace": Replace the source array with the target array. 用目标数组替换源数组。
  * @returns The merged object. 合并后的对象。
  */
-export function deepMerge<T extends object | null | undefined, U extends object | null | undefined>(
+export function deepMerge<
+  T extends null | object | undefined,
+  U extends null | object | undefined,
+>(
   source: T,
   target: U,
-  mergeArrays: 'union' | 'intersection' | 'concat' | 'replace' = 'replace',
+  mergeArrays: 'concat' | 'intersection' | 'replace' | 'union' = 'replace',
 ): T & U {
   if (!target) {
     return source as T & U;
@@ -61,16 +73,23 @@ export function deepMerge<T extends object | null | undefined, U extends object 
   return mergeWith({}, source, target, (sourceValue, targetValue) => {
     if (isArray(targetValue) && isArray(sourceValue)) {
       switch (mergeArrays) {
-        case 'union':
-          return unionWith(sourceValue, targetValue, isEqual);
-        case 'intersection':
+        case 'concat': {
+          return [...sourceValue, ...targetValue];
+        }
+        case 'intersection': {
           return intersectionWith(sourceValue, targetValue, isEqual);
-        case 'concat':
-          return sourceValue.concat(targetValue);
-        case 'replace':
+        }
+        case 'replace': {
           return targetValue;
-        default:
-          throw new Error(`Unknown merge array strategy: ${mergeArrays as string}`);
+        }
+        case 'union': {
+          return unionWith(sourceValue, targetValue, isEqual);
+        }
+        default: {
+          throw new Error(
+            `Unknown merge array strategy: ${mergeArrays as string}`,
+          );
+        }
       }
     }
     if (isObject(targetValue) && isObject(sourceValue)) {
@@ -82,7 +101,11 @@ export function deepMerge<T extends object | null | undefined, U extends object 
 
 export function openWindow(
   url: string,
-  opt?: { target?: TargetContext | string; noopener?: boolean; noreferrer?: boolean },
+  opt?: {
+    noopener?: boolean;
+    noreferrer?: boolean;
+    target?: string | TargetContext;
+  },
 ) {
   const { target = '__blank', noopener = true, noreferrer = true } = opt || {};
   const feature: string[] = [];
@@ -94,7 +117,9 @@ export function openWindow(
 }
 
 // dynamic use hook props
-export function getDynamicProps<T extends Record<string, unknown>, U>(props: T): Partial<U> {
+export function getDynamicProps<T extends Record<string, unknown>, U>(
+  props: T,
+): Partial<U> {
   const ret: Recordable = {};
 
   Object.keys(props).forEach((key) => {
@@ -104,7 +129,9 @@ export function getDynamicProps<T extends Record<string, unknown>, U>(props: T):
   return ret as Partial<U>;
 }
 
-export function getRawRoute(route: RouteLocationNormalized): RouteLocationNormalized {
+export function getRawRoute(
+  route: RouteLocationNormalized,
+): RouteLocationNormalized {
   if (!route) return route;
   const { matched, ...opt } = route;
   return {
@@ -134,7 +161,10 @@ export type WithInstall<T> = T & {
 
 export type CustomComponent = Component & { displayName?: string };
 
-export const withInstall = <T extends CustomComponent>(component: T, alias?: string) => {
+export const withInstall = <T extends CustomComponent>(
+  component: T,
+  alias?: string,
+) => {
   (component as Record<string, unknown>).install = (app: App) => {
     const compName = component.name || component.displayName;
     if (!compName) return;
@@ -152,7 +182,7 @@ export const withInstall = <T extends CustomComponent>(component: T, alias?: str
  */
 export const formatFileSize = (size) => {
   const value = Number(size);
-  if (size && !isNaN(value)) {
+  if (size && !Number.isNaN(value)) {
     const units = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB', 'BB'];
     let index = 0;
     let k = value;
@@ -167,27 +197,80 @@ export const formatFileSize = (size) => {
   return '-';
 };
 
-export const getApproveStatusIcon = (statusCode: string) => {
-  let statusStyle = '';
-  switch (statusCode) {
-    case 'SPZ':
-      statusStyle = 'processing';
-      break;
-    case 'BJ':
-      statusStyle = 'default';
-      break;
-    case 'JQ':
-      statusStyle = 'warning';
-      break;
-    case 'ZZ':
-      statusStyle = 'error';
-      break;
-    default:
-      statusStyle = 'default';
-      break;
-  }
+/**
+ * 支持在线预览的文件格式（COS 文档预览 + 图片）
+ */
+export const COS_PREVIEW_SUPPORTED_FORMATS = [
+  'JPG',
+  'JPEG',
+  'PNG',
+  'GIF',
+  'BMP',
+  'PPTX',
+  'PPT',
+  'POT',
+  'POTX',
+  'PPS',
+  'PPSX',
+  'DPS',
+  'DPT',
+  'PPTM',
+  'POTM',
+  'PPSM',
+  'DOC',
+  'DOT',
+  'WPS',
+  'WPT',
+  'DOCX',
+  'DOTX',
+  'DOCM',
+  'DOTM',
+  'XLS',
+  'XLT',
+  'ET',
+  'ETT',
+  'XLSX',
+  'XLTX',
+  'XLSB',
+  'XLSM',
+  'XLTM',
+  'ETS',
+  'PDF',
+  'LRC',
+  'C',
+  'CPP',
+  'H',
+  'ASM',
+  'S',
+  'JAVA',
+  'ASP',
+  'BAT',
+  'BAS',
+  'PRG',
+  'CMD',
+  'RTF',
+  'TXT',
+  'LOG',
+  'XML',
+  'HTM',
+  'HTML',
+];
 
-  return statusStyle;
+export const getApproveStatusIcon = (statusCode: string) => {
+  switch (statusCode) {
+    case 'JQ': {
+      return 'warning';
+    }
+    case 'SPZ': {
+      return 'processing';
+    }
+    case 'ZZ': {
+      return 'error';
+    }
+    default: {
+      return 'default';
+    }
+  }
 };
 
 /**
@@ -198,24 +281,27 @@ export const getApproveStatusIcon = (statusCode: string) => {
  * getFormatCode("测\r\n\s试")  =>  “测<br/>&nbsp试”
  */
 export const getFormatCode = (strValue) => {
-  return strValue.replace(/\r\n/g, '<br/>').replace(/\n/g, '<br/>').replace(/\s/g, '&nbsp;');
+  return strValue
+    .replaceAll('\r\n', '<br/>')
+    .replaceAll('\n', '<br/>')
+    .replaceAll(/\s/g, '&nbsp;');
 };
 
 export const humpToLine = (name) => {
-  return name.replace(/([A-Z])/g, '_$1').toLowerCase();
+  return name.replaceAll(/([A-Z])/g, '_$1').toLowerCase();
 };
 /**
  * 时间间隔 - 格式化
  * @param timeDuration 毫秒数
  */
 export function timeDurationFormatter(timeDuration) {
-  let result = '',
-    diffYears = 0,
-    diffMonths = 0,
-    diffDays = 0,
-    diffHours = 0,
-    diffMins = 0,
-    diffSecs = 0;
+  let diffDays = 0;
+  let diffHours = 0;
+  let diffMins = 0;
+  let diffMonths = 0;
+  let diffSecs = 0;
+  let diffYears = 0;
+  let result: string;
   if (timeDuration >= 0) {
     diffYears = Math.floor(timeDuration / 1000 / 3600 / 24 / 30 / 12);
     diffMonths = Math.floor((timeDuration / 1000 / 3600 / 24 / 30) % 12);
@@ -241,7 +327,7 @@ export function timeDurationFormatter(timeDuration) {
 }
 
 // 定时循环验证
-export function loopUntilValidate<F extends Function>(
+export function loopUntilValidate<F extends (...args: never[]) => unknown>(
   validator: () => boolean,
   callback: F,
   timeStep = 100,
@@ -255,7 +341,8 @@ export function loopUntilValidate<F extends Function>(
 }
 
 export function groupBy(array, key) {
-  return array.reduce((result, currentItem) => {
+  const result = {};
+  for (const currentItem of array) {
     // 使用 key 的值作为分组的键
     const groupKey = currentItem[key];
 
@@ -266,8 +353,6 @@ export function groupBy(array, key) {
 
     // 将当前项推入对应的分组数组中
     result[groupKey].push(currentItem);
-
-    return result;
-  }, {});
+  }
+  return result;
 }
-

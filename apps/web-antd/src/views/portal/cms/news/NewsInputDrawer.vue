@@ -1,47 +1,18 @@
-<template>
-  <BasicDrawer class="w-3/5">
-    <BasicForm>
-      <template #content="slotProps">
-        <TEditor
-          placeholder="请输入"
-          :value="slotProps.field.value"
-          :minHeight="400"
-          v-bind="slotProps"
-        />
-      </template>
-    </BasicForm>
-
-    <template #insertFooter>
-      <Space>
-        <Button type="primary" @click="saveAll" :loading="loadingRef">
-          保存草稿
-        </Button>
-        <Button
-          type="primary"
-          @click="submitAll"
-          v-if="publishStatus !== '3'"
-          :loading="loadingRef"
-        >
-          发布
-        </Button>
-        <Button type="primary" @click="handlePreview"> 预览 </Button>
-      </Space>
-    </template>
-
-    <NewsPreviewDrawer ref="newsPreviewDrawerRef" />
-  </BasicDrawer>
-</template>
 <script lang="ts" setup>
 import { ref, unref } from 'vue';
-import { baseFormSchema } from './news.data';
-import { Space, Button, message } from 'ant-design-vue';
-import { getAllBoard } from '#/api/portal/cms/board';
-import { getNewsById, insert, publish, update } from '#/api/portal/cms/news';
-import NewsPreviewDrawer from './NewsPreviewDrawer.vue';
-import { isEmpty } from '#/utils/is';
+
 import { useVbenDrawer } from '@vben/common-ui';
+
+import { Button, message, Space } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
+import { getNewsById, insert, publish, update } from '#/api/portal/cms/news';
+import { OrgDataType } from '#/components/selector/personal-selector/types';
 import { TEditor } from '#/components/TEditor';
+import { isEmpty } from '#/utils/is';
+
+import { baseFormSchema } from './news.data';
+import NewsPreviewDrawer from './NewsPreviewDrawer.vue';
 
 const emit = defineEmits(['success']);
 
@@ -79,7 +50,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
         // getAllBoard({ type: 2 }).then(res => {
         //   boardList.value = res;
         // });
-        /*await updateBaseInfoSchema([
+        /* await updateBaseInfoSchema([
             {
               fieldName: 'publishBoard',
               componentProps: {
@@ -99,7 +70,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
   },
 });
 
-/*const [
+/* const [
     registerBaseInfo,
     {
       updateSchema: updateBaseInfoSchema,
@@ -143,7 +114,7 @@ async function loadData(params: any) {
     const res = await getNewsById({ id: params.id });
 
     if (res.publishRanges) {
-      /*res.publishRanges = res.publishRanges.map((item) => {
+      /* res.publishRanges = res.publishRanges.map((item) => {
           return {
             ...item,
             code: item.rangeId,
@@ -156,13 +127,13 @@ async function loadData(params: any) {
       res.publishRanges = [];
     }
 
-    /*if (res.keywords) {
+    /* if (res.keywords) {
         res.keywords = res.keywords.map((item) => item.content);
       } else {
         res.keywords = [];
       }*/
 
-    /*if (res.thumbImg) {
+    /* if (res.thumbImg) {
         res.thumbUploader = [
           {
             name: 'file.name',
@@ -203,18 +174,23 @@ async function save(status: any) {
     baseInfoValues.thumbImg = baseInfoValues.thumbUploader[0].filePath;
     delete baseInfoValues.thumbUploader;
   }
-  if (baseInfoValues.id) {
-    return await update(baseInfoValues);
-  } else {
-    return await insert(baseInfoValues);
-  }
+  return baseInfoValues.id ? update(baseInfoValues) : insert(baseInfoValues);
 }
 
 async function saveAll() {
   try {
-    await save(1);
-    message.success('操作成功');
-  } catch (e) {
+    const res = await save(1);
+    const { data, msg, success } = res;
+    if (success) {
+      message.success(msg || '操作成功');
+      if (data?.id) {
+        await formApi.setValues({ id: data.id });
+      }
+    } else {
+      message.error(msg);
+    }
+  } catch (error) {
+    console.error(error);
     message.error('操作失败');
   } finally {
     loadingRef.value = false;
@@ -233,8 +209,8 @@ async function submitAll() {
     } else {
       message.error(msg);
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     loadingRef.value = false;
   }
@@ -268,6 +244,39 @@ function handleSubmit() {
 
 defineExpose(drawerApi);
 </script>
+<template>
+  <BasicDrawer class="w-3/5">
+    <BasicForm>
+      <template #content="slotProps">
+        <TEditor
+          placeholder="请输入"
+          :value="slotProps.field.value"
+          :min-height="400"
+          v-bind="slotProps"
+        />
+      </template>
+    </BasicForm>
+
+    <template #insertFooter>
+      <Space>
+        <Button type="primary" @click="saveAll" :loading="loadingRef">
+          保存草稿
+        </Button>
+        <Button
+          type="primary"
+          @click="submitAll"
+          v-if="publishStatus !== '3'"
+          :loading="loadingRef"
+        >
+          发布
+        </Button>
+        <Button type="primary" @click="handlePreview"> 预览 </Button>
+      </Space>
+    </template>
+
+    <NewsPreviewDrawer ref="newsPreviewDrawerRef" />
+  </BasicDrawer>
+</template>
 
 <style lang="less" scoped>
 .high-form {
