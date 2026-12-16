@@ -59,6 +59,7 @@
     <ProcessVersionSelectionModal ref="processVersionSelectionModalRef" @success="handleReload" />
     <ProcessVariablesModal ref="processVariablesModalRef" @success="handleReload" />
     <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
+    <EditProcessTitleModal ref="editProcessTitleModalRef" @success="handleReload" />
   </Page>
 </template>
 
@@ -75,10 +76,12 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
   import type { ActionItem } from '#/components/table-action';
 
   import {
+    addMDeptVariables,
     changeProcInstActive,
     executeProcessInstance,
     findProcessinstancesPagerModel,
   } from '#/api/flowoperation/processInst';
+  import EditProcessTitleModal from './ProcessNameEditModal.vue';
   import ProcessNodeSelectionModal from '#/views/flowoperation/processTask/components/ProcessNodeSelectionModal.vue';
   import ProcessVersionSelectionModal from '#/views/flowoperation/processInst/ProcessVersionSelectionModal.vue';
   import {BpmnPreviewModal, ProcessFormPreviewDrawer } from '#/views/components/preview';
@@ -105,7 +108,8 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
       processNodeSelectionModalRef = ref(),
       processVersionSelectionModalRef = ref(),
       processFormPreviewDrawerRef = ref(),
-      processVariablesModalRef = ref();
+      processVariablesModalRef = ref(),
+      editProcessTitleModalRef = ref();
 
   const { copy } = useClipboard({ legacy: true });
 
@@ -384,6 +388,26 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
     processVariablesModalRef.value.open();
   }
 
+  // 修改流程名称
+  function handleUpdateProcessName(record: Recordable<any>) {
+    editProcessTitleModalRef.value.setData({ record });
+    editProcessTitleModalRef.value.open();
+  }
+
+  // 同步部门矩阵
+  async function handleSyncMatrix(record: Recordable<any>) {
+    try {
+      const res = await addMDeptVariables(record.processInstanceId);
+      if (res?.success) {
+        message.success('同步部门矩阵成功');
+      } else {
+        message.error(res?.msg || '同步失败');
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
   async function doCopyContent(content) {
     await copy(content);
     message.success('已拷贝到剪切板！');
@@ -438,6 +462,12 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
         danger: true,
         onClick: () => handleChangePState(record),
       },
+      {
+        auth: ['ProcessInst:' + PerEnum.UPDATE],
+        icon: 'ant-design:edit-outlined',
+        text: '修改流程名称',
+        onClick: () => handleUpdateProcessName(record),
+      },
     ];
 
     if (procInstDataType.value === 'running') {
@@ -469,6 +499,13 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
           text: '变量补偿',
           danger: true,
           onClick: () => handleChangeVariable(record),
+        },
+        {
+          auth: [PerPrefix + PerEnum.UPDATE],
+          icon: 'ant-design:sync-outlined',
+          text: '同步部门矩阵',
+          danger: true,
+          onClick: () => handleSyncMatrix(record),
         }
       ];
       actions = actions.concat(runningActions);

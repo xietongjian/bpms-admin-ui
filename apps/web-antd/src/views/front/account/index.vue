@@ -16,11 +16,13 @@ import {
 import { columns, searchFormSchema } from './account.data';
 import AccountModal from './AccountModal.vue';
 import PasswordModal from './PasswordModal.vue';
+import SetGroupModal from '#/views/privilege/account/SetGroupModal.vue';
 
 const PerPrefix = 'FrontAccount:';
 
 const accountModalRef = ref();
 const passwordModalRef = ref();
+const setGroupModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -77,6 +79,12 @@ function handleEdit(record: any) {
   accountModalRef.value?.setState({ title: '修改', isUpdate: true });
 }
 
+function handleSetGroup(record: any) {
+  setGroupModalRef.value?.setData({ ...record, isUpdate: true });
+  setGroupModalRef.value?.open();
+  setGroupModalRef.value?.setState({ title: `给账号【${record.name}(${record.username})】设置组` });
+}
+
 function handleSetPassword(record: any) {
   passwordModalRef.value?.setData({ record, isUpdate: true });
   passwordModalRef.value?.open();
@@ -103,6 +111,12 @@ function handleSuccess() {
       <template #action="{ row }">
         <VbenTableAction
           :actions="[
+            {
+              auth: `${PerPrefix}${PerEnum.AUTH}`,
+              label: '分配组',
+              icon: 'ant-design:usergroup-add',
+              onClick: () => handleSetGroup(row),
+            },
             {
               auth: `${PerPrefix}${PerEnum.UPDATE}`,
               label: '设置密码',
@@ -159,5 +173,6 @@ function handleSuccess() {
 
     <AccountModal ref="accountModalRef" @success="handleSuccess" />
     <PasswordModal ref="passwordModalRef" />
+    <SetGroupModal ref="setGroupModalRef" @success="handleSuccess" />
   </Page>
 </template>

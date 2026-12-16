@@ -99,10 +99,7 @@ export const apiCategoryFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'pid',
@@ -149,10 +146,7 @@ export const apiInfoFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["id"]
-    }
+    hide: true,
   },
   {
     fieldName: 'categoryId',

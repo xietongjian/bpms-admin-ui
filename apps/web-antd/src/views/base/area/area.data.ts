@@ -49,10 +49,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'pcode',
     label: 'pcode',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['pcode'],
-    }
+    hide: true,
   },
   {
     fieldName: 'name',

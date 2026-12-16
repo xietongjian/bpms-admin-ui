@@ -91,10 +91,7 @@ export const searchFormSchema: FormSchema[] = [
     label: 'companyId',
     component: 'Input',
     defaultValue: 0,
-    dependencies: {
-      show: false,
-      triggerFields: ['companyId']
-    }
+    hide: true,
   },
 ];
 
@@ -103,10 +100,7 @@ export const roleFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'name',
@@ -161,10 +155,7 @@ export const roleFormSchema: FormSchema[] = [
     fieldName: 'companyId',
     label: '所属公司',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['companyId']
-    }
+    hide: true,
   },
   {
     fieldName: 'orderNo',

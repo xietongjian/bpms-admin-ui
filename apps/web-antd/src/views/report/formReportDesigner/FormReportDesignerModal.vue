@@ -1,15 +1,42 @@
 <template>
-  <BasicModal class="w-[860px]" title="报表设计">
+  <BasicModal class="w-[1100px]" title="报表设计">
     <BasicForm />
+    <Tabs v-model:activeKey="activeTab" class="mt-3">
+      <TabPane key="join" tab="关联表">
+        <Spin :spinning="columnsLoading">
+          <JoinConfig ref="joinConfigRef" :table-map="selectedTableMap" @change="syncConfigToForm" />
+        </Spin>
+      </TabPane>
+      <TabPane key="column" tab="查询列">
+        <Spin :spinning="columnsLoading">
+          <ColumnConfig ref="columnConfigRef" :table-map="selectedTableMap" @change="syncConfigToForm" />
+        </Spin>
+      </TabPane>
+      <TabPane key="where" tab="查询条件">
+        <Spin :spinning="columnsLoading">
+          <WhereConfig ref="whereConfigRef" :table-map="selectedTableMap" @change="syncConfigToForm" />
+        </Spin>
+      </TabPane>
+      <TabPane key="staticWhere" tab="固定条件">
+        <Spin :spinning="columnsLoading">
+          <StaticWhereConfig ref="staticWhereConfigRef" :table-map="selectedTableMap" @change="syncConfigToForm" />
+        </Spin>
+      </TabPane>
+      <TabPane key="order" tab="排序规则">
+        <Spin :spinning="columnsLoading">
+          <OrderConfig ref="orderConfigRef" :table-map="selectedTableMap" @change="syncConfigToForm" />
+        </Spin>
+      </TabPane>
+    </Tabs>
   </BasicModal>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, shallowRef } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { message, Spin, Tabs, TabPane } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -18,12 +45,28 @@ import {
   getFormInfoSqlById,
   saveFormInfoSql,
 } from '#/api/report/formReportDesigner';
+import JoinConfig from './components/JoinConfig.vue';
+import ColumnConfig from './components/ColumnConfig.vue';
+import WhereConfig from './components/WhereConfig.vue';
+import StaticWhereConfig from './components/StaticWhereConfig.vue';
+import OrderConfig from './components/OrderConfig.vue';
+import { type TableMeta } from './components/commonConfig.data';
 
 const emit = defineEmits<{ success: [] }>();
 
 const currentId = ref<string>();
 const currentAlias = ref<string>();
 const columnMeta = ref<Record<string, string>>({});
+const activeTab = ref('join');
+const columnsLoading = ref(false);
+const tableOptions = ref<any[]>([]);
+const selectedTableMap = ref<Record<string, TableMeta>>({});
+const allTables = ref<any[]>([]);
+const joinConfigRef = shallowRef<any>();
+const columnConfigRef = shallowRef<any>();
+const whereConfigRef = shallowRef<any>();
+const staticWhereConfigRef = shallowRef<any>();
+const orderConfigRef = shallowRef<any>();
 
 function genAlias() {
   const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -40,7 +83,7 @@ const [BasicForm, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
-      dependencies: { show: false, triggerFields: ['id'] },
+      hide: true,
       fieldName: 'id',
       label: 'ID',
     },
@@ -60,7 +103,7 @@ const [BasicForm, formApi] = useVbenForm({
       component: 'Select',
       componentProps: {
         allowClear: true,
-        onChange: (value: string) => loadColumnOptions(value),
+        onChange: (value: string) => handleMainTableChange(value),
         placeholder: '请选择主表',
         showSearch: true,
       },
@@ -81,20 +124,6 @@ const [BasicForm, formApi] = useVbenForm({
       fieldName: 'orderNo',
       label: '排序',
     },
-    {
-      component: 'Textarea',
-      componentProps: { placeholder: '高级：WHERE 条件 JSON，默认 []', rows: 3 },
-      defaultValue: '[]',
-      fieldName: 'whereJson',
-      label: 'WHERE条件',
-    },
-    {
-      component: 'Textarea',
-      componentProps: { placeholder: '高级：ORDER BY 排序 JSON，默认 []', rows: 3 },
-      defaultValue: '[]',
-      fieldName: 'orderJson',
-      label: '排序条件',
-    },
   ],
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1',
@@ -102,7 +131,6 @@ const [BasicForm, formApi] = useVbenForm({
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
-  onCancel: () => modalApi.close(),
   onConfirm: () => handleSubmit(),
   async onOpenChange(isOpen: boolean) {
     if (!isOpen) {
@@ -128,16 +156,18 @@ const [BasicModal, modalApi] = useVbenModal({
 });
 
 async function loadTableOptions() {
-  const tables = await getAllMainTables().catch(() => []);
+  const tables = (await getAllMainTables().catch(() => [])) || [];
+  allTables.value = tables;
+  tableOptions.value = tables.map((table: any) => ({
+    label: table.tableComment || table.tableName,
+    value: table.tableName,
+  }));
   await formApi.updateSchema([
     {
       componentProps: {
         allowClear: true,
-        onChange: (value: string) => loadColumnOptions(value),
-        options: (tables || []).map((table: any) => ({
-          label: table.tableComment || table.tableName,
-          value: table.tableName,
-        })),
+        onChange: (value: string) => handleMainTableChange(value),
+        options: tableOptions.value,
         placeholder: '请选择主表',
         showSearch: true,
       },
@@ -146,31 +176,94 @@ async function loadTableOptions() {
   ]);
 }
 
-async function loadColumnOptions(mainTable: string, selected: string[] = []) {
-  if (!mainTable) {
-    return;
-  }
-  const columns = await getColumnsByTableName(mainTable).catch(() => []);
-  const meta: Record<string, string> = {};
-  (columns || []).forEach((column: any) => {
-    meta[column.columnName] = column.columnComment || column.columnName;
-  });
-  columnMeta.value = { ...columnMeta.value, ...meta };
-  await formApi.updateSchema([
-    {
-      componentProps: {
-        allowClear: true,
-        mode: 'multiple',
-        options: (columns || []).map((column: any) => ({
-          label: `${column.columnComment}(${column.columnName})`,
-          value: column.columnName,
+// 主表变更：加载表元数据并分发给各配置组件
+async function handleMainTableChange(tableName: string) {
+  if (!tableName) return;
+  columnsLoading.value = true;
+  try {
+    const columns = (await getColumnsByTableName(tableName).catch(() => [])) || [];
+    const alias = currentAlias.value || genAlias();
+    currentAlias.value = alias;
+    // 主表 + 原有 join 表
+    const map: Record<string, TableMeta> = {
+      [tableName]: {
+        tableName,
+        tableComment: allTables.value.find((t: any) => t.tableName === tableName)?.tableComment,
+        tableAlias: alias,
+        columns: columns.map((c: any) => ({
+          columnName: c.columnName,
+          columnComment: c.columnComment,
         })),
-        placeholder: '请选择列',
       },
-      fieldName: 'columns',
-    },
-  ]);
-  await formApi.setValues({ columns: selected });
+    };
+    // 加载已配置的关联表元数据
+    for (const table of currentTables.value.filter((t) => t && !t.isMainTable)) {
+      const joinColumns =
+        (await getColumnsByTableName(table.tableName).catch(() => [])) || [];
+      map[table.tableName] = {
+        tableName: table.tableName,
+        tableAlias: table.tableNameAlias,
+        columns: joinColumns.map((c: any) => ({
+          columnName: c.columnName,
+          columnComment: c.columnComment,
+        })),
+      };
+    }
+    selectedTableMap.value = map;
+    columnMeta.value = Object.fromEntries(
+      columns.map((c: any) => [c.columnName, c.columnComment || c.columnName]),
+    );
+    await formApi.updateSchema([
+      {
+        componentProps: {
+          allowClear: true,
+          mode: 'multiple',
+          options: columns.map((c: any) => ({
+            label: `${c.columnComment}(${c.columnName})`,
+            value: c.columnName,
+          })),
+          placeholder: '请选择列',
+        },
+        fieldName: 'columns',
+      },
+    ]);
+    for (const ref of [
+      joinConfigRef,
+      columnConfigRef,
+      whereConfigRef,
+      staticWhereConfigRef,
+      orderConfigRef,
+    ]) {
+      ref.value?.loadBaseData(map);
+    }
+  } finally {
+    columnsLoading.value = false;
+  }
+}
+
+// 任一配置组件变化时同步到表单（触发点，实际数据在提交时从各组件获取）
+function syncConfigToForm() {
+  // 配置组件已通过 v-model 维护自身数据，提交时统一获取
+}
+
+async function collectConfigJson() {
+  let whereJson = '[]';
+  let orderJson = '[]';
+  try {
+    const [where, hidden, order] = await Promise.all([
+      whereConfigRef.value?.genViewWhereJson(),
+      staticWhereConfigRef.value?.genViewWhereJson(),
+      orderConfigRef.value?.genViewOrderJson(),
+    ]);
+    const joinWhere = JSON.parse(where || '[]');
+    const staticWhere = JSON.parse(hidden || '[]');
+    whereJson = JSON.stringify([...joinWhere, ...staticWhere]);
+    orderJson = order || '[]';
+  } catch (e) {
+    console.error(e);
+    throw e;
+  }
+  return { whereJson, orderJson };
 }
 
 async function fillForm(detail: Record<string, any>) {
@@ -206,11 +299,19 @@ async function fillForm(detail: Record<string, any>) {
     id: detail.id,
     mainTable,
     name: detail.name,
-    orderJson: detail.orderJson || '[]',
     orderNo: detail.orderNo ?? 0,
-    whereJson: detail.whereJson || '[]',
   });
-  await loadColumnOptions(mainTable, selectedColumns);
+  await handleMainTableChange(mainTable);
+  // 回填各配置组件
+  for (const ref of [
+    joinConfigRef,
+    columnConfigRef,
+    whereConfigRef,
+    staticWhereConfigRef,
+    orderConfigRef,
+  ]) {
+    ref.value?.loadData(detail);
+  }
 }
 
 const currentTables = ref<any[]>([]);
@@ -229,10 +330,20 @@ async function handleSubmit() {
   const alias = currentAlias.value || genAlias();
   const selectedColumns: string[] = values.columns || [];
 
-  // 主表信息 + 原有 join 表信息
-  const tables = (currentTables.value || []).filter(
-    (item) => item && item.tableName !== values.mainTable,
-  );
+  // 从各配置组件收集 JSON
+  const { whereJson, orderJson } = await collectConfigJson();
+
+  // 关联表配置（由 JoinConfig 组件生成）
+  let joinTables: any[] = [];
+  try {
+    joinTables = (await joinConfigRef.value?.genViewJoinsJson()) || [];
+  } catch (e) {
+    console.error(e);
+    message.error('关联表配置校验失败');
+    return;
+  }
+
+  // 主表信息 + 关联表
   const tableJson = JSON.stringify([
     {
       isMainTable: true,
@@ -241,20 +352,32 @@ async function handleSubmit() {
       tableNameJoin: '',
       tableNameJoinField: '',
     },
-    ...tables.map((item) => ({ ...item, isMainTable: false })),
+    ...joinTables.map((item) => ({ ...item, isMainTable: false })),
   ]);
 
-  const columnJson = JSON.stringify(
-    selectedColumns.map((columnName, index) => ({
-      align: 'left',
-      dataIndex: columnName,
-      orderNo: index + 1,
-      resizable: true,
-      tableNameAlias: alias,
-      title: columnMeta.value[columnName] || columnName,
-      width: 151,
-    })),
-  );
+  // 列配置：优先用 ColumnConfig 组件（若配置了），否则回退到表单多选
+  let columnJson: string;
+  try {
+    const configColumnJson = await columnConfigRef.value?.genViewColumnsJson();
+    columnJson =
+      configColumnJson && JSON.parse(configColumnJson).length > 0
+        ? configColumnJson
+        : JSON.stringify(
+            selectedColumns.map((columnName, index) => ({
+              align: 'left',
+              dataIndex: columnName,
+              orderNo: index + 1,
+              resizable: true,
+              tableNameAlias: alias,
+              title: columnMeta.value[columnName] || columnName,
+              width: 151,
+            })),
+          );
+  } catch (e) {
+    console.error(e);
+    message.error('查询列配置校验失败');
+    return;
+  }
 
   modalApi.setState({ confirmLoading: true });
   try {
@@ -263,11 +386,11 @@ async function handleSubmit() {
       columnJson,
       id: currentId.value,
       name: values.name,
-      orderJson: values.orderJson || '[]',
+      orderJson,
       orderNo: values.orderNo ?? 0,
       status: 1,
       tableJson,
-      whereJson: values.whereJson || '[]',
+      whereJson,
     });
     if (result?.success === false) {
       message.error(result?.msg || '保存失败');

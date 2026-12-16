@@ -97,6 +97,8 @@ import {BpmnPreviewModal} from '#/views/components/preview';
 import TaskFormDesignerModal from '#/views/form/components/TaskFormDesignerModal.vue';
 import BpmnDesignerModal from '#/views/form/components/BpmnDesignerModal.vue';
 import {Avatar, Button, Popconfirm, Tooltip, message} from 'ant-design-vue';
+import {downloadFormBpmn} from '#/api/flowable/bpmn/modelInfo';
+import {downloadBlob} from '#/utils/file/download';
 import {columns, searchFormSchema} from './modelInfo.data';
 import BpmnModelStatus from "#/views/components/common/widgets/BpmnModelStatus.vue";
 import {useRouter} from 'vue-router';
@@ -210,7 +212,22 @@ function createActions(record: Recordable<any>) {
       tooltip: '流程图预览',
       onClick: handleBpmnPreview.bind(null, record.modelKey),
     },
+    {
+      icon: 'ant-design:cloud-download-outlined',
+      tooltip: '下载',
+      onClick: handleDownload.bind(null, record),
+    },
   ];
+}
+
+async function handleDownload(record: Recordable<any>) {
+  try {
+    const res = await downloadFormBpmn(record.modelKey);
+    downloadBlob(res, `${record.name || record.modelKey}.zip`);
+  } catch (e) {
+    console.error(e);
+    message.error('下载失败');
+  }
 }
 
 function handleBpmnPreview(modelKey: string) {

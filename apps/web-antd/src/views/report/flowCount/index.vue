@@ -80,7 +80,6 @@
     <BpmnPreviewModal ref="bpmnPreviewModalRef" />
     <ProcessNodeSelectionModal ref="processNodeSelectionModalRef" />
     <ProcessVersionSelectionModal ref="processVersionSelectionModalRef" />
-    <ProcessVariablesModal ref="processVariablesModalRef" />
     <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
 
     <!--    <div class="p-4 bg-card" style="padding-bottom: 0">
@@ -185,7 +184,6 @@ import ProcessStatus from '#/views/components/process/ProcessStatus.vue';
 import ApproveHistoryModal from '#/views/flowoperation/processInst/ApproveHistoryModal.vue';
 import ProcessNodeSelectionModal from '#/views/flowoperation/processTask/components/ProcessNodeSelectionModal.vue';
 import ProcessVersionSelectionModal from '#/views/flowoperation/processInst/ProcessVersionSelectionModal.vue';
-import ProcessVariablesModal from '#/views/flowoperation/processInst/ProcessVariablesModal.vue';
 import { isEmpty } from '#/utils/is';
 import { useLoading } from '#/hooks/useLoading';
 
@@ -200,8 +198,7 @@ const dataCount = ref<object>({ appingCount: 0, applyedCount: 0, myCount: 0 });
 const approveHistoryModalRef = ref(),
   flowPropertiesModalRef = ref(),
   bpmnPreviewModalRef = ref(),
-  processFormPreviewDrawerRef = ref(),
-  processVariablesModalRef = ref();
+  processFormPreviewDrawerRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: true,

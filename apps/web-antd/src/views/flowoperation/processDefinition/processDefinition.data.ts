@@ -118,19 +118,13 @@ export const modelInfoFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'categoryCode',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['categoryCode']
-    }
+    hide: true,
   },
   {
     fieldName: 'name',

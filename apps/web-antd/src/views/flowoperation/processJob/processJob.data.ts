@@ -189,10 +189,7 @@ export const timerJobFormSchema: FormSchema[] = [
     fieldName: 'jobId',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['jobId']
-    },
+    hide: true,
     rules: 'required'
   },
   {

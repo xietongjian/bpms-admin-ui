@@ -107,19 +107,13 @@ export const modelInfoFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["id"]
-    }
+    hide: true,
   },
   {
     fieldName: 'categoryCode',
     label: 'categoryCode',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["categoryCode"]
-    }
+    hide: true,
   },
   {
     fieldName: 'name',
@@ -157,37 +151,25 @@ export const dmnBaseFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    }
+    hide: true,
   },
   {
     fieldName: 'modelId',
     label: 'modelId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['modelId'],
-    }
+    hide: true,
   },
   {
     fieldName: 'dmnType',
     label: 'dmnType',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['dmnType'],
-    }
+    hide: true,
   },
   {
     fieldName: 'categoryCode',
     label: 'categoryCode',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['categoryCode'],
-    }
+    hide: true,
   },
   {
     fieldName: 'name',

@@ -141,10 +141,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    }
+    hide: true,
   },
   {
     fieldName: 'listenerType',
@@ -208,19 +205,13 @@ export const propertiesFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    }
+    hide: true,
   },
   {
     fieldName: 'listenerId',
     label: 'listenerId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['listenerId'],
-    }
+    hide: true,
   },
   {
     fieldName: 'type',

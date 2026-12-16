@@ -50,19 +50,13 @@ export const dictionaryFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'dicTypeId',
     label: 'dicTypeId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'cname',
@@ -205,19 +199,13 @@ export const dictionaryItemFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'mainId',
     label: 'mainId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'cname',

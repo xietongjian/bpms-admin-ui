@@ -20,18 +20,19 @@ const [BasicForm, formApi] = useVbenForm({
   schema: editProcessTitleFormSchema,
 });
 
-const [BasicModal, modalApi] = useVbenModal({
+const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({
   draggable: true,
   onCancel() {
     modalApi.close();
   },
-  onOpenChange(isOpen: boolean) {
+  onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
-      const data = modalApi.getData<Record<string, any>>();
-      if (data) {
-        formApi.setValues(data);
-        modalApi.setState({ loading: false, confirmLoading: false });
+      const data = modalApi.getData() || {};
+      if (Object.keys(data).length > 0) {
+        formApi.resetForm();
+        await formApi.setValues(data);
       }
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   },
   onConfirm() {

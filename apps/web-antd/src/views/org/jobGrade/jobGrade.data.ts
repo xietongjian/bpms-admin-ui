@@ -77,10 +77,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["id"]
-    }
+    hide: true,
   },
   {
     fieldName: 'name',
@@ -135,19 +132,13 @@ export const formSchema: FormSchema[] = [
     fieldName: 'typeId',
     label: '类型ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["id"]
-    }
+    hide: true,
   },
   {
     fieldName: 'typeCode',
     label: '类别编码',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["id"]
-    }
+    hide: true,
   },
   {
     fieldName: 'orderNo',

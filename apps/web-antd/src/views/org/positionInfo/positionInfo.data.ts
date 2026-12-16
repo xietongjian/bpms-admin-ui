@@ -66,10 +66,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'name',
@@ -93,19 +90,13 @@ export const formSchema: FormSchema[] = [
     fieldName: 'positionSeqId',
     label: '岗位序列ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['positionSeqId']
-    }
+    hide: true,
   },
   {
     fieldName: 'positionSeqCode',
     label: '岗位序列编码',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['positionSeqCode']
-    }
+    hide: true,
   },
 
   {

@@ -19,7 +19,15 @@ enum Api {
 
   GetBizInfoByModelKey = '/flow/form/biz/getBizInfoByModelKey',
   SaveBizInfo = '/flow/form/biz/saveBizInfo',
+  DownloadFormBiz = '/flow/flowable/biz/downloadzip',
 }
+
+// 下载业务表单 zip
+export const downloadFormBiz = (modelKey: string) =>
+  requestClient.get<any>(`${Api.DownloadFormBiz}/${modelKey}`, {
+    responseType: 'blob',
+    responseReturn: 'raw',
+  });
 
 export const getPagerModel = (params: any) => {
   return requestClient.post<any>(Api.GetPagerModel, params);

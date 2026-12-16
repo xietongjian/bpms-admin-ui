@@ -52,19 +52,13 @@ export const modelInfoFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'categoryCode',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['categoryCode']
-    }
+    hide: true,
   },
   {
     fieldName: 'name',
@@ -112,10 +106,7 @@ export const copyModelInfoFormSchema: FormSchema[] = [
     fieldName: 'fromModelKey',
     label: '来源ModelKey',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["fromModelKey"]
-    }
+    hide: true,
   },
   {
     fieldName: 'newModelName',

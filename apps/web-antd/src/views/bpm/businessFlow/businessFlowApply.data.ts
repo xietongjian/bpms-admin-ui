@@ -114,19 +114,13 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'pid',
     label: '父id',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['pid']
-    }
+    hide: true,
   },
   {
     fieldName: 'name',

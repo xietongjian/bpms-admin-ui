@@ -81,10 +81,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'configName',
@@ -233,10 +230,7 @@ export const textDataFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'configName',
@@ -259,10 +253,7 @@ export const imgDataFormSchema: FormSchema[] =  (item) => {
       label: 'ID',
       component: 'Input',
       defaultValue: item.id,
-      dependencies: {
-        show: false,
-        triggerFields: ['id']
-      }
+      hide: true,
     },
     {
       fieldName: 'configName',
@@ -286,10 +277,7 @@ export const dynamicFormSchema: FormSchema[] =  (item) => {
     label: 'ID',
     component: 'Input',
     defaultValue: item.id,
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   }];
   let extenalSchema = null;
   if(item.configSn.endsWith(END_WITH_IMG)){
@@ -378,10 +366,7 @@ export const switchDataFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'configName',

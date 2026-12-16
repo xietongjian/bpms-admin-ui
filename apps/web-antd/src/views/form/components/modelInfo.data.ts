@@ -82,28 +82,19 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    }
+    hide: true,
   },
   {
     fieldName: 'version',
     label: 'version',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    }
+    hide: true,
   },
   {
     fieldName: 'formType',
     label: 'formType',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    }
+    hide: true,
   },
   {
     fieldName: 'basicTitle',
@@ -416,10 +407,7 @@ export const copyModelInfoFormSchema: FormSchema[] = [
     fieldName: 'fromModelKey',
     label: '来源ModelKey',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['fromModelKey'],
-    }
+    hide: true,
   },
   {
     fieldName: 'newModelName',
@@ -453,10 +441,7 @@ export const copyBizModelInfoFormSchema: FormSchema[] = [
     fieldName: 'fromModelKey',
     label: '来源ModelKey',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['fromModelKey'],
-    }
+    hide: true,
   },
   {
     fieldName: 'newModelName',

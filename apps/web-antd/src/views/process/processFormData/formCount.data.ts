@@ -1,4 +1,5 @@
 import type { VbenFormSchema } from '#/adapter/form';
+import { z } from '#/adapter/form';
 
 export const baseColumns = [
   {
@@ -37,13 +38,13 @@ export const modelInfoFormSchema: VbenFormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    ifShow: false,
+    hide: true,
   },
   {
     fieldName: 'categoryCode',
     label: 'ID',
     component: 'Input',
-    ifShow: false,
+    hide: true,
   },
   {
     fieldName: 'name',
@@ -84,32 +85,22 @@ export const editProcessTitleFormSchema: VbenFormSchema[] = [
     fieldName: 'procInstId',
     label: '流程实例ID',
     component: 'Input',
-    ifShow: false,
+    hide: true,
   },
   {
     fieldName: 'tableName',
     label: '表名',
     component: 'Input',
-    ifShow: false,
+    hide: true,
   },
   {
     fieldName: 'formName',
     label: '流程标题',
     component: 'Input',
-    required: true,
-    rules: [
-      {
-        required: true,
-        whitespace: true,
-        message: '流程标题不能为空',
-      },
-      {
-        max: 500,
-        message: '最多500个字符',
-      },
-    ],
-    colProps: {
-      span: 24,
+    rules: z.string().min(1, '流程标题不能为空').max(500, '最多500个字符'),
+    componentProps: {
+      maxlength: 500,
+      placeholder: '请输入流程标题',
     },
   },
 ];

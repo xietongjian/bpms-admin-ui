@@ -128,10 +128,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: '主键',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'title',
@@ -226,10 +223,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'pid',
     label: '父主体ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['pid']
-    }
+    hide: true,
   },
   // {
   //   fieldName: 'logoUploader',

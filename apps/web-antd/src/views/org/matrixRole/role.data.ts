@@ -62,10 +62,7 @@ export const roleFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'type',
@@ -129,10 +126,7 @@ export const roleFormSchema: FormSchema[] = [
     fieldName: 'companyId',
     label: '所属公司',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: [""]
-    }
+    hide: true,
   },
   {
     fieldName: 'orderNo',

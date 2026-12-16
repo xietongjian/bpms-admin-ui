@@ -234,16 +234,16 @@
         icon: 'ant-design:eye-outlined',
         onClick: handlePreview.bind(null, record),
       },
-      /*{
-      auth: 'Notice:' + PerEnum.UPDATE,
+      {
+      auth: [PerPrefix + PerEnum.PUBLISH],
       tooltip: '下架',
       icon: 'ant-design:down-outlined',
-      ifShow:(() => record.publishStatus === 'PUBLISHED' && record.sourceType!=='EKP'),
+      ifShow: () => record.publishStatus === 'PUBLISHED' && record.sourceType!=='EKP',
       popConfirm: {
         title: '是否确认下架',
         confirm: handleDown.bind(null, record),
       },
-    },*/
+    },
       {
         auth: [PerPrefix + PerEnum.PUBLISH],
         tooltip: '发布',

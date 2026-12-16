@@ -66,6 +66,14 @@
 - 业务代码优先用 Tailwind 工具类，**避免 `<style scoped>`**（新写/重构时把 scss 类改成工具类）
 - Vue 属性顺序：`class` 等 OTHER_ATTR 要排在 `@click` 等 EVENTS **之前**（`vue/attributes-order` 规则）
 - ⚠️ `truncate` 对 inline 元素（如 `<span>`）无效，需 block/inline-block 或 flex item，且父级链要有 `min-w-0`
+- ⚠️ **vben5 form schema 禁用 vben2 写法**：不能用 `rules: [...]` 数组、`required: true`、`ifShow`、`colProps`
+  - 必填/格式校验用 zod：`rules: z.string().min(1, '不能为空').max(500, '...')`，需 `import { z } from '#/adapter/form'`
+  - 条件显隐用 `dependencies: { show: bool|fn, triggerFields: [] }`
+  - 这类错误会导致 `useVbenForm` 初始化抛错 → 组件 setup 失败 → 表现为"点击按钮无反应"（非明显报错）
+- ⚠️ **隐藏字段的正确写法是顶层 `hide: true`**（`FormSchemaBody.hide`，types.ts:602）
+  - `dependencies.show: false` 只是 CSS 隐藏，字段仍会渲染（实测可见）
+  - `dependencies.if: false` 实测也无效
+  - 需要真正不渲染时用 `hide: true`
 
 ### 表单字段条件显隐（vben2 ifShow 的替代）
 - vben5 表单 schema 无 `ifShow`，用 `dependencies: { show: bool | fn, triggerFields: [] }`

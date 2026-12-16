@@ -59,6 +59,7 @@ enum Api {
   QueryAppingModelInfoList = '/flow/query/queryAppingModelInfoList',
   QueryApplyedAppList = '/flow/query/queryApplyedAppList',
   GetActivitySignPermission = '/flow/query/getActivitySignPermission',
+  GetActivityExtendConfig = '/flow/query/getActivityExtendConfig',
   GetSequenceFlowsByTaskId = '/flow/query/getSequenceFlowsByTaskId',
   GetSequenceFlowsByProcInstId = '/flow/query/getSequenceFlowsByProcInstId',
   GetWspActivityPersonalsByProcInstId = '/flow/query/getWspActivityPersonalsByProcInstId',
@@ -414,6 +415,11 @@ export function queryApplyedAppList() {
 // 获取任务是否需要手写签章配置
 export function getActivitySignPermission(params: any) {
   return requestClient.get(Api.GetActivitySignPermission, { params });
+}
+
+// 获取活动扩展配置（签章控制 / AI分析开关等）
+export function getActivityExtendConfig(params: any) {
+  return requestClient.get(Api.GetActivityExtendConfig, { params });
 }
 
 // 根据任务ID获取流程的流转线

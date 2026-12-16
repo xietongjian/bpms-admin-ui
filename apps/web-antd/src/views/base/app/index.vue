@@ -10,6 +10,7 @@ import {useVbenVxeGrid, VbenTableAction} from '#/adapter/vxe-table';
 import {listColumns, searchFormSchema} from "#/views/base/app/app.data";
 import AppModal from './app-modal.vue';
 import AppSecretKeyModal from './app-secret-key-modal.vue';
+import CallbackConfigModal from './CallbackConfigModal.vue';
 import {deleteByIds, getAppListByPage} from '#/api/base/app';
 import {IconifyIcon} from '@vben/icons';
 
@@ -17,6 +18,7 @@ const PerPrefix = "App:";
 
 const appModalRef = ref();
 const appSecretKeyModalRef = ref();
+const callbackConfigModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -87,6 +89,11 @@ function handleViewSecretKey(record: any) {
   });
 }
 
+function handleEditCallbackConfig(record: any) {
+  callbackConfigModalRef.value.setData({ record, isUpdate: true });
+  callbackConfigModalRef.value.open();
+}
+
 async function handleDelete(record: any) {
   try {
     const result = await deleteByIds([record.id]);
@@ -108,6 +115,12 @@ function createActions(row: Recordable<any>) {
       text: '查看密钥',
       icon: 'ant-design:key-outlined',
       onClick: handleViewSecretKey.bind(null, row),
+    },
+    {
+      auth: [PerPrefix + PerEnum.QUERY],
+      text: '配置回调',
+      icon: 'ant-design:api-outlined',
+      onClick: handleEditCallbackConfig.bind(null, row),
     },
     {
       text: '编辑',
@@ -159,5 +172,6 @@ function createActions(row: Recordable<any>) {
     </BasicTable>
     <AppModal ref="appModalRef" @onSuccess="tableApi.reload()"/>
     <AppSecretKeyModal ref="appSecretKeyModalRef" @onSuccess="tableApi.reload()"/>
+    <CallbackConfigModal ref="callbackConfigModalRef" @success="tableApi.reload()"/>
   </Page>
 </template>

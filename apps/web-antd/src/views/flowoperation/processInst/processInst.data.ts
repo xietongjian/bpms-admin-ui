@@ -206,7 +206,7 @@ export const processNodeSelectionFormSchema: FormSchema[] = [
   },
   {
     fieldName: 'message',
-    ifShow: false,
+    hide: true,
     label: '干预信息',
     component: 'Textarea',
     rules: z
@@ -257,5 +257,32 @@ export const processVersionSelectionFormSchema: FormSchema[] = [
         },
       },
     ],*/
+  },
+];
+
+// 修改流程名称（对应旧项目 processNameEditFormSchema）
+export const processNameEditFormSchema: FormSchema[] = [
+  {
+    fieldName: 'procInstId',
+    label: 'ID',
+    component: 'Input',
+    hide: true,
+  },
+  {
+    fieldName: 'oldProcessName',
+    label: '原流程名称',
+    component: 'Input',
+    componentProps: {
+      readonly: true,
+    },
+  },
+  {
+    fieldName: 'formName',
+    label: '新流程名称',
+    component: 'Input',
+    componentProps: {
+      placeholder: '请输入新流程名称',
+    },
+    rules: z.string().min(1, '请输入新流程名称').max(500, '最多500个字符'),
   },
 ];

@@ -53,6 +53,8 @@
     </BasicTable>
     <BpmnPreviewModal ref="bpmnPreviewModalRef" />
     <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
+    <FormDataEditModal ref="formDataEditModalRef" @success="handleSuccess" />
+    <EditProcessTitleModal ref="editProcessTitleModalRef" @success="handleSuccess" />
   </ColPage>
 </template>
 <script lang="ts" setup>
@@ -64,7 +66,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import { PerEnum } from '#/enums/perEnum';
 import { BasicTree } from '#/components/tree';
 
-import { ColPage, Page } from '@vben/common-ui';
+import { ColPage } from '@vben/common-ui';
 import { useElementSize } from '@vueuse/core';
 
 import { baseColumns, searchFormSchema } from './formCount.data';
@@ -78,12 +80,14 @@ import { useLoading } from '#/hooks/useLoading';
 import { downloadBlob } from '#/utils/file/download';
 import { forEach } from '#/utils/helper/treeHelper';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { Button, Image, Tag, message, Tree } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
 import {
   BpmnPreviewModal,
   ProcessFormPreviewDrawer,
 } from '#/views/components/preview';
+import FormDataEditModal from '#/views/process/processFormData/FormDataEditModal.vue';
+import EditProcessTitleModal from '#/views/process/processFormData/EditProcessTitleModal.vue';
 const basicTreeRef = ref<any>(null);
 
 // import {downloadBlob} from "#/utils/file/download";
@@ -94,7 +98,9 @@ const treeHeight = computed(() => {
 });
 
 const bpmnPreviewModalRef = ref(),
-  processFormPreviewDrawerRef = ref();
+  processFormPreviewDrawerRef = ref(),
+  formDataEditModalRef = ref(),
+  editProcessTitleModalRef = ref();
 const treeData = ref<any[]>([]);
 const treeLoading = ref<boolean>(false);
 const currentModelInfo = ref<Recordable<any>>({});
@@ -157,6 +163,18 @@ const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 function createActions(row: Recordable<any>) {
   return [
     {
+      tooltip: '编辑表单',
+      icon: 'ant-design:edit-outlined',
+      auth: ['FormCount:' + PerEnum.UPDATE],
+      onClick: handleEditForm.bind(null, row),
+    },
+    {
+      tooltip: '修改流程标题',
+      icon: 'ant-design:form-outlined',
+      ifShow: !!row.proc_inst_id,
+      onClick: handleEditProcessTitle.bind(null, row),
+    },
+    {
       tooltip: '查看表单',
       icon: 'ant-design:pic-right-outlined',
       onClick: handleViewForm.bind(null, row),
@@ -169,6 +187,27 @@ function createActions(row: Recordable<any>) {
   ];
 }
 
+function handleEditForm(record: Recordable<any>) {
+  formDataEditModalRef.value.setData({
+    modelKey: record.model_key,
+    businessKey: record.code || '',
+    procInstId: record.proc_inst_id || '',
+    viewType: 'launch',
+  });
+  formDataEditModalRef.value.open();
+}
+
+function handleEditProcessTitle(record: Recordable<any>) {
+  editProcessTitleModalRef.value.setData({
+    tableName: record.table_name,
+    modelKey: record.model_key,
+    formName: record.title,
+    procInstId: record.proc_inst_id || '',
+  });
+  editProcessTitleModalRef.value.setState({ title: `修改流程标题 - ${record.title}` });
+  editProcessTitleModalRef.value.open();
+}
+
 async function fetch() {
   treeLoading.value = true;
   const res = await getFormTree();
@@ -176,7 +215,7 @@ async function fetch() {
   treeData.value = res as unknown as any[];
   // 设置展开的树形节点，将所有非表单的节点全部展开
   nextTick(() => {
-    let categoryKeys = [];
+    const categoryKeys: string[] = [];
     res &&
       forEach(
         res,
@@ -256,20 +295,7 @@ function handleSuccess() {
   tableApi.reload();
 }
 
-function changePublishStopBtnShow(status) {
-  if (status === 2) {
-    showPublishBtn.value = true;
-  } else {
-    showPublishBtn.value = false;
-  }
-  if (status === 3 || status === 2) {
-    showStopBtn.value = true;
-  } else {
-    showStopBtn.value = false;
-  }
-}
-
-async function handleSelect(node: any, e) {
+async function handleSelect(node: any, _e?: any) {
   if (!node) {
     return;
   }
@@ -282,7 +308,7 @@ async function handleSelect(node: any, e) {
   // 查询表单的列数据
   const res = await getCustomColumnsByFormId({ formId: node.id });
   if (res) {
-    let columns = res.map((item) => {
+    let columns = res.map((item: any) => {
       return {
         title: item.column_comment,
         field: item.column_name,

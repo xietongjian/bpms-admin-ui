@@ -13,11 +13,12 @@ import {UserOutlined} from '@ant-design/icons-vue';
 import AccountModal from './account-modal.vue';
 import PasswordModal from './PasswordModal.vue';
 import SetGroupModal from './SetGroupModal.vue';
+import AiApproveConfigModal from './AiApproveConfigModal.vue';
 import {PerEnum} from "#/enums/perEnum";
 import {TableAction} from '#/components/table-action';
 import {EmpInfo} from "#/views/components/EmpInfo";
 
-const passwordModalRef = ref(), setGroupModalRef = ref(),accountModalRef = ref();
+const passwordModalRef = ref(), setGroupModalRef = ref(),accountModalRef = ref(), aiApproveModalRef = ref();
 
 const PerPrefix = 'Account:';
 
@@ -105,6 +106,11 @@ function createActions(record: any) {
       onClick: handleSetGroup.bind(null, record),
     },
     {
+      tooltip: '智能审批配置',
+      icon: 'ant-design:robot-outlined',
+      onClick: handleAiApprove.bind(null, record),
+    },
+    {
       auth: [PerPrefix + PerEnum.UPDATE],
       tooltip: '设置密码',
       icon: 'ant-design:key-outlined',
@@ -129,6 +135,11 @@ function createActions(record: any) {
       },
     },
   ];
+}
+
+function handleAiApprove(record: Recordable<any>) {
+  aiApproveModalRef.value.setData({ type: 'user', idValue: record.userNo });
+  aiApproveModalRef.value.open();
 }
 
 function handleSetPassword(record: Recordable<any>) {
@@ -200,5 +211,6 @@ function handleSetGroupSuccess() {
     <AccountModal ref="accountModalRef" @onSuccess="tableApi.reload()"/>
     <PasswordModal ref="passwordModalRef" @success="handlePasswordSuccess"/>
     <SetGroupModal ref="setGroupModalRef" @success="handleSetGroupSuccess"/>
+    <AiApproveConfigModal ref="aiApproveModalRef" @success="tableApi.reload()"/>
   </Page>
 </template>

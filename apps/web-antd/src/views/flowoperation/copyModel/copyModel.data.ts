@@ -7,10 +7,7 @@ export const customFormSchema: FormSchema[] = [
     label: '类型',
     component: 'Input',
     defaultValue: 0,
-    dependencies: {
-      show: false,
-      triggerFields: ["type"]
-    }
+    hide: true,
   },
   {
     fieldName: 'sourceModel',
@@ -45,10 +42,7 @@ export const bizFormSchema: FormSchema[] = [
     label: '类型',
     component: 'Input',
     defaultValue: 1,
-    dependencies: {
-      show: false,
-      triggerFields: ["type"]
-    }
+    hide: true,
   },
   {
     fieldName: 'sourceModel',
@@ -78,10 +72,7 @@ export const bizFormSchema: FormSchema[] = [
   {
     fieldName: 'targetModelInfo',
     label: '目标流程',
-    dependencies: {
-      show: false,
-      triggerFields: ["targetModelInfo"]
-    },
+    hide: true,
     componentProps: {
       disabled: true,
       allowClear: false,
@@ -96,10 +87,7 @@ export const customTaskFormSchema: FormSchema[] = [
     label: '类型',
     component: 'Input',
     defaultValue: 0,
-    dependencies: {
-      show: false,
-      triggerFields: ["type"]
-    }
+    hide: true,
   },
   {
     fieldName: 'sourceModel',

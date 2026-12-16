@@ -49,19 +49,13 @@ export const approveActionFormSchema: FormSchema[] = [
     fieldName: 'actionType',
     label: 'actionType',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['actionType']
-    }
+    hide: true,
   },
   {
     fieldName: 'taskId',
     label: 'taskId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['taskId']
-    }
+    hide: true,
   },
   {
     fieldName: 'procInstId',

@@ -95,29 +95,20 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: [''],
-    },
+    hide: true,
   },
   {
     fieldName: 'menuType',
     label: 'menuType',
     component: 'Input',
     defaultValue: 1,
-    dependencies: {
-      show: false,
-      triggerFields: [''],
-    },
+    hide: true,
   },
   {
     fieldName: 'pid',
     label: 'pid',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: [''],
-    },
+    hide: true,
   },
   {
     fieldName: 'image',
@@ -314,10 +305,7 @@ export const pValueFormSchema: any[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
   },
   {
     fieldName: 'pvs',

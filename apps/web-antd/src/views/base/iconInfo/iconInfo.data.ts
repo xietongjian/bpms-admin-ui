@@ -48,10 +48,7 @@ export const iconCategoryFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'pid',
@@ -60,10 +57,7 @@ export const iconCategoryFormSchema: FormSchema[] = [
     /*show: ({ values }) => {
       return !!values.pid && !values.id;
     },*/
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    },
+    hide: true,
     componentProps: {
       fieldNames: {
         label: 'name',
@@ -102,10 +96,7 @@ export const iconInfoFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'categoryId',

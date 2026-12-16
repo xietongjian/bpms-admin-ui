@@ -31,7 +31,7 @@ export const externalSystemColumns: VxeTableGridOptions['columns'] = [
 export const externalSystemFormSchema = [
   {
     component: 'Input',
-    dependencies: { show: false, triggerFields: [''] },
+    hide: true,
     fieldName: 'id',
     label: 'ID',
   },

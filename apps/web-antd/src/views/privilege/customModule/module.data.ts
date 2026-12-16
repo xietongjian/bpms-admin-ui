@@ -78,29 +78,20 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'menuType',
     label: 'menuType',
     component: 'Input',
     defaultValue: 2,
-    dependencies: {
-      show: false,
-      triggerFields: ['menuType']
-    }
+    hide: true,
   },
   {
     fieldName: 'pid',
     label: 'pid',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['pid']
-    }
+    hide: true,
   },
   {
     fieldName: 'image',
@@ -154,20 +145,14 @@ export const formSchema: FormSchema[] = [
     fieldName: 'url',
     label: 'URL',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['url']
-    },
+    hide: true,
     dynamicDisabled: ({values})=> !!values.id,
   },
   {
     fieldName: 'component',
     label: '组件地址',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['component']
-    },
+    hide: true,
     dynamicDisabled: ({values})=> !!values.id,
   },
   {
@@ -233,10 +218,7 @@ export const pValueFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'pvs',

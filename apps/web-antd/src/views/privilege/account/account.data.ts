@@ -112,10 +112,7 @@ export const accountFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'type',
@@ -251,10 +248,7 @@ export const accountFormSchema: FormSchema[] = [
     label: '姓名',
     component: 'Input',
     formItemClass: 'col-span-1',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'sex',
@@ -336,10 +330,7 @@ export const passwordFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     fieldName: 'passwordNew',
@@ -383,10 +374,7 @@ export const setGroupFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['']
-    }
+    hide: true,
   },
   {
     label: '选择组',

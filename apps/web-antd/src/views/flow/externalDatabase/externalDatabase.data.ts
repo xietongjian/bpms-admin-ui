@@ -44,7 +44,7 @@ export const externalDatabaseColumns: VxeTableGridOptions['columns'] = [
 export const externalDatabaseFormSchema = [
   {
     component: 'Input',
-    dependencies: { show: false, triggerFields: [''] },
+    hide: true,
     fieldName: 'id',
     label: 'ID',
   },

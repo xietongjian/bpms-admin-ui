@@ -2,7 +2,17 @@
   <Page auto-content-height>
     <BasicTable table-title="我发起的">
       <template #toolbar-tools>
-        <!--        <Button @click="handleExport" type="primary">导出</Button>-->
+        <Dropdown>
+          <Button type="primary" :loading="exportLoading">
+            导出<DownOutlined />
+          </Button>
+          <template #overlay>
+            <Menu @click="handleExport">
+              <MenuItem key="exportList" :disabled="exportLoading">导出列表</MenuItem>
+              <MenuItem key="exportForm" :disabled="exportLoading">导出表单数据</MenuItem>
+            </Menu>
+          </template>
+        </Dropdown>
       </template>
       <template #formName="{ row }">
         <Tooltip placement="top" title="流程图预览">
@@ -89,7 +99,7 @@
       </template>
 
       <template #bodyCell="{ column, record }">
-        <template v-if="column.key === 'duration'">
+        <template v-if="column.field === 'duration'">
           {{ timeDurationFormatter(record.duration) }}
         </template>
       </template>
@@ -100,12 +110,10 @@
           @visible-change="handleProcessFormVisibleChange"
         />-->
     <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
-
-    <ExportFormExcelModal ref="exportFormExcelModalRef" @success="handleExportSuccess" />
   </Page>
 </template>
 <script lang="ts" setup>
-import { ref, h } from 'vue';
+import { ref } from 'vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
@@ -119,9 +127,13 @@ import {
   Popover,
   Tooltip,
   TypographyLink,
+  Dropdown,
+  Menu,
+  MenuItem,
   message,
 } from 'ant-design-vue';
-import { DownloadOutlined, PartitionOutlined } from '@ant-design/icons-vue';
+import { DownOutlined, PartitionOutlined } from '@ant-design/icons-vue';
+import dayjs from 'dayjs';
 import {
   BpmnPreviewModal,
   ProcessFormPreviewDrawer,
@@ -130,15 +142,13 @@ import {
 import { launchedTableColumns, searchFormSchema } from './data';
 import {
   findMyProcessinstancesPagerModel,
-  getApps,
+  exportMyProcessinstancesList,
+  exportMyProcessinstancesFormDataList,
 } from '#/api/process/process';
 import { EmpInfo } from '#/views/components/EmpInfo';
 import { timeDurationFormatter } from '#/utils';
+import { downloadBlob } from '#/utils/file/download';
 // import { useRequest } from '@vben/hooks';
-// import {downloadBlob, downloadByOnlineUrl} from "@/utils/file/download";
-// import {exportExcel} from "#/api/report/nodeCount";
-// import ExportFormExcelModal from "./ExportFormExcelModal.vue";
-import ExportFormExcelModal from './ExportFormExcelModal.vue';
 import { ProcessStatus } from '#/views/components/common';
 
 /* const [registerBpmnPreviewModal, { openModal: openBpmnPreviewModal, setModalProps: setBpmnPreviewProps }] = useModal();
@@ -157,8 +167,8 @@ import { ProcessStatus } from '#/views/components/common';
  ] = useModal();*/
 
 const bpmnPreviewModalRef = ref(),
-  processFormPreviewDrawerRef = ref(),
-  exportFormExcelModalRef = ref();
+  processFormPreviewDrawerRef = ref();
+const exportLoading = ref(false);
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -220,17 +230,24 @@ const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
     });
   });*/
 
-function handleExport() {
-  exportFormExcelModalRef.value?.setState({
-    confirmText: '导出数据',
-    width: 900,
-  });
-  exportFormExcelModalRef.value?.open();
-}
-
-function handleExportSuccess({ selectedRows }: { selectedRows: any[] }) {
-  // TODO 后端暂未提供按模板导出我发起的流程数据接口，先提示已选数据量
-  message.info(`已选择 ${selectedRows?.length ?? 0} 条数据，导出接口待后端提供`);
+async function handleExport({ key }: any) {
+  try {
+    const values = (await tableApi.formApi.getValues()) as Recordable<any>;
+    exportLoading.value = true;
+    const date = dayjs().format('YYYYMMDDHHmmss');
+    if (key === 'exportList') {
+      const res = await exportMyProcessinstancesList(values);
+      downloadBlob(res, `我发起的-导出列表-${date}.xlsx`);
+    } else if (key === 'exportForm') {
+      const res = await exportMyProcessinstancesFormDataList(values);
+      downloadBlob(res, `我发起的-导出表单数据-${date}.xlsx`);
+    }
+  } catch (e) {
+    console.error(e);
+    message.error('导出失败');
+  } finally {
+    exportLoading.value = false;
+  }
 }
 
 function handleViewForm(record: Recordable<any>) {

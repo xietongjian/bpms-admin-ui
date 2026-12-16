@@ -31,7 +31,15 @@ enum Api {
   SaveOrUpdateProcessVariable = '/flow/flowable/processVariable/saveOrUpdate',
   DownloadVariableTemplate = '/flow/flowable/processVariable/download',
   UploadVariableTemplate = '/flow/flowable/processVariable/upload',
+  DownloadFormBpmn = '/flow/flowable/ie/downloadzip',
 }
+
+// 下载自定义表单 zip
+export const downloadFormBpmn = (modelKey: string) =>
+  requestClient.get<any>(`${Api.DownloadFormBpmn}/${modelKey}`, {
+    responseType: 'blob',
+    responseReturn: 'raw',
+  });
 
 /**
  * 通过AppSn得到该系统所有的流程分类ID

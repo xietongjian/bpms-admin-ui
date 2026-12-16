@@ -58,28 +58,19 @@ export const approveActionFormSchema: FormSchema[] = [
     fieldName: 'actionType',
     label: 'actionType',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['actionType']
-    }
+    hide: true,
   },
   {
     fieldName: 'taskId',
     label: 'taskId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['taskId']
-    }
+    hide: true,
   },
   {
     fieldName: 'procInstId',
     label: 'procInstId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['procInstId']
-    }
+    hide: true,
   },
 
   {
@@ -124,19 +115,13 @@ export const fetchBackMessageFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'id',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['taskId']
-    }
+    hide: true,
   },
   {
     fieldName: 'taskId',
     label: 'taskId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['taskId']
-    }
+    hide: true,
   },
   {
     fieldName: 'message',
@@ -162,28 +147,19 @@ export const approveBackToStepFormSchema: FormSchema[] = [
     fieldName: 'actionType',
     label: 'actionType',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['taskId']
-    }
+    hide: true,
   },
   {
     fieldName: 'taskId',
     label: 'taskId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['taskId']
-    }
+    hide: true,
   },
   {
     fieldName: 'procInstId',
     label: 'procInstId',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['taskId']
-    }
+    hide: true,
   },
 
   {

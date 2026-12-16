@@ -50,7 +50,7 @@ const [Form, formApi] = useVbenForm({
   schema: [
     {
       component: 'Input',
-      dependencies: { show: false, triggerFields: ['id'] },
+      hide: true,
       fieldName: 'id',
       label: 'ID',
     },

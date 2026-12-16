@@ -10,6 +10,7 @@ import {TableAction} from '#/components/table-action';
 
 import {columns, searchFormSchema} from './loginLog.data';
 import LoginLogModal from './LoginLogModal.vue';
+import LoginLogDetailModal from './LoginLogDetailModal.vue';
 import {getLoginLogListByPage, deleteByIds} from '#/api/privilege/loginLog';
 import {PerEnum} from "#/enums/perEnum";
 import {useVbenVxeGrid} from "#/adapter/vxe-table";
@@ -17,6 +18,7 @@ import {useVbenVxeGrid} from "#/adapter/vxe-table";
 const [modal, contextHolder] = Modal.useModal();
 
 const loginLogModalRef = ref();
+const detailModalRef = ref();
 const PerPrefix = "LoginLog:";
 
 const formOptions: VbenFormProps = {
@@ -103,8 +105,18 @@ function handleDeleteAll() {
 }
 
 
+function handleDetail(record: Recordable<any>) {
+  detailModalRef.value.setData({ record });
+  detailModalRef.value.open();
+}
+
 function createActions(row: Recordable<any>): any[] {
   return [
+    {
+      tooltip: '详情',
+      icon: 'ant-design:eye-outlined',
+      onClick: handleDetail.bind(null, row),
+    },
     {
       tooltip: '删除',
       auth: [PerPrefix + PerEnum.DELETE],
@@ -132,6 +144,7 @@ function createActions(row: Recordable<any>): any[] {
       </template>
     </BasicTable>
     <LoginLogModal ref="loginLogModalRef"/>
+    <LoginLogDetailModal ref="detailModalRef" />
     <contextHolder />
   </Page>
 </template>

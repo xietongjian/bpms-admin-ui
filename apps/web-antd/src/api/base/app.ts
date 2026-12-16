@@ -6,7 +6,13 @@ enum Api {
   GetAll = '/flow/base/app/getApps',
   PageList = '/flow/base/app/getPagerModel',
   RefreshSecretKey = '/flow/base/app/refreshSecretKey',
+  RefreshCallbackSecretKey = '/flow/base/app/refreshCallbackSecretKey',
   SaveOrUpdate = '/flow/base/app/saveOrUpdate',
+}
+
+// 生成/重新生成回调密钥
+export async function refreshCallbackSecretKey(id: string) {
+  return requestClient.post<any>(Api.RefreshCallbackSecretKey + '/' + id, {}, { responseReturn: 'body' });
 }
 
 /**

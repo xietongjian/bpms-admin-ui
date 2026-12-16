@@ -155,7 +155,8 @@
   import {ColPage} from '@vben/common-ui';
   import {TableAction} from '#/components/table-action';
 
-  import { deployForm, getPagerModel, stopForm } from '#/api/form/bizForm';
+  import { deployForm, downloadFormBiz, getPagerModel, stopForm } from '#/api/form/bizForm';
+  import { downloadBlob } from '#/utils/file/download';
   import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
   import {
     PictureFilled,
@@ -295,7 +296,21 @@
         tooltip: '流程图预览',
         onClick: handleBpmnPreview.bind(null, record.modelKey),
       },
+      {
+        icon: 'ant-design:cloud-download-outlined',
+        tooltip: '下载',
+        onClick: handleDownload.bind(null, record),
+      },
     ];
+  }
+  async function handleDownload(record: Recordable<any>) {
+    try {
+      const res = await downloadFormBiz(record.modelKey);
+      downloadBlob(res, `${record.name || record.modelKey}.zip`);
+    } catch (e) {
+      console.error(e);
+      message.error('下载失败');
+    }
   }
   function handleBpmnPreview(modelKey: string) {
     bpmnPreviewModalRef.value.setData({modelKey}).open();

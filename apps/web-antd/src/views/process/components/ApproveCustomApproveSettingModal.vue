@@ -83,10 +83,7 @@ const [BasicModal, modalApi] = useVbenModal({
             fieldName: 'taskId',
             label: 'taskId',
             component: 'Input',
-            dependencies: {
-              show: false,
-              triggerFields: ['taskId'],
-            },
+            hide: true,
           },
         ]);
 

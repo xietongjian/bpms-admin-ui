@@ -18,10 +18,7 @@ const dynamicFormSchema: FormSchema[] = [
     label: 'ID',
     component: 'Input',
     defaultValue: props.dataItem.id,
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
   },
   {
     fieldName: 'configValue',

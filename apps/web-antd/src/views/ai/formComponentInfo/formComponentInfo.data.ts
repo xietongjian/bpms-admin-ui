@@ -84,10 +84,7 @@ export const searchFormSchema: FormSchema[] = [
 export const formSchema: FormSchema[] = [
   {
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
     fieldName: 'id',
     label: 'ID',
   },

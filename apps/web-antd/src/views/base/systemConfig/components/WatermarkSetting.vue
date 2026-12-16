@@ -29,10 +29,7 @@ const dynamicFormSchema: FormSchema[] = [
     label: 'ID',
     component: 'Input',
     defaultValue: props.switchDataItem.id,
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
   },
   {
     fieldName: 'switchConfigValue',
@@ -52,10 +49,7 @@ const dynamicFormSchema: FormSchema[] = [
     label: 'ID',
     component: 'Input',
     defaultValue: props.ruleDataItem.id,
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
   },
   {
     fieldName: 'ruleConfigValue',

@@ -7,6 +7,8 @@ import {
   DeleteOutlined,
   PartitionOutlined,
   PictureFilled,
+  StarFilled,
+  StarOutlined,
 } from '@ant-design/icons-vue';
 import {
   Avatar,
@@ -45,6 +47,8 @@ const allCategoriesList = ref<any[]>([]);
 const allCategoryMap = ref([]);
 const dataList = ref<any[]>([]);
 const modelList = ref([]);
+// 常用流程 modelKey 集合，用于星标状态
+const favoriteListKeys = ref<string[]>([]);
 const searchTxt = ref<string>('');
 const dataListLoading = ref<boolean>(false);
 const basicTreeRef = ref<any>(null);
@@ -117,6 +121,10 @@ async function fetchModelByPage() {
           }
         };
         const res = await getMyCommonlyList(params);
+        favoriteListKeys.value = (res || []).map((item: any) => item.modelKey);
+        res.forEach((item: any) => {
+          item.isFav = true;
+        });
         dataList.value = res;
         pagination.total = res.length;
         pager.value.total = res.length;
@@ -141,6 +149,12 @@ async function fetchModelByPage() {
         }
         const res = await getPagerModelModelInfo(params);
         const { rows, total } = res;
+        // 标记常用流程（星标状态）
+        const favorites = await getMyCommonlyList();
+        favoriteListKeys.value = (favorites || []).map((item: any) => item.modelKey);
+        rows.forEach((item: any) => {
+          item.isFav = favoriteListKeys.value.includes(item.modelKey);
+        });
         const result = groupBy(rows, 'categoryCode');
         modelList.value = result;
         pagination.total = total;
@@ -225,6 +239,28 @@ async function fetch() {
 }
 function onSearch() {
   fetchModelByPage();
+}
+
+// 加入/取消常用流程（星标）
+async function handleSaveCommonlyProcess(record: any) {
+  try {
+    const res = record.isFav
+      ? await cancelCommonlyProcess({ modelKey: record.modelKey })
+      : await saveCommonlyProcess({ modelKey: record.modelKey });
+    if (res?.success) {
+      message.success(record.isFav ? '取消收藏成功' : '收藏成功');
+      record.isFav = !record.isFav;
+      if (!record.isFav) {
+        favoriteListKeys.value = favoriteListKeys.value.filter((key) => key !== record.modelKey);
+      } else {
+        favoriteListKeys.value.push(record.modelKey);
+      }
+    } else {
+      message.error(res?.msg || '操作失败');
+    }
+  } catch (e) {
+    console.error(e);
+  }
 }
 
 function handleSelect(keys: string, e) {
@@ -362,6 +398,12 @@ function handleLaunchSuccess() {
                   <TypographyLink :title="item.name" class="flex-1 text-nowrap overflow-hidden text-ellipsis" @click="handleLaunch(item)">
                     {{ item.name }}
                   </TypographyLink>
+                  <Tooltip :title="item.isFav ? '取消收藏' : '加入收藏'">
+                    <span class="text-[#E6A23C] cursor-pointer relative top-[2px]" @click.stop="handleSaveCommonlyProcess(item)">
+                      <StarFilled v-if="item.isFav" />
+                      <StarOutlined v-else />
+                    </span>
+                  </Tooltip>
                 </div>
               </div>
             </div>
@@ -413,6 +455,12 @@ function handleLaunchSuccess() {
                     <TypographyLink @click="handleLaunch(item)">
                       {{ item.name }}
                     </TypographyLink>
+                    <Tooltip :title="item.isFav ? '取消收藏' : '加入收藏'">
+                      <span class="text-[#E6A23C] cursor-pointer relative top-[2px]" @click.stop="handleSaveCommonlyProcess(item)">
+                        <StarFilled v-if="item.isFav" />
+                        <StarOutlined v-else />
+                      </span>
+                    </Tooltip>
                   </Space>
                 </template>
               </ListItemMeta>

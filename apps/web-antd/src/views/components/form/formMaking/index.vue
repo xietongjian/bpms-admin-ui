@@ -244,17 +244,11 @@ function ctrlForm() {
       {
         fieldName: 'formName',
         show: false,
-        dependencies: {
-          show: false,
-          triggerFields: [''],
-        },
+        hide: true,
       },
       {
         fieldName: 'formKey',
-        dependencies: {
-          show: false,
-          triggerFields: [''],
-        },
+        hide: true,
       },
     ]);
   } else {

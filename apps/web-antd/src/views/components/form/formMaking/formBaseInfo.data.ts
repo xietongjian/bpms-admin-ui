@@ -10,10 +10,7 @@ export const formBaseInfoFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: '',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ["id"]
-    }
+    hide: true,
   },
   {
     fieldName: 'formName',
@@ -58,44 +55,6 @@ export const formBaseInfoFormSchema: FormSchema[] = [
       autoComplete: 'off',
       allowClear: false,
     },
-    dependencies: {
-      show: false,
-      rules(values) {
-        const { id, sn } = values;
-        return z
-            .string({
-              required_error: "标识不能为空"
-            })
-            .min(1, "标识不能为空")
-            .max(60, '字符长度不能大于60！')
-            .regex(new RegExp('^[a-zA-Z_]{1,}[0-9a-zA-Z_]{0,}$'), '请输入英文或数字且以英文或下划线开头！')
-            .refine(
-                async (e) => {
-                  let result = false;
-                  try {
-                    result = await checkEntityExist({
-                      id: id,
-                      field: 'modelKey',
-                      fieldValue: '',
-                      fieldName: '流程标识',
-                    });
-                    /**
-                     * id: params.id,
-                     * field: params.field,
-                     * fieldValue: value,
-                     * fieldName: params.fieldName,
-                     */
-                  } catch (e) {
-                    console.error(e);
-                  }
-                  return result;
-                },
-                {
-                  message: '标识已存在',
-                },
-            );
-      },
-      triggerFields: ['sn'],
-    },
+    hide: true,
   },
 ];

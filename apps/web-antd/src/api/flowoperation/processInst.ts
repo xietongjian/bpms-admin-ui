@@ -15,7 +15,12 @@ enum Api {
   ExecuteProcessInstance = '/flow/flowoperation/processinst/execute', // 执行实例
   GetProcessInstanceVariables = '/flow/flowable/processVariable/getVariablesByProcessInstanceId', // 变量获取
   CompensateProcessInstanceVariables = '/flow/flowable/processVariable/addVariablesByProcessInstanceId', // 变量补偿
+  AddMDeptVariables = '/flow/flowoperation/processinst/addMDeptVariables', // 同步部门矩阵
 }
+
+// 同步部门矩阵
+export const addMDeptVariables = (processInstanceId: string) =>
+  requestClient.post<any>(`${Api.AddMDeptVariables}/${processInstanceId}`, {}, { responseReturn: 'body' });
 
 // 获取流程版本
 export function getProcessInstanceVersions(processInstanceId: string) {

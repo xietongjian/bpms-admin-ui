@@ -60,10 +60,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'id',
     label: '主键',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id']
-    }
+    hide: true,
   },
   {
     fieldName: 'title',

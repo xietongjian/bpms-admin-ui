@@ -161,10 +161,7 @@ export const baseFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: '主键',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
   },
   {
     fieldName: 'title',
@@ -186,10 +183,7 @@ export const baseFormSchema: FormSchema[] = [
     fieldName: 'noticeNo',
     label: '发文编号',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['noticeNo'],
-    },
+    hide: true,
   },
   {
     fieldName: 'categoryId',
@@ -208,10 +202,7 @@ export const baseFormSchema: FormSchema[] = [
     fieldName: 'categoryName',
     label: '公文类型名称',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['categoryName'],
-    },
+    hide: true,
   },
   {
     fieldName: 'subjectId',
@@ -230,19 +221,13 @@ export const baseFormSchema: FormSchema[] = [
     fieldName: 'subjectName',
     label: '发文主体名称',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['subjectName'],
-    },
+    hide: true,
   },
   {
     fieldName: 'signerNo',
     label: '签发人',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['signerNo'],
-    },
+    hide: true,
   },
   {
     fieldName: 'signerName',

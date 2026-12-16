@@ -50,6 +50,7 @@
 
       <BpmnPreviewModal ref="bpmnPreviewModalRef" />
       <CodePreviewModal ref="codePreviewModalRef" :minHeight="200"/>
+      <EditActivityFormPermissionModal ref="editActivityFormPermissionModalRef" />
 
     </div>
   </ColPage>
@@ -75,6 +76,7 @@ import {
 } from '#/api/flowoperation/processDefinition';
 import {columns, hisDefinitionColumns, searchFormSchema} from './processDefinition.data';
 import CodePreviewModal from '#/views/components/preview/codePreview/index.vue';
+import EditActivityFormPermissionModal from './EditActivityFormPermissionModal.vue';
 import {message, Tag} from 'ant-design-vue'
 
 const currentModelInfo = ref<Recordable<any>>({});
@@ -84,7 +86,8 @@ const PerPrefix = 'ProcessDefinition:';
 const loading = reactive<any>({});
 
 const bpmnPreviewModalRef = ref(),
-    codePreviewModalRef = ref();
+    codePreviewModalRef = ref(),
+    editActivityFormPermissionModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -256,6 +259,11 @@ function createSubActions(record: Recordable<any>, itemRecord: Recordable<any>) 
       onClick: handlePreviewXml.bind(null, itemRecord),
     },
     {
+      tooltip: '编辑表单字段权限',
+      icon: 'ant-design:edit-outlined',
+      onClick: handleEditActivityFormPermission.bind(null, itemRecord),
+    },
+    {
       auth: [PerPrefix + PerEnum.UPDATE],
       icon: 'ant-design:pause-circle-outlined',
       danger: true,
@@ -277,6 +285,15 @@ function createSubActions(record: Recordable<any>, itemRecord: Recordable<any>) 
       },
     },
   ];
+}
+
+function handleEditActivityFormPermission(record: Recordable<any>) {
+  editActivityFormPermissionModalRef.value.setData({
+    record,
+    title: '编辑表单字段权限',
+    multi: false,
+  });
+  editActivityFormPermissionModalRef.value.open();
 }
 
 function handlePreview(record: Recordable<any>, e) {

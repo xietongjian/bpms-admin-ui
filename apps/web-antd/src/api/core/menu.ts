@@ -72,8 +72,13 @@ function genMenuTree(menus: any[]) {
     }
 
     // 组件路径映射：处理后端路径与实际文件路径不一致的情况
-    if (item.component && COMPONENT_PATH_MAP[item.component]) {
-      item.component = COMPONENT_PATH_MAP[item.component];
+    // 后端返回的 component 可能带或不带 .vue 后缀，两种都兼容
+    if (item.component && typeof item.component === 'string') {
+      const comp = item.component;
+      const mapped = COMPONENT_PATH_MAP[comp] || COMPONENT_PATH_MAP[`${comp}.vue`];
+      if (mapped) {
+        item.component = mapped;
+      }
     }
 
     // 菜单元数据

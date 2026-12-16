@@ -92,10 +92,7 @@ export const docCateFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
   },
   {
     fieldName: 'pid',
@@ -143,10 +140,7 @@ export const docManageFormSchema: FormSchema[] = [
     fieldName: 'id',
     label: 'ID',
     component: 'Input',
-    dependencies: {
-      show: false,
-      triggerFields: ['id'],
-    },
+    hide: true,
   },
   {
     fieldName: 'docCateId',

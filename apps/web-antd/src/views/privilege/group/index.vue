@@ -15,10 +15,11 @@ import SetAclModal from './SetAclModal.vue';
 import GroupAccountListModal from './GroupAccountListModal.vue';
 import SetAppModal from './SetAppModal.vue';
 import SetDataAclModal from './SetDataAclModal.vue';
+import AiApproveConfigModal from '../account/AiApproveConfigModal.vue';
 import {PerEnum} from "#/enums/perEnum";
 
 const PerPrefix = "Group:";
-const groupAccountListModalRef = ref(), setAclModalRef = ref(), groupModalRef = ref(), setAppModalRef = ref(), setDataAclModalRef = ref();
+const groupAccountListModalRef = ref(), setAclModalRef = ref(), groupModalRef = ref(), setAppModalRef = ref(), setDataAclModalRef = ref(), aiApproveModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -121,6 +122,11 @@ function handleSetApp(record: Recordable<any>) {
   });
 }
 
+function handleAiApprove(record: Recordable<any>) {
+  aiApproveModalRef.value.setData({ type: 'group', idValue: record.sn });
+  aiApproveModalRef.value.open();
+}
+
 function handleAddUser(record: Recordable<any>) {
   groupAccountListModalRef.value.setData({...record, isUpdate: true});
   groupAccountListModalRef.value.open();
@@ -153,6 +159,11 @@ function createActions(record: Recordable<any>): any[] {
       tooltip: '分配应用',
       icon: 'ant-design:appstore-add-outlined',
       onClick: handleSetApp.bind(null, record),
+    },
+    {
+      tooltip: '智能审批配置',
+      icon: 'ant-design:robot-outlined',
+      onClick: handleAiApprove.bind(null, record),
     },
     {
       auth: [PerPrefix + PerEnum.UPDATE],
@@ -218,5 +229,6 @@ function handleViewUsers(record: Recordable<any>) {
     <SetAppModal ref="setAppModalRef" />
     <SetDataAclModal ref="setDataAclModalRef" />
     <GroupAccountListModal ref="groupAccountListModalRef" />
+    <AiApproveConfigModal ref="aiApproveModalRef" @success="tableApi.reload()"/>
   </Page>
 </template>
