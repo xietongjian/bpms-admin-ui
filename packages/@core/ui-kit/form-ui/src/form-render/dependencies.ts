@@ -245,7 +245,12 @@ export default function useDependencies(
         return;
       }
       previousDependencies = dependencies;
-      previousTriggerValues = cloneDeep(currentTriggerValues);
+      try {
+        previousTriggerValues = cloneDeep(currentTriggerValues);
+      } catch (e) {
+        console.error('[DEBUG_CLONE_FAIL]', (getDependencies() as any)?.triggerFields, currentTriggerValues?.map?.(v => ({ type: typeof v, isArray: Array.isArray(v), hasDep: v && typeof v === 'object' && '__v_isReactive' in v })), e);
+        previousTriggerValues = currentTriggerValues;
+      }
       const currentEvaluationId = ++dependencyEvaluationId;
       const context: FormDependenciesResolveContext = {
         actions: formApi,

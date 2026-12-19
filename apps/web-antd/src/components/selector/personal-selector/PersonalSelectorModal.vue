@@ -391,7 +391,11 @@ defineExpose(modalApi);
         </template>
         <span class="empty" v-else> 请选择人员 </span>
       </div>
-      <span class="flex shrink-0 items-center pr-1" @click="handleRemoveAll">
+      <span
+        v-if="selectedRowsList && selectedRowsList.length > 0"
+        class="flex shrink-0 items-center pr-1"
+        @click="handleRemoveAll"
+      >
         <a class="invisible cursor-pointer p-1 group-hover:visible" title="清空"><CloseCircleOutlined class="text-red-500" /></a>
       </span>
     </div>
