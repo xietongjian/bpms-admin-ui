@@ -308,6 +308,11 @@ interface RouteMeta {
    */
   activePath?: string;
   /**
+   * 是否使用 activePath 对应的路由层级生成面包屑
+   * @default false
+   */
+  breadcrumbUseActivePath?: boolean;
+  /**
    * 是否固定标签页
    * @default false
    */
@@ -334,7 +339,12 @@ interface RouteMeta {
    * 徽标颜色
    */
   badgeVariants?:
-    'default' | 'destructive' | 'primary' | 'success' | 'warning' | string;
+    | 'default'
+    | 'destructive'
+    | 'primary'
+    | 'success'
+    | 'warning'
+    | string;
   /**
    * 路由的完整路径作为key（默认true）
    */
@@ -354,6 +364,11 @@ interface RouteMeta {
    * @default false
    */
   hideInMenu?: boolean;
+  /**
+   * 当前路由隐藏侧边栏，顶栏、标签页与面包屑保持不变
+   * @default false
+   */
+  hideSidebar?: boolean;
   /**
    * 当前路由在标签页不展现
    * @default false
@@ -453,6 +468,13 @@ interface RouteMeta {
 
 用于配置页面是否在菜单中隐藏，隐藏后页面不会在菜单中显示。
 
+### hideSidebar
+
+- 类型：`boolean`
+- 默认值：`false`
+
+用于配置页面是否隐藏侧边栏。隐藏后顶栏、标签页与面包屑保持不变，顶栏的「折叠/展开侧边栏」按钮也会一并隐藏；该配置不修改也不持久化用户偏好，子路由会继承父路由的声明。
+
 ### hideInTab
 
 - 类型：`boolean`
@@ -515,6 +537,13 @@ interface RouteMeta {
 - 默认值：`''`
 
 用于配置当前激活的菜单，有时候页面没有显示在菜单内，需要激活父级菜单时使用。
+
+### breadcrumbUseActivePath
+
+- 类型：`boolean`
+- 默认值：`false`
+
+设置为 `true` 时，面包屑会使用 `activePath` 对应的路由层级补充当前路由的匹配记录。适用于详情页等未嵌套在目标菜单路由下，但仍需要展示完整面包屑层级的页面。
 
 ### affixTab
 

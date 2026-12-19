@@ -315,6 +315,11 @@ interface RouteMeta {
    */
   activePath?: string;
   /**
+   * Whether to use the route hierarchy resolved from activePath in breadcrumbs
+   * @default false
+   */
+  breadcrumbUseActivePath?: boolean;
+  /**
    * Whether to fix the tab
    * @default false
    */
@@ -341,7 +346,12 @@ interface RouteMeta {
    * Badge color
    */
   badgeVariants?:
-    'default' | 'destructive' | 'primary' | 'success' | 'warning' | string;
+    | 'default'
+    | 'destructive'
+    | 'primary'
+    | 'success'
+    | 'warning'
+    | string;
   /**
    * The children of the current route are not displayed in the menu
    * @default false
@@ -357,6 +367,11 @@ interface RouteMeta {
    * @default false
    */
   hideInMenu?: boolean;
+  /**
+   * The current route hides the sidebar, while the header, tabs and breadcrumb stay visible
+   * @default false
+   */
+  hideSidebar?: boolean;
   /**
    * The current route is not displayed in the tab
    * @default false
@@ -452,6 +467,13 @@ Used to configure whether the page cache is enabled. When enabled, the page will
 
 Used to configure whether the page is hidden in the menu. When hidden, the page will not be displayed in the menu.
 
+### hideSidebar
+
+- Type: `boolean`
+- Default: `false`
+
+Used to configure whether the page hides the sidebar. The header, tabs and breadcrumb stay visible, and the header sidebar toggle button is hidden as well. The setting neither changes nor persists the user preferences, and child routes inherit it.
+
 ### hideInTab
 
 - Type: `boolean`
@@ -507,6 +529,13 @@ Used to configure the badge color of the page.
 - Default: `''`
 
 Used to configure the currently active menu. Sometimes the page is not displayed in the menu, and this is used to activate the parent menu.
+
+### breadcrumbUseActivePath
+
+- Type: `boolean`
+- Default: `false`
+
+When set to `true`, the breadcrumb supplements the current route matches with the route hierarchy resolved from `activePath`. This is useful for detail pages and other routes that are not nested under the target menu route but still need to display the complete breadcrumb hierarchy.
 
 ### affixTab
 
