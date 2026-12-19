@@ -89,7 +89,7 @@ function handlePreview(record: Recordable<any>) {
     message.warning(`不支持预览 ${fileType} 格式的文件`);
     return;
   }
-  filePreviewDrawerRef.value?.setData({ fileName, filePath, fileType });
+  filePreviewDrawerRef.value?.setData({ fileName, filePath, fileType, width: '50%' });
   filePreviewDrawerRef.value?.open();
 }
 

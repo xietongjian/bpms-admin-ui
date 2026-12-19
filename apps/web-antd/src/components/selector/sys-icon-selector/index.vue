@@ -263,7 +263,8 @@ defineExpose({ toggleOpenState, open, close });
     @open-change="handleOpenChange"
     trigger="click"
     v-model:open="visible"
-    overlay-class-name="max-w-[700px]"
+    overlay-class-name="max-w-[calc(100vw-32px)]"
+    :overlay-style="{ width: '600px', maxWidth: 'calc(100vw - 32px)' }"
   >
     <div
       class="group bg-card relative size-20 border border-dotted hover:border-primary rounded flex justify-center items-center cursor-pointer"
@@ -283,8 +284,8 @@ defineExpose({ toggleOpenState, open, close });
       </div>
     </div>
     <template #content>
-      <div class="flex flex-col">
-        <div class="mb-2 flex w-full">
+      <div class="flex w-full min-w-0 flex-col">
+        <div class="mb-2 flex w-full min-w-0">
           <component
             v-if="inputComponent"
             :is="inputComponent"
@@ -297,7 +298,7 @@ defineExpose({ toggleOpenState, open, close });
             v-model="keyword"
           />
         </div>
-        <div class="overflow-x-auto">
+        <div class="w-full min-w-0 overflow-x-auto">
           <Segmented
             v-model:value="categoryId"
             :options="categories"
@@ -311,14 +312,13 @@ defineExpose({ toggleOpenState, open, close });
         <div
           v-loading="loading"
           v-if="currentList.length > 0"
-          class="max-h-[258px] p-2 overflow-y-auto min-h-40 min-w-200"
+          class="max-h-[258px] min-h-[160px] w-full min-w-0 overflow-y-auto p-2"
         >
-          <div class="grid w-full grid-cols-10 gap-2 justify-items-center">
+          <div class="grid w-full min-w-0 grid-cols-10 gap-2 justify-items-center">
             <div
-              class="bg-card cursor-pointer rounded hover:ring hover:ring-2 hover:ring-primary hover:ring-primary/90 p-[1px]"
+              class="bg-card flex size-11 cursor-pointer items-center justify-center rounded p-[1px] hover:ring-2 hover:ring-primary"
               :class="{
-                'ring-2 ring-primary ring-primary/60':
-                  currentSelect === item.icon,
+                'ring-2 ring-primary': currentSelect === item.icon,
               }"
               v-for="(item, index) in currentList"
               :key="index"
@@ -328,7 +328,7 @@ defineExpose({ toggleOpenState, open, close });
               <img
                 :alt="item.name"
                 :src="item.icon"
-                class="w-10 h-10 object-cover"
+                class="size-10 object-contain"
               />
             </div>
           </div>
@@ -336,14 +336,14 @@ defineExpose({ toggleOpenState, open, close });
 
         <template v-else>
           <div
-            class="flex-col-center text-muted-foreground border w-full min-w-[517px] p-4"
+            class="flex-col-center text-muted-foreground min-h-[160px] w-full min-w-0 border p-4"
           >
             <Empty />
           </div>
         </template>
         <div
           v-if="pagination.total >= pagination.pageSize"
-          class="flex-center flex justify-end border-t py-2 pr-3"
+          class="flex-center flex w-full min-w-0 justify-end border-t py-2 pr-3"
         >
           <Pagination
             :page-size-options="['50', '100', '150', '200', '500']"

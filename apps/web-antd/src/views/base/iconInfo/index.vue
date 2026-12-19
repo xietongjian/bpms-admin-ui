@@ -80,13 +80,13 @@
         <Spin :spinning="dataLoading">
           <div class="flex flex-row w-full flex-wrap min-h-[300px]">
             <div v-if="listData && listData.length > 0" v-for="item in listData"
-                 class="group relative flex flex-col items-center w-[80px] h-[100px] p-1">
+                 class="group relative flex flex-col items-center justify-start w-[80px] h-[100px] p-1 overflow-hidden rounded-md">
               <div
-                class="rounded-md hover:outline-rounded hover:outline hover:outline-solid hover:outline-primary h-[60px] w-[60px] p-1">
+                class="rounded-md border border-solid border-transparent hover:border-primary flex items-center justify-center h-[60px] w-[60px] p-1">
                 <Avatar
                   :src="item.icon"
                   shape="square"
-                  class="w-full !leading-[62px] h-full items-center cursor-pointer object-contain"
+                  class="w-full h-full flex items-center justify-center cursor-pointer"
                   @click="previewImageHandle(item.icon)"
                 >
                   <template #icon>
@@ -96,7 +96,7 @@
               </div>
               <div class="text-center w-full">
                 <div
-                  class="text-sm w-full overflow-ellipsis overflow-hidden whitespace-nowrap overflow-hidden whitespace-nowrap text-overflow-ellipsis"
+                  class="text-sm w-full overflow-ellipsis overflow-hidden whitespace-nowrap text-overflow-ellipsis"
                   :title="item.name">
                   {{ item.name }}
                 </div>
@@ -106,34 +106,31 @@
                   {{ item.sn }}
                 </div>
               </div>
-              <!-- v-if="hasAccessByCodes([PerPrefix + PerEnum.UPDATE, PerPrefix + PerEnum.DELETE])" -->
               <div
-                  v-access:code="[PerPrefix + PerEnum.UPDATE, PerPrefix + PerEnum.DELETE]"
-                class="group-hover:block hidden absolute top-1 right-3 cursor-pointer">
-                <Dropdown>
-                  <a class="w-[20px] h-[20px] bg-primary-500/80 rounded-full flex items-center justify-center"
-                     @click.prevent>
-                    <EllipsisOutlined style="color: white;"/>
-                  </a>
-                  <template #overlay>
-                    <Menu>
-                      <MenuItem v-access:code="PerPrefix+PerEnum.UPDATE" >
-                        <a href="javascript:;" @click="handleEdit(item)">编辑</a>
-                      </MenuItem>
-                      <MenuItem v-access:code="PerPrefix+PerEnum.DELETE" >
-                        <Popconfirm
-                          title="确定要删除吗？"
-                          ok-text="确认"
-                          cancel-text="取消"
-                          @confirm="handleDeleteIconInfo(item)"
-                          :okButtonProps="{danger: true}"
-                        >
-                          <a href="javascript:;">删除</a>
-                        </Popconfirm>
-                      </MenuItem>
-                    </Menu>
-                  </template>
-                </Dropdown>
+                v-access:code="[PerPrefix + PerEnum.UPDATE, PerPrefix + PerEnum.DELETE]"
+                class="absolute bottom-0 left-0 right-0 h-8 flex items-center justify-center gap-2 bg-card/95 backdrop-blur-sm border-t border-border translate-y-full opacity-0 transition-all duration-200 ease-out pointer-events-none group-hover:translate-y-0 group-hover:opacity-100 group-hover:pointer-events-auto">
+                <span v-access:code="PerPrefix + PerEnum.UPDATE">
+                  <Tooltip title="修改">
+                    <button
+                      type="button"
+                      class="w-6 h-6 rounded-full flex items-center justify-center bg-blue-100 !text-blue-600 dark:bg-blue-500/20 dark:!text-blue-400 transition-colors duration-150 hover:bg-blue-500 hover:!text-white dark:hover:bg-blue-500"
+                      @click="handleEdit(item)"
+                    >
+                      <IconifyIcon icon="clarity:note-edit-line" class="text-base"/>
+                    </button>
+                  </Tooltip>
+                </span>
+                <span v-access:code="PerPrefix + PerEnum.DELETE">
+                  <Tooltip title="删除">
+                    <button
+                      type="button"
+                      class="w-6 h-6 rounded-full flex items-center justify-center bg-red-100 !text-red-600 dark:bg-red-500/20 dark:!text-red-400 transition-colors duration-150 hover:bg-red-500 hover:!text-white dark:hover:bg-red-500"
+                      @click="confirmDeleteIconInfo(item)"
+                    >
+                      <IconifyIcon icon="ant-design:delete-outlined" class="text-base"/>
+                    </button>
+                  </Tooltip>
+                </span>
               </div>
             </div>
             <div v-else class="text-center w-full">
@@ -174,6 +171,7 @@ import {
   getIconInfoListByPage,
 } from '#/api/base/iconInfo';
 import {ColPage, Page} from '@vben/common-ui';
+import {IconifyIcon} from '@vben/icons';
 import type {Recordable} from '@vben/types';
 
 import {listToTree} from '#/utils/helper/treeHelper';
@@ -193,6 +191,7 @@ import {
   Input,
   Menu,
   message,
+  Modal,
   Pagination,
   Popconfirm,
   Row,
@@ -379,6 +378,17 @@ function handleEdit(record: Recordable<any>) {
   iconInfoModalRef.value.open();
   iconInfoModalRef.value.setState({
     title: '编辑图标'
+  });
+}
+
+function confirmDeleteIconInfo(record: Recordable<any>) {
+  Modal.confirm({
+    title: '提示',
+    content: '确定要删除吗？',
+    okText: '确认',
+    cancelText: '取消',
+    okButtonProps: { danger: true },
+    onOk: () => handleDeleteIconInfo(record),
   });
 }
 

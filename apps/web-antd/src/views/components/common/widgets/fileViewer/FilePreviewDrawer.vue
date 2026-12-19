@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { useVbenDrawer } from '@vben/common-ui';
 
@@ -14,6 +14,13 @@ const filePath = ref('');
 const fileName = ref('');
 const fileType = ref('');
 const maximizedWindow = ref(false);
+const baseWidth = ref('60%');
+const defaultWidth = ref('60%');
+const widthClass = computed(() => {
+  if (baseWidth.value === '100%') return '!w-full';
+  if (baseWidth.value === '50%') return '!w-[50%]';
+  return '!w-[60%]';
+});
 const filePreviewContainerRef = ref();
 
 const [BasicDrawer, drawerApi] = useVbenDrawer({
@@ -32,13 +39,15 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
     filePath.value = data.filePath ?? '';
     fileName.value = data.fileName ?? '';
     fileType.value = data.fileType ?? '';
+    defaultWidth.value = data.width ?? '60%';
+    baseWidth.value = defaultWidth.value;
     maximizedWindow.value = false;
   },
 });
 
 function handleChangeWindow() {
-  drawerApi.setState({ width: maximizedWindow.value ? '60%' : '100%' } as any);
   maximizedWindow.value = !maximizedWindow.value;
+  baseWidth.value = maximizedWindow.value ? '100%' : defaultWidth.value;
 }
 
 function doDownload() {
@@ -61,10 +70,9 @@ defineExpose(drawerApi);
 </script>
 <template>
   <BasicDrawer
-    class="file-viewer-container"
+    :class="['file-viewer-container', widthClass]"
     :show-confirm-button="false"
     cancel-text="关闭"
-    width="60%"
     destroy-on-close
   >
     <template #title>

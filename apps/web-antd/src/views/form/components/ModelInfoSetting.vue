@@ -37,17 +37,12 @@
           </Divider>
         </template>
 
-        <template #showName="slotProps">
-          {{ slotProps }}
-          <!--          <Space style="font-weight: bold">
-            <TypographyText @click="doCopyContent(model['name'])">
-              {{ model['name'] || '-' }}
+        <template #showName="{ modelValue }">
+          <Space style="font-weight: bold">
+            <TypographyText @click="doCopyContent(modelValue)">
+              {{ modelValue || '-' }}
             </TypographyText>
-            /
-            <TypographyText @click="doCopyContent(model['modelKey'])">
-              {{ model['modelKey'] || '-' }}
-            </TypographyText>
-          </Space>-->
+          </Space>
         </template>
       </BasicForm>
       <div class="h-25"></div>
@@ -73,7 +68,7 @@ import {
 import { getAppliedRange, getSkipSet } from '#/api/form/form';
 import { getAll } from '#/api/form/authPoint';
 import { getAll as getAllApps } from '#/api/base/app';
-import { message, Menu, Divider } from 'ant-design-vue';
+import { message, Menu, Divider, Space, TypographyText } from 'ant-design-vue';
 import { useClipboard, useScroll } from '@vueuse/core';
 import { useVbenForm } from '#/adapter/form';
 defineComponent({

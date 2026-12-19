@@ -146,7 +146,7 @@ function openSelectorModal() {
               <UserOutlined />
             </template>
             <template #closeIcon>
-              <CloseOutlined class="!cursor-pointer" style="color: #ed6f6f" />
+              <CloseOutlined class="!cursor-pointer text-destructive" />
             </template>
             <span style="">{{ label }}</span>
           </Tag>
@@ -156,7 +156,7 @@ function openSelectorModal() {
         <CloseCircleOutlined @click="clearSelectedList" />
       </template>
       <template #suffixIcon>
-        <SearchOutlined style="color: #666" />
+        <SearchOutlined class="text-muted-foreground" />
       </template>
     </Select>
 
