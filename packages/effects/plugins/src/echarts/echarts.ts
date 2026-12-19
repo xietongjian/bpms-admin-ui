@@ -1,6 +1,7 @@
 import { BarChart, LineChart, PieChart, RadarChart } from 'echarts/charts';
 import {
   DatasetComponent,
+  DataZoomComponent,
   GraphicComponent,
   GridComponent,
   LegendComponent,
@@ -34,6 +35,7 @@ echarts.use([
   LegendComponent,
   ToolboxComponent,
   GraphicComponent,
+  DataZoomComponent,
 ]);
 export type { ECOption } from './types';
 

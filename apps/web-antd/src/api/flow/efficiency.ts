@@ -82,6 +82,64 @@ export interface FishedCompletedStatsItem {
   topDeptName: string;
 }
 
+export interface SubDeptEfficiencyItem {
+  avgDuration: number | null;
+  nodeCount: number | null;
+  subDeptId: string;
+  subDeptName: string;
+}
+
+export interface SubDeptEfficiencyResult {
+  companyAvgDuration: number;
+  subDeptStats: SubDeptEfficiencyItem[];
+}
+
+export interface Top20DeptStatsItem {
+  deptId: string;
+  deptName: string;
+  finishedCount: number;
+}
+
+export interface SubDeptMetricsItem {
+  currentMonthAvgDuration: number;
+  efficiencyIndex: number;
+  rejectRate: number;
+  subDeptId: string;
+  subDeptName: string;
+}
+
+export interface SubDeptMetricsResult {
+  companyAvgDuration: number;
+  subDeptStats: SubDeptMetricsItem[];
+}
+
+export interface DeptProcessEfficiencyItem {
+  deptId: string;
+  deptName: string;
+  finishedProc: number;
+  finishedTask: number;
+  procFinishRate: number;
+  taskFinishRate: number;
+  totalProc: number;
+  totalTask: number;
+}
+
+export interface DeptProcessAnalysisItem {
+  procCount: number;
+  rejectCount: number;
+  topDeptId: string;
+  topDeptName: string;
+}
+
+export interface Top10DeptProcessItem {
+  avgNodeCountPerProc: number;
+  avgNodeDurationHours: number;
+  avgProcDurationHours: number;
+  deptId: string;
+  deptName: string;
+  finishedProcCount: number;
+}
+
 /** 部门流程效率 */
 export const getDeptEfficiencySharding = (data: EfficiencyRangeParams) => {
   return requestClient.post<DeptEfficiencyResult>(Api.DeptEfficiencySharding, data);
@@ -118,26 +176,31 @@ export const getFishedCompletedStats = (data: EfficiencyRangeParams) => {
 };
 
 /** 节点时效监控 */
-export const getDeptEfficiencyNode = (data: EfficiencyRangeParams) => {
-  return requestClient.post<any>(Api.DeptEfficiencyNode, data);
+export const getDeptEfficiencyNode = (data: EfficiencyRangeParams & { deptId: string }) => {
+  return requestClient.post<SubDeptEfficiencyResult>(Api.DeptEfficiencyNode, data);
 };
 
 /** 部门效率指标 */
-export const getDeptEfficiencyMetrics = (data: EfficiencyRangeParams) => {
-  return requestClient.post<any>(Api.DeptEfficiencyMetrics, data);
+export const getDeptEfficiencyMetrics = (data: EfficiencyRangeParams & { deptId: string }) => {
+  return requestClient.post<SubDeptMetricsResult>(Api.DeptEfficiencyMetrics, data);
 };
 
 /** TOP20 流程分类 */
-export const getTop20ProcessCategories = (data: EfficiencyRangeParams) => {
-  return requestClient.post<any>(Api.Top20ProcessCategories, data);
+export const getTop20ProcessCategories = (data: EfficiencyRangeParams & { deptId: string }) => {
+  return requestClient.post<{ top20DeptStats: Top20DeptStatsItem[] }>(Api.Top20ProcessCategories, data);
 };
 
 /** TOP10 部门流程汇总 */
-export const getTop10DeptProcessSummary = (data: EfficiencyRangeParams) => {
-  return requestClient.post<any>(Api.Top10DeptProcessSummary, data);
+export const getTop10DeptProcessSummary = (data: EfficiencyRangeParams & { deptId: string }) => {
+  return requestClient.post<{ top10DeptStats: Top10DeptProcessItem[] }>(Api.Top10DeptProcessSummary, data);
 };
 
 /** 部门流程分析 */
-export const getDeptProcessAnalysis = (data: EfficiencyRangeParams) => {
-  return requestClient.post<any>(Api.DeptProcessAnalysis, data);
+export const getDeptProcessAnalysis = (data: EfficiencyRangeParams & { deptId: string }) => {
+  return requestClient.post<{ deptStats: DeptProcessAnalysisItem[] }>(Api.DeptProcessAnalysis, data);
+};
+
+/** 部门流程效率（流程/任务发起与办结） */
+export const getDeptProcessEfficiency = (data: EfficiencyRangeParams & { deptId: string }) => {
+  return requestClient.post<{ deptStats: DeptProcessEfficiencyItem[] }>(Api.DeptProcessEfficiency, data);
 };

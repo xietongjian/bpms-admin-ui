@@ -269,5 +269,6 @@ allowBuilds:
   '@parcel/watcher': true
   core-js: true
   esbuild: true
+  inferno: false
   lefthook: true
   vue-demi: true

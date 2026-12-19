@@ -1,253 +1,254 @@
-<template>
-  <Page auto-content-height>
-    <div class="flex h-full flex-col gap-3 overflow-y-auto p-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <DatePicker.RangePicker
-          v-model:value="dateRange"
-          :picker="'month'"
-          style="width: 240px"
-        />
-        <Select
-          v-model:value="orgId"
-          :options="deptOptions"
-          allow-clear
-          placeholder="选择部门（可选）"
-          show-search
-          style="width: 220px"
-          :filter-option="filterDept"
-        />
-        <Button type="primary" @click="loadAll">查询</Button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Card><Statistic :value="efficiencyIndexPercent" suffix="%" title="效率指数" /></Card>
-        <Card><Statistic :value="round(overview.averageDuration)" suffix="小时" title="平均耗时" /></Card>
-        <Card><Statistic :value="overview.approvedCount ?? 0" title="审批通过数" /></Card>
-        <Card><Statistic :value="round(overview.rejectionRate)" suffix="%" title="驳回率" /></Card>
-      </div>
-
-      <div class="grid grid-cols-1 gap-3 xl:grid-cols-2">
-        <Card title="部门流程效率（平均耗时/小时）">
-          <EchartsUI ref="deptChartRef" height="320px" width="100%" />
-        </Card>
-        <Card title="部门流程质量（驳回数）">
-          <EchartsUI ref="qualityChartRef" height="320px" width="100%" />
-        </Card>
-        <Card title="部门完成量 TOP10">
-          <EchartsUI ref="completedChartRef" height="320px" width="100%" />
-        </Card>
-        <Card title="流程完成率 TOP10">
-          <EchartsUI ref="rateChartRef" height="320px" width="100%" />
-        </Card>
-      </div>
-
-      <Card title="节点时效监控（需选择部门）">
-        <EchartsUI ref="nodeChartRef" height="300px" width="100%" />
-      </Card>
-
-      <Card title="月度发起/完成趋势">
-        <EchartsUI ref="monthlyChartRef" height="300px" width="100%" />
-      </Card>
-    </div>
-  </Page>
-</template>
-
 <script lang="ts" setup>
-import { computed, onMounted, ref } from 'vue';
+  import dayjs from 'dayjs';
 
-import { Page } from '@vben/common-ui';
-import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
-import type { EchartsUIType } from '@vben/plugins/echarts';
+  import { usePreferences } from '@vben/preferences';
+  import { useUserStore } from '@vben/stores';
 
-import {
-  Button,
-  Card,
-  DatePicker,
-  Select,
-  Statistic,
-  message,
-} from 'ant-design-vue';
-import dayjs from 'dayjs';
+  import { Card, Segmented, Select } from 'ant-design-vue';
+  import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
-import { getOrgTree } from '#/api/org/dept';
-import {
-  getCurrentMonthEfficiencyData,
-  getDeptEfficiencyNode,
-  getDeptEfficiencySharding,
-  getDeptMonthlyStats,
-  getDeptProcessStats,
-  getFishedCompletedStats,
-  getTopProcDefByCompletionRate,
-} from '#/api/flow/efficiency';
+  import { getOrgListData } from '#/api/org/dept';
+  import type { EfficiencyRangeParams } from '#/api/flow/efficiency';
 
-defineOptions({ name: 'DeptEfficiency' });
+  import DeptEfficiencyNode from './components/DeptEfficiencyNode.vue';
+  import DeptProcessEfficiency from './components/DeptProcessEfficiency.vue';
+  import DeptQuality from './components/DeptQuality.vue';
+  import EnterpriseEfficiency from './components/EnterpriseEfficiency.vue';
+  import ProcessEfficiencyTop10 from './components/ProcessEfficiencyTop10.vue';
+  import ProcessVolume from './components/ProcessVolume.vue';
 
-const dateRange = ref<any>([dayjs().startOf('month'), dayjs().endOf('month')]);
-const orgId = ref<string>();
-const deptOptions = ref<{ label: string; value: string }[]>([]);
-const overview = ref<Record<string, any>>({});
+  defineOptions({ name: 'DeptEfficiencyDashboard' });
 
-const deptChartRef = ref<EchartsUIType>();
-const qualityChartRef = ref<EchartsUIType>();
-const completedChartRef = ref<EchartsUIType>();
-const rateChartRef = ref<EchartsUIType>();
-const nodeChartRef = ref<EchartsUIType>();
-const monthlyChartRef = ref<EchartsUIType>();
-
-const deptChart = useEcharts(deptChartRef);
-const qualityChart = useEcharts(qualityChartRef);
-const completedChart = useEcharts(completedChartRef);
-const rateChart = useEcharts(rateChartRef);
-const nodeChart = useEcharts(nodeChartRef);
-const monthlyChart = useEcharts(monthlyChartRef);
-
-const efficiencyIndexPercent = computed(() => {
-  const value = overview.value?.efficiencyIndex;
-  if (!Number.isFinite(value)) {
-    return 0;
+  interface OrgDeptItem {
+    fullDeptName?: string;
+    id: string;
+    name: string;
+    pid?: string;
+    sourceType?: string | number;
   }
-  return Number((value <= 1 ? value * 100 : value).toFixed(1));
-});
 
-function round(value?: number) {
-  return Number.isFinite(value) ? Number(Number(value).toFixed(1)) : 0;
-}
+  const userStore = useUserStore();
+  const { isDark } = usePreferences();
 
-function filterDept(input: string, option: any) {
-  return String(option?.label ?? '').includes(input);
-}
-
-function buildParams() {
-  const [start, end] = dateRange.value || [];
-  const startTime = (start || dayjs().startOf('month')).format('YYYY-MM-DD HH:mm:ss');
-  const endTime = (end || dayjs().endOf('month')).format('YYYY-MM-DD HH:mm:ss');
-  return {
-    orgId: orgId.value,
-    startOfMonth: startTime,
-    startOfNextMonth: endTime,
-  };
-}
-
-async function loadDeptOptions() {
-  try {
-    const tree: any[] = (await getOrgTree()) || [];
-    const list: { label: string; value: string }[] = [];
-    const walk = (nodes: any[]) => {
-      for (const node of nodes) {
-        if (node.sourceType !== '1') {
-          list.push({ label: node.title || node.name || node.shortName, value: node.id });
-        }
-        if (Array.isArray(node.children)) {
-          walk(node.children);
-        }
-      }
-    };
-    walk(tree);
-    deptOptions.value = list;
-  } catch {
-    deptOptions.value = [];
-  }
-}
-
-async function loadAll() {
-  const params = buildParams();
-  const [efficiency, deptStats, quality, completed, rate, monthly, node] =
-    await Promise.all([
-      getCurrentMonthEfficiencyData(params as any).catch(() => null),
-      getDeptEfficiencySharding(params as any).catch(() => null),
-      getDeptProcessStats(params as any).catch(() => null),
-      getFishedCompletedStats(params as any).catch(() => []),
-      getTopProcDefByCompletionRate(params as any).catch(() => []),
-      getDeptMonthlyStats(params as any).catch(() => []),
-      params.orgId
-        ? getDeptEfficiencyNode(params as any).catch(() => null)
-        : Promise.resolve(null),
-    ]);
-
-  overview.value = efficiency || {};
-
-  const deptList: any[] = (deptStats as any)?.deptStats || [];
-  await deptChart.renderEcharts(
-    barOption(
-      deptList.map((item) => item.topDeptName || '-'),
-      deptList.map((item) => round(item.avgDuration)),
-      '平均耗时(小时)',
-    ),
-  );
-
-  const qualityList: any[] = (quality as any)?.deptStats || [];
-  await qualityChart.renderEcharts(
-    barOption(
-      qualityList.map((item) => item.topDeptName || '-'),
-      qualityList.map((item) => item.rejectCount ?? 0),
-      '驳回数',
-    ),
-  );
-
-  const completedList: any[] = (completed as any[]) || [];
-  await completedChart.renderEcharts(
-    barOption(
-      completedList.map((item) => item.topDeptName || '-'),
-      completedList.map((item) => item.completedProcessCount ?? 0),
-      '完成流程数',
-    ),
-  );
-
-  const rateList: any[] = (rate as any[]) || [];
-  await rateChart.renderEcharts(
-    barOption(
-      rateList.map((item) => item.processDefinitionName || '-'),
-      rateList.map((item) => round(item.completionRate)),
-      '完成率(%)',
-    ),
-  );
-
-  const monthlyList: any[] = (monthly as any[]) || [];
-  await monthlyChart.renderEcharts({
-    grid: { bottom: 30, containLabel: true, left: 20, right: 20, top: 40 },
-    legend: { data: ['发起流程数', '完成流程数'] },
-    series: [
-      { data: monthlyList.map((item) => item.launchProcessCount ?? 0), name: '发起流程数', type: 'line' },
-      { data: monthlyList.map((item) => item.completedProcessCount ?? 0), name: '完成流程数', type: 'line' },
-    ],
-    tooltip: { trigger: 'axis' },
-    xAxis: { data: monthlyList.map((item) => item.month), type: 'category' },
-    yAxis: { type: 'value' },
+  const userInfo = computed(() => userStore.userInfo);
+  const canShowDeptFilter = computed(() => {
+    const groups = (userInfo.value as any)?.groups;
+    return Array.isArray(groups) && groups.some((item: any) => item?.sn === 'report_admin');
   });
 
-  const nodeList: any[] = (node as any)?.subDeptStats || [];
-  await nodeChart.renderEcharts(
-    barOption(
-      nodeList.map((item) => item.subDeptName || '-'),
-      nodeList.map((item) => round(item.avgDuration)),
-      '平均耗时(小时)',
-    ),
+  const deptList = ref<OrgDeptItem[]>([]);
+  const selectedDeptId = ref<string>('');
+  const selectedSubDeptIds = ref<string[]>([]);
+  const loading = ref(false);
+
+  const currentTime = ref('');
+  const currentDate = ref('');
+  const activeRange = ref<'month' | 'year'>('month');
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+  const rangeOptions: { label: string; value: 'month' | 'year' }[] = [
+    { label: '月', value: 'month' },
+    { label: '年', value: 'year' },
+  ];
+
+  const firstLevelDepts = computed(() => {
+    return deptList.value.filter((item) => {
+      return String(item.sourceType) === '2' && item.pid && !item.fullDeptName?.includes('/');
+    });
+  });
+
+  const directSubDepts = computed(() => {
+    if (!selectedDeptId.value) {
+      return [];
+    }
+    return deptList.value.filter(
+      (item) => String(item.sourceType) === '2' && item.pid === selectedDeptId.value,
+    );
+  });
+
+  const subDeptOptions = computed(() => {
+    return directSubDepts.value.map((d) => ({ value: d.id, label: d.name }));
+  });
+
+  const queryDeptId = computed(() => selectedDeptId.value);
+  const rangeLabel = computed(() => (activeRange.value === 'month' ? '月' : '年'));
+  const queryRange = computed<EfficiencyRangeParams>(() => {
+    const now = dayjs();
+    const start = activeRange.value === 'month' ? now.startOf('month') : now.startOf('year');
+    const end = activeRange.value === 'month' ? now.endOf('month') : now.endOf('year');
+
+    return {
+      startOfMonth: start.format('YYYY-MM-DD HH:mm:ss'),
+      startOfNextMonth: end.format('YYYY-MM-DD HH:mm:ss'),
+    };
+  });
+  const componentKeySeed = computed(
+    () => `${queryDeptId.value || 'empty'}-${activeRange.value}-${queryRange.value.startOfMonth}`,
   );
-  if (!params.orgId) {
-    message.info('选择部门后可查看节点时效监控');
+  const cardTitles = computed(() => ({
+    deptEfficiency: '部门流程效率',
+    enterpriseEfficiency: `企业效率（${rangeLabel.value}）`,
+    processVolume: `流程量（${rangeLabel.value}TOP20）`,
+    deptQuality: `部门质量（${rangeLabel.value}）`,
+    deptProcessEfficiency: `部门流程效率（${rangeLabel.value}）`,
+    processTop10: `流程效率TOP10（${rangeLabel.value}TOP10）`,
+  }));
+
+  function updateTime() {
+    const now = new Date();
+    currentDate.value = `${now.getFullYear()}年${String(now.getMonth() + 1).padStart(2, '0')}月${String(
+      now.getDate(),
+    ).padStart(2, '0')}日 ${weekDays[now.getDay()] ?? ''}`;
+    currentTime.value = `${String(now.getHours()).padStart(2, '0')}:${String(
+      now.getMinutes(),
+    ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
   }
-}
 
-function barOption(names: string[], values: number[], seriesName: string) {
-  return {
-    grid: { bottom: 40, containLabel: true, left: 20, right: 20, top: 30 },
-    series: [
-      {
-        barMaxWidth: 28,
-        data: values,
-        itemStyle: { borderRadius: [4, 4, 0, 0] },
-        name: seriesName,
-        type: 'bar',
-      },
-    ],
-    tooltip: { trigger: 'axis' },
-    xAxis: { axisLabel: { interval: 0, rotate: 25 }, data: names, type: 'category' },
-    yAxis: { type: 'value' },
-  };
-}
+  async function fetchDeptList() {
+    loading.value = true;
+    try {
+      const result = (await getOrgListData()) || [];
+      deptList.value = result;
+      if (firstLevelDepts.value.length > 0 && !selectedDeptId.value) {
+        const userDeptId = (userInfo.value as any)?.topDeptId;
+        if (userDeptId && firstLevelDepts.value.some((d) => d.id === userDeptId)) {
+          selectedDeptId.value = userDeptId;
+        } else {
+          selectedDeptId.value = firstLevelDepts.value[0]!.id;
+        }
+      }
+    } catch (error) {
+      console.error('获取部门列表失败:', error);
+    } finally {
+      loading.value = false;
+    }
+  }
 
-onMounted(async () => {
-  await loadDeptOptions();
-  await loadAll();
-});
+  watch(
+    () => selectedDeptId.value,
+    () => {
+      selectedSubDeptIds.value = [];
+    },
+  );
+
+  onMounted(() => {
+    updateTime();
+    timer = setInterval(updateTime, 1000);
+    fetchDeptList();
+  });
+
+  onUnmounted(() => {
+    if (timer) clearInterval(timer);
+  });
+
+  void isDark;
 </script>
+
+<template>
+  <div class="efficiency-dashboard">
+    <div class="dashboard-header">
+      <h2 class="header-title">部门效率看板</h2>
+      <div class="header-info">
+        <Segmented v-model:value="activeRange" :options="rangeOptions" class="range-tabs" />
+        <Select
+          v-if="canShowDeptFilter"
+          v-model:value="selectedDeptId"
+          :loading="loading"
+          placeholder="请选择部门"
+          class="header-filter-select"
+          :options="firstLevelDepts.map((d) => ({ value: d.id, label: d.name }))"
+          allow-clear
+        />
+        <Select
+          v-if="canShowDeptFilter"
+          v-model:value="selectedSubDeptIds"
+          :loading="loading"
+          class="header-filter-select"
+          style="width: 280px"
+          :options="subDeptOptions"
+          :disabled="!selectedDeptId"
+          mode="multiple"
+          placeholder="请选择子部门"
+          :max-tag-count="2"
+        />
+        <span class="date-text">{{ currentDate }}</span>
+        <span class="time-text">{{ currentTime }}</span>
+      </div>
+    </div>
+
+    <div class="dashboard-content">
+      <div v-if="queryDeptId" class="chart-grid">
+        <Card :title="cardTitles.deptEfficiency" class="chart-card">
+          <DeptEfficiencyNode
+            :key="`dept-eff-${componentKeySeed}`"
+            :dept-id="queryDeptId"
+            :filter-dept-ids="selectedSubDeptIds"
+            :date-range="queryRange"
+          />
+        </Card>
+        <Card :title="cardTitles.enterpriseEfficiency" class="chart-card">
+          <EnterpriseEfficiency
+            :key="`enterprise-eff-${componentKeySeed}`"
+            :dept-id="queryDeptId"
+            :filter-dept-ids="selectedSubDeptIds"
+            :date-range="queryRange"
+          />
+        </Card>
+        <Card :title="cardTitles.processVolume" class="chart-card">
+          <ProcessVolume
+            :key="`process-volume-${componentKeySeed}`"
+            :dept-id="queryDeptId"
+            :filter-dept-ids="selectedSubDeptIds"
+            :date-range="queryRange"
+          />
+        </Card>
+        <Card :title="cardTitles.deptQuality" class="chart-card">
+          <DeptQuality
+            :key="`dept-quality-${componentKeySeed}`"
+            :dept-id="queryDeptId"
+            :filter-dept-ids="selectedSubDeptIds"
+            :date-range="queryRange"
+          />
+        </Card>
+        <Card :title="cardTitles.deptProcessEfficiency" class="chart-card">
+          <DeptProcessEfficiency
+            :key="`dept-process-eff-${componentKeySeed}`"
+            :dept-id="queryDeptId"
+            :filter-dept-ids="selectedSubDeptIds"
+            :date-range="queryRange"
+          />
+        </Card>
+        <Card :title="cardTitles.processTop10" class="chart-card">
+          <ProcessEfficiencyTop10
+            :key="`process-top10-${componentKeySeed}`"
+            :dept-id="queryDeptId"
+            :filter-dept-ids="selectedSubDeptIds"
+            :date-range="queryRange"
+          />
+        </Card>
+      </div>
+      <div v-else class="no-dept">
+        <span>请选择部门后查看数据</span>
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped lang="less">
+  @import '../efficiency/index.less';
+
+  :deep(.header-filter-select) {
+    width: 200px;
+  }
+
+  .no-dept {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 200px;
+    color: var(--report-text-muted);
+    font-size: 14px;
+  }
+</style>
