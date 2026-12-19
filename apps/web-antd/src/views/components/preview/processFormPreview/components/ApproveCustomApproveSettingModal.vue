@@ -3,7 +3,7 @@ import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Checkbox, message } from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import {
@@ -215,11 +215,6 @@ defineExpose(modalApi);
 </script>
 <template>
   <BasicModal title="自由审批" class="w-[800px]">
-    <BasicForm class="relative">
-      <template #signType="slotProps">
-        <!--        <Input placeholder="请输入" v-bind="slotProps" />-->
-        aaa <Checkbox v-bind="slotProps" /> 加载
-      </template>
-    </BasicForm>
+    <BasicForm class="relative" />
   </BasicModal>
 </template>

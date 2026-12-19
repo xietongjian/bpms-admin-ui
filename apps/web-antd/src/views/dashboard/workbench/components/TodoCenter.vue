@@ -1,16 +1,25 @@
 <template>
   <div class="x-card">
-    <div class="x-title">
-      <div class="font-bold">
-        <AuditOutlined class="mr-2 text-[#2d93f9]" />
-        <span>办件中心</span>
+    <div
+      class="flex h-12 flex-none flex-row flex-nowrap items-center justify-between whitespace-nowrap border-b border-border bg-card/90 px-2"
+    >
+      <div class="flex min-w-0 flex-row flex-nowrap items-center gap-[2px] whitespace-nowrap">
+        <img :src="todoIcon" alt="" class="h-8 w-8 shrink-0 object-contain" />
+        <span class="text-[15px] leading-none whitespace-nowrap">办件中心</span>
       </div>
-      <div>
-        <Button type="link" size="small" @click="handleToMore()">更多</Button>
+      <div class="ml-auto flex-none whitespace-nowrap">
+        <Button
+          type="link"
+          class="!px-1 !text-[#1b67e1] whitespace-nowrap dark:!text-blue-400"
+          size="small"
+          @click="handleToMore()"
+        >
+          更多
+        </Button>
       </div>
     </div>
-    <div class="x-content flex flex-col">
-      <div class="h-10 px-2">
+    <div class="flex min-h-0 flex-1 flex-col overflow-hidden bg-card/80">
+      <div class="h-10 flex-none px-2">
         <Tabs v-model:activeKey="activeKey" @change="key => onTabChange(key)" size="small" class="[&_.ant-tabs-nav]:!mb-0">
           <TabPane v-for="pane in tabList" :key="pane.key" >
             <template #tab>
@@ -22,7 +31,7 @@
           </TabPane>
         </Tabs>
       </div>
-      <div class="flex-1 pb-2 h-full overflow-y-auto [&_.ant-list-item-meta-avatar]:!me-1">
+      <div class="min-h-0 flex-1 overflow-y-auto pb-2 [&_.ant-list-item-meta-avatar]:!me-1">
         <div class="flex" v-if="activeKey === 'todo'">
           <List class="flex-1" size="small" :loading="todoLoading"
                 item-layout="horizontal"
@@ -32,7 +41,7 @@
               <ListItem class="bg-secondary-foreground/5 hover:bg-secondary-foreground/10">
                 <ListItemMeta>
                   <template #description>
-                    <Space class="font-size-[12px] [&_*]:font-size-[12px]">
+                    <Space class="text-[12px] [&_*]:text-[12px]">
                       <span>
                         <EmpInfo :no="item.startPersonCode" :name="item.startPersonName" >
                           <TypographyLink>
@@ -69,10 +78,10 @@
                 :pagination="haveDownPagination"
                 :data-source="haveDownPageData.rows">
             <template #renderItem="{ item }">
-              <ListItem class="bg-gray-300/20 hover:bg-gray-300/40">
+              <ListItem class="bg-secondary-foreground/5 hover:bg-secondary-foreground/10">
                 <ListItemMeta>
                   <template #description>
-                    <Space class="font-size-[12px] [&_*]:font-size-[12px]">
+                    <Space class="text-[12px] [&_*]:text-[12px]">
                   <span>
                     <EmpInfo :no="item.startPersonCode" :name="item.startPersonName" >
                       <TypographyLink>
@@ -108,10 +117,10 @@
                 :pagination="launchedPagination"
                 :data-source="launchedPageData.rows">
             <template #renderItem="{ item }">
-              <ListItem class="bg-gray-300/20 hover:bg-gray-300/40">
+              <ListItem class="bg-secondary-foreground/5 hover:bg-secondary-foreground/10">
                 <ListItemMeta>
                   <template #description>
-                    <div class="font-size-[12px] [&_*]:font-size-[12px]">
+                    <div class="text-[12px] [&_*]:text-[12px]">
                       <div v-if="item.endTime">
                         待办人：
                         <template v-for="itm in item.currentAssignees" >
@@ -169,8 +178,8 @@ import {
   getAppingTasksPagerModel,
   getApplyedTasksPagerModel,
 } from "#/api/process/process";
-import {AuditOutlined} from "@ant-design/icons-vue";
 import type {Recordable} from '@vben/types';
+import todoIcon from '#/assets/images/todo-icon.png';
 import {ProcessFormPreviewDrawer} from '#/views/components/preview';
 import {useRouter} from 'vue-router';
 const TabPane = Tabs.TabPane;

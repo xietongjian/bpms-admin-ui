@@ -1,21 +1,32 @@
 <template>
-  <div class="flex h-full flex-col rounded bg-white p-2">
-    <div class="flex items-center justify-between border-b px-2 pb-1">
-      <span class="text-[15px] font-bold">新闻动态</span>
-      <Button type="link" size="small" @click="handleToMore"> 更多 </Button>
+  <div
+    class="flex h-full min-h-0 flex-col overflow-hidden rounded border border-border bg-card p-2 text-card-foreground"
+  >
+    <div
+      class="flex flex-none items-center justify-between whitespace-nowrap border-b border-border px-2 pb-1"
+    >
+      <span class="text-[15px] font-bold text-foreground">新闻动态</span>
+      <Button
+        type="link"
+        size="small"
+        class="!px-1 !text-[#1b67e1] dark:!text-blue-400"
+        @click="handleToMore"
+      >
+        更多
+      </Button>
     </div>
-    <div class="flex-1 overflow-y-auto p-2">
+    <div class="min-h-0 flex-1 overflow-y-auto p-2">
       <template v-if="newsList.length > 0">
         <div
           v-for="(item, index) in newsList"
           :key="index"
-          class="flex cursor-pointer items-center justify-between border-b border-gray-100 py-2"
+          class="flex cursor-pointer items-center justify-between border-b border-border py-2"
           @click="showDetail(item)"
         >
-          <span :title="item.title" class="flex-1 truncate text-sm">
+          <span :title="item.title" class="flex-1 truncate text-sm text-foreground">
             {{ item.title }}
           </span>
-          <span class="ml-2 w-24 shrink-0 text-right text-xs text-gray-400">
+          <span class="ml-2 w-24 shrink-0 text-right text-xs text-muted-foreground">
             {{ formatToDate(item.publishTime, 'YYYY-MM-DD') || '-' }}
           </span>
         </div>
@@ -36,6 +47,7 @@ import { useRouter } from 'vue-router';
 import { Button, Empty } from 'ant-design-vue';
 
 import { getNewsListByCount } from '#/api/portal/cms/news';
+import { openWindow } from '#/utils';
 import { formatToDate } from '#/utils/dateUtil';
 
 import NewsPreviewModal from './NewsPreviewModal.vue';
@@ -56,6 +68,10 @@ onMounted(async () => {
 });
 
 function showDetail(record: any) {
+  if (record.thirdUrl) {
+    openWindow(record.thirdUrl);
+    return;
+  }
   previewRef.value.setData({ isTemp: false, record });
   previewRef.value.open();
 }

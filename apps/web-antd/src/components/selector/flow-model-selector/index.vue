@@ -64,6 +64,12 @@ const selectMode = ref<string>('multiple');
 watch(
   () => modelValue.value,
   (v) => {
+    // 归一化：表单初始可能传入 undefined/字符串/单个对象，统一转成数组，
+    // 避免 Select/TreeSelect 在 multiple 模式下收到非数组值告警
+    if (!Array.isArray(v)) {
+      modelValue.value = v ? [v] : [];
+      return;
+    }
     const val = v.map((item) => {
       return {
         ...item,
@@ -74,9 +80,10 @@ watch(
       props.change(val);
     }
   },
+  { immediate: true },
 );
 watchEffect(() => {
-  currentSelect.value = modelValue.value;
+  currentSelect.value = Array.isArray(modelValue.value) ? modelValue.value : [];
 });
 
 function handleChange(items: any[]) {

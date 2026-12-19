@@ -1,39 +1,54 @@
 <template>
   <div class="x-card">
-    <div class="x-title">
-      <div class="font-bold">
-        <SwapOutlined class="mr-2 color-[#2d93f9]" />
-        <span>业务入口</span>
-        <span class="font-size-[14px] text-gray-400">(跨平台统一入口)</span>
+    <div
+      class="flex min-h-10 flex-none flex-row flex-nowrap items-center justify-between whitespace-nowrap border-b border-border bg-card/90 px-2"
+    >
+      <div class="flex min-w-0 flex-row flex-nowrap items-center gap-[2px] whitespace-nowrap">
+        <img :src="systemIcon" alt="" class="h-8 w-8 shrink-0 object-contain" />
+        <span class="text-[15px] leading-none whitespace-nowrap">业务入口</span>
+        <small class="ml-1 text-[12px] leading-none text-muted-foreground whitespace-nowrap">
+          (跨平台统一入口)
+        </small>
       </div>
-      <div>
-        <Button type="link" @click="handleMore" size="small">更多</Button>
+      <div class="ml-auto flex-none whitespace-nowrap">
+        <Button
+          type="link"
+          class="!px-1 !text-[#1b67e1] whitespace-nowrap dark:!text-blue-400"
+          @click="handleMore"
+          size="small"
+        >
+          更多
+        </Button>
       </div>
     </div>
-    <div class="x-content p-1 flex flex-row flex-wrap justify-start overflow-hidden overflow-y-auto">
+    <div
+      class="flex min-h-0 flex-1 flex-row flex-wrap justify-start overflow-y-auto bg-card/80 p-1"
+    >
       <div v-if="mySystemList.length > 0"
-           v-for="item in mySystemList" :key="item"
+           v-for="item in mySystemList" :key="item.id || item.url"
            class="h-20 w-full md:!w-1/2 p-1"
       >
         <div
-            class="handle w-full h-full rounded-md p-1 bg-blue-200/30 hover:bg-blue-200/60 w-full text-left flex items-center flex-row justify-between flex-wrap cursor-pointer "
+            class="handle flex h-full w-full cursor-pointer flex-row flex-wrap items-center justify-between rounded-md bg-blue-200/30 p-1 text-left hover:bg-blue-200/60 dark:bg-blue-500/15 dark:hover:bg-blue-500/25"
         >
-          <a :href="item.url" target="_blank">
+          <TypographyLink :href="item.url" target="_blank">
             <Avatar :alt="item.name" v-if="item.imgUrl" :size="40" :src="item.imgUrl" />
             <Avatar v-else :alt="item.name" :size="40">
               <template #icon>
                 <PictureOutlined />
               </template>
             </Avatar>
-          </a>
-          <a :href="item.url" target="_blank" class="flex-1 color-[#2d93f9]">
-            <div class="font-size-[14px] font-weight-[900] line-height-[20px] flex-1 text-lg">
+          </TypographyLink>
+          <TypographyLink :href="item.url" target="_blank" class="flex-1">
+            <div class="flex-1 text-[14px] leading-[20px]">
               <Tooltip placement="top" :title="item.name">
-                <div class="line-clamp-1 font-bold color-gray-900/80">{{ item.name }}</div>
+                <div class="line-clamp-1 font-bold text-card-foreground">{{ item.name }}</div>
               </Tooltip>
-              <div class="font-size-[12px] line-height-[20px] color-gray-700">{{ item.description }}</div>
+              <div class="!text-[12px] font-normal leading-[20px] text-muted-foreground">
+                {{ item.description }}
+              </div>
             </div>
-          </a>
+          </TypographyLink>
         </div>
       </div>
 
@@ -85,12 +100,21 @@
 </template>
 <script lang="ts" setup>
   import { ref } from 'vue';
-  import {Card, Spin, Row, Empty, Button, Col, Avatar, Tooltip} from 'ant-design-vue';
+  import { Button, Avatar, Tooltip, TypographyLink } from 'ant-design-vue';
   import MySystemSettingModal from './MySystemSettingModal.vue';
   import {getMySystemList} from "#/api/base/systemInfo";
-  import {SwapOutlined, PictureOutlined} from "@ant-design/icons-vue";
+  import {PictureOutlined} from "@ant-design/icons-vue";
+  import systemIcon from '#/assets/images/system-icon.png';
 
-  const mySystemList = ref([]);
+  interface MySystemItem {
+    id?: string;
+    systemId?: string;
+    name?: string;
+    description?: string;
+    url?: string;
+    imgUrl?: string;
+  }
+  const mySystemList = ref<MySystemItem[]>([]);
   const mySystemListLoading = ref(true);
   const mySystemSettingModalRef = ref();
 

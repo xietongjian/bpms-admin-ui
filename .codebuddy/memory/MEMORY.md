@@ -159,3 +159,24 @@
 - 原因: `viteHtmlPlugin` 只做 minify，不处理 EJS 模板替换
 - 修复: `html.ts` 增加 `transformIndexHtml` pre-hook，用 `loadEnv` 替换 `<%= VAR %>`
 - 改造: `html.ts` 拆为 `viteHtmlPlugin`(模板变量替换) + `viteMinifyPlugin`(构建压缩)
+
+## 数据库菜单表 tbl_privilege_module（2026-12-17 分析）
+- 来源：`apps/web-antd/public/docs/tbl_privilege_module.sql`，Navicat 从测试库导出（MySQL 5.7.35，host 47.106.196.177:3306，schema `bpms`，编码 utf8mb4）。注意与 dev 代理 `47.117.146.206:8888` 不是同一台。
+- 用途：系统菜单/路由表。后端 `/flow/main/getLoginModules` 返回的就是此表数据 → 前端 `api/core/menu.ts` 的 `genMenuTree()` 转成 vben5 路由树。共 21 字段、约 146 条记录。
+- 核心字段：
+  - `id` / `name` / `url` / `sn` / `component` / `redirect`
+  - `pid` 父菜单（`component='LAYOUT'` 为目录节点）；`app_id` 多为 NULL；唯一索引 `(sn, app_id)`
+  - `show_status` 左侧显示(1/0)、`status` 启用(1/0)、`menu_type` 1系统/2自定义/3内嵌/4外链
+  - `is_show` 显示(1/0)、`del_flag` 存在(1)/删除(0)、`is_bound_process` 是否绑定流程
+  - `state` 该模块可用权限值（如 '15'/'31'/'143'，与 PerEnum 权限码对应）
+  - `image` 图标 `ant-design:xxx`；`order_no` 排序；`create_time/creator/update_time/updator` 审计字段
+- 路由映射关键点（对照 `menu.ts`）：
+  - `component='LAYOUT'` → `BasicLayout`（目录）；`redirect` 用于目录默认跳转（如 `/process`→`/process/launch`、`/flowoperation`→`/flowoperation/processInst`、`/report`→`/report/processInstanceCount`）
+  - path 由 url 或 component 目录推导；url 相对且 component 绝对时，用 component 去掉 `/index(.vue)` 作 path
+  - 唯一带 `.vue` 后缀的记录：`/bpm/institutionClassification/index.vue`（已禁用）；其余约 145 条为无后缀 `/xxx/index` → 印证 `COMPONENT_PATH_MAP` 需兼容带/不带 `.vue`
+  - 旧路径（status=0 禁用）`/bpm/institutionClassification/index.vue`、`/bpm/institutionManagement/index`；新路径（status=1 启用）`/institution/institutionClassification/index`、`/institution/institutionManagement/index`
+- 潜在冲突（迁移需注意）：
+  - `sn` 重复：`input`×3(NoticeInput/BusinessFlowForm/NewsInput)、`account`×2(FrontAccount/Account)、`company`×2、`detail`×2、`institutionClassification`×2、`institutionManagement`×2。vben 路由 name=sn，重复 name 后者覆盖前者
+  - `menu_type=2` 自定义菜单两条：`MenuBookTest`(/formData_7Sb7Ny)、`ty_00435`(/report/formData/index)，均 show_status=0/status=0
+  - `genMenuTree` 未过滤 `status=0`/`del_flag=0`（只过滤了 `path='/analysis'`），禁用/删除菜单仍会注册路由
+- 数据样例：工作台 `workbench` sn=Workbench component=/dashboard/workbench/index（顶级无 pid）；流程频道 `/process` LAYOUT redirect=/process/launch

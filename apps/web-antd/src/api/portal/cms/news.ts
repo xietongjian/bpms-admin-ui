@@ -7,7 +7,7 @@ enum Api {
   Delete = '/flow/portal/cms/news/delete',
   GetFrontNewsPagerList = '/flow/portal/cms/news/getFrontNewsPagerList',
   GetNewsById = '/flow/portal/cms/news/getById',
-  GetNewsDetailById = '/flow/portal/cms/news/getDetailById',
+  GetNewsDetailById = '/flow/portal/cms/news/detail',
   GetNewsListByCount = '/flow/portal/cms/news/getNewsListByCount',
   GetPublishStatus = '/flow/portal/cms/news/getPublishStatus',
   Insert = '/flow/portal/cms/news/insert',

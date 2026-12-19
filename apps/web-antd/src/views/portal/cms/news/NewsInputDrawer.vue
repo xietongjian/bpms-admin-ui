@@ -252,7 +252,7 @@ defineExpose(drawerApi);
           placeholder="请输入"
           :value="slotProps.field.value"
           :min-height="400"
-          v-bind="slotProps"
+          v-bind="slotProps.componentProps"
         />
       </template>
     </BasicForm>

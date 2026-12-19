@@ -1,10 +1,12 @@
 <template>
-  <div class="flex h-full flex-col overflow-hidden rounded-lg bg-white p-1">
-    <div class="flex h-[80px] flex-nowrap items-center justify-between px-2">
-      <div class="font-bold text-[16px]">流程统计</div>
+  <div
+    class="flex h-full min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-card p-1 text-card-foreground"
+  >
+    <div class="flex h-[80px] flex-none flex-nowrap items-center justify-between px-2">
+      <div class="text-[16px] font-bold text-foreground">流程统计</div>
     </div>
     <div
-      class="workbench-statistic flex flex-1 flex-row flex-wrap justify-start overflow-auto p-1"
+      class="workbench-statistic flex min-h-0 flex-1 flex-row flex-wrap content-start justify-start overflow-y-auto overflow-x-hidden p-1"
     >
       <div class="w-full xl:w-2/4">
         <InstAndTaskAnalysis />
@@ -30,11 +32,12 @@ defineOptions({ name: 'ProcessStatistics' });
 .workbench-statistic {
   :deep(.top-task-analysis) {
     & > :last-child {
-      background: #fafafb;
+      background: hsl(var(--muted));
       position: relative;
 
       &::before {
-        background: #dfefff;
+        color: hsl(var(--foreground));
+        background: hsl(var(--primary) / 15%);
         border-radius: 4px 4px 0 0;
         content: '人员姓名';
         display: block;

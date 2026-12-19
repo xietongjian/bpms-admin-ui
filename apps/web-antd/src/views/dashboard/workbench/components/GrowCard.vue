@@ -35,7 +35,7 @@ const growCardList = countData;
           <div class="flex justify-between items-center">
             <div class="text-2xl">
               <VbenCountToAnimator :duration="3000" :end-val="item.value" :start-val="1" />
-              <div class="text-sm text-gray-500 font-bold">{{item.title}}</div>
+              <div class="text-sm font-bold text-gray-500 dark:text-gray-400">{{item.title}}</div>
             </div>
             <IconifyIcon :icon="item.icon || 'ant-design:ellipsis-outlined'" class="size-5" height="20" width="20"/>
           </div>

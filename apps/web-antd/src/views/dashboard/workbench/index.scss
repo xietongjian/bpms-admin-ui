@@ -1,17 +1,19 @@
 .x-card {
-  @apply h-full border flex flex-col items-stretch justify-between rounded-lg overflow-hidden;
+  @apply flex h-full min-h-0 flex-col items-stretch justify-between overflow-hidden rounded-lg border border-border bg-card text-card-foreground;
 
-  .x-title{
-    @apply bg-card/90 h-10 flex items-center flex-nowrap justify-between px-2 border-b;
+  .x-title {
+    @apply flex h-10 flex-none flex-nowrap items-center justify-between whitespace-nowrap border-b border-border bg-card/90 px-2;
   }
-  .x-content{
-    @apply bg-card/80 flex-1 overflow-hidden;
+
+  .x-content {
+    @apply min-h-0 flex-1 overflow-hidden bg-card/80;
   }
-  .ant-tag{
-    @apply flex me-0;
+
+  .ant-tag {
+    @apply me-0 flex;
   }
+
   .empty {
-    @apply text-sm border border-transparent text-secondary-foreground/40;
+    @apply border border-transparent text-sm text-secondary-foreground/40;
   }
-
 }

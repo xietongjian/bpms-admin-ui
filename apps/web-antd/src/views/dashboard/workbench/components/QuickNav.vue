@@ -1,35 +1,58 @@
 <template>
-  <div class="x-card">
-    <div class="x-title">
-      <div class="font-bold">
-        <StarFilled class="mr-2 text-[#2d93f9]" />
-        <span>常用业务</span>
+  <div
+    class="flex h-full min-h-0 flex-col items-stretch justify-between overflow-hidden rounded border border-border bg-card p-2 text-card-foreground shadow-[1px_1px_5px_rgba(0,0,0,0.05)] dark:shadow-[0_1px_5px_rgba(0,0,0,0.45)]"
+  >
+    <div
+      class="flex min-h-9 flex-none flex-row flex-nowrap items-center justify-between whitespace-nowrap border-b border-border px-2"
+    >
+      <div class="flex flex-none flex-row flex-nowrap items-center gap-[2px] whitespace-nowrap">
+        <img :src="quickNavIcon" alt="" class="h-8 w-8 shrink-0 object-contain" />
+        <span class="text-[15px] leading-none whitespace-nowrap">常用业务</span>
       </div>
-      <div>
-        <Button type="link" @click="handleToMore()" size="small">更多</Button>
+      <div class="ml-auto flex-none whitespace-nowrap">
+        <Button
+          type="link"
+          class="!px-1 !text-[#1b67e1] whitespace-nowrap dark:!text-blue-400"
+          @click="handleToMore()"
+          size="small"
+        >
+          更多
+        </Button>
       </div>
     </div>
-    <div class="x-content flex-1 p-2 flex flex-row flex-wrap justify-start items-stretch overflow-hidden !overflow-y-auto">
-      <div v-if="!dataLoading && dataList.length > 0"
-           class="w-40 grow"
-           v-for="item in dataList" :key="item">
-        <TypographyLink @click="handleLaunch(item)" class="block m-2 rounded-2 hover:bg-gray-500/20">
-          <div class="min-h-[60px] rounded-md p-2 w-full text-left flex items-center flex-col cursor-pointer">
-            <Avatar shape="square" class="leading-[50px] bg-gray-300/0 model-icon w-[50px] h-[50px]" :src="item.modelIcon">
-              <template #icon>
-                <PictureFilled class="text-[28px] color-gray-500" />
-              </template>
-            </Avatar>
-            <div class="text-md text-center mt-2 line-clamp-1">
-              <Tooltip :title="item.name">
-                {{ item.name }}
-              </Tooltip>
-            </div>
+    <div
+      class="flex min-h-0 flex-1 flex-row flex-wrap content-start items-stretch justify-start gap-3 overflow-hidden overflow-y-auto pt-1"
+    >
+      <template v-if="!dataLoading && dataList.length > 0">
+        <LaunchProcessButton
+          v-for="item in dataList"
+          :key="item.modelKey || item.name"
+          :model-info="{
+            modelKey: item.modelKey,
+            businessKey: item.businessKey,
+            name: item.name,
+          }"
+          @do-launch="handleLaunch"
+        >
+          <div
+            class="flex w-[calc(24%-8px)] flex-none cursor-pointer flex-col items-center gap-x-2 gap-y-[10px] rounded-lg p-1"
+          >
+            <img
+              :src="item.modelIcon || defaultCover"
+              alt=""
+              class="h-[42px] w-[42px] rounded-full object-cover shadow-[0px_1px_5px_rgba(0,0,0,0.1)] dark:shadow-[0px_1px_5px_rgba(0,0,0,0.5)]"
+            />
+            <span
+              :title="item.name"
+              class="w-full overflow-hidden text-ellipsis whitespace-nowrap text-center text-[13px] font-normal text-inherit"
+            >
+              {{ item.name }}
+            </span>
           </div>
-        </TypographyLink>
-      </div>
-      <div v-else>
-        <Empty description="暂无常用业务"/>
+        </LaunchProcessButton>
+      </template>
+      <div v-else class="w-full text-center">
+        <Empty description="暂无常用业务" />
       </div>
     </div>
 
@@ -37,90 +60,64 @@
   </div>
 </template>
 <script lang="ts" setup>
-import {computed, onMounted, ref, shallowRef} from 'vue';
-  import {Avatar, Tooltip, Empty, Button, Card, Col, Row, TypographyLink} from 'ant-design-vue';
-  import { getMyCommonlyList } from '#/api/process/process';
-  import {StarFilled, PictureFilled} from "@ant-design/icons-vue";
+import { onMounted, ref } from 'vue';
+import { Button, Empty } from 'ant-design-vue';
+import { useRouter } from 'vue-router';
+import { getMyCommonlyList } from '#/api/process/process';
 import ProcessFormLaunchModal from '#/views/process/actions/LaunchModal.vue';
+import LaunchProcessButton from '#/views/process/components/LaunchProcessButton.vue';
+import { changeURLPar } from '#/utils/domUtils';
+import defaultCover from '#/assets/images/default-flow-icon.png';
+import quickNavIcon from '#/assets/images/quick-nav-icon.png';
 
-import { useAccessStore, useUserStore } from '@vben/stores';
-  import { useRouter } from 'vue-router';
-import {changeURLPar} from "#/utils/domUtils";
-
-  const userStore = useUserStore();
-
-  const router = useRouter();
-  const loading = ref(true);
-  const dataLoading = ref(false);
+const router = useRouter();
+const dataLoading = ref(false);
 const processFormLaunchModalRef = ref();
-  const dataList = ref([]);
+const dataList = ref<any[]>([]);
 
-  onMounted(()=> {
-    fetchCommonlyList();
-  })
+onMounted(() => {
+  fetchCommonlyList();
+});
 
-  async function fetchCommonlyList() {
-    loading.value = true;
-    // dataList.value = userInfo.value?.type === 1 ? await getMyCommonlyListAdmin() :  await getMyCommonlyList();
-    try {
-      dataList.value = await getMyCommonlyList();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      loading.value = false;
-    }
+async function fetchCommonlyList() {
+  dataLoading.value = true;
+  try {
+    dataList.value = (await getMyCommonlyList()) || [];
+  } catch (e) {
+    console.error(e);
+  } finally {
+    dataLoading.value = false;
   }
+}
 
-  function handleLaunch(record: any) {
-    processFormLaunchModalRef.value.setData({
-      modelKey: record.modelKey,
-      businessKey: record.businessKey || '',
-      viewType: 'launch',
-      title: record.name,
-    });
-    processFormLaunchModalRef.value.setState({title: `查看流程【${record.name}】的表单`});
-    processFormLaunchModalRef.value.open();
+function handleLaunch(record: any) {
+  processFormLaunchModalRef.value.setData({
+    modelKey: record.modelKey,
+    businessKey: record.businessKey || '',
+    launcherDeptId: record.launcherDeptId || '',
+    launcherDeptName: record.launcherDeptName || '',
+    viewType: 'launch',
+    title: record.name,
+  });
+  processFormLaunchModalRef.value.setState({ title: '发起审批' });
+  processFormLaunchModalRef.value.open();
 
-    changeLaunchUrl(record.modelKey, record.businessKey || '');
-    /*openLaunchModal(true, {
-      modelKey: record.modelKey,
-      businessKey: record.businessKey || '',
-      viewType: 'launch',
-    });
-    setLaunchModalProps({
-      title: '发起审批',
-      bodyStyle: {padding: '0px', margin: '0px'},
-      defaultFullscreen: true,
-      maskClosable: false,
-      centered: true,
-      showOkBtn: false,
-      showCancelBtn: false,
-      draggable: false,
-      canFullscreen: false,
-      closable: false,
-      destroyOnClose: true,
-    });*/
-  }
+  changeLaunchUrl(record.modelKey, record.businessKey || '');
+}
 
-  function handleSuccess() {
-    router.push({ name: 'Launched' });
-  }
+function handleToMore() {
+  router.push({ name: 'Launch', query: { key: 'myCommonlyList' } });
+}
 
-  function handleToMore() {
-    router.push({ name: 'Launch' });
-  }
-  function handleLaunchSuccess() {
-    changeLaunchUrl('', '');
-    router.push({ name: 'Launched' });
-  }
-  function changeLaunchUrl(modelKey, businessKey) {
-    let newUrl = changeURLPar(window.location.href, 'modelKey', modelKey);
-    newUrl = changeURLPar(newUrl, 'viewType', 'launch');
-    newUrl = changeURLPar(newUrl, 'businessKey', businessKey);
-    window.history.replaceState({ path: newUrl }, '', newUrl);
-  }
+function handleLaunchSuccess() {
+  changeLaunchUrl('', '');
+  router.push({ name: 'Launched' });
+}
 
+function changeLaunchUrl(modelKey: string, businessKey: string) {
+  let newUrl = changeURLPar(window.location.href, 'modelKey', modelKey);
+  newUrl = changeURLPar(newUrl, 'viewType', 'launch');
+  newUrl = changeURLPar(newUrl, 'businessKey', businessKey);
+  window.history.replaceState({ path: newUrl }, '', newUrl);
+}
 </script>
-<style lang="scss" scoped>
-@use '../index.scss';
-</style>

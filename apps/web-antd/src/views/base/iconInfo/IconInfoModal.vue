@@ -104,7 +104,7 @@ defineExpose(modalApi);
   <BasicModal v-bind="$attrs" width="70%" show-footer @ok="handleSubmit">
     <BasicForm class="iconInf_form">
       <template #field3="slotProps">
-        <Input placeholder="请输入" v-bind="slotProps" />
+        <Input placeholder="请输入" v-bind="slotProps.componentProps" />
       </template>
       <template #icon="{ model, field }">
         <Upload
