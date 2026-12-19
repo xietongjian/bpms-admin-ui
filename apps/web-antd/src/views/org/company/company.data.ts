@@ -149,7 +149,7 @@ export const formSchema: FormSchema[] = [
                 },
             );
       },
-      triggerFields: [''],
+      triggerFields: ['id', 'code'],
     },
   },
   {

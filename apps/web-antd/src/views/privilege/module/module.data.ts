@@ -175,11 +175,11 @@ export const formSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       disabled: (values) => !!values.id,
-      triggerFields: [''],
+      triggerFields: ['id'],
     },
     rules: z
-        .string({
-          required_error: 'URL不能为空',
+      .string({
+        required_error: 'URL不能为空',
         })
         .trim()
         .min(1, 'URL不能为空')

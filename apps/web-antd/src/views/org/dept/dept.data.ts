@@ -125,7 +125,7 @@ export const deptFormSchema: FormSchema[] = [
                 },
             );
       },
-      triggerFields: [''],
+      triggerFields: ['id', 'code'],
     },
     formItemClass: 'col-span-1 items-baseline',
   },

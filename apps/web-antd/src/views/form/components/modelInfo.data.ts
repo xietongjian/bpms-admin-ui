@@ -123,7 +123,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       show(values) {
         return values.formType !== 0;
       },
-      triggerFields: [''],
+      triggerFields: ['formType'],
     }
   },
   {
@@ -208,7 +208,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       disabled(values) {
         return values.version > 0;
       },
-      triggerFields: [''],
+      triggerFields: ['formType', 'version'],
     },
     wrapperClass: 'w-full'
   },
@@ -235,9 +235,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       class: 'w-full',
       multiple: false,
       placeholder: '请选择人员',
-      onChange: (data) => {
-        debugger;
-      },
+      onChange: (_data) => {},
     },
     wrapperClass: 'w-full'
   },
@@ -307,7 +305,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       api: getAppliedRange,
       getPopupContainer: () => document.body,
     },
-    required: true,
+    rules: z.string().min(1, '请选择使用范围'),
   },
 
   {
