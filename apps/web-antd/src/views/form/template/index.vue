@@ -199,7 +199,7 @@
       {
         auth: [PerPrefix + PerEnum.UPDATE],
         tooltip: '修改',
-        icon: 'ant-design:form-outlined',
+        icon: 'clarity:note-edit-line',
         onClick: handleEditFormTemplate.bind(null, row),
       },
       {

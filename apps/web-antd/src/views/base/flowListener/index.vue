@@ -204,7 +204,7 @@ function createSubActions(mainRecord: Recordable<any>, record: Recordable<any>) 
   return [
     {
       auth: [PerPrefix + PerEnum.UPDATE],
-      icon: 'ant-design:form-outlined',
+      icon: 'clarity:note-edit-line',
       tooltip: '编辑',
       onClick: handleEditProperties.bind(null, mainRecord, record),
     },
@@ -233,7 +233,7 @@ function createActions(record: Recordable<any>) {
     {
       auth: [PerPrefix + PerEnum.UPDATE],
       tooltip: '修改',
-      icon: 'ant-design:form-outlined',
+      icon: 'clarity:note-edit-line',
       onClick: handleEdit.bind(null, record),
     },
     {

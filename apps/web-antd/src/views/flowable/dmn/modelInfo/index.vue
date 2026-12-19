@@ -310,13 +310,13 @@ function createActions(record: Recordable<any>) {
     },
     {
       auth: [PerPrefix + PerEnum.UPDATE],
-      icon: 'ant-design:form-outlined',
+      icon: 'clarity:note-edit-line',
       tooltip: '编辑决策',
       onClick: handleEditDmn.bind(null, record),
     },
     /*{
     auth:'Dmn:'+PerEnum.UPDATE,
-    icon: 'ant-design:form-outlined',
+    icon: 'clarity:note-edit-line',
     tooltip: '编辑决策1',
     label: '',
     onClick: handleEditDmn1.bind(null, record),

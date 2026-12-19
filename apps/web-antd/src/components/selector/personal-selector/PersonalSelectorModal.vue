@@ -84,9 +84,33 @@ const personalTableLoading = ref<boolean>(false);
 const treeData = ref<any[]>([]);
 const tableData = ref([]);
 const searchTxt = ref('');
+// 左侧组织树搜索关键字
+const treeSearchValue = ref('');
 const currentNode = ref({});
 // const userStore = useUserStore();
 const treeRef = ref<any>(null);
+
+// 组织树搜索：保留命中节点及其父级路径（对齐旧项目 BasicTree 的 search 行为）
+function filterNodes(nodes: any[], keyword: string): any[] {
+  const lower = keyword.toLowerCase();
+  const walk = (list: any[]): any[] => {
+    const result: any[] = [];
+    for (const node of list) {
+      const title = String(node.title ?? node.shortName ?? node.name ?? '');
+      const children = Array.isArray(node.children) ? walk(node.children) : [];
+      if (title.toLowerCase().includes(lower) || children.length > 0) {
+        result.push({ ...node, children });
+      }
+    }
+    return result;
+  };
+  return walk(nodes);
+}
+
+const displayTree = computed(() => {
+  const keyword = treeSearchValue.value.trim();
+  return keyword ? filterNodes(treeData.value, keyword) : treeData.value;
+});
 
 const rowSelection = computed(() => {
   return {
@@ -266,8 +290,6 @@ function onSelectChange(
 ) {
   selectedRowsList.value = selectedRecords;
   selectedRowKeyList.value = selectedKeys;
-  debugger;
-  console.log(selectedKeys, '####====================');
   return;
   // , ...state.selectedRowKeys
   // FIXME 这里有个问题：点击行的时候可以进行分页选择，当点击复选框后会把其他页选中的都清掉
@@ -351,9 +373,9 @@ function handleSelect(keys, e) {
 defineExpose(modalApi);
 </script>
 <template>
-  <BasicModal class="h-[80%] w-[1000px]">
-    <div class="selected-box group">
-      <div class="flex flex-wrap gap-2 p-1">
+  <BasicModal class="h-[80%] w-[850px]">
+    <div class="selected-box group flex min-h-[34px] items-center justify-between gap-2 rounded border border-dashed border-[#ccc] px-1 py-1">
+      <div class="flex max-h-[62px] min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto">
         <template
           v-if="selectedRowsList && selectedRowsList.length > 0"
           v-for="(item, index) in selectedRowsList"
@@ -369,7 +391,7 @@ defineExpose(modalApi);
         </template>
         <span class="empty" v-else> 请选择人员 </span>
       </div>
-      <span class="flex h-full items-center" @click="handleRemoveAll">
+      <span class="flex shrink-0 items-center pr-1" @click="handleRemoveAll">
         <a class="invisible cursor-pointer p-1 group-hover:visible" title="清空"><CloseCircleOutlined class="text-red-500" /></a>
       </span>
     </div>
@@ -377,14 +399,18 @@ defineExpose(modalApi);
     <div ref="selectorContainerRef" class="flex h-0 flex-1 gap-2 p-0">
       <div class="border flex h-full w-[30%] flex-col">
         <div class="h-8 border-b pl-2 leading-8">组织</div>
+        <div class="border-b p-2">
+          <Input
+            v-model:value="treeSearchValue"
+            allow-clear
+            placeholder="请输入组织名称"
+          />
+        </div>
         <div class="flex-1 overflow-y-auto p-1">
           <Tree
             class=""
-            title="组织"
-            toolbar
-            search
             :click-row-to-expand="false"
-            :tree-data="treeData"
+            :tree-data="displayTree"
             @select="handleSelect"
             ref="treeRef"
           />

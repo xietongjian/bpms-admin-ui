@@ -79,7 +79,7 @@ function createActions (row: Recordable<any>) {
     {
       auth: [PerPrefix + PerEnum.UPDATE],
       tooltip: '编辑',
-      icon: 'ant-design:form-outlined',
+      icon: 'clarity:note-edit-line',
       onClick: handleEdit.bind(null, row),
     },
   ];

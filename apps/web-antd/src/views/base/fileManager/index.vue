@@ -12,6 +12,8 @@ import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { columns, searchFormSchema } from './fileManager.data';
 import { batchDeleteFileByIdList, deleteFileById, getFlowFileList } from '#/api/base/fileManager';
 import { downloadFile } from '#/api/sys/download';
+import { COS_PREVIEW_SUPPORTED_FORMATS } from '#/utils';
+import FilePreviewDrawer from '#/views/components/common/widgets/fileViewer/FilePreviewDrawer.vue';
 
 const PerPrefix = 'FileManager:';
 
@@ -67,6 +69,7 @@ const gridOptions: VxeGridProps = {
 };
 
 const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
+const filePreviewDrawerRef = ref();
 
 // 选择配置
 const checkboxConfig = computed(() => ({
@@ -76,6 +79,18 @@ const checkboxConfig = computed(() => ({
 function handleSelectionChange(params: { records: Recordable[]; reserves: Recordable[] }) {
   selectedRowKeys.value = params.records.map((item: any) => item.id);
   selectedRows.value = params.records;
+}
+
+function handlePreview(record: Recordable<any>) {
+  const fileName = record.fileName;
+  const filePath = record.filePath;
+  const fileType = fileName?.split('.').pop()?.toUpperCase() || '';
+  if (!COS_PREVIEW_SUPPORTED_FORMATS.includes(fileType)) {
+    message.warning(`不支持预览 ${fileType} 格式的文件`);
+    return;
+  }
+  filePreviewDrawerRef.value?.setData({ fileName, filePath, fileType });
+  filePreviewDrawerRef.value?.open();
 }
 
 function handleDownload(record: Recordable<any>) {
@@ -142,6 +157,12 @@ function createActions(row: Recordable<any>) {
   return [
     {
       auth: [PerPrefix + PerEnum.QUERY],
+      text: '预览',
+      icon: 'ant-design:eye-outlined',
+      onClick: handlePreview.bind(null, row),
+    },
+    {
+      auth: [PerPrefix + PerEnum.QUERY],
       text: '下载',
       icon: 'ant-design:cloud-download-outlined',
       onClick: handleDownload.bind(null, row),
@@ -193,5 +214,7 @@ function createActions(row: Recordable<any>) {
         <VbenTableAction align="center" :actions="createActions(row)" />
       </template>
     </BasicTable>
+
+    <FilePreviewDrawer ref="filePreviewDrawerRef" />
   </Page>
 </template>

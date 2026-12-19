@@ -168,7 +168,7 @@ function createActions(record: Recordable<any>) {
     },
     {
       auth: [PerPrefix + PerEnum.UPDATE],
-      icon: 'ant-design:form-outlined',
+      icon: 'clarity:note-edit-line',
       tooltip: '修改',
       onClick: handleEdit.bind(null, record),
       ifShow: false,

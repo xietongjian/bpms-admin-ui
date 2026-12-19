@@ -124,7 +124,7 @@ function createActions(row: Recordable<any>) {
     },
     {
       text: '编辑',
-      icon: 'ant-design:form-outlined',
+      icon: 'clarity:note-edit-line',
       auth: [PerPrefix + PerEnum.UPDATE],
       onClick: handleEdit.bind(null, row),
     },

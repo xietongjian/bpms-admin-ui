@@ -170,7 +170,7 @@ function createActions(row: Recordable<any>) {
     },
     {
       tooltip: '修改流程标题',
-      icon: 'ant-design:form-outlined',
+      icon: 'clarity:note-edit-line',
       ifShow: !!row.proc_inst_id,
       onClick: handleEditProcessTitle.bind(null, row),
     },

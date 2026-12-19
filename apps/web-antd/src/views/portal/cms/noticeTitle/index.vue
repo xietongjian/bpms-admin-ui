@@ -97,7 +97,7 @@
       {
         tooltip: '修改',
         auth: [PerPrefix + PerEnum.UPDATE],
-        icon: 'ant-design:form-outlined',
+        icon: 'clarity:note-edit-line',
         onClick: handleEdit.bind(null, record),
       },
       {

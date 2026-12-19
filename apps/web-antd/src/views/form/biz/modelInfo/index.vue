@@ -287,7 +287,7 @@
     return [
       {
         auth: [PerPrefix + PerEnum.UPDATE],
-        icon: 'ant-design:form-outlined',
+        icon: 'clarity:note-edit-line',
         tooltip: '编辑',
         onClick: handleEdit.bind(null, record),
       },

@@ -136,9 +136,10 @@ function openSelectorModal() {
       <template #tagRender="{ value: val, label, closable, onClose, option }">
         <EmpInfo :no="val" :name="label">
           <Tag
-            class="personal-multiple-tag leading-6 text-sm me-0"
+            class="personal-multiple-tag"
             color="processing"
             :closable="closable"
+            style="font-size: 14px; line-height: 20px; margin-right: 3px"
             @close="onClose"
           >
             <template #icon>

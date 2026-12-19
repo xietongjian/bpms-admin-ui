@@ -1,5 +1,7 @@
+/* 已选区域虚线框：对齐旧项目 .selected-items（dashed 灰框，自动撑高，max-height 62px 滚动）。
+   布局/边框写在模板 utility class 上，避免 Tailwind v4 @apply 带 ! 前缀整条失效。 */
 .selected-box {
-  @apply border-primary mb-2 flex min-h-[30px] justify-between border !border-dotted rounded;
+  @apply mb-2;
   .ant-tag{
     @apply flex me-0;
   }
@@ -7,6 +9,17 @@
     @apply text-sm border border-transparent text-secondary-foreground/40;
   }
 
+}
+
+/* 人员选择器多选标签：对齐旧项目样式 */
+.personal-multiple-tag {
+  height: 23px;
+  line-height: 22px;
+  margin-top: 2px;
+  margin-bottom: 2px;
+  .ant-tag-close-icon {
+    font-size: inherit;
+  }
 }
 
 
