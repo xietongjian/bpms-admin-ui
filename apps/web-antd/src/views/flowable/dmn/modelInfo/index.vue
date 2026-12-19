@@ -76,7 +76,7 @@
           </div>
         </template>
         <template #action="{ row }">
-          <TableAction :actions="createActions(row)" />
+          <VbenTableAction :actions="createActions(row)" />
         </template>
         <template #name="{ row }">
           <!-- 0决策表1决策服务 -->
@@ -128,9 +128,8 @@ import { PerEnum } from '#/enums/perEnum';
 import type { Recordable } from '@vben/types';
 import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps, VxeGridListeners } from '#/adapter/vxe-table';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { ColPage, Page, useVbenModal } from '@vben/common-ui';
-import { TableAction } from '#/components/table-action';
 
 import { Tag, Button, Popconfirm, Tooltip, message } from 'ant-design-vue';
 

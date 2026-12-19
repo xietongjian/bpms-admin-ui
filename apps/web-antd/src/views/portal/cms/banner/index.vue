@@ -39,7 +39,7 @@
         {{ row.endTime || '-' }}
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
       <template #status="{row}">
         <Tag :color="row.status ? 'green' : 'red'">{{ row.status ? '启用' : '停用' }}</Tag>
@@ -54,8 +54,8 @@
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
-  import {TableAction} from '#/components/table-action';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+  
   import { columns, searchFormSchema } from './banner.data';
   import {Button, message, Image, Tag} from 'ant-design-vue';
   import { getBannerListByPage, deleteByIds } from '#/api/portal/cms/banner';

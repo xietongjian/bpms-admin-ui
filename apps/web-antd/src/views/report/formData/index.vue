@@ -7,7 +7,7 @@
       </template>
 
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </Grid>
     <BpmnPreviewModal ref="bpmnPreviewModalRef" />
@@ -29,13 +29,13 @@ import { Page } from '@vben/common-ui';
 
 import { Button, message } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   exportExcelByCode,
   getCustomColumnsByFormCode,
   getPagerModelCustomData,
 } from '#/api/report/formCount';
-import { TableAction } from '#/components/table-action';
+
 import { useLoading } from '#/hooks/useLoading';
 import { downloadBlob } from '#/utils/file/download';
 import {

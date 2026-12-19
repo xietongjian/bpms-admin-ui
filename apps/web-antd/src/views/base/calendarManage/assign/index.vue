@@ -7,7 +7,7 @@ import { ColPage } from '@vben/common-ui';
 import { Button, message } from 'ant-design-vue';
 import { PerEnum } from '#/enums/perEnum';
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { TableAction } from '#/components/table-action';
+
 import { assignmentColumns, searchFormSchema } from './calendarAssign.data';
 import AssignCalendarModal from './AssignCalendarModal.vue';
 import OrgTree from '#/views/components/leftTree/OrgTree.vue';
@@ -150,7 +150,7 @@ function handleSuccess() {
         </template>
 
         <template #action="{ row }">
-          <TableAction :actions="createActions(row)" />
+          <VbenTableAction :actions="createActions(row)" />
         </template>
       </BasicTable>
     </div>

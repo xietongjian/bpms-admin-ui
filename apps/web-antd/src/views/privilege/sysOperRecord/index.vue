@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref} from 'vue';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 import type {VbenFormProps} from '@vben/common-ui';
@@ -8,8 +9,6 @@ import {columns, searchFormSchema} from './sysOperRecord.data';
 import LoginLogModal from './SysOperRecordModal.vue';
 import {getListByPage, deleteByIds} from '#/api/privilege/sysOperRecord';
 import {PerEnum} from "#/enums/perEnum";
-import {TableAction} from '#/components/table-action';
-
 
 import {Page} from '@vben/common-ui';
 import {useVbenVxeGrid} from "#/adapter/vxe-table";
@@ -144,7 +143,7 @@ function handleSuccess() {
         <Button v-access:code="PerPrefix+PerEnum.DELETE" type="danger" @click="handleDeleteAll"> 删除</Button>
       </template>
       <template #action="{ row }">>
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <LoginLogModal ref="loginLogModalRef" @success="handleSuccess"/>

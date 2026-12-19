@@ -2,7 +2,7 @@
 import { h, ref, unref, computed } from 'vue';
 import type { Recordable } from '@vben/types';
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 import { ColPage } from '@vben/common-ui';
 import { PerEnum } from '#/enums/perEnum';
@@ -20,7 +20,7 @@ import {
   PlusOutlined,
 } from '@ant-design/icons-vue';
 import { Button, Row, Col, Tag, message, Popconfirm, Tooltip } from 'ant-design-vue';
-import { TableAction } from '#/components/table-action';
+
 import { listToTree } from '#/utils/helper/treeHelper';
 import { BasicTree } from '#/components/tree';
 import { useElementSize } from '@vueuse/core';
@@ -358,7 +358,7 @@ function createActions(record: Recordable<any>): any[] {
         <Tag :color="row.status === 1 ? 'green' : 'red'">{{ row.status === 1 ? '启用' : '禁用' }}</Tag>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <DocManageDrawer ref="docManageDrawerRef" @success="handleSuccess" />

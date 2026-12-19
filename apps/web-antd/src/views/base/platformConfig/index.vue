@@ -6,7 +6,7 @@
       </template>
 
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
 
       <template #appKey="{ row }">
@@ -34,6 +34,7 @@
   </Page>
 </template>
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref} from 'vue';
 
 import type {Recordable} from '@vben/types';
@@ -41,7 +42,7 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
 import type {VbenFormProps} from '@vben/common-ui';
 import {PerEnum} from "#/enums/perEnum";
 import {Button, Tag, message} from 'ant-design-vue';
-import {TableAction} from '#/components/table-action';
+
 import {Page} from '@vben/common-ui';
 import {getPlatformConfigListByPage, deleteByIds} from '#/api/base/platformConfig';
 import PlatformConfigModal from './PlatformConfigModal.vue';

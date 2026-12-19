@@ -17,7 +17,7 @@
         </div>
         <Grid class="flex-1">
           <template #action="{ row }">
-            <TableAction :actions="createRowActions(row)" />
+            <VbenTableAction :actions="createRowActions(row)" />
           </template>
         </Grid>
       </div>
@@ -177,7 +177,7 @@ import {
   Textarea,
 } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   aiExecuteSql,
   aiGenerateSql,
@@ -186,7 +186,6 @@ import {
   exportAiReportExcel,
   getReportSqlPagerModel,
 } from '#/api/report/aiReport';
-import { TableAction } from '#/components/table-action';
 
 import ChartGenerateModal from './ChartGenerateModal.vue';
 import { reportSqlColumns } from './aiReport.data';

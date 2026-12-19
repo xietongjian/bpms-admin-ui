@@ -9,8 +9,7 @@ import {
 
 import { Button, message, Switch } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { TableAction } from '#/components/table-action';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 
 import { vxeFlowVariableTableColumns } from './apiInfo.data';
 
@@ -226,7 +225,7 @@ defineExpose({
   <div class="w-full h-auto flex flex-col">
     <BasicTable ref="tableRef" class="flex-1">
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #requiredOpen="{ row }">
         <Switch v-model:checked="row.required" />

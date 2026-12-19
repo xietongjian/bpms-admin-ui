@@ -8,7 +8,7 @@ import { Page, useVbenForm, useVbenModal } from '@vben/common-ui';
 
 import { Button, message } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deleteExternalApi,
   getApiById,
@@ -17,7 +17,6 @@ import {
   saveOrUpdateExternalApi,
 } from '#/api/flow/externalApi';
 import { getAllExternalSystem } from '#/api/flow/externalSystem';
-import { TableAction } from '#/components/table-action';
 
 const API_TYPES = [
   { label: 'REST 接口', value: 'REST' },
@@ -358,7 +357,7 @@ async function handleDelete(record: any) {
         <Button type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction
+        <VbenTableAction
           :actions="[
             {
               label: '编辑',

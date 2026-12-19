@@ -18,7 +18,7 @@
     <div class="bg-card h-full">
       <BasicTable>
         <template #action="{ row }">
-          <TableAction :actions="createActions(row)"/>
+          <VbenTableAction :actions="createActions(row)"/>
         </template>
       </BasicTable>
 
@@ -33,10 +33,10 @@ import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
 import {BpmnPreviewModal} from '#/views/components/preview';
 
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import type {Recordable} from '@vben/types';
 import {ColPage, Page} from '@vben/common-ui';
-import {TableAction} from '#/components/table-action';
+
 import {ref, nextTick} from 'vue';
 import {
   getModelInfoPageList,

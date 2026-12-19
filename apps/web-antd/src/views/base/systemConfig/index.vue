@@ -5,7 +5,7 @@
         <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
 
       <template #image="{ row }">
@@ -45,6 +45,7 @@
   </Page>
 </template>
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref} from 'vue';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 import type {VbenFormProps} from '@vben/common-ui';
@@ -55,7 +56,7 @@ import {columns, searchFormSchema} from './systemConfig.data';
 import SystemConfigModal from './SystemConfigModal.vue';
 import {UploadOutlined, DeleteOutlined} from '@ant-design/icons-vue';
 import type {Recordable} from '@vben/types';
-import {TableAction} from '#/components/table-action';
+
 import {Page} from "@vben/common-ui";
 import {useVbenVxeGrid} from "#/adapter/vxe-table";
 

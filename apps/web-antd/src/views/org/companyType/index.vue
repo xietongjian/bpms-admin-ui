@@ -2,7 +2,7 @@
 import {ref} from 'vue';
 import {PerEnum} from '#/enums/perEnum';
 import type {VxeGridProps} from '#/adapter/vxe-table';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {Button} from "ant-design-vue";
 import type { Recordable } from '@vben/types';
 import {message} from 'ant-design-vue';
@@ -13,7 +13,6 @@ import CompanyTypeModal from './company-type-modal.vue';
 import type {VbenFormProps} from '@vben/common-ui';
 import {Page} from '@vben/common-ui';
 import {useAccess} from "@vben/access";
-import {TableAction} from '#/components/table-action';
 
 const companyTypeModalRef = ref();
 const PerPrefix = 'CompanyType:';
@@ -156,7 +155,7 @@ function createActions(record: Recordable<any>) {
         <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
     </BasicTable>
     <CompanyTypeModal ref="companyTypeModalRef" @success="handleSuccess"/>

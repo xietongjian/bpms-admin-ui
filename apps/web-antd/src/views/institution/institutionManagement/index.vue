@@ -6,7 +6,7 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
 
 import type {Recordable} from '@vben/types';
 
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import InstitutionCategoryTree from '../components/institutionCategoryTree.vue';
 import InstitutionModal from '#/views/institution/institutionManagement/InstitutionModal.vue';
 import {deleteInstitutionById, getInstitutionTableData} from '#/api/institution/institution';
@@ -14,7 +14,6 @@ import {InstitutionColumns, InstitutionSearchForm} from './schema.data';
 import {Space, Tag, Button, message} from 'ant-design-vue';
 import {PerEnum} from "#/enums/perEnum";
 import {getGroupListByPage} from "#/api/privilege/group";
-import {TableAction} from '#/components/table-action';
 
 defineOptions({name: 'InstitutionManagement'});
 const PerPrefix = "InstitutionManagement:";
@@ -163,7 +162,7 @@ function createActions(record) {
       </template>
 
       <template #action="{row}">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
     </BasicTable>
 

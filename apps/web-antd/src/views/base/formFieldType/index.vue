@@ -5,19 +5,20 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <FormFieldTypeModal ref="formFieldTypeModalRef" @success="handleSuccess" />
   </Page>
 </template>
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {PerEnum} from '#/enums/perEnum';
 import {ref, unref} from 'vue';
 import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 import type {Recordable} from '@vben/types';
-import { TableAction } from '#/components/table-action';
+
 import {message, Button} from 'ant-design-vue';
 import { Page} from '@vben/common-ui';
 

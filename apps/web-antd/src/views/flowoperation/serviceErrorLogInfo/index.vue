@@ -7,7 +7,7 @@ import { Page } from '@vben/common-ui';
 import { Button, message } from 'ant-design-vue';
 import { PerEnum } from '#/enums/perEnum';
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { TableAction } from '#/components/table-action';
+
 import { columns, searchFormSchema } from './serviceErrorLog.data';
 import ErrorInfoModal from './ErrorInfoModal.vue';
 import { BpmnPreviewModal } from '#/views/components/preview';
@@ -158,7 +158,7 @@ function createActions(row: Recordable<any>) {
   <Page auto-content-height>
     <BasicTable table-title="错误日志">
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <ErrorInfoModal ref="errorInfoModalRef" />

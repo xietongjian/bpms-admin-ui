@@ -11,7 +11,7 @@
       v-bind="gridOptions"
     >
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #innerVariableRender="{ row }">
         <Tag v-if="row.innerVariable" color="#87d068">是</Tag>
@@ -55,8 +55,8 @@ import {
 } from '#/api/flowable/bpmn/modelInfo';
 import { Tag, Button, message } from 'ant-design-vue';
 import type { ActionItem } from '@vben/common-ui';
-import { TableAction } from '#/components/table-action';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { downloadByUrl } from '#/utils/file/download';
 import FlowVariableFileModal from '#/views/form/components/FlowVariableFileModal.vue';
 import type { VxeGridProps } from '#/adapter/vxe-table';

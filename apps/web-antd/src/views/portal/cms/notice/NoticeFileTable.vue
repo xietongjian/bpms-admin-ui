@@ -18,7 +18,7 @@
         </Upload>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #canDown="{ row }">
         <Switch v-model:checked="row.canDown" />
@@ -50,9 +50,8 @@ import { Button, Upload, Switch, message } from 'ant-design-vue';
 // import { ResultEnum } from '#/enums/httpEnum';
 // import {deleteById} from "#/api/portal/cms/commonFile";
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { uploadFile } from '#/api/core/upload';
-import { TableAction } from '#/components/table-action';
 
 const fileList = ref([]);
 

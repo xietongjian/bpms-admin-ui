@@ -38,7 +38,7 @@
         <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
       </template>
       <template #action="{row}">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #title="{ row }">
         <TypographyLink @click="handlePreview(row)">
@@ -77,8 +77,8 @@
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
-  import {TableAction} from '#/components/table-action';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+  
   import { columns, searchFormSchema } from './notice.data';
   import NoticePreviewDrawer from './NoticePreviewDrawer.vue';
   import NoticeInputDrawer from './NoticeInputDrawer.vue';

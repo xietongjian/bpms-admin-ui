@@ -5,7 +5,7 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
       <template #authUserName="{ row }">
         <EmpInfo :no="row.authUser" :name="row.authUserName"/>
@@ -63,6 +63,7 @@
   </Page>
 </template>
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref} from 'vue';
 import {PerEnum} from '#/enums/perEnum';
 import type {VxeGridProps} from '#/adapter/vxe-table';
@@ -71,7 +72,6 @@ import type {Recordable} from '@vben/types';
 
 import {Page} from '@vben/common-ui';
 import {Popover, Button, Divider, Space, Tag, message} from 'ant-design-vue';
-import {TableAction} from '#/components/table-action';
 
 import {columns, searchFormSchema} from './authFlowInfo.data';
 import AuthFlowInfoModal from './AuthFlowInfoModal.vue';

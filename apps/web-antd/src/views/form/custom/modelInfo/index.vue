@@ -52,7 +52,7 @@
           </div>
         </template>
         <template #action="{ row }">
-          <TableAction :actions="createActions(row)"/>
+          <VbenTableAction :actions="createActions(row)"/>
         </template>
         <template #name="{ row }">
           <Avatar :src="row.modelIcon">
@@ -85,10 +85,10 @@ import {ref, unref, watch} from 'vue';
 import {PerEnum} from '#/enums/perEnum';
 import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import type {Recordable} from '@vben/types';
 import {ColPage} from '@vben/common-ui';
-import {TableAction} from '#/components/table-action';
+
 import {getCustomPagerModel, deployForm, stopForm} from '#/api/form/customForm';
 import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
 import {PictureFilled} from '@ant-design/icons-vue';

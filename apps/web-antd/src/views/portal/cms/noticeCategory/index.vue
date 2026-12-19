@@ -5,7 +5,7 @@
         <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate"> 新增 </Button>
       </template>
       <template #action="{row}">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #status="{row}">
         <Tag :color="row.status ? 'green' : 'red'">{{ row.status ? '启用' : '停用' }}</Tag>
@@ -47,8 +47,8 @@
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
-  import {TableAction} from '#/components/table-action';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+  
   import { columns, searchFormSchema } from './noticeCategory.data';
   import NoticeCategoryModal from './NoticeCategoryModal.vue';
   import { getNoticeCategoriesData, deleteByIds } from '#/api/portal/cms/noticeCategory';

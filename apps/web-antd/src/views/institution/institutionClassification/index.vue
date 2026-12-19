@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref} from 'vue';
 import {PerEnum} from '#/enums/perEnum';
 import type {Recordable} from '@vben/types';
 import {Page} from '@vben/common-ui';
-import {TableAction} from '#/components/table-action';
 
 import type {VxeGridProps} from '#/adapter/vxe-table';
 import type {VbenFormProps} from '@vben/common-ui';
@@ -142,7 +142,7 @@ function handleSuccess() {
         <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="getTableActions(row)"/>
+        <VbenTableAction :actions="getTableActions(row)"/>
       </template>
     </BasicTable>
 

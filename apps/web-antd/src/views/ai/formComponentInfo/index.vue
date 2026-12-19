@@ -10,12 +10,11 @@ import { Page } from '@vben/common-ui';
 
 import { Button, message } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deleteFormComponentInfoById,
   getFormComponentInfoPage,
 } from '#/api/ai/formComponentInfo';
-import { TableAction } from '#/components/table-action';
 
 import { columns, searchFormSchema } from './formComponentInfo.data';
 import FormComponentInfoModal from './FormComponentInfoModal.vue';
@@ -110,7 +109,7 @@ function handleSuccess() {
         <Button type="primary" @click="handleCreate"> 新增 </Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </Grid>
     <FormComponentInfoModal ref="modalRef" @success="handleSuccess" />

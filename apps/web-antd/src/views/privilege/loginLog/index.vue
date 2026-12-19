@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref} from 'vue';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 import type {VbenFormProps} from '@vben/common-ui';
@@ -6,7 +7,6 @@ import type {Recordable} from '@vben/types';
 
 import {Page} from '@vben/common-ui';
 import {Button, message, Modal} from 'ant-design-vue';
-import {TableAction} from '#/components/table-action';
 
 import {columns, searchFormSchema} from './loginLog.data';
 import LoginLogModal from './LoginLogModal.vue';
@@ -104,7 +104,6 @@ function handleDeleteAll() {
   });
 }
 
-
 function handleDetail(record: Recordable<any>) {
   detailModalRef.value.setData({ record });
   detailModalRef.value.open();
@@ -140,7 +139,7 @@ function createActions(row: Recordable<any>): any[] {
                 @click="handleDeleteAll"> 删除</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
     </BasicTable>
     <LoginLogModal ref="loginLogModalRef"/>

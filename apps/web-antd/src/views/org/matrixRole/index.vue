@@ -27,7 +27,7 @@
         </template>
 
         <template #action="{ row }">
-          <TableAction :actions="createActions(row)" />
+          <VbenTableAction :actions="createActions(row)" />
         </template>
         <template #type="{ row }">
           <Tag v-if="row.type === 1" color="processing">公司矩阵角色</Tag>
@@ -46,14 +46,14 @@
   import type { Recordable } from '@vben/types';
   import type {VbenFormProps} from '@vben/common-ui';
   import { SettingOutlined } from '@ant-design/icons-vue';
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import { getRoleListByPage, deleteByIds, saveBatch, getMatrixRolePageList } from '#/api/org/role';
   // import { BasicTree, TreeItem } from '@/components/Tree';
   import {ColPage, Page} from '@vben/common-ui';
   import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
   import RoleModal from './RoleModal.vue';
   // import OrgSelectorModal from '@/components/Selector/src/OrgSelectorModal.vue';
-  import { TableAction } from '#/components/table-action';
+  
 
   import { columns, searchFormSchema } from './role.data';
   import {listColumns} from "#/views/base/app/app.data";
@@ -134,7 +134,6 @@
       dataIndex: 'action',
     },
   });*/
-
 
   const formOptions: VbenFormProps = {
     showCollapseButton: false,

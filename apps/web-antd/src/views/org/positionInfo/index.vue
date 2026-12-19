@@ -3,14 +3,14 @@ import {PerEnum} from '#/enums/perEnum';
 import {ref, unref} from 'vue';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {getPagerModel, deleteById} from '#/api/org/positionInfo';
 
 import PositionInfoModal from './PositionInfoModal.vue';
 import {Button, Popconfirm, message, Tag} from 'ant-design-vue';
 import type {VbenFormProps} from '@vben/common-ui';
 import {ColPage} from '@vben/common-ui';
-import {TableAction} from '#/components/table-action';
+
 import PositionSeqTree from '#/views/components/leftTree/PositionSeqTree.vue';
 import {columns, searchFormSchema} from './positionInfo.data';
 import type {Recordable} from '@vben/types';
@@ -42,7 +42,6 @@ const currentTreeNode = ref<Recordable<any>>({});
     dataIndex: 'action',
   },
 });*/
-
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -84,7 +83,6 @@ const gridOptions: VxeGridProps<any> = {
 };
 
 const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
-
 
 function handleCreate() {
   if (!unref(currentTreeNode).id) {
@@ -171,7 +169,7 @@ function createActions(record: Recordable<any>) {
       </template>
 
       <template #action="{row}">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #status="{ row }">
         <Tag v-if="row.status === 1" color="success">启用</Tag>

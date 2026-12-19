@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref} from 'vue';
 import {message, Button} from 'ant-design-vue';
 import {PerEnum} from '#/enums/perEnum';
@@ -10,7 +11,6 @@ import {columns, searchFormSchema} from './area.data';
 import AreaModal from './AreaModal.vue';
 import {Page} from "@vben/common-ui";
 import {useVbenVxeGrid} from "#/adapter/vxe-table";
-import {TableAction} from '#/components/table-action';
 
 const areaModalRef = ref();
 const PerPrefix = 'Area:';
@@ -146,7 +146,7 @@ function handleSuccess() {
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
     </BasicTable>
     <AreaModal ref="areaModalRef" @success="handleSuccess"/>

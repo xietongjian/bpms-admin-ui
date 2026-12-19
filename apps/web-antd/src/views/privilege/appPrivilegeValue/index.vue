@@ -10,8 +10,8 @@ import { PerEnum } from '#/enums/perEnum';
 import type { Recordable } from '@vben/types';
 import { columns } from './appPrivilegeValue.data';
 import AppPrivilegeValueModal from './app-privilege-value-modal.vue';
-import { TableAction } from '#/components/table-action';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { Page } from '@vben/common-ui';
 import { useAccess } from '@vben/access';
 import { Button } from 'ant-design-vue';
@@ -110,7 +110,7 @@ function createActions(record: Recordable<any>) {
       </template>
 
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
 

@@ -2,7 +2,7 @@
   <Page auto-content-height>
     <BasicTable>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <BpmnPreviewModal ref="bpmnPreviewModalRef" />
@@ -17,8 +17,7 @@ import type { Recordable } from '@vben/types';
 
 import { Page } from '@vben/common-ui';
 import { Button, Space, Image, Tag, message } from 'ant-design-vue';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { TableAction } from '#/components/table-action';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 
 import { BpmnPreviewModal } from '#/views/components/preview';
 

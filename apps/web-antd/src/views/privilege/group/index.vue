@@ -5,8 +5,8 @@ import type {VbenFormProps} from '@vben/common-ui';
 import type {Recordable} from '@vben/types';
 import {Page} from '@vben/common-ui';
 import {Button, Space, Image, Tag, message, Popconfirm, TypographyLink} from 'ant-design-vue';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
-import {TableAction} from '#/components/table-action';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+
 import {getGroupListByPage, deleteByIds} from '#/api/privilege/group';
 import {EmpInfo} from '#/views/components/EmpInfo';
 import GroupModal from './group-modal.vue';
@@ -77,7 +77,6 @@ function handleEdit(record: any) {
     title: '修改'
   });
 }
-
 
 function handleAcl(record: Recordable<any>) {
   setAclModalRef.value.setData(record);
@@ -205,7 +204,7 @@ function handleViewUsers(record: Recordable<any>) {
       </template>
 
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
 
       <template #image="{ row }">

@@ -13,7 +13,7 @@
         </div>
       </template>
       <template #action="{row}">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #signerName="{ row }">
         <EmpInfo v-if="row.haveSigner" :no="row.signerNo" :name="row.signerName" />
@@ -46,8 +46,8 @@
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
-  import {TableAction} from '#/components/table-action';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+  
   import { columns, searchFormSchema } from './noticeSubject.data';
   import NoticeSubjectModal from './NoticeSubjectModal.vue';
   import { deleteByIds, getAllNoticeSubject } from '#/api/portal/cms/noticeSubject';

@@ -40,7 +40,7 @@
         <!--        </Authority>-->
       </template>
       <template #action="{row}">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
 
       <template #title="{ row }">
@@ -74,9 +74,9 @@
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {ColPage} from '@vben/common-ui';
-  import {TableAction} from '#/components/table-action';
+  
   import { columns, searchFormSchema } from './news.data';
   import {
     deleteByIds,

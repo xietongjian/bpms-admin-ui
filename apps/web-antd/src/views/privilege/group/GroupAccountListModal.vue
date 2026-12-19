@@ -13,7 +13,7 @@
       </template>
       <template #action="{ row }">
         <template v-if="isUpdate">
-          <TableAction
+          <VbenTableAction
             :actions="[
               {
                 auth: 'Group:' + PerEnum.DELETE,
@@ -40,7 +40,7 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import { Button, message, Popconfirm } from 'ant-design-vue';
 import { useVbenModal } from '@vben/common-ui';
-import { TableAction } from '#/components/table-action';
+
 import {
   groupUserListColumns,
   searchGroupAccountListFormSchema,
@@ -51,7 +51,7 @@ import {
 } from '#/api/privilege/group';
 import { PerEnum } from '#/enums/perEnum';
 import SetAccountModal from './SetAccountModal.vue';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 
 const emit = defineEmits(['success']);
 

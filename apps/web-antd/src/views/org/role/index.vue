@@ -14,10 +14,9 @@ import {
   Divider,
 } from 'ant-design-vue';
 import { SettingOutlined } from '@ant-design/icons-vue';
-import { useVbenVxeGrid, type VxeGridProps } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, type VxeGridProps, VbenTableAction } from '#/adapter/vxe-table';
 import { getRoleListByPage, deleteByIds, saveBatch } from '#/api/org/role';
 import type { VbenFormProps } from '@vben/common-ui';
-import { TableAction } from '#/components/table-action';
 
 // import { PageWrapper } from '@/components/Page';
 import { ColPage } from '@vben/common-ui';
@@ -263,7 +262,7 @@ function handleSelect(node: any) {
           >
         </template>
         <template #action="{ row }">
-          <TableAction :actions="createActions(row)" />
+          <VbenTableAction :actions="createActions(row)" />
         </template>
         <template #companies="{ row }">
           <div v-if="row.companies && row.companies.length > 0">

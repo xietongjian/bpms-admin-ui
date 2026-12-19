@@ -17,7 +17,7 @@
     </template>
     <BasicTable table-title="通用角色列表" class="ml-2">
       <template #action="{ row }">
-        <TableAction :actions="createMainActions(row)" />
+        <VbenTableAction :actions="createMainActions(row)" />
       </template>
       <template #name="{ row }">
         {{ row.name }}
@@ -37,7 +37,7 @@
           }"
         >
           <template #action="{ row: rcd }">
-            <TableAction :actions="createActions(row, rcd)" />
+            <VbenTableAction :actions="createActions(row, rcd)" />
           </template>
 
           <template #personalName="{ row: rcd }">
@@ -60,7 +60,7 @@ import type { Recordable } from '@vben/types';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
-import { TableAction } from '#/components/table-action';
+
 import { ColPage } from '@vben/common-ui';
 import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
 import { EmpInfo } from '#/views/components/EmpInfo';
@@ -77,7 +77,7 @@ import {
   getPersonalsByRoleIdAndOrgId,
   saveOrUpdate,
 } from '#/api/flowsetting/rolePersonal';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 
 const PerPrefix = 'RolePersonal:';
 

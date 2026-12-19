@@ -24,7 +24,7 @@ import {
   TypographyLink,
 } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   completeBackStage,
   getPagerModelTasks,
@@ -32,7 +32,7 @@ import {
   updateAssignee,
 } from '#/api/flowoperation/processTask';
 import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
-import { TableAction } from '#/components/table-action';
+
 import { PerEnum } from '#/enums/perEnum';
 import { EmpInfo } from '#/views/components/EmpInfo';
 import {
@@ -330,7 +330,7 @@ function doCopyContent(content: string) {
         />
       </template>
       <template #action="{ row }">
-        <TableAction
+        <VbenTableAction
           :actions="createActions(row)"
           :dropdown-actions="createDropDownActions(row)"
         />

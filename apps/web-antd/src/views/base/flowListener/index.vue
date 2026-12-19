@@ -5,7 +5,7 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增 </Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #listenerType="{ row }">
         <Tag v-if="row.listenerType === 'taskListener'" color="default">
@@ -36,7 +36,7 @@
             }"
         >
           <template #option="{row: rec}">
-            <TableAction :actions="createSubActions(row, rec)" />
+            <VbenTableAction :actions="createSubActions(row, rec)" />
           </template>
         </SubBasicTable>
       </template>
@@ -49,12 +49,13 @@
   </Page>
 </template>
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
 import {ref, unref, onMounted} from 'vue';
 import {PerEnum} from '#/enums/perEnum';
 import type {Recordable} from '@vben/types';
 import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps} from '#/adapter/vxe-table';
-import {TableAction} from '#/components/table-action';
+
 import {
   deleteById,
   getListByPage,

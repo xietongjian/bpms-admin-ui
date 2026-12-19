@@ -12,7 +12,7 @@
         </RadioGroup>
       </template>
       <template #action="{row}">
-        <TableAction :actions="getTableActions(row)" :dropdown-actions="getTableDownActions(row)"/>
+        <VbenTableAction :actions="getTableActions(row)" :dropdown-actions="getTableDownActions(row)"/>
       </template>
       <template #processInstanceId="{row}">
         <a @click="doCopyContent(row.processInstanceId)"><CopyOutlined /></a>
@@ -70,10 +70,10 @@
 import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {Page} from '@vben/common-ui';
-  import { TableAction } from '#/components/table-action';
-  import type { ActionItem } from '#/components/table-action';
+  
+  import type { ActionItem } from '#/adapter/vxe-table';
 
   import {
     addMDeptVariables,

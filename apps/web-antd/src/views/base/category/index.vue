@@ -2,12 +2,12 @@
   import { PerEnum } from '#/enums/perEnum';
   import { ref, onMounted, nextTick } from 'vue';
   import { Button, Tag, message} from 'ant-design-vue';
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import type {VbenFormProps} from '@vben/common-ui';
   import type { Recordable } from '@vben/types';
   import type {VxeGridProps} from '#/adapter/vxe-table';
   import {Page} from '@vben/common-ui';
-  import { TableAction } from '#/components/table-action';
+  
 
   import {deleteByIds, getFlowCategoryTreeData} from '#/api/base/category';
   import { columns, searchFormSchema } from './category.data';
@@ -281,7 +281,7 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
 
       <template #name="{ row }">

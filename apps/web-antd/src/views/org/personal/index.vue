@@ -52,7 +52,7 @@
         <Tag v-else color="red">离职</Tag>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
 
       <template #name="{ row }">
@@ -206,8 +206,8 @@
 <script lang="ts" setup>
 import { PerEnum } from '#/enums/perEnum';
 import { ref, unref } from 'vue';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { TableAction } from '#/components/table-action';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+
 import type { Recordable } from '@vben/types';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';

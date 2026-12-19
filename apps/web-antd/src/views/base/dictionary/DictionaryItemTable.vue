@@ -8,9 +8,9 @@ import { ref } from 'vue';
 
 import { Button, message } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { deleteItemByIds, dictionaryItemPageList } from '#/api/base/dictionary';
-import { TableAction } from '#/components/table-action';
+
 import { PerEnum } from '#/enums/perEnum';
 
 import { dictionaryItemSearchFormSchema, itemColumns } from './dictionary.data';
@@ -146,7 +146,7 @@ defineExpose({ filterByDict, cleanTableData });
 </Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <DictionaryItemModal

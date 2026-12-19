@@ -6,9 +6,8 @@ import type {Recordable} from '@vben/types';
 import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {ColPage} from '@vben/common-ui';
-import {TableAction} from '#/components/table-action';
 
 import {Button, message} from 'ant-design-vue';
 
@@ -168,7 +167,7 @@ function createActions(row: Recordable<any>) {
         <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction
+        <VbenTableAction
             :actions="createActions(row)"
         />
       </template>

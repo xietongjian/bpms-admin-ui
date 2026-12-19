@@ -18,7 +18,7 @@
     <div class="bg-card h-full">
       <BasicTable table-title="流程模板管理" >
         <template #action="{row}">
-          <TableAction :actions="createMainActions(row)"/>
+          <VbenTableAction :actions="createMainActions(row)"/>
         </template>
         <template #name="{row}">
           {{row.name}}
@@ -40,7 +40,7 @@
               <Tag v-else color="gray">未知</Tag>
             </template>
             <template #action="{row: subRow}">
-              <TableAction
+              <VbenTableAction
                   :actions="createSubActions(row, subRow)"
               />
             </template>
@@ -62,9 +62,9 @@ import {PerEnum} from '#/enums/perEnum';
 import type {Recordable} from '@vben/types';
 import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {ColPage} from '@vben/common-ui';
-import {TableAction} from '#/components/table-action';
+
 import {getModelInfoPageList} from '#/api/flowable/bpmn/modelInfo';
 import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
 import {BpmnPreviewModal} from '#/views/components/preview';

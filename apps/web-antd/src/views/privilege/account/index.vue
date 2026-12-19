@@ -6,7 +6,7 @@ import type {Recordable} from '@vben/types';
 
 import {Page} from '@vben/common-ui';
 import {Button, Tag, Space, Avatar, message} from 'ant-design-vue';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {getAccountPageList, deleteByIds} from '#/api/privilege/account';
 import {columns, searchFormSchema} from './account.data';
 import {UserOutlined} from '@ant-design/icons-vue';
@@ -15,7 +15,7 @@ import PasswordModal from './PasswordModal.vue';
 import SetGroupModal from './SetGroupModal.vue';
 import AiApproveConfigModal from './AiApproveConfigModal.vue';
 import {PerEnum} from "#/enums/perEnum";
-import {TableAction} from '#/components/table-action';
+
 import {EmpInfo} from "#/views/components/EmpInfo";
 
 const passwordModalRef = ref(), setGroupModalRef = ref(),accountModalRef = ref(), aiApproveModalRef = ref();
@@ -166,7 +166,6 @@ function handleSetGroupSuccess() {
   handlePasswordSuccess();
 }
 
-
 </script>
 
 <template>
@@ -204,7 +203,7 @@ function handleSetGroupSuccess() {
         <Tag v-else color="red">禁用</Tag>
       </template>
       <template #action="{row}">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
 
     </BasicTable>

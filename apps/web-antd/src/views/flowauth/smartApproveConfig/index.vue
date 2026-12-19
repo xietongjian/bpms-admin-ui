@@ -50,7 +50,7 @@
       </template>
 
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </Grid>
     <SmartApproveConfigModal ref="modalRef" @success="handleSuccess" />
@@ -69,12 +69,11 @@ import { Page } from '@vben/common-ui';
 
 import { Button, Popover, Space, Tag } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deletePersonModelApplyByModelKey,
   getPersonModelApplyPage,
 } from '#/api/flow/personModelApply';
-import { TableAction } from '#/components/table-action';
 
 import SmartApproveConfigModal from './SmartApproveConfigModal.vue';
 import { columns, searchFormSchema } from './smartApproveConfig.data';

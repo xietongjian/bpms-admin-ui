@@ -5,7 +5,7 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
     </BasicTable>
     <DicTypeModal ref="dicTypeModalRef" @success="handleSuccess" />
@@ -13,12 +13,12 @@
 </template>
 <script lang="ts" setup>
   import { PerEnum } from '#/enums/perEnum';
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import type {VbenFormProps} from '@vben/common-ui';
   import type { Recordable } from '@vben/types';
   import type {VxeGridProps} from '#/adapter/vxe-table';
   import {Page} from '@vben/common-ui';
-  import { TableAction } from '#/components/table-action';
+  
   import {Button, message, Tag} from "ant-design-vue";
   import {getDicTypes, deleteByIds, getDicTypeList} from '#/api/base/dicType';
   import { columns, searchFormSchema } from './dicType.data';
@@ -27,7 +27,6 @@
 
   const PerPrefix = 'DicType:';
   const dicTypeModalRef = ref();
-
 
   const formOptions: VbenFormProps = {
     showCollapseButton: false,

@@ -11,7 +11,7 @@
         <Tag :color="row.status ? 'green' : 'red'">{{ row.status ? '启用' : '停用' }}</Tag>
       </template>
       <template #action="{row}">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <BoardModal ref="boardModalRef" @success="handleSuccess" />
@@ -23,8 +23,8 @@ import {nextTick, onMounted, ref} from 'vue';
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
-  import {TableAction} from '#/components/table-action';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+  
   import { columns, searchFormSchema } from './board.data';
   import BoardModal from './BoardModal.vue';
   import { getBoardListByPage, deleteByIds, getBoardTypes } from '#/api/portal/cms/board';

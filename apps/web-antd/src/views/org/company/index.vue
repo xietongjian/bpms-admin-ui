@@ -2,12 +2,11 @@
 import {ref, onMounted} from "vue";
 import {Button, message, Tag} from "ant-design-vue";
 
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import type {VbenFormProps} from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 import {Page} from '@vben/common-ui';
-import { TableAction } from '#/components/table-action';
 
 import {deleteByIds, getCompaniesListData} from '#/api/org/company';
 import {columns, searchFormSchema} from './company.data';
@@ -167,7 +166,7 @@ function createActions(record: Recordable<any>) {
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #typeId="{ row }">
         {{companyTypeMap.get(row.typeId)}}

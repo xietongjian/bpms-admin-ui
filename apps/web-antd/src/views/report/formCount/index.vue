@@ -48,7 +48,7 @@
       </template>
 
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <BpmnPreviewModal ref="bpmnPreviewModalRef" />
@@ -59,7 +59,7 @@
 </template>
 <script lang="ts" setup>
 import { ref, unref, watch, nextTick, onMounted, computed } from 'vue';
-import { TableAction } from '#/components/table-action';
+
 import type { Recordable } from '@vben/types';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
@@ -79,7 +79,7 @@ import {
 import { useLoading } from '#/hooks/useLoading';
 import { downloadBlob } from '#/utils/file/download';
 import { forEach } from '#/utils/helper/treeHelper';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { Button, message } from 'ant-design-vue';
 
 import {

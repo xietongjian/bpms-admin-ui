@@ -5,7 +5,7 @@
         <Button type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #type="{ row }">
         <Tag v-if="row.type === 'sc'" color="#87d068">微服务</Tag>
@@ -90,8 +90,8 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 import { Page } from '@vben/common-ui';
 import { Button, Tag, message, Descriptions } from 'ant-design-vue';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { TableAction } from '#/components/table-action';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+
 import { getAll, deleteBusinessTokenById } from '#/api/base/bizTokenConfig';
 import { columns, searchFormSchema } from './bizTokenConfig.data';
 import BizTokenConfigDrawer from './BizTokenConfigDrawer.vue';

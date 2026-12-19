@@ -26,7 +26,7 @@
         </Button>
       </template>
       <template #action="{row}">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
       <template #processInstanceId="{row}">
         <TypographyLink class="cursor-pointer" v-if="!!row.processInstanceId" @click="doCopyContent(row.processInstanceId)">
@@ -72,9 +72,9 @@ import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
   import { useClipboard } from '@vueuse/core';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {Page} from '@vben/common-ui';
-  import {TableAction} from '#/components/table-action';
+  
 
   import {
     getJobsCount,
@@ -166,7 +166,6 @@ import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
     }
   };
   const [ProcInstJobTable, tableApi] = useVbenVxeGrid({gridOptions, formOptions, gridEvents});
-
 
   function handleViewForm(record: Recordable<any>) {
     processFormPreviewDrawerRef.value.setData({

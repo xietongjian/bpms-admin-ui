@@ -4,10 +4,10 @@ import {ref} from 'vue';
 import type {VbenFormProps} from '@vben/common-ui';
 import type {VxeGridProps} from '#/adapter/vxe-table';
 import type {Recordable} from '@vben/types';
-import {TableAction} from '#/components/table-action';
+
 import {Button, message, Tag} from 'ant-design-vue';
 
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 // import { useModal } from '@/components/Modal';
 import {columns, searchFormSchema} from './positionSeq.data';
 import PositionSeqModal from './PositionSeqModal.vue';
@@ -43,7 +43,6 @@ const positionSeqModalRef = ref();
     dataIndex: 'action',
   },
 });*/
-
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -187,7 +186,7 @@ function createActions(record: Recordable<any>) {
         <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
       <template #status="{ row }">
         <Tag v-if="row.status === 1" color="success">启用</Tag>

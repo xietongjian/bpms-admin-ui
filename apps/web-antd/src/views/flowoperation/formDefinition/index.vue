@@ -24,7 +24,7 @@
           {{ row.name }}
         </template>
         <template #action="{ row }">
-          <TableAction align="center" :actions="buildMainActions(row)" />
+          <VbenTableAction align="center" :actions="buildMainActions(row)" />
         </template>
         <template #expandContent="{ row }">
           <SubBasicTable
@@ -37,7 +37,7 @@
               </Tag>
             </template>
             <template #action="{ row: subRow }">
-              <TableAction align="center" :actions="buildSubActions(subRow, row)" />
+              <VbenTableAction align="center" :actions="buildSubActions(subRow, row)" />
             </template>
           </SubBasicTable>
         </template>
@@ -55,8 +55,8 @@
   import { ColPage } from '@vben/common-ui';
   import type { VbenFormProps } from '@vben/common-ui';
   import type { VxeGridProps } from '#/adapter/vxe-table';
-  import { useVbenVxeGrid } from '#/adapter/vxe-table';
-  import { TableAction } from '#/components/table-action';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+  
 
   import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
   import { BpmnPreviewModal } from '#/views/components/preview';

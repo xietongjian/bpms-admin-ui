@@ -70,7 +70,7 @@
           <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleAddFormTemplate"> 新增</Button>
         </template>
         <template #action="{row}">
-          <TableAction :actions="createActions(row)" />
+          <VbenTableAction :actions="createActions(row)" />
         </template>
         <template #categoryCode="{row}">
           {{ formCategoryDataMap[row.categoryCode]?.name || '-' }}
@@ -107,9 +107,9 @@
   import type {Recordable} from '@vben/types';
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {ColPage} from '@vben/common-ui';
-  import {TableAction} from '#/components/table-action';
+  
 
   import { columns, searchFormSchema } from './formTemplate.data';
   import FormTemplateModal from './FormTemplateModal.vue';

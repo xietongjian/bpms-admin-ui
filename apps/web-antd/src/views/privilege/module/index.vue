@@ -11,9 +11,9 @@ import { IconifyIcon } from '@vben/icons';
 
 import { Button, message, Space, Tag } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { deleteByIds, getModules } from '#/api/privilege/module';
-import { TableAction } from '#/components/table-action';
+
 import { PerEnum } from '#/enums/perEnum';
 import {
   listColumns,
@@ -208,7 +208,7 @@ function createActions(record: Recordable<any>) {
       </template>
 
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
 
       <template #name="{ row }">

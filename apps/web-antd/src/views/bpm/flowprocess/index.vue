@@ -5,13 +5,14 @@
         <a-button type="primary" @click="handleCreate"> 新增 </a-button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)"/>
       </template>
     </BasicTable>
     <FlowProcessModal ref="flowProcessModalRef" @success="handleSuccess" />
   </Page>
 </template>
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
   import { nextTick, ref } from 'vue';
   import type { Recordable } from '@vben/types';
   import type {VbenFormProps} from '@vben/common-ui';
@@ -23,7 +24,7 @@
   import FlowProcessModal from './FlowProcessModal.vue';
   import {message} from 'ant-design-vue';
   import type {VxeGridProps} from '#/adapter/vxe-table';
-  import {TableAction} from '#/components/table-action';
+  
   import {searchFormSchema} from "#/views/org/positionSeq/positionSeq.data";
   import {getPositionSeqs} from "#/api/org/positionSeq";
   import {useVbenVxeGrid} from "#/adapter/vxe-table";
@@ -56,7 +57,6 @@
       fixed: false,
     },
   });*/
-
 
   const formOptions: VbenFormProps = {
     showCollapseButton: false,

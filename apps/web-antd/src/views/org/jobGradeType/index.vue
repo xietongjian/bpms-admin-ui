@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import {ref} from 'vue';
 import type {VxeGridProps} from '#/adapter/vxe-table';
-import {useVbenVxeGrid} from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import type {VbenFormProps} from '@vben/common-ui';
 import {Page} from "@vben/common-ui";
 
@@ -10,7 +10,7 @@ import {columns, searchFormSchema} from './jobGradeType.data';
 import JobGradeTypeModal from './JobGradeTypeModal.vue';
 import {deleteById, getJobGradeTypes} from '#/api/org/jobGradeType';
 import type {Recordable} from '@vben/types';
-import {TableAction} from '#/components/table-action';
+
 import {Button, message, Tag} from 'ant-design-vue';
 
 const PerPrefix = "JobGradeType:";
@@ -60,7 +60,6 @@ const gridOptions: VxeGridProps<any> = {
 };
 
 const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
-
 
 function handleCreate() {
   jobGradeTypeModalRef.value.setData({});
@@ -127,7 +126,7 @@ function createActions(record: Recordable<any>) {
         <Tag v-else color="red">停用</Tag>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
     <JobGradeTypeModal ref="jobGradeTypeModalRef" @success="handleSuccess"/>

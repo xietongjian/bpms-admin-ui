@@ -6,7 +6,7 @@
       </template>
 
       <template #action="{row}">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #personalName="{row}">
         <EmpInfo :no="row.personalCode" :name="row.personalName" />
@@ -21,7 +21,7 @@
   import { nextTick, ref } from 'vue';
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {BpmnPreviewModal} from '#/views/components/preview';
   import { columns, searchFormSchema } from './nodeCount.data';
   import type {Recordable} from '@vben/types';
@@ -31,7 +31,7 @@
   import { exportExcel, getModelByNodeReportQueryVo } from '#/api/report/nodeCount';
   import { downloadBlob, downloadByOnlineUrl, downloadByUrl } from '#/utils/file/download';
   import { Button, message } from 'ant-design-vue';
-  import {TableAction} from '#/components/table-action';
+  
   import {Page} from '@vben/common-ui';
 
   const bpmnPreviewModalRef = ref();

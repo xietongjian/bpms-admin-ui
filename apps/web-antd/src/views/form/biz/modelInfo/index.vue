@@ -110,7 +110,7 @@
           </Tooltip>
         </template>
         <template #action="{row}">
-          <TableAction :actions="createActions(row)" />
+          <VbenTableAction :actions="createActions(row)" />
         </template>
         <template #statusName="{row}">
           <BpmnModelStatus :status="row.status" :status-name="row.statusName"/>
@@ -151,9 +151,9 @@
   import type {VbenFormProps} from '@vben/common-ui';
   import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
 
-  import {useVbenVxeGrid} from '#/adapter/vxe-table';
+  import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {ColPage} from '@vben/common-ui';
-  import {TableAction} from '#/components/table-action';
+  
 
   import { deployForm, downloadFormBiz, getPagerModel, stopForm } from '#/api/form/bizForm';
   import { downloadBlob } from '#/utils/file/download';

@@ -5,7 +5,7 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #ifDefault="{ row }">
         <Tag :color="row.ifDefault ? 'green' : 'default'">
@@ -17,6 +17,7 @@
   </Page>
 </template>
 <script lang="ts" setup>
+import { VbenTableAction } from '#/adapter/vxe-table';
   import {ref} from 'vue';
   import { PerEnum } from '#/enums/perEnum';
   import {Page} from '@vben/common-ui';
@@ -26,7 +27,7 @@
   import { columns, searchFormSchema } from './authPoint.data';
   import AuthPointModal from './AuthPointModal.vue';
   import { getAuthPointListByPage, deleteByIds } from '#/api/flowauth/authPoint';
-  import {TableAction} from '#/components/table-action';
+  
   import {useVbenVxeGrid} from "#/adapter/vxe-table";
   import {Button, message} from 'ant-design-vue';
   import {Tag} from 'ant-design-vue';

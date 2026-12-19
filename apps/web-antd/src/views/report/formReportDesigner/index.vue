@@ -17,7 +17,7 @@
         </Tag>
       </template>
       <template #action="{ row }">
-        <TableAction :actions="createActions(row)" />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </Grid>
     <FormReportDesignerModal ref="designerModalRef" @success="handleSuccess" />
@@ -37,12 +37,11 @@ import { Page } from '@vben/common-ui';
 
 import { Button, Space, Tag } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   getReportDesignerPagerModel,
   updateReportStatus,
 } from '#/api/report/formReportDesigner';
-import { TableAction } from '#/components/table-action';
 
 import FormReportDesignerModal from './FormReportDesignerModal.vue';
 import FormReportPreviewModal from './FormReportPreviewModal.vue';
