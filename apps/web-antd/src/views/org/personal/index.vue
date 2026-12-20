@@ -23,22 +23,21 @@
           @click="handleExportTemplate"
           >导出模板</Button
         >
-        <!--        <ImpExcel v-if="hasAccessByCodes([PerPrefix + PerEnum.ADD])" @success="loadDataSuccess" dateFormat="xlsx">
-          <Button>
-            <template #icon>
-              <ImportOutlined />
-            </template>
-            导入Excel
-          </Button>
-        </ImpExcel>
-
-        <PopConfirmButton v-if="hasAccessByCodes([PerPrefix + PerEnum.SYNC])"
-                          title="同步需要花费一定的时间，确定要同步吗？"
-                          @confirm="handleSyncAll"
-                          type="primary"
+        <Button
+          v-access:code="PerPrefix + PerEnum.SYNC"
+          type="primary"
+          @click="confirmSyncAll"
         >
           全量同步
-        </PopConfirmButton>-->
+        </Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.SYNC"
+          type="primary"
+          :disabled="!currentNode || currentNode.sourceType !== '2'"
+          @click="confirmSyncDept"
+        >
+          同步部门人员
+        </Button>
         <Button
           v-access:code="PerPrefix + PerEnum.ADD"
           type="primary"
@@ -218,6 +217,7 @@ import {
   deleteByIds,
   syncPersonalById,
   syncAllPersonal,
+  syncPersonalsByDeptId,
   deletePersonalRole,
   setLeaderCode,
   downloadPersonalExcelTemplate,
@@ -243,6 +243,7 @@ import {
   Avatar,
   Badge,
   message,
+  Modal,
   Divider,
   Image,
 } from 'ant-design-vue';
@@ -398,6 +399,52 @@ function handleSyncAll() {
     .catch((e) => {
       tableApi.setLoading(false);
     });
+}
+
+function confirmSyncAll() {
+  Modal.confirm({
+    title: '提示',
+    content: '同步需要花费一定的时间，确定要同步吗？',
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => handleSyncAll(),
+  });
+}
+
+function confirmSyncDept() {
+  Modal.confirm({
+    title: '提示',
+    content: '同步需要花费一定的时间，确定要同步吗？',
+    okText: '确认',
+    cancelText: '取消',
+    onOk: () => handleSyncDeptAllPersonal(),
+  });
+}
+
+async function handleSyncDeptAllPersonal() {
+  const node = unref(currentNode);
+  if (!node) {
+    message.warning('请选择部门！');
+    return;
+  }
+  if (node.sourceType !== '2') {
+    message.warning('请选择部门！');
+    return;
+  }
+  try {
+    tableApi.setLoading(true);
+    const { success, msg } = await syncPersonalsByDeptId({ deptId: node.id });
+    if (success) {
+      tableApi.reload();
+      message.success(msg);
+    } else {
+      message.error(msg);
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    tableApi.setLoading(false);
+  }
 }
 
 function handleEdit(record: Recordable<any>) {

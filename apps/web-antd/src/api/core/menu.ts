@@ -41,6 +41,24 @@ function genMenuTree(menus: any[]) {
   const hideMenuIds: string[] = [];
   let hasWorkbenchFlag = false;
 
+  // 统计「同一组件目录 + 同一父节点」下的不同 url。
+  // 只有同父、同组件、不同 url 的菜单才需要保留 url 相对路径来区分内容
+  // （如集成文档 wechat/dingtalk/feishu 都用 /sys/integration/index），
+  // 否则统一用组件目录作为 path 会导致这些菜单路由冲突、全部指向同一页面。
+  // 其它复用场景（父节点不同）保持原有行为，不改变历史路由。
+  const sharedComponentGroups = new Map<string, Set<string>>();
+  for (const item of validMenus) {
+    const comp = item?.component;
+    if (typeof comp === 'string' && comp.startsWith('/') && comp !== 'LAYOUT') {
+      const dir = comp.replace(/\/index(\.vue)?$/, '');
+      const key = `${dir}::${item.pid ?? ''}`;
+      if (!sharedComponentGroups.has(key)) {
+        sharedComponentGroups.set(key, new Set());
+      }
+      sharedComponentGroups.get(key)!.add(String(item.url ?? ''));
+    }
+  }
+
   validMenus.forEach((item) => {
     const sn = item.sn;
 
@@ -66,7 +84,10 @@ function genMenuTree(menus: any[]) {
       item.component !== 'BasicLayout'
     ) {
       const compDir = item.component.replace(/\/index(\.vue)?$/, '');
-      if (compDir !== item.path) {
+      const groupKey = `${compDir}::${item.pid ?? ''}`;
+      const isSharedComponent =
+        (sharedComponentGroups.get(groupKey)?.size ?? 0) > 1;
+      if (!isSharedComponent && compDir !== item.path) {
         item.path = compDir;
       }
     }
@@ -169,6 +190,12 @@ function genMenuTree(menus: any[]) {
 
 /**
  * 为路由补充旧版路径别名
+ *
+ * 两类旧地址都需要保留：
+ * 1. 后端菜单 url 按层级拼出的路径（如 /org/positionInfoManager/positionInfo）；
+ * 2. 早期版本直接用组件目录生成的路径（如 /org/positionInfo）。
+ * 后者在「多个菜单复用同一组件」时已不再作为主 path（否则路由冲突），
+ * 但仍需作为 alias 保留，避免历史书签 / 外部链接 404。
  */
 function applyLegacyAlias(nodes: any[], parentLegacy = '') {
   const usedAlias = new Set<string>();
@@ -188,15 +215,32 @@ function applyLegacyAlias(nodes: any[], parentLegacy = '') {
         ? currentPath
         : `/${currentPath}`;
 
-      if (
-        node.component &&
-        legacyPath &&
-        legacyPath !== '/' &&
-        legacyPath !== normalizedCurrent &&
-        !usedAlias.has(legacyPath)
-      ) {
-        node.alias = legacyPath;
-        usedAlias.add(legacyPath);
+      const aliases: string[] = [];
+      const pushAlias = (candidate: string) => {
+        if (
+          node.component &&
+          candidate &&
+          candidate !== '/' &&
+          candidate !== normalizedCurrent &&
+          !usedAlias.has(candidate) &&
+          !aliases.includes(candidate)
+        ) {
+          aliases.push(candidate);
+          usedAlias.add(candidate);
+        }
+      };
+
+      // 1) 后端 url 拼出的旧版路径
+      pushAlias(legacyPath);
+
+      // 2) 早期按组件目录生成的主路径（组件被复用时已不再作为主 path）
+      if (typeof node.component === 'string' && node.component.startsWith('/')) {
+        const compDir = node.component.replace(/\/index(\.vue)?$/, '');
+        pushAlias(compDir.startsWith('/') ? compDir : `/${compDir}`);
+      }
+
+      if (aliases.length > 0) {
+        node.alias = aliases.length === 1 ? aliases[0] : aliases;
       }
 
       if (Array.isArray(node.children) && node.children.length > 0) {

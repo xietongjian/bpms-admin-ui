@@ -6,7 +6,8 @@ enum Api {
 }
 
 export function getCategoriesList(params?: any) {
-  return requestClient.post(Api.GetCategories, params);
+  // 后端 getCategories 要求 POST body 至少为 {}，无 body 会返回 400
+  return requestClient.post(Api.GetCategories, params ?? {});
 }
 
 export function getCategorysByLoginUser(params?: any) {

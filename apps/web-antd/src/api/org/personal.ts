@@ -18,6 +18,7 @@ enum Api {
   SetLeaderCode = '/flow/org/personal/setLeaderCode',
   SyncAllPersonal = '/flow/sync/personal/syncAllPersonal',
   SyncPersonalById = '/flow/sync/personal/syncPersonalById',
+  SyncPersonalsByDeptId = '/flow/sync/personal/syncPersonalsByDeptId',
 }
 
 export const getPersonalPageList = (params: any) => {
@@ -85,6 +86,14 @@ export const syncPersonalById = (params: any) =>
 
 export const syncAllPersonal = () =>
   requestClient.post(Api.SyncAllPersonal, {}, { responseReturn: 'body' });
+
+/** 同步部门下的人员（旧项目 syncPersonalsByDeptId） */
+export const syncPersonalsByDeptId = (params: { deptId: string }) =>
+  requestClient.post(
+    `${Api.SyncPersonalsByDeptId}/${params.deptId}`,
+    {},
+    { responseReturn: 'body', timeout: 0 },
+  );
 
 /**
  * 重置人员密码，返回新密码

@@ -70,11 +70,13 @@
   </div>
 </template>
 <script lang="ts" setup>
+import dayjs from 'dayjs';
 import { ref, onMounted } from 'vue';
 import { Button, List, Segmented, TypographyLink } from 'ant-design-vue';
 import { useRouter } from 'vue-router';
 import { formatToDateTime } from '#/utils/dateUtil';
-import { getNoticeListByPage } from '#/api/portal/cms/notice';
+import { openWindow } from '#/utils';
+import { getNoticeListByCount } from '#/api/portal/cms/notice';
 import { getAllNoticeCategory } from '#/api/portal/cms/noticeCategory';
 import NoticePreviewModal from './NoticePreviewModal.vue';
 import noticeIcon from '#/assets/images/notice-icon.png';
@@ -110,11 +112,19 @@ function handleChangeCategory() {
 }
 
 async function fetchData() {
-  const res = await getNoticeListByPage({
-    entity: { categoryId: currentCategory.value },
-    query: { pageSize: 5, pageNum: 1 },
-  });
-  dataList.value = res.rows;
+  try {
+    const res: any = await getNoticeListByCount({
+      count: 5,
+      categoryId: currentCategory.value,
+    });
+    dataList.value = (res || []).map((item: any) => ({
+      ...item,
+      isNew: dayjs().diff(dayjs(item.publishTime), 'month') < 1,
+    }));
+  } catch (error) {
+    console.error(error);
+    dataList.value = [];
+  }
 }
 
 function handleToMore() {

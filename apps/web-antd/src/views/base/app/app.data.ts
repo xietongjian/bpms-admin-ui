@@ -20,8 +20,8 @@ export const listColumns: VxeGridProps['columns'] = [
 
   {field: 'name', minWidth: 150, align: 'left', title: '名称', showOverflow: true},
   {field: 'sn', align: 'left', title: '标识', showOverflow: true},
-  {field: 'url', align: 'left', title: 'URL'},
-  {field: 'indexUrl', align: 'left', title: '首页地址', showHeaderOverflow: true},
+  {field: 'url', align: 'left', title: 'URL', minWidth: 150, showOverflow: true},
+  {field: 'indexUrl', align: 'left', title: '首页地址', minWidth: 150, showHeaderOverflow: true, showOverflow: true},
   {field: 'status', title: '状态', slots: {default: 'status'}, width: 100},
 
   {
@@ -32,13 +32,13 @@ export const listColumns: VxeGridProps['columns'] = [
     showHeaderOverflow: true
   },
   {field: 'orderNo', align: 'right', title: '排序', width: 100},
-  {field: 'note', align: 'left', title: '备注'},
+  {field: 'note', align: 'left', title: '备注', minWidth: 120, showOverflow: true},
   {
     field: 'action',
     fixed: 'right',
     slots: {default: 'action'},
     title: '操作',
-    width: 280,
+    width: 160,
   },
 ];
 

@@ -7,6 +7,7 @@ enum Api {
   CheckEntityExist = '/flow/base/app/checkEntityExist',
   Delete = '/flow/portal/cms/notice/delete',
   GetFrontNoticePagerList = '/flow/portal/cms/notice/getFrontNoticePagerList',
+  GetNoticeListByCount = '/flow/portal/cms/notice/getNoticeListByCount',
   GetNoticeById = '/flow/portal/cms/notice/getById',
   GetSigner = '/flow/portal/cms/notice/getSigner',
   Insert = '/flow/portal/cms/notice/insert',
@@ -62,4 +63,9 @@ export const SyncNotice = () => requestClient.post(Api.Sync);
 
 export const getFrontNoticePagerList = (params: any) => {
   return requestClient.post(Api.GetFrontNoticePagerList, params);
+};
+
+/** 工作台公告列表（旧项目 getNoticeListByCount） */
+export const getNoticeListByCount = (params: any) => {
+  return requestClient.post(Api.GetNoticeListByCount, params);
 };

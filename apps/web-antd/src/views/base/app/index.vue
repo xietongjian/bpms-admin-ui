@@ -112,18 +112,18 @@ function createActions(row: Recordable<any>) {
   return [
     {
       auth: [PerPrefix + PerEnum.QUERY],
-      text: '查看密钥',
+      tooltip: '查看密钥',
       icon: 'ant-design:key-outlined',
       onClick: handleViewSecretKey.bind(null, row),
     },
     {
       auth: [PerPrefix + PerEnum.QUERY],
-      text: '配置回调',
+      tooltip: '配置回调',
       icon: 'ant-design:api-outlined',
       onClick: handleEditCallbackConfig.bind(null, row),
     },
     {
-      text: '编辑',
+      tooltip: '编辑',
       icon: 'clarity:note-edit-line',
       auth: [PerPrefix + PerEnum.UPDATE],
       onClick: handleEdit.bind(null, row),
@@ -132,7 +132,7 @@ function createActions(row: Recordable<any>) {
       icon: 'ant-design:delete-outlined',
       danger: true,
       auth: [PerPrefix + PerEnum.UPDATE],
-      text: '删除',
+      tooltip: '删除',
       popConfirm: {
         title: '确定删除吗？',
         confirm: handleDelete.bind(null, row),
