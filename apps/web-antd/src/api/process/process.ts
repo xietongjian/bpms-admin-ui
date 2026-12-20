@@ -267,10 +267,6 @@ export function getAppingTasksPagerModel(params: any) {
 
 // 已办
 export function getApplyedTasksPagerModel(params: any) {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
   const entity = params || {};
   if (entity.dateRange) {
     entity.startTime = params.dateRange[0].slice(0, 10);
@@ -281,7 +277,6 @@ export function getApplyedTasksPagerModel(params: any) {
     delete entity.pageSize;
     delete entity.dateRange;
   }
-  const queryParam = { query, entity };
   return requestClient.post(Api.GetApplyedTasksPagerModel, params);
 }
 
@@ -291,8 +286,6 @@ export function getPagerModelModelInfo(params: any) {
 }
 
 export function getCustomFormInfoVoByModelKeyAndBusinessKey(params: any) {
-  const url = Api.GetCustomFormInfoVoByModelKeyAndBusinessKey;
-  //  + '/' + params.modelKey+'?businessKey='+params.bizId+'&procInstId='+params.procInstId
   return requestClient.post(
     Api.GetCustomFormInfoVoByModelKeyAndBusinessKey,
     params,
@@ -320,7 +313,18 @@ export function checkRevokeProcess(params: any) {
 
 // 我的草稿
 export function getDraftPageList(params: any) {
-  return requestClient.post(Api.GetDraftPageList, params).then((res) => {
+  // 后端要求 query/entity 分页结构，直接平铺传参（如 {pageSize, pageNum}）会被判 500
+  const body =
+    params?.query || params?.entity
+      ? params
+      : {
+          query: {
+            pageNum: params?.pageNum ?? 1,
+            pageSize: params?.pageSize ?? 10,
+          },
+          entity: {},
+        };
+  return requestClient.post(Api.GetDraftPageList, body).then((res) => {
     if (res.rows && res.rows.length > 0) {
       res.rows.forEach((item) => {
         item.modelKey = item.processDefinitionKey;
@@ -435,7 +439,7 @@ export function checkStopProcess(params: any) {
 }
 
 // 获取效率仪表盘评语
-export function countUserTask(params: any) {
+export function countUserTask(_params: any) {
   return requestClient.get(Api.CountUserTask);
 }
 
@@ -445,7 +449,7 @@ export function countUserTaskEfficiency(params: any) {
 }
 
 // 获取常用意见列表
-export function getApprovalMessageListByLoginUser(params: any) {
+export function getApprovalMessageListByLoginUser(_params: any) {
   return requestClient.get(Api.GetApprovalMessageListByLoginUser);
 }
 

@@ -3,12 +3,14 @@ import type { VbenFormProps } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { ExcelData } from '#/components/excel/typing';
 
 import { ref, unref } from 'vue';
 
 import { ColPage } from '@vben/common-ui';
 
 import {
+  ImportOutlined,
   ManOutlined,
   UserOutlined,
   WomanOutlined,
@@ -39,6 +41,8 @@ import {
   syncPersonalById,
   syncPersonalsByDeptId,
 } from '#/api/org/personal';
+// import { PopConfirmButton } from '@/components/Button';
+import ImpExcel from '#/components/excel/ImpExcel.vue';
 import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
 import { PerEnum } from '#/enums/perEnum';
 import { useLoading } from '#/hooks/useLoading';
@@ -46,15 +50,13 @@ import { EmpInfo } from '#/views/components/EmpInfo';
 import OrgTree from '#/views/components/leftTree/OrgTree.vue';
 
 import { columns, searchFormSchema } from './personal.data';
-// import { PopConfirmButton } from '@/components/Button';
-// import { ImpExcel, ExcelData, jsonToSheetXlsx } from '@/components/Excel';
 import PersonalModal from './PersonalModal.vue';
 import ResetPasswordModal from './ResetPasswordModal.vue';
 
 const PerPrefix = 'Personal:';
 
 const personalModalRef = ref();
-  const personalSelectorModalRef = ref();
+const personalSelectorModalRef = ref();
 const resetPasswordModalRef = ref();
 
 // const [registerModal, { openModal: openEditModal, setModalProps: setEditModalProps }] =
@@ -189,7 +191,7 @@ function handleSyncAll() {
         message.error(msg);
       }
     })
-    .catch((error) => {
+    .catch(() => {
       tableApi.setLoading(false);
     });
 }
@@ -282,7 +284,7 @@ function handleSettingLeader(record: Recordable<any>) {
 }
 
 async function handleExportTemplate() {
-  if (unref(currentNode).sourceType != '1') {
+  if (unref(currentNode).sourceType !== '1') {
     message.warn('请选择公司！');
     return;
   }
@@ -451,7 +453,6 @@ function reloadTable() {
 }
 
 function handleSelect(node: any) {
-  debugger;
   currentNode.value = node;
   reloadTable();
 }
@@ -528,9 +529,21 @@ function createActions(row: Recordable<any>) {
           v-access:code="PerPrefix + PerEnum.ADD"
           type="link"
           @click="handleExportTemplate"
-          >
-导出模板
-</Button>
+        >
+          导出模板
+        </Button>
+        <ImpExcel
+          v-access:code="PerPrefix + PerEnum.ADD"
+          date-format="YYYY-MM-DD"
+          @success="loadDataSuccess"
+        >
+          <Button>
+            <template #icon>
+              <ImportOutlined />
+            </template>
+            导入Excel
+          </Button>
+        </ImpExcel>
         <Button
           v-access:code="PerPrefix + PerEnum.SYNC"
           type="primary"
@@ -550,9 +563,9 @@ function createActions(row: Recordable<any>) {
           v-access:code="PerPrefix + PerEnum.ADD"
           type="primary"
           @click="handleCreate"
-          >
-新增
-</Button>
+        >
+          新增
+        </Button>
       </template>
 
       <template #status="{ row }">
@@ -569,9 +582,9 @@ function createActions(row: Recordable<any>) {
             <template #count>
               <WomanOutlined
                 v-if="row.sex === 2"
-                style=" font-size: 12px;color: #f5222d"
+                style="font-size: 12px; color: #f5222d"
               />
-              <ManOutlined v-else style=" font-size: 12px;color: #1890ff" />
+              <ManOutlined v-else style="font-size: 12px; color: #1890ff" />
             </template>
             <Avatar :src="row.headImg" @click="previewImageHandle(row.headImg)">
               <template #icon>
@@ -611,11 +624,12 @@ function createActions(row: Recordable<any>) {
                           : 'blue'
                     "
                     class="role-item"
+                    :key="role.id || role.name"
                     v-for="role in row.roles.filter(
                       (item: any) => item.type === 0,
                     )"
                   >
-                    {{ `${role.companyName || '' } - ${ role.name}` }}
+                    {{ `${role.companyName || ''} - ${role.name}` }}
                   </Tag>
                 </div>
 
@@ -639,11 +653,12 @@ function createActions(row: Recordable<any>) {
                           : 'blue'
                     "
                     class="role-item"
+                    :key="role.id || role.name"
                     v-for="role in row.roles.filter(
                       (item: any) => item.type === 1,
                     )"
                   >
-                    {{ `${role.companyName || '' } - ${ role.name}` }}
+                    {{ `${role.companyName || ''} - ${role.name}` }}
                   </Tag>
                 </div>
 
@@ -667,11 +682,12 @@ function createActions(row: Recordable<any>) {
                           : 'blue'
                     "
                     class="role-item"
+                    :key="role.id || role.name"
                     v-for="role in row.roles.filter(
                       (item: any) => item.type === 2,
                     )"
                   >
-                    {{ `${role.companyName || '' } - ${ role.name}` }}
+                    {{ `${role.companyName || ''} - ${role.name}` }}
                   </Tag>
                 </div>
               </div>

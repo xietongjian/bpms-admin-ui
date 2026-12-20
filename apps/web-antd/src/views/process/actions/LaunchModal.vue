@@ -1,121 +1,42 @@
-<template>
-  <BasicModal class="w-full">
-    <template #title>
-      <Row>
-        <Col span="16">
-          <Space>
-            <span class="launch-header-title">{{
-              flowBaseInfo?.procInstName || flowBaseInfo?.name
-            }}</span>
-            <BaseActionButtons
-              :form-type="flowBaseInfo.formType"
-              :modelKey="processBaseInfo.modelKey"
-              :bizId="processBaseInfo.bizId"
-              :procInstId="processBaseInfo.procInstId"
-              :taskId="processBaseInfo.taskId"
-            />
-          </Space>
-        </Col>
-        <Col span="8" class="text-right">
-          <!--          <action-buttons
-            ref="actionButtonsRef"
-            @do-close="handleClose"
-            @do-launch="doLaunch"
-            @do-save="doSave"
-            @do-simulation="doSimulation"
-          />-->
-          <Space>
-            <Button @click="doSimulation"> 模拟 </Button>
-            <Button type="primary" @click="doLaunch" :loading="submitLoading">
-              提交</Button
-            >
-            <!--    <a-button @click="doSave" :loading="loading" > 存草稿 </a-button>-->
-            <!--    <PopConfirmButton v-if="canStop" type="error" title="确定要作废该流程吗？" @confirm="doStop"  > 作废 </PopConfirmButton>-->
-            <Button @click="doBack"> 取消</Button>
-          </Space>
-        </Col>
-      </Row>
-    </template>
-    <Affix :offset-top="0" style="width: 100%" @change="handleAffixChange">
-      <div class="launch-header" :class="{ affixed: launchHeaderAfixed }">
-        <div
-          v-show="!launchHeaderAfixed"
-          class="p-2 launch-header-desc"
-          style="padding-top: 0"
-        >
-          <Tag>归属部门：{{ flowBaseInfo.ownDeptName || '-' }}</Tag>
-          <Tag>
-            流程BP：
-            <EmpInfo
-              :no="flowBaseInfo.processDockingNo"
-              :name="flowBaseInfo.processDockingName"
-            >
-              {{ flowBaseInfo.processDockingName || '-' }}
-            </EmpInfo>
-          </Tag>
-        </div>
-      </div>
-    </Affix>
-    <FormContainer
-      ref="formContainerRef"
-      :form-type="flowBaseInfo.formType"
-      :modelKey="processBaseInfo.modelKey"
-      :bizId="processBaseInfo.bizId"
-      :procInstId="processBaseInfo.procInstId"
-      :taskId="processBaseInfo.taskId"
-      :view-type="processBaseInfo.viewType || 'launch'"
-    />
-
-    <div class="mt-2 desc-wrap" v-if="approvalHistoryVisible">
-      <ApprovalHistory ref="approvalHistoryRef" />
-    </div>
-
-    <BpmnMocker ref="bpmnMockerRef" />
-
-    <!-- AI 填表助手：仅自定义表单(formType=0)且弹窗打开时显示 -->
-    <FormAiChat
-      v-if="aiChatVisible && flowBaseInfo.formType === 0"
-      :model-key="processBaseInfo.modelKey"
-      :get-form-data="getFormDataForAi"
-      @fill="handleAiFill"
-    />
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref, unref, onMounted, nextTick } from 'vue';
+import { nextTick, ref, unref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import { useUserStore } from '@vben/stores';
+
 import {
-  Space,
-  Button,
-  Tag,
-  Row,
-  Col,
-  Modal,
   Affix,
+  Button,
+  Col,
   message,
+  Modal,
+  Row,
+  Space,
+  Tag,
 } from 'ant-design-vue';
-import FormContainer from '#/views/process/components/FormContainer.vue';
-import BaseActionButtons from '#/views/process/components/BaseActionButtons.vue';
+
 import {
   getProdModelInfoByModelKeyAndProcInstId,
   startCustomFormProcess,
 } from '#/api/process/process';
-import { useVbenModal } from '@vben/common-ui';
-import ApprovalHistory from '#/views/process/components/ApprovalHistory.vue';
-import { EmpInfo } from '#/views/components/EmpInfo';
-import { useUserStore } from '@vben/stores';
 import { changeURLPar } from '#/utils/domUtils';
+import { EmpInfo } from '#/views/components/EmpInfo';
 import BpmnMocker from '#/views/components/preview/bpmnMocker/index.vue';
+import ApprovalHistory from '#/views/process/components/ApprovalHistory.vue';
+import BaseActionButtons from '#/views/process/components/BaseActionButtons.vue';
 import FormAiChat from '#/views/process/components/FormAiChat.vue';
+import FormContainer from '#/views/process/components/FormContainer.vue';
 
 const emit = defineEmits(['success']);
 const userStore = useUserStore();
 
 const flowBaseInfo = ref<any>({});
 const processBaseInfo = ref({});
-const formContainerRef = ref(),
-  bpmnMockerRef = ref();
+const bpmnMockerRef = ref();
+const formContainerRef = ref();
 const launchHeaderAfixed = ref(false);
 const submitLoading = ref(false);
+const saveLoading = ref(false);
 const actionButtonsRef = ref();
 const approvalHistoryVisible = ref(false);
 // AI 助手仅在弹窗打开期间挂载，关闭即销毁（自动 abort 流式请求、重置会话）
@@ -124,7 +45,7 @@ const aiChatVisible = ref(false);
 // const userStore = useUserStore();
 
 function changeSubmitLoading(loading) {
-  modalApi.setState({ loading: loading, confirmLoading: loading });
+  modalApi.setState({ loading, confirmLoading: loading });
   submitLoading.value = loading;
 }
 
@@ -219,7 +140,7 @@ async function handleAiFill(data: Record<string, any>) {
 }
 
 function getUrlValue(val) {
-  return val == '0' ? '' : val;
+  return String(val) === '0' ? '' : val;
 }
 
 function handleClose() {
@@ -228,8 +149,8 @@ function handleClose() {
 
 let closePage = () => {
   if (
-    navigator.userAgent.indexOf('Firefox') != -1 ||
-    navigator.userAgent.indexOf('Chrome') != -1
+    navigator.userAgent.includes('Firefox') ||
+    navigator.userAgent.includes('Chrome')
   ) {
     window.location.href = 'about:blank';
     window.close();
@@ -258,26 +179,26 @@ async function initData() {
 
 function setWindowProperties(properties) {
   const { modelKey, procInstId, bizId } = properties;
-  window['currentUser'] = userStore.userInfo;
-  window['procInstId'] = procInstId;
-  window['modelKey'] = modelKey;
-  window['bizId'] = bizId;
-  window['onSubmitSuccess'] = (res) => {
+  window.currentUser = userStore.userInfo;
+  window.procInstId = procInstId;
+  window.modelKey = modelKey;
+  window.bizId = bizId;
+  window.onSubmitSuccess = (res) => {
     countDown(res, () => {
       closePage();
       window.close();
     });
   };
-  window['onSaveSuccess'] = (res) => {
+  window.onSaveSuccess = (res) => {
     countDown(res, () => {
       closePage();
       window.close();
     });
   };
-  window['onSubmitFail'] = (res) => {
+  window.onSubmitFail = (res) => {
     message.error((res && res.msg) || '提交表单失败，请稍后再试！');
   };
-  window['onSaveFail'] = (res) => {
+  window.onSaveFail = (res) => {
     message.error((res && res.msg) || '保存数据失败，请稍后再试！');
   };
 }
@@ -310,10 +231,10 @@ async function startBizProcess(formData, status) {
   // 判断是否存在动作
 
   const doSubmitResult = unref(formContainerRef).triggerEvent('doSubmitForm', {
-    type: status == '2' ? 'SUBMIT' : 'SAVE',
+    type: status === '2' ? 'SUBMIT' : 'SAVE',
     data: formData,
   });
-  if (typeof doSubmitResult === 'undefined') {
+  if (doSubmitResult === undefined) {
     message.error('未找到动作【doSubmitForm】');
     closeSubmitLoading();
     // return Promise.reject('未找到动作【doSubmitForm】。\n提示：\n1、请在表单中添加【doSubmitForm】动作；\n2、该动作需要返回【Promise.resolve({success: true, msg: \'提交成功\', code: \'100\'})】对象。')
@@ -332,14 +253,14 @@ async function startBizProcess(formData, status) {
           closeSubmitLoading();
         }
       })
-      .catch((e) => {
-        console.error('调用表单动作【doSubmitForm】出现异常！原因：\n', e);
-        message.error(e.msg || '提交表单异常！');
+      .catch((error) => {
+        console.error('调用表单动作【doSubmitForm】出现异常！原因：\n', error);
+        message.error(error.msg || '提交表单异常！');
         closeSubmitLoading();
       });
   } else {
     closeSubmitLoading();
-    return Promise.reject(
+    throw new Error(
       "调用自定义表单中的动作，需要返回【Promise.resolve({success: true, msg: '提交成功', code: ''})】",
     );
   }
@@ -363,11 +284,11 @@ function genProcessNameExp(form) {
   let processNameExp = flowBaseInfo.value.processNameExp;
   if (processNameExp) {
     // 遍历变量对象，并使用eval执行替换
-    Object.keys(form).forEach(function (key) {
+    Object.keys(form).forEach((key) => {
       // 使用正则表达式匹配模板中的EL表达式
-      let pattern = new RegExp('\\\$\\\{form\.' + key + '\\\}', 'g');
+      let pattern = new RegExp(`\\$\\{form.${key}\\}`, 'g');
       // 执行替换
-      processNameExp = processNameExp.replace(pattern, form[key]);
+      processNameExp = processNameExp.replaceAll(pattern, form[key]);
     });
     return processNameExp;
   }
@@ -396,7 +317,6 @@ async function startCustomProcess(formData, status) {
 async function doSubmit(status) {
   try {
     changeSubmitLoading(true);
-    console.log('获取表单类型：', unref(flowBaseInfo).formType);
     // 是否进行表单数据验证
     const validate = status === '2';
     const formData = await unref(formContainerRef).getFormData(validate);
@@ -415,19 +335,18 @@ async function doSubmit(status) {
     if (success) {
       changeSubmitLoading(false);
       message.success(msg);
-      // 发起流程成功后关闭
-      await modalApi.close();
-      // 关闭后跳转到我发起的流程页面
-      // go({name: 'Launched'});
-      // 关闭后跳转到我发起的流程页面
-      emit('success');
+      // status=1 为存档：保留弹窗继续编辑；status=2 为提交：成功后关闭
+      if (status === '2') {
+        await modalApi.close();
+        emit('success');
+      }
     } else {
       message.error(msg);
-      console.error('表单发起失败，原因：' + msg);
+      console.error(`表单发起失败，原因：${msg}`);
       changeSubmitLoading(false);
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     changeSubmitLoading(false);
   }
@@ -438,7 +357,7 @@ function doBack() {
 }
 
 async function doSimulation() {
-  //unref(actionButtonsRef).setActionLoading(true);
+  // unref(actionButtonsRef).setActionLoading(true);
   openFullLoading();
   await unref(formContainerRef)
     .getFormData(true)
@@ -464,10 +383,102 @@ function doLaunch() {
 }
 
 function doSave() {
-  doSubmit('1');
+  saveLoading.value = true;
+  doSubmit('1').finally(() => {
+    saveLoading.value = false;
+  });
 }
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-full">
+    <template #title>
+      <Row>
+        <Col span="16">
+          <Space>
+            <span class="launch-header-title">{{
+              flowBaseInfo?.procInstName || flowBaseInfo?.name
+            }}</span>
+            <BaseActionButtons
+              :form-type="flowBaseInfo.formType"
+              :model-key="processBaseInfo.modelKey"
+              :biz-id="processBaseInfo.bizId"
+              :proc-inst-id="processBaseInfo.procInstId"
+              :task-id="processBaseInfo.taskId"
+            />
+          </Space>
+        </Col>
+        <Col span="8" class="text-right">
+          <!--          <action-buttons
+            ref="actionButtonsRef"
+            @do-close="handleClose"
+            @do-launch="doLaunch"
+            @do-save="doSave"
+            @do-simulation="doSimulation"
+          />-->
+          <Space>
+            <Button @click="doSimulation"> 模拟 </Button>
+            <Button type="primary" @click="doLaunch" :loading="submitLoading">
+              提交
+            </Button>
+            <Button
+              @click="doSave"
+              :disabled="submitLoading"
+              :loading="saveLoading"
+            >
+              存档
+            </Button>
+            <!--    <PopConfirmButton v-if="canStop" type="error" title="确定要作废该流程吗？" @confirm="doStop"  > 作废 </PopConfirmButton>-->
+            <Button @click="doBack"> 取消</Button>
+          </Space>
+        </Col>
+      </Row>
+    </template>
+    <Affix :offset-top="0" style="width: 100%" @change="handleAffixChange">
+      <div class="launch-header" :class="{ affixed: launchHeaderAfixed }">
+        <div
+          v-show="!launchHeaderAfixed"
+          class="p-2 launch-header-desc"
+          style="padding-top: 0"
+        >
+          <Tag>归属部门：{{ flowBaseInfo.ownDeptName || '-' }}</Tag>
+          <Tag>
+            流程BP：
+            <EmpInfo
+              :no="flowBaseInfo.processDockingNo"
+              :name="flowBaseInfo.processDockingName"
+            >
+              {{ flowBaseInfo.processDockingName || '-' }}
+            </EmpInfo>
+          </Tag>
+        </div>
+      </div>
+    </Affix>
+    <FormContainer
+      ref="formContainerRef"
+      :form-type="flowBaseInfo.formType"
+      :model-key="processBaseInfo.modelKey"
+      :biz-id="processBaseInfo.bizId"
+      :proc-inst-id="processBaseInfo.procInstId"
+      :task-id="processBaseInfo.taskId"
+      :view-type="processBaseInfo.viewType || 'launch'"
+    />
+
+    <div class="mt-2 desc-wrap" v-if="approvalHistoryVisible">
+      <ApprovalHistory ref="approvalHistoryRef" />
+    </div>
+
+    <BpmnMocker ref="bpmnMockerRef" />
+
+    <!-- AI 填表助手：仅自定义表单(formType=0)且弹窗打开时显示 -->
+    <FormAiChat
+      v-if="aiChatVisible && flowBaseInfo.formType === 0"
+      :model-key="processBaseInfo.modelKey"
+      :get-form-data="getFormDataForAi"
+      @fill="handleAiFill"
+    />
+  </BasicModal>
+</template>
 
 <style lang="scss"></style>

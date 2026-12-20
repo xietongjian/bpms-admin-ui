@@ -1,20 +1,26 @@
 <script lang="ts" setup>
-import {ref} from 'vue';
+import type { VbenFormProps } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import {PerEnum} from "#/enums/perEnum";
-import {Page} from '@vben/common-ui';
-import {Button, Image, Tag, message} from 'ant-design-vue';
-import {useVbenVxeGrid, VbenTableAction} from '#/adapter/vxe-table';
-import {listColumns, searchFormSchema} from "#/views/base/app/app.data";
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
+
+import { Button, message, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import { deleteByIds, getAppListByPage } from '#/api/base/app';
+import { PerEnum } from '#/enums/perEnum';
+import { listColumns, searchFormSchema } from '#/views/base/app/app.data';
+
 import AppModal from './app-modal.vue';
 import AppSecretKeyModal from './app-secret-key-modal.vue';
 import CallbackConfigModal from './CallbackConfigModal.vue';
-import {deleteByIds, getAppListByPage} from '#/api/base/app';
-import {IconifyIcon} from '@vben/icons';
 
-const PerPrefix = "App:";
+const PerPrefix = 'App:';
 
 const appModalRef = ref();
 const appSecretKeyModalRef = ref();
@@ -42,7 +48,7 @@ const gridOptions: VxeGridProps = {
     labelField: 'name',
   },
   columns: listColumns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
@@ -50,7 +56,7 @@ const gridOptions: VxeGridProps = {
   showOverflow: false,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         return await getAppListByPage({
           query: {
             pageNum: page.currentPage,
@@ -63,13 +69,13 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function handleAdd() {
   appModalRef.value.setData({});
   appModalRef.value.open();
   appModalRef.value.setState({
-    title: '新建'
+    title: '新建',
   });
 }
 
@@ -77,7 +83,7 @@ function handleEdit(record: any) {
   appModalRef.value.setData(record);
   appModalRef.value.open();
   appModalRef.value.setState({
-    title: '修改'
+    title: '修改',
   });
 }
 
@@ -97,15 +103,15 @@ function handleEditCallbackConfig(record: any) {
 async function handleDelete(record: any) {
   try {
     const result = await deleteByIds([record.id]);
-    const {success, msg} = result;
+    const { success, msg } = result;
     if (success) {
       message.success(msg);
       await tableApi.reload();
-    } else{
+    } else {
       message.error(msg);
     }
-  } catch (e) {
-    message.error(e.message);
+  } catch (error) {
+    message.error(error.message);
   }
 }
 function createActions(row: Recordable<any>) {
@@ -131,7 +137,7 @@ function createActions(row: Recordable<any>) {
     {
       icon: 'ant-design:delete-outlined',
       danger: true,
-      auth: [PerPrefix + PerEnum.UPDATE],
+      auth: [PerPrefix + PerEnum.DELETE],
       tooltip: '删除',
       popConfirm: {
         title: '确定删除吗？',
@@ -148,30 +154,45 @@ function createActions(row: Recordable<any>) {
   <Page auto-content-height>
     <BasicTable table-title="应用列表">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleAdd">新建</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleAdd"
+        >
+          新建
+        </Button>
       </template>
 
       <template #image="{ row }">
-        <IconifyIcon :icon="row.image || 'ant-design:ellipsis-outlined'" class="size-8 m-auto"/>
-<!--        <Image :src="row.image" height="30" width="30"/>-->
+        <IconifyIcon
+          :icon="row.image || 'ant-design:ellipsis-outlined'"
+          class="size-8 m-auto"
+        />
+        <!--        <Image :src="row.image" height="30" width="30"/>-->
       </template>
 
       <template #status="{ row }">
-        <Tag v-if="row.status===1" color="green">启用</Tag>
+        <Tag v-if="row.status === 1" color="green">启用</Tag>
         <Tag v-else color="red">禁用</Tag>
       </template>
 
       <template #platformEnabled="{ row }">
-        <Tag v-if="row.platformEnabled===1" color="green">开启</Tag>
+        <Tag v-if="row.platformEnabled === 1" color="green">开启</Tag>
         <Tag v-else>关闭</Tag>
       </template>
 
       <template #action="{ row }">
-        <VbenTableAction align="center" :actions="createActions(row)"/>
+        <VbenTableAction align="center" :actions="createActions(row)" />
       </template>
     </BasicTable>
-    <AppModal ref="appModalRef" @onSuccess="tableApi.reload()"/>
-    <AppSecretKeyModal ref="appSecretKeyModalRef" @onSuccess="tableApi.reload()"/>
-    <CallbackConfigModal ref="callbackConfigModalRef" @success="tableApi.reload()"/>
+    <AppModal ref="appModalRef" @on-success="tableApi.reload()" />
+    <AppSecretKeyModal
+      ref="appSecretKeyModalRef"
+      @on-success="tableApi.reload()"
+    />
+    <CallbackConfigModal
+      ref="callbackConfigModalRef"
+      @success="tableApi.reload()"
+    />
   </Page>
 </template>
