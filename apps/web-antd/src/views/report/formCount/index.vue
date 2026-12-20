@@ -1,93 +1,36 @@
-<template>
-  <ColPage
-    :left-max-width="50"
-    :left-min-width="10"
-    :left-width="15"
-    :split-handle="false"
-    :split-line="false"
-    :resizable="true"
-    :left-collapsible="false"
-    :auto-content-height="true"
-    content-class="h-full"
-  >
-    <template #left>
-      <div class="h-full bg-card overflow-y-auto">
-        <BasicTree
-          ref="basicTreeRef"
-          title="流程模板"
-          :show-search="true"
-          :show-toolbar="true"
-          :tree-data="treeData"
-          class="h-full flex flex-col"
-          size="small"
-          @select="handleSelect"
-          :height="treeHeight"
-        />
-        <!--        <BasicTree
-            title="表单分类"
-            toolbar
-            search
-            treeWrapperClassName="h-[calc(100%-35px)] overflow-auto"
-            :clickRowToExpand="false"
-            :treeData="treeData"
-            block-node
-            ref="basicTreeRef"
-            @select="handleSelect"
-        >
-          <template #title="{ name, sourceType }">
-            &lt;!&ndash; 如果是分类则不可点击 &ndash;&gt;
-            <span v-if="sourceType === '1'" style="color: gray">{{ name }}</span>
-            <span v-else style="color: #1890ff">{{ name }}</span>
-          </template>
-        </BasicTree>-->
-      </div>
-    </template>
-    <BasicTable class="ml-2">
-      <template #toolbar-tools>
-        <Button type="primary" @click="handleExport"> 导出Excel</Button>
-      </template>
-
-      <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
-      </template>
-    </BasicTable>
-    <BpmnPreviewModal ref="bpmnPreviewModalRef" />
-    <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
-    <FormDataEditModal ref="formDataEditModalRef" @success="handleSuccess" />
-    <EditProcessTitleModal ref="editProcessTitleModalRef" @success="handleSuccess" />
-  </ColPage>
-</template>
 <script lang="ts" setup>
-import { ref, unref, watch, nextTick, onMounted, computed } from 'vue';
-
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
-import { PerEnum } from '#/enums/perEnum';
-import { BasicTree } from '#/components/tree';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { computed, nextTick, onMounted, ref, unref, watch } from 'vue';
 
 import { ColPage } from '@vben/common-ui';
-import { useElementSize } from '@vueuse/core';
 
-import { baseColumns, searchFormSchema } from './formCount.data';
+import { useElementSize } from '@vueuse/core';
+import { Button, message } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
+  exportExcelByCode,
   getCustomColumnsByFormId,
   getFormTree,
   getPagerModelCustomData,
-  exportExcelByCode,
 } from '#/api/report/formCount';
+import { BasicTree } from '#/components/tree';
+import { PerEnum } from '#/enums/perEnum';
 import { useLoading } from '#/hooks/useLoading';
 import { downloadBlob } from '#/utils/file/download';
 import { forEach } from '#/utils/helper/treeHelper';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { Button, message } from 'ant-design-vue';
-
 import {
   BpmnPreviewModal,
   ProcessFormPreviewDrawer,
 } from '#/views/components/preview';
-import FormDataEditModal from '#/views/process/processFormData/FormDataEditModal.vue';
 import EditProcessTitleModal from '#/views/process/processFormData/EditProcessTitleModal.vue';
+import FormDataEditModal from '#/views/process/processFormData/FormDataEditModal.vue';
+
+import { baseColumns, searchFormSchema } from './formCount.data';
 const basicTreeRef = ref<any>(null);
 
 // import {downloadBlob} from "#/utils/file/download";
@@ -97,10 +40,10 @@ const treeHeight = computed(() => {
   return height.value - 70;
 });
 
-const bpmnPreviewModalRef = ref(),
-  processFormPreviewDrawerRef = ref(),
-  formDataEditModalRef = ref(),
-  editProcessTitleModalRef = ref();
+const bpmnPreviewModalRef = ref();
+  const processFormPreviewDrawerRef = ref();
+  const formDataEditModalRef = ref();
+  const editProcessTitleModalRef = ref();
 const treeData = ref<any[]>([]);
 const treeLoading = ref<boolean>(false);
 const currentModelInfo = ref<Recordable<any>>({});
@@ -165,7 +108,7 @@ function createActions(row: Recordable<any>) {
     {
       tooltip: '编辑表单',
       icon: 'ant-design:edit-outlined',
-      auth: ['FormCount:' + PerEnum.UPDATE],
+      auth: [`FormCount:${PerEnum.UPDATE}`],
       onClick: handleEditForm.bind(null, row),
     },
     {
@@ -204,7 +147,9 @@ function handleEditProcessTitle(record: Recordable<any>) {
     formName: record.title,
     procInstId: record.proc_inst_id || '',
   });
-  editProcessTitleModalRef.value.setState({ title: `修改流程标题 - ${record.title}` });
+  editProcessTitleModalRef.value.setState({
+    title: `修改流程标题 - ${record.title}`,
+  });
   editProcessTitleModalRef.value.open();
 }
 
@@ -330,6 +275,68 @@ async function handleSelect(node: any, _e?: any) {
   }
 }
 </script>
+<template>
+  <ColPage
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <div class="h-full bg-card overflow-y-auto">
+        <BasicTree
+          ref="basicTreeRef"
+          title="流程模板"
+          :show-search="true"
+          :show-toolbar="true"
+          :tree-data="treeData"
+          class="h-full flex flex-col"
+          size="small"
+          @select="handleSelect"
+          :height="treeHeight"
+        />
+        <!--        <BasicTree
+            title="表单分类"
+            toolbar
+            search
+            treeWrapperClassName="h-[calc(100%-35px)] overflow-auto"
+            :clickRowToExpand="false"
+            :treeData="treeData"
+            block-node
+            ref="basicTreeRef"
+            @select="handleSelect"
+        >
+          <template #title="{ name, sourceType }">
+            &lt;!&ndash; 如果是分类则不可点击 &ndash;&gt;
+            <span v-if="sourceType === '1'" style="color: gray">{{ name }}</span>
+            <span v-else style="color: #1890ff">{{ name }}</span>
+          </template>
+        </BasicTree>-->
+      </div>
+    </template>
+    <BasicTable>
+      <template #toolbar-tools>
+        <Button type="primary" @click="handleExport"> 导出Excel</Button>
+      </template>
+
+      <template #action="{ row }">
+        <VbenTableAction :actions="createActions(row)" />
+      </template>
+    </BasicTable>
+    <BpmnPreviewModal ref="bpmnPreviewModalRef" />
+    <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
+    <FormDataEditModal ref="formDataEditModalRef" @success="handleSuccess" />
+    <EditProcessTitleModal
+      ref="editProcessTitleModalRef"
+      @success="handleSuccess"
+    />
+  </ColPage>
+</template>
 
 <style lang="scss" scoped>
 .modelInfo-roles {

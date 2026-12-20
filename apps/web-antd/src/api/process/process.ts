@@ -5,19 +5,19 @@ enum Api {
   GetApplyedTasksPagerModel = '/flow/query/getApplyedTasksPagerModel',
   GetAppingTasksPagerModel = '/flow/query/getAppingTasksPagerModel',
   GetApps = '/flow/base/app/getApps',
-  Complete = '/flow/front/operate/complete',  // 审批
-  StopProcess = '/flow/front/operate/stopProcess',  // 终止
-  UnClaimTask = '/flow/front/operate/unClaimTask',  // 反签收
-  ClaimTask = '/flow/front/operate/claimTask',  // 签收
-  HoldTask = '/flow/front/operate/holdTask',  // 暂存
-  DelegateTask = '/flow/front/operate/delegateTask',  // 委派
-  TurnTask = '/flow/front/operate/turnTask',  // 转办
-  AfterAddSign = '/flow/front/operate/afterAddSign',  // 后加签
-  BeforeAddSign = '/flow/front/operate/beforeAddSign',  // 前加签
-  BackToStep = '/flow/front/operate/backToStep',  // 驳回
-  RevokeProcess = '/flow/operate/revokeProcess',    // 撤回
-  BackToSubmitter = '/flow/front/operate/backToSubmitter',  // 驳回到提交人
-  ReviewTask = '/flow/front/operate/transferTask',  // 转阅
+  Complete = '/flow/front/operate/complete', // 审批
+  StopProcess = '/flow/front/operate/stopProcess', // 终止
+  UnClaimTask = '/flow/front/operate/unClaimTask', // 反签收
+  ClaimTask = '/flow/front/operate/claimTask', // 签收
+  HoldTask = '/flow/front/operate/holdTask', // 暂存
+  DelegateTask = '/flow/front/operate/delegateTask', // 委派
+  TurnTask = '/flow/front/operate/turnTask', // 转办
+  AfterAddSign = '/flow/front/operate/afterAddSign', // 后加签
+  BeforeAddSign = '/flow/front/operate/beforeAddSign', // 前加签
+  BackToStep = '/flow/front/operate/backToStep', // 驳回
+  RevokeProcess = '/flow/operate/revokeProcess', // 撤回
+  BackToSubmitter = '/flow/front/operate/backToSubmitter', // 驳回到提交人
+  ReviewTask = '/flow/front/operate/transferTask', // 转阅
   // /getOneActivityVoByProcessInstanceIdAndActivityId/{processInstanceId}/{activityId}
   GetOneActivityVoByProcessInstanceIdAndActivityId = '/flow/front/query/getOneActivityVoByProcessInstanceIdAndActivityId',
   // /getCommentInfosByProcessInstanceId/{processInstanceId}
@@ -33,7 +33,7 @@ enum Api {
   // /flow/front/form/process/startCustomFormProcess
   GetCustomFormInfoVoByModelKeyAndBusinessKey = '/flow/form/custom/getCustomFormInfoVoByModelKeyAndBusinessKey',
   GetBizInfoVoByModelKey = '/flow/form/biz/getBizInfoByModelKey',
-  ///flow/form/biz/getBizInfoByModelKey
+  // /flow/form/biz/getBizInfoByModelKey
   GetDraftPageList = '/flow/query/getFormDraftPagerModelByQuery',
   GetMyCommonlyList = '/flow/query/getMyCommonlyProcess',
   DelFormDraftById = '/flow/front/form/process/delFormDraftById',
@@ -77,7 +77,9 @@ enum Api {
 
 // 发起流程
 export function startCustomFormProcess(params: any) {
-  return requestClient.post(Api.StartCustomFormProcess, params, {responseReturn: 'body'});
+  return requestClient.post(Api.StartCustomFormProcess, params, {
+    responseReturn: 'body',
+  });
 }
 
 // 通过表单信息获取模拟流程的节点信息
@@ -92,17 +94,25 @@ export function complete(params: any) {
 
 // 催办
 export function reminderTask(params: any) {
-  return requestClient.post(Api.ReminderTask, params, {responseReturn: 'body'});
+  return requestClient.post(Api.ReminderTask, params, {
+    responseReturn: 'body',
+  });
 }
 
 // 通过任务ID查询自定义审批配置项
 export function getCustomApproveSettings(params: any) {
-  return requestClient.get(Api.GetCustomApproveSettings + "/" + params.taskId ,{}, { responseReturn: 'raw' });
+  return requestClient.get(
+    `${Api.GetCustomApproveSettings}/${params.taskId}`,
+    {},
+    { responseReturn: 'raw' },
+  );
 }
 
 // 通过业务单据ID获取当前审批人
 export function getCurrTaskApplyersByBusinessKey(params: any) {
-  return requestClient.get(Api.GetCurrTaskApplyersByBusinessKey + "/" + params.bizId );
+  return requestClient.get(
+    `${Api.GetCurrTaskApplyersByBusinessKey}/${params.bizId}`,
+  );
 }
 
 // 获取待办数量
@@ -112,23 +122,25 @@ export function getAppingTaskCount(params: any) {
 
 // 终止
 export function stopProcess(params: any) {
-  return requestClient.post( Api.StopProcess, params );
+  return requestClient.post(Api.StopProcess, params);
 }
 // 反签收
 export function unClaimTask(params: any) {
-  return requestClient.post(Api.UnClaimTask, params , { responseReturn: 'raw' });
+  return requestClient.post(Api.UnClaimTask, params, { responseReturn: 'raw' });
 }
 // 签收
 export function claimTask(params: any) {
-  return requestClient.post(Api.ClaimTask, params , { responseReturn: 'raw' });
+  return requestClient.post(Api.ClaimTask, params, { responseReturn: 'raw' });
 }
 // 委派
 export function delegateTask(params: any) {
-  return requestClient.post(Api.DelegateTask, params , { responseReturn: 'raw' });
+  return requestClient.post(Api.DelegateTask, params, {
+    responseReturn: 'raw',
+  });
 }
 // 暂存
 export function holdTask(params: any) {
-  return requestClient.post(Api.HoldTask, params , { responseReturn: 'raw' });
+  return requestClient.post(Api.HoldTask, params, { responseReturn: 'raw' });
 }
 // 转办
 export function turnTask(params: any) {
@@ -136,11 +148,15 @@ export function turnTask(params: any) {
 }
 // 前加签
 export function afterAddSign(params: any) {
-  return requestClient.post(Api.AfterAddSign, params, { responseReturn: 'raw' });
+  return requestClient.post(Api.AfterAddSign, params, {
+    responseReturn: 'raw',
+  });
 }
 // 后加签
 export function beforeAddSign(params: any) {
-  return requestClient.post(Api.BeforeAddSign, params, { responseReturn: 'raw' });
+  return requestClient.post(Api.BeforeAddSign, params, {
+    responseReturn: 'raw',
+  });
 }
 // 驳回
 export function backToStep(params: any) {
@@ -148,54 +164,72 @@ export function backToStep(params: any) {
 }
 // 驳回到提交人
 export function backToSubmitter(params: any) {
-  return requestClient.post(Api.BackToSubmitter, params, { responseReturn: 'raw' });
+  return requestClient.post(Api.BackToSubmitter, params, {
+    responseReturn: 'raw',
+  });
 }
 // 撤回接口
 export function revokeProcess(params: any) {
-  return requestClient.post(Api.RevokeProcess, params, { responseReturn: 'body' });
+  return requestClient.post(Api.RevokeProcess, params, {
+    responseReturn: 'body',
+  });
 }
 // 转阅
 export function reviewTask(params: any) {
-  return requestClient.post(Api.ReviewTask, params , { responseReturn: 'raw' });
+  return requestClient.post(Api.ReviewTask, params, { responseReturn: 'raw' });
 }
 // 加载XML
 export function getBpmnByModelKey(params: any) {
-  return requestClient.get(Api.LoadBpmnXmlByModelKey + '/' + params.modelKey,{});
+  return requestClient.get(
+    `${Api.LoadBpmnXmlByModelKey}/${params.modelKey}`,
+    {},
+  );
 }
 
 // 获取审批记录
 export function getCommentInfosByProcessInstanceId(params: any) {
-  return requestClient.get(Api.GetCommentInfosByProcessInstanceId + '/' + params.procInstId, { });
+  return requestClient.get(
+    `${Api.GetCommentInfosByProcessInstanceId}/${params.procInstId}`,
+    {},
+  );
 }
 
 // 获取高亮
 export function getHighLightedNodeVoByProcessInstanceId(params: any) {
-  return requestClient.get(Api.GetHighLightedNodeVoByProcessInstanceId + '/' + params.procInstId, {});
+  return requestClient.get(
+    `${Api.GetHighLightedNodeVoByProcessInstanceId}/${params.procInstId}`,
+    {},
+  );
 }
 // 获取高亮
 export function getOneActivityVoByProcessInstanceIdAndActivityId(params: any) {
-  return requestClient.get(Api.GetOneActivityVoByProcessInstanceIdAndActivityId + '/' + params.procInstId + '/' + params.elementId, {});
+  return requestClient.get(
+    `${Api.GetOneActivityVoByProcessInstanceIdAndActivityId}/${params.procInstId}/${params.elementId}`,
+    {},
+  );
 }
 // 获取流程基本信息
 export function getProdModelInfoByModelKeyAndProcInstId(params: any) {
-  return requestClient.get(Api.GetProdModelInfoByModelKeyAndProcInstId + '/' + params.modelKey + '?procInstId=' + params.procInstId + '&taskId=' + (params.taskId||'') );
+  return requestClient.get(
+    `${Api.GetProdModelInfoByModelKeyAndProcInstId}/${params.modelKey}?procInstId=${params.procInstId}&taskId=${params.taskId || ''}`,
+  );
 }
 
 // 获取可驳回的节点
 export function getBackToStepNodes(params: any) {
-  return requestClient.get(Api.GetBackToStepNodes + '/' + params.taskId );
+  return requestClient.get(`${Api.GetBackToStepNodes}/${params.taskId}`);
 }
 
 // 获取所有系统
 export const getApps = (params?: any) => {
-  return requestClient.post<any>( Api.GetApps, params).then((res: any)=>{
-    res.forEach(item=>{
+  return requestClient.post(Api.GetApps, params).then((res: any) => {
+    res.forEach((item) => {
       item.label = item.name;
       item.value = item.sn;
     });
-    return Promise.resolve(res);
-  })
-}
+    return res;
+  });
+};
 
 // 我发起的
 export function findMyProcessinstancesPagerModel(params: any) {
@@ -211,12 +245,12 @@ export function findMyProcessinstancesPagerModel(params: any) {
   //   delete entity['dateRange'];
   // }
   // const queryParam = {query, entity};
-  return requestClient.post<any>( Api.FindMyProcessinstancesPagerModel, params);
+  return requestClient.post(Api.FindMyProcessinstancesPagerModel, params);
 }
 
 // 我的待办
 export function getAppingTasksPagerModel(params: any) {
-  /*const query = params&&{pageNum: params.pageNum, pageSize: params.pageSize};
+  /* const query = params&&{pageNum: params.pageNum, pageSize: params.pageSize};
   let entity = params||{};
   if(entity.dateRange){
     entity['startTime'] = params.dateRange[0].substring(0, 10);
@@ -228,39 +262,50 @@ export function getAppingTasksPagerModel(params: any) {
     delete entity['dateRange'];
   }*/
   // const queryParam = {query, entity} as any;
-  return requestClient.post<any>(Api.GetAppingTasksPagerModel, params );
+  return requestClient.post(Api.GetAppingTasksPagerModel, params);
 }
 
 // 已办
 export function getApplyedTasksPagerModel(params: any) {
-  const query = params&&{pageNum: params.pageNum, pageSize: params.pageSize};
-  let entity = params||{};
-  if(entity.dateRange){
-    entity['startTime'] = params.dateRange[0].substring(0, 10);
-    entity['endTime'] = params.dateRange[1].substring(0, 10);
+  const query = params && {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+  };
+  const entity = params || {};
+  if (entity.dateRange) {
+    entity.startTime = params.dateRange[0].slice(0, 10);
+    entity.endTime = params.dateRange[1].slice(0, 10);
   }
-  if(entity){
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    delete entity['dateRange'];
+  if (entity) {
+    delete entity.pageNum;
+    delete entity.pageSize;
+    delete entity.dateRange;
   }
-  const queryParam = {query, entity};
-  return requestClient.post<any>(Api.GetApplyedTasksPagerModel, params);
+  const queryParam = { query, entity };
+  return requestClient.post(Api.GetApplyedTasksPagerModel, params);
 }
 
 // 分页查询流程模板
 export function getPagerModelModelInfo(params: any) {
-  return requestClient.post<any>(Api.GetPagerModelModelInfo, params );
+  return requestClient.post(Api.GetPagerModelModelInfo, params);
 }
 
 export function getCustomFormInfoVoByModelKeyAndBusinessKey(params: any) {
   const url = Api.GetCustomFormInfoVoByModelKeyAndBusinessKey;
   //  + '/' + params.modelKey+'?businessKey='+params.bizId+'&procInstId='+params.procInstId
-  return requestClient.post<any>(Api.GetCustomFormInfoVoByModelKeyAndBusinessKey, params,{responseReturn: 'body'});
+  return requestClient.post(
+    Api.GetCustomFormInfoVoByModelKeyAndBusinessKey,
+    params,
+    { responseReturn: 'body' },
+  );
 }
 export function getBizInfoVoByModelKey(params: any) {
   const url = Api.GetBizInfoVoByModelKey;
-  return requestClient.get<any>(url + '/' + params.modelKey+'?businessKey='+params.bizId+'&procInstId='+params.procInstId,{}, { responseReturn: 'raw' });
+  return requestClient.get(
+    `${url}/${params.modelKey}?businessKey=${params.bizId}&procInstId=${params.procInstId}`,
+    {},
+    { responseReturn: 'raw' },
+  );
 }
 
 /**
@@ -268,46 +313,57 @@ export function getBizInfoVoByModelKey(params: any) {
  * @param params
  */
 export function checkRevokeProcess(params: any) {
-  return requestClient.post<any>(Api.CheckRevokeProcess, params, {responseReturn: 'body'});
+  return requestClient.post(Api.CheckRevokeProcess, params, {
+    responseReturn: 'body',
+  });
 }
 
 // 我的草稿
 export function getDraftPageList(params: any) {
-  return requestClient.post<any>(Api.GetDraftPageList, params).then(res => {
+  return requestClient.post(Api.GetDraftPageList, params).then((res) => {
     if (res.rows && res.rows.length > 0) {
-      debugger;
-      res.rows.forEach(item => {
+      res.rows.forEach((item) => {
         item.modelKey = item.processDefinitionKey;
       });
       res.data = res.rows;
     }
-    return Promise.resolve(res);
+    return res;
   });
 }
 
 // 我的常用流程
 export function getMyCommonlyList() {
-  return requestClient.get<any>(Api.GetMyCommonlyList, {} );
+  return requestClient.get(Api.GetMyCommonlyList, {});
 }
 
 // 根据ID删除草稿
 export function delFormDraftById(params: any) {
-  return requestClient.post(Api.DelFormDraftById + '/' + params.id,{}, {responseReturn: 'body'});
+  return requestClient.post(
+    `${Api.DelFormDraftById}/${params.id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }
 
 // 检测已办任务是否可以取回审批记录
 export function checkFetchBack(params: any) {
-  return requestClient.get(Api.CheckFetchBack + '/' + params.taskId, {}, { responseReturn: 'raw' });
+  return requestClient.get(
+    `${Api.CheckFetchBack}/${params.taskId}`,
+    {},
+    { responseReturn: 'raw' },
+  );
 }
 
 // 根据任务ID获取审批记录
 export function getCommentInfoByTaskId(params: any) {
-  return requestClient.get(Api.GetCommentInfoByTaskId + '/' + params.taskId);
+  return requestClient.get(`${Api.GetCommentInfoByTaskId}/${params.taskId}`);
 }
 
 // 取回审批记录 - 更新审批记录
 export function updateCommentInfo(params: any) {
-  return requestClient.post(Api.UpdateCommentInfo, params , { responseReturn: 'raw' });
+  return requestClient.post(Api.UpdateCommentInfo, params, {
+    responseReturn: 'raw',
+  });
 }
 
 /**
@@ -345,26 +401,37 @@ export const getInitBpmnXml = (params: any) => {
   </bpmn:definitions>
   `;
   return Promise.resolve(initBpmnXml);
-}
+};
 
 // 加入常用流程
 export function saveCommonlyProcess(params: any) {
-  return requestClient.post(Api.SaveCommonlyProcess, params, {responseReturn: 'body'});
+  return requestClient.post(Api.SaveCommonlyProcess, params, {
+    responseReturn: 'body',
+  });
 }
 
 // 删除常用流程
 export function cancelCommonlyProcess(params: any) {
-  return requestClient.post(Api.CancelCommonlyProcess + '/' + params.modelKey, {}, {responseReturn: 'body'});
+  return requestClient.post(
+    `${Api.CancelCommonlyProcess}/${params.modelKey}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }
 
 // 通过表单信息获取模拟流程的节点信息
 export function getPlusActivityInfosByStartFormProcessVo(params: any) {
-  return requestClient.post(Api.GetPlusActivityInfosByStartFormProcessVo, params);
+  return requestClient.post(
+    Api.GetPlusActivityInfosByStartFormProcessVo,
+    params,
+  );
 }
 
 // 判断是否可以终止（作废）
 export function checkStopProcess(params: any) {
-  return requestClient.post(Api.CheckCancelProcess, params, {responseReturn: 'body'});
+  return requestClient.post(Api.CheckCancelProcess, params, {
+    responseReturn: 'body',
+  });
 }
 
 // 获取效率仪表盘评语
@@ -389,7 +456,7 @@ export function saveOrUpdateApprovalMessage(params: any) {
 
 // 删除常用意见
 export function deleteApprovalMessageById(params: any) {
-  return requestClient.post(Api.DeleteApprovalMessageById + '/' + params.id);
+  return requestClient.post(`${Api.DeleteApprovalMessageById}/${params.id}`);
 }
 
 // 查询我的已办模板列表
@@ -434,99 +501,129 @@ export function getSequenceFlowsByProcInstId(params: any) {
 
 // 根据流程实例ID获取流程的活动办理人
 export function getWspActivityPersonalsByProcInstId(params: any) {
-  return requestClient.get(Api.GetWspActivityPersonalsByProcInstId + '/' + params.procInstId);
+  return requestClient.get(
+    `${Api.GetWspActivityPersonalsByProcInstId}/${params.procInstId}`,
+  );
 }
 
 // 导出我的发起
 export function exportMyProcessinstancesList(params: any) {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
+  const query = params && {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+  };
   const entity = params || {};
   if (entity.dateRange) {
-    entity['processStartTime'] = params.dateRange[0].substring(0, 10);
-    entity['processEndTime'] = params.dateRange[1].substring(0, 10);
+    entity.processStartTime = params.dateRange[0].slice(0, 10);
+    entity.processEndTime = params.dateRange[1].slice(0, 10);
   }
   if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    delete entity['dateRange'];
+    delete entity.pageNum;
+    delete entity.pageSize;
+    delete entity.dateRange;
   }
   const queryParam = { query, entity };
-  return requestClient.post(Api.ExportMyProcessinstancesList, queryParam, { responseReturn: 'body' });
+  return requestClient.post(Api.ExportMyProcessinstancesList, queryParam, {
+    responseReturn: 'body',
+  });
 }
 
 // 导出我的发起-表单数据
 export function exportMyProcessinstancesFormDataList(params: any) {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
+  const query = params && {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+  };
   const entity = params || {};
   if (entity.dateRange) {
-    entity['processStartTime'] = params.dateRange[0].substring(0, 10);
-    entity['processEndTime'] = params.dateRange[1].substring(0, 10);
+    entity.processStartTime = params.dateRange[0].slice(0, 10);
+    entity.processEndTime = params.dateRange[1].slice(0, 10);
   }
   if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    delete entity['dateRange'];
+    delete entity.pageNum;
+    delete entity.pageSize;
+    delete entity.dateRange;
   }
   const queryParam = { query, entity };
-  return requestClient.post(Api.ExportMyProcessinstancesFormDataList, queryParam, { responseReturn: 'body' });
+  return requestClient.post(
+    Api.ExportMyProcessinstancesFormDataList,
+    queryParam,
+    { responseReturn: 'body' },
+  );
 }
 
 // 导出已办列表台账
 export function exportApprovedTaskInstVoList(params: any) {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
+  const query = params && {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+  };
   const entity = params || {};
   if (entity.dateRange) {
-    entity['processStartTime'] = params.dateRange[0].substring(0, 10);
-    entity['processEndTime'] = params.dateRange[1].substring(0, 10);
+    entity.processStartTime = params.dateRange[0].slice(0, 10);
+    entity.processEndTime = params.dateRange[1].slice(0, 10);
   }
   if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    delete entity['dateRange'];
+    delete entity.pageNum;
+    delete entity.pageSize;
+    delete entity.dateRange;
   }
   const queryParam = { query, entity };
-  return requestClient.post(Api.ExportApprovedTaskInstVoList, queryParam, { responseReturn: 'body' });
+  return requestClient.post(Api.ExportApprovedTaskInstVoList, queryParam, {
+    responseReturn: 'body',
+  });
 }
 
 // 导出已办数据列表台账
 export function exportApprovedTaskInstVoFormDataList(params: any) {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
+  const query = params && {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+  };
   const entity = params || {};
   if (entity.dateRange) {
-    entity['processStartTime'] = params.dateRange[0].substring(0, 10);
-    entity['processEndTime'] = params.dateRange[1].substring(0, 10);
+    entity.processStartTime = params.dateRange[0].slice(0, 10);
+    entity.processEndTime = params.dateRange[1].slice(0, 10);
   }
   if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    delete entity['dateRange'];
+    delete entity.pageNum;
+    delete entity.pageSize;
+    delete entity.dateRange;
   }
   const queryParam = { query, entity };
-  return requestClient.post(Api.ExportApprovedTaskInstVoFormDataList, queryParam, { responseReturn: 'body' });
+  return requestClient.post(
+    Api.ExportApprovedTaskInstVoFormDataList,
+    queryParam,
+    { responseReturn: 'body' },
+  );
 }
 
 // 删除审批记录
 export function processHistoryDeleteById(params: any) {
-  return requestClient.post(Api.ProcessHistoryDeleteById + '/' + params.id);
+  return requestClient.post(`${Api.ProcessHistoryDeleteById}/${params.id}`);
 }
 
 // 删除审批记录附件
 export function deleteCommentAttachmentById(params: any) {
-  return requestClient.post(Api.DeleteCommentAttachmentById + '/' + params.id);
+  return requestClient.post(`${Api.DeleteCommentAttachmentById}/${params.id}`);
 }
 
 // 编辑审批记录message
 export function updateCommentNoteById(params: any) {
-  return requestClient.post(Api.UpdateCommentNoteById, params, { responseReturn: 'raw' });
+  return requestClient.post(Api.UpdateCommentNoteById, params, {
+    responseReturn: 'raw',
+  });
 }
 
 export function removeFileByFileId(params: any) {
-  return requestClient.post(Api.RemoveFileByFileId + '/' + params.id);
+  return requestClient.post(`${Api.RemoveFileByFileId}/${params.id}`);
 }
 
 // 获取所有的节点信息
 export function findAllBackNodesByProcessInstanceId(params: any) {
-  return requestClient.get(Api.FindAllBackNodesByProcessInstanceId + '/' + params.processInstanceId);
+  return requestClient.get(
+    `${Api.FindAllBackNodesByProcessInstanceId}/${params.processInstanceId}`,
+  );
 }
 
 // 获取产品和项目列表

@@ -1,21 +1,23 @@
 <script lang="ts" setup>
-import {ref, unref} from 'vue';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import {PerEnum} from '#/enums/perEnum';
-import type {Recordable} from '@vben/types';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref, unref } from 'vue';
+
+import { ColPage } from '@vben/common-ui';
+
+import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import {ColPage} from '@vben/common-ui';
-
-import {Button, message} from 'ant-design-vue';
-
-import {deleteByIds, getDeptListData, getDepts} from '#/api/org/dept';
+import { deleteByIds, getDeptListData } from '#/api/org/dept';
+import { PerEnum } from '#/enums/perEnum';
+import { EmpInfo } from '#/views/components/EmpInfo';
 import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
+
+import { columns, searchFormSchema } from './dept.data';
 import DeptModal from './DeptModal.vue';
-import {columns, searchFormSchema} from './dept.data';
-import {EmpInfo} from '#/views/components/EmpInfo';
 
 const PerPrefix = 'Department:';
 
@@ -52,7 +54,7 @@ const gridOptions: VxeGridProps<any> = {
     isHover: true,
   },
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
@@ -60,9 +62,9 @@ const gridOptions: VxeGridProps<any> = {
   showOverflow: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         formValues.companyId = unref(currentNode)?.id;
-        if(!formValues.companyId){
+        if (!formValues.companyId) {
           return [];
         }
         return await getDeptListData(formValues || {});
@@ -71,14 +73,14 @@ const gridOptions: VxeGridProps<any> = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function handleCreate() {
-  const record = {companyId: unref(currentNode)?.id};
+  const record = { companyId: unref(currentNode)?.id };
   deptModalRef.value.setData(record);
   deptModalRef.value.open();
   deptModalRef.value.setState({
-    title: '新增部门'
+    title: '新增部门',
   });
 }
 
@@ -86,14 +88,17 @@ function handleEdit(record: Recordable<any>) {
   deptModalRef.value.setData(record);
   deptModalRef.value.open();
   deptModalRef.value.setState({
-    title: '修改部门'
+    title: '修改部门',
   });
 }
 
 function handleCreateChild(record: Recordable<any>) {
-  deptModalRef.value.setData({companyId: unref(currentNode)?.id, pid: record.id});
+  deptModalRef.value.setData({
+    companyId: unref(currentNode)?.id,
+    pid: record.id,
+  });
   deptModalRef.value.setState({
-    title: '新增【' + record.name + '】的子部门'
+    title: `新增【${record.name}】的子部门`,
   });
   deptModalRef.value.open();
 }
@@ -103,20 +108,20 @@ async function handleDelete(record: Recordable<any>) {
     message.warning('有子节点，不能删除！');
     return;
   }
-  const {success, msg} = await deleteByIds([record.id]);
-  if(success){
+  const { success, msg } = await deleteByIds([record.id]);
+  if (success) {
     message.success(msg);
     tableApi.reload();
   }
 }
 
 function handleSuccess() {
-  tableApi.reload()
+  tableApi.reload();
 }
 
 function handleSelect(node: Recordable<any>) {
   currentNode.value = node;
-  tableApi.reload()
+  tableApi.reload();
 }
 
 function createActions(row: Recordable<any>) {
@@ -150,35 +155,40 @@ function createActions(row: Recordable<any>) {
 
 <template>
   <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="15"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
     <template #left>
-      <CompanyTree @select="handleSelect"/>
+      <CompanyTree @select="handleSelect" />
     </template>
-    <BasicTable class="ml-2" table-title="部门管理">
+    <BasicTable table-title="部门管理">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+          >
+新增
+</Button>
       </template>
       <template #action="{ row }">
-        <VbenTableAction
-            :actions="createActions(row)"
-        />
+        <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #superiorName="{ row }">
-        <EmpInfo :no="row.superiorCode" :name="row.superiorName"/>
+        <EmpInfo :no="row.superiorCode" :name="row.superiorName" />
       </template>
 
       <template #leaderName="{ row }">
-        <EmpInfo :no="row.leaderCode" :name="row.leaderName"/>
+        <EmpInfo :no="row.leaderCode" :name="row.leaderName" />
       </template>
     </BasicTable>
-    <DeptModal ref="deptModalRef" @success="handleSuccess"/>
+    <DeptModal ref="deptModalRef" @success="handleSuccess" />
   </ColPage>
 </template>

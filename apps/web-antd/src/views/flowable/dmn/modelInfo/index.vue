@@ -1,168 +1,51 @@
-<template>
-  <ColPage
-    :left-max-width="50"
-    :left-min-width="10"
-    :left-width="15"
-    :split-handle="false"
-    :split-line="false"
-    :resizable="true"
-    :left-collapsible="false"
-    :auto-content-height="true"
-    content-class="h-full"
-  >
-    <template #left>
-      <FlowCategoryTree @select="handleSelect" />
-    </template>
-    <div class="bg-card h-full ml-2">
-      <BasicTable>
-        <template #toolbar-tools>
-          <div class="flex flex-row gap-2">
-            <div v-access:code="PerPrefix + PerEnum.ADD">
-              <Dropdown>
-                <Button type="primary" @click.prevent>
-                  新增
-                  <DownOutlined />
-                </Button>
-                <template #overlay>
-                  <Menu @click="handleCreate">
-                    <MenuItem key="0">
-                      <template #icon>
-                        <InsertRowAboveOutlined style="color: #108ee9" />
-                      </template>
-                      决策表
-                    </MenuItem>
-                    <MenuItem key="1">
-                      <template #icon>
-                        <ClusterOutlined style="color: purple" />
-                      </template>
-                      决策服务
-                    </MenuItem>
-                  </Menu>
-                </template>
-              </Dropdown>
-            </div>
-
-            <Tooltip placement="bottom">
-              <template #title>
-                <span>只有状态为【待发布】的数据才能发布</span>
-              </template>
-              <div>
-                <Popconfirm
-                  :title="`确定要发布决策引擎【${currentModelInfo.name}】吗？`"
-                  @confirm="handlePublish"
-                  type="primary"
-                  :disabled="!showPublishBtn"
-                >
-                  <Button type="primary">发布</Button>
-                </Popconfirm>
-              </div>
-            </Tooltip>
-            <Tooltip placement="bottom">
-              <template #title>
-                <span>只有状态为【待发布/已发布】的数据才能停用</span>
-              </template>
-              <div>
-                <Popconfirm
-                  :title="`确定要停用决策引擎【${currentModelInfo.name}】吗？`"
-                  @confirm="handleStop"
-                  color="error"
-                  type="danger"
-                  :disabled="!showStopBtn"
-                >
-                  <Button type="primary" danger>停用</Button>
-                </Popconfirm>
-              </div>
-            </Tooltip>
-          </div>
-        </template>
-        <template #action="{ row }">
-          <VbenTableAction :actions="createActions(row)" />
-        </template>
-        <template #name="{ row }">
-          <!-- 0决策表1决策服务 -->
-          <Tooltip
-            :title="
-              row.dmnType == 0 ? '决策表' : row.dmnType == 1 ? '决策服务' : ''
-            "
-          >
-            <InsertRowAboveOutlined
-              v-if="row.dmnType == 0"
-              style="color: #108ee9"
-            />
-            <ClusterOutlined
-              v-else-if="row.dmnType == 1"
-              style="color: purple"
-            />
-          </Tooltip>
-          {{ row.name }}
-        </template>
-        <template #status="{ row }">
-          <Tag
-            :color="
-              row.status == 2
-                ? '#2db7f5'
-                : row.status == 3
-                  ? '#87d068'
-                  : row.status == 4
-                    ? '#f50'
-                    : 'gray'
-            "
-            >{{ row.statusName }}</Tag
-          >
-        </template>
-      </BasicTable>
-    </div>
-    <DmnDesignerModal ref="dmnDesignerModalRef" @success="handleSuccess" />
-    <CodePreviewModal
-      ref="codePreviewModalRef"
-      :minHeight="200"
-      @success="handleSuccess"
-    />
-    <DmnSimulatorModal ref="dmnSimulatorModalRef" :minHeight="200" />
-    <DmnPreviewModal ref="dmnPreviewModalRef" :minHeight="200" />
-  </ColPage>
-</template>
 <script lang="ts" setup>
-import { ref, unref, watch, nextTick } from 'vue';
-import { PerEnum } from '#/enums/perEnum';
-import type { Recordable } from '@vben/types';
 import type { VbenFormProps } from '@vben/common-ui';
-import type { VxeGridProps, VxeGridListeners } from '#/adapter/vxe-table';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { ColPage, Page, useVbenModal } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import { Tag, Button, Popconfirm, Tooltip, message } from 'ant-design-vue';
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref, unref, watch } from 'vue';
+
+import { ColPage } from '@vben/common-ui';
 
 import {
-  getDmnPagerModel,
+  ClusterOutlined,
+  DownOutlined,
+  InsertRowAboveOutlined,
+} from '@ant-design/icons-vue';
+import {
+  Button,
+  Dropdown,
+  Menu,
+  message,
+  Popconfirm,
+  Tag,
+  Tooltip,
+} from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import {
   deleteByIds,
+  getByModelId,
+  getDmnPagerModel,
   publishDmn,
   stopDmn,
-  getByModelId,
 } from '#/api/flowable/dmn/modelInfo';
-
+import { PerEnum } from '#/enums/perEnum';
 import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
+import CodePreviewModal from '#/views/components/preview/codePreview/index.vue';
+import DmnPreviewModal from '#/views/components/preview/dmnPreview/index.vue';
 
 import DmnDesignerModal from './DmnDesignerModal.vue';
 import DmnSimulatorModal from './DmnSimulatorModal.vue';
-import DmnPreviewModal from '#/views/components/preview/dmnPreview/index.vue';
-import CodePreviewModal from '#/views/components/preview/codePreview/index.vue';
-import { Dropdown, Menu } from 'ant-design-vue';
-
 import { columns, searchFormSchema } from './modelInfo.data';
-
-import {
-  InsertRowAboveOutlined,
-  ClusterOutlined,
-  DownOutlined,
-} from '@ant-design/icons-vue';
 
 const PerPrefix = 'Dmn:';
 
-const dmnDesignerModalRef = ref(),
-  codePreviewModalRef = ref(),
-  dmnSimulatorModalRef = ref(),
-  dmnPreviewModalRef = ref();
+const codePreviewModalRef = ref();
+  const dmnDesignerModalRef = ref();
+  const dmnPreviewModalRef = ref();
+  const dmnSimulatorModalRef = ref();
 
 const MenuItem = Menu.Item;
 
@@ -260,8 +143,7 @@ function handleCreate({ key }) {
   });
 }
 
-async function handleViewXml(record: Recordable<any>, e) {
-  e.stopPropagation();
+async function handleViewXml(record: Recordable<any>) {
   const res = await getByModelId({ modelId: record.modelId });
   codePreviewModalRef.value.setData({ code: res.modelXml, type: 'xml' });
   codePreviewModalRef.value.open();
@@ -270,8 +152,7 @@ async function handleViewXml(record: Recordable<any>, e) {
   });
 }
 
-function handleSimulate(record: Recordable, e) {
-  e.stopPropagation();
+function handleSimulate(record: Recordable) {
   dmnSimulatorModalRef.value.setData({
     isUpdate: false,
     record,
@@ -282,8 +163,7 @@ function handleSimulate(record: Recordable, e) {
   dmnSimulatorModalRef.value.open();
 }
 
-function handlePreview(record: Recordable, e) {
-  e.stopPropagation();
+function handlePreview(record: Recordable) {
   dmnPreviewModalRef.value.setData({
     ...record,
     isUpdate: false,
@@ -297,7 +177,7 @@ function handlePreview(record: Recordable, e) {
 function createActions(record: Recordable<any>) {
   const { status } = record;
   let actions = [
-    /*{
+    /* {
     icon: 'ant-design:play-square-outlined',
     tooltip: '模拟',
     label: '',
@@ -306,7 +186,7 @@ function createActions(record: Recordable<any>) {
     {
       icon: 'ant-design:eye-outlined',
       tooltip: '预览',
-      onClick: handlePreview.bind(null, record),
+      onClick: () => handlePreview(record),
     },
     {
       auth: [PerPrefix + PerEnum.UPDATE],
@@ -314,7 +194,7 @@ function createActions(record: Recordable<any>) {
       tooltip: '编辑决策',
       onClick: handleEditDmn.bind(null, record),
     },
-    /*{
+    /* {
     auth:'Dmn:'+PerEnum.UPDATE,
     icon: 'clarity:note-edit-line',
     tooltip: '编辑决策1',
@@ -324,9 +204,9 @@ function createActions(record: Recordable<any>) {
     {
       icon: 'ant-design:code-outlined',
       tooltip: '查看XML',
-      onClick: handleViewXml.bind(null, record),
+      onClick: () => handleViewXml(record),
     },
-    /*{
+    /* {
     icon: 'ant-design:delete-outlined',
     danger: true,
     tooltip: '删除',
@@ -440,7 +320,7 @@ function changePublishStopBtnShow(status) {
   }
 }
 
-/*function clickRow(e) {
+/* function clickRow(e) {
   const selectedRows = getSelectRows();
   if (selectedRows && selectedRows.length > 0) {
     changePublishStopBtnShow(e.status);
@@ -467,3 +347,128 @@ function changeSelection({ keys, rows }) {
   changePublishStopBtnShow(rows[0].status);
 }
 </script>
+<template>
+  <ColPage
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <FlowCategoryTree @select="handleSelect" />
+    </template>
+    <div class="bg-card h-full">
+      <BasicTable>
+        <template #toolbar-tools>
+          <div class="flex flex-row gap-2">
+            <div v-access:code="PerPrefix + PerEnum.ADD">
+              <Dropdown>
+                <Button type="primary" @click.prevent>
+                  新增
+                  <DownOutlined />
+                </Button>
+                <template #overlay>
+                  <Menu @click="handleCreate">
+                    <MenuItem key="0">
+                      <template #icon>
+                        <InsertRowAboveOutlined style="color: #108ee9" />
+                      </template>
+                      决策表
+                    </MenuItem>
+                    <MenuItem key="1">
+                      <template #icon>
+                        <ClusterOutlined style="color: purple" />
+                      </template>
+                      决策服务
+                    </MenuItem>
+                  </Menu>
+                </template>
+              </Dropdown>
+            </div>
+
+            <Tooltip placement="bottom">
+              <template #title>
+                <span>只有状态为【待发布】的数据才能发布</span>
+              </template>
+              <div>
+                <Popconfirm
+                  :title="`确定要发布决策引擎【${currentModelInfo.name}】吗？`"
+                  @confirm="handlePublish"
+                  type="primary"
+                  :disabled="!showPublishBtn"
+                >
+                  <Button type="primary">发布</Button>
+                </Popconfirm>
+              </div>
+            </Tooltip>
+            <Tooltip placement="bottom">
+              <template #title>
+                <span>只有状态为【待发布/已发布】的数据才能停用</span>
+              </template>
+              <div>
+                <Popconfirm
+                  :title="`确定要停用决策引擎【${currentModelInfo.name}】吗？`"
+                  @confirm="handleStop"
+                  color="error"
+                  type="danger"
+                  :disabled="!showStopBtn"
+                >
+                  <Button type="primary" danger>停用</Button>
+                </Popconfirm>
+              </div>
+            </Tooltip>
+          </div>
+        </template>
+        <template #action="{ row }">
+          <VbenTableAction :actions="createActions(row)" />
+        </template>
+        <template #name="{ row }">
+          <!-- 0决策表1决策服务 -->
+          <Tooltip
+            :title="
+              row.dmnType == 0 ? '决策表' : row.dmnType == 1 ? '决策服务' : ''
+            "
+          >
+            <InsertRowAboveOutlined
+              v-if="row.dmnType == 0"
+              style="color: #108ee9"
+            />
+            <ClusterOutlined
+              v-else-if="row.dmnType == 1"
+              style="color: purple"
+            />
+          </Tooltip>
+          {{ row.name }}
+        </template>
+        <template #status="{ row }">
+          <Tag
+            :color="
+              row.status == 2
+                ? '#2db7f5'
+                : row.status == 3
+                  ? '#87d068'
+                  : row.status == 4
+                    ? '#f50'
+                    : 'gray'
+            "
+            >
+{{ row.statusName }}
+</Tag>
+        </template>
+      </BasicTable>
+    </div>
+    <DmnDesignerModal ref="dmnDesignerModalRef" @success="handleSuccess" />
+    <CodePreviewModal
+      ref="codePreviewModalRef"
+      :min-height="200"
+      @success="handleSuccess"
+    />
+    <DmnSimulatorModal ref="dmnSimulatorModalRef" :min-height="200" />
+    <DmnPreviewModal ref="dmnPreviewModalRef" :min-height="200" />
+  </ColPage>
+</template>

@@ -1,83 +1,32 @@
-<template>
-  <ColPage
-    :left-max-width="50"
-    :left-min-width="10"
-    :left-width="15"
-    :split-handle="false"
-    :split-line="false"
-    :resizable="true"
-    :left-collapsible="false"
-    :auto-content-height="true"
-    content-class="h-full"
-  >
-    <template #left>
-      <div class="h-full bg-card">
-        <CompanyTree @select="handleSelect" class="h-full" />
-      </div>
-    </template>
-    <BasicTable table-title="通用角色列表" class="ml-2">
-      <template #action="{ row }">
-        <VbenTableAction :actions="createMainActions(row)" />
-      </template>
-      <template #name="{ row }">
-        {{ row.name }}
-      </template>
-      <template #expandContent="{ row }">
-        <SubBasicTable
-          height="300"
-          :gridOptions="{
-            size: 'mini',
-            keepSource: true,
-            border: false,
-            stripe: true,
-            pagerConfig: { enabled: false },
-            columns: personalColumns,
-            data: row.rolePersonal,
-            toolbarConfig: { enabled: false },
-          }"
-        >
-          <template #action="{ row: rcd }">
-            <VbenTableAction :actions="createActions(row, rcd)" />
-          </template>
-
-          <template #personalName="{ row: rcd }">
-            <EmpInfo :no="rcd.personalCode" :name="rcd.personalName" />
-          </template>
-        </SubBasicTable>
-      </template>
-    </BasicTable>
-
-    <PersonalSelectorModal
-      ref="personalSelectorModalRef"
-      @change="handleSettingPersonalSuccess"
-    />
-  </ColPage>
-</template>
 <script lang="ts" setup>
-import { PerEnum } from '#/enums/perEnum';
-import { ref, unref, h } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
-import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref, unref } from 'vue';
 
 import { ColPage } from '@vben/common-ui';
-import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
-import { EmpInfo } from '#/views/components/EmpInfo';
+
 import { message } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import {
+  deleteById,
+  getPersonalsByRoleIdAndOrgId,
+  saveOrUpdate,
+} from '#/api/flowsetting/rolePersonal';
+import { getRoleListByPage } from '#/api/org/role';
+import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
+import { PerEnum } from '#/enums/perEnum';
+import { EmpInfo } from '#/views/components/EmpInfo';
+import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
 
 import {
   columns,
   personalColumns,
   searchFormSchema,
 } from './rolePersonal.data';
-import { getRoleListByPage } from '#/api/org/role';
-import {
-  deleteById,
-  getPersonalsByRoleIdAndOrgId,
-  saveOrUpdate,
-} from '#/api/flowsetting/rolePersonal';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 
 const PerPrefix = 'RolePersonal:';
 
@@ -153,11 +102,11 @@ const gridOptions: VxeGridProps = {
       })
         .then((res) => {
           row.rolePersonal = res;
-          return Promise.resolve(row);
+          return row;
         })
-        .catch((e) => {
-          console.error(e);
-          return Promise.reject('加载人员失败！');
+        .catch((error) => {
+          console.error(error);
+          throw '加载人员失败！';
         });
     },
     toggleMethod: ({ row, expanded }) => {
@@ -174,7 +123,7 @@ const gridOptions: VxeGridProps = {
         formValues.companyId = currentNode.value?.id;
         if (!formValues.companyId) {
           message.warning('请选择公司！');
-          return Promise.resolve([]);
+          return [];
         }
         return await getRoleListByPage({
           query: {
@@ -247,3 +196,58 @@ async function handleSelect(node: any) {
   tableApi.reload();
 }
 </script>
+<template>
+  <ColPage
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <div class="h-full bg-card">
+        <CompanyTree @select="handleSelect" class="h-full" />
+      </div>
+    </template>
+    <BasicTable table-title="通用角色列表">
+      <template #action="{ row }">
+        <VbenTableAction :actions="createMainActions(row)" />
+      </template>
+      <template #name="{ row }">
+        {{ row.name }}
+      </template>
+      <template #expandContent="{ row }">
+        <SubBasicTable
+          height="300"
+          :grid-options="{
+            size: 'mini',
+            keepSource: true,
+            border: false,
+            stripe: true,
+            pagerConfig: { enabled: false },
+            columns: personalColumns,
+            data: row.rolePersonal,
+            toolbarConfig: { enabled: false },
+          }"
+        >
+          <template #action="{ row: rcd }">
+            <VbenTableAction :actions="createActions(row, rcd)" />
+          </template>
+
+          <template #personalName="{ row: rcd }">
+            <EmpInfo :no="rcd.personalCode" :name="rcd.personalName" />
+          </template>
+        </SubBasicTable>
+      </template>
+    </BasicTable>
+
+    <PersonalSelectorModal
+      ref="personalSelectorModalRef"
+      @change="handleSettingPersonalSuccess"
+    />
+  </ColPage>
+</template>

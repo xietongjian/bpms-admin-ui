@@ -1,45 +1,29 @@
 <script setup lang="ts">
+import type { Recordable } from '@vben/types';
+
 import { ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 
+import { Button, Empty, Input, message, Popconfirm } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
-import { processVersionSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
 import {
   changeProcessInstanceVersion,
   getProcessInstanceVersions,
 } from '#/api/flowoperation/processInst';
-import {
-  Input,
-  message,
-  Button,
-  Popconfirm,
-  Empty,
-  FormItemRest,
-} from 'ant-design-vue';
-// import { PopConfirmButton } from '@/components/Button';
+import { processVersionSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
 
 defineOptions({ name: 'ProcessVersionSelectionModal' });
 
-const emit = defineEmits(['success', 'register']);
+const emit = defineEmits<{ success: [] }>();
 
 const processInstanceId = ref('');
 const paramsList = ref<{ key: string; value: string }[]>([]);
 
-/*  const [registerForm, { setFieldsValue, resetFields, updateSchema, validate }] = useForm({
-    labelWidth: 100,
-    schemas: processVersionSelectionFormSchema,
-    showActionButtonGroup: false,
-    actionColOptions: {
-      span: 23,
-    },
-  });*/
-
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
-    componentProps: {
-      // class: 'w-full',
-
-    },
+    labelWidth: 100,
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -48,134 +32,213 @@ const [BasicForm, formApi] = useVbenForm({
 });
 
 const [BasicModal, modalApi] = useVbenModal({
+  class: 'w-[720px]',
   draggable: true,
+  title: '版本切换',
   onCancel() {
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        formApi.setValues(values);
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
-    }
+    if (isOpen) void loadData();
   },
   onConfirm() {
-    // await formApi.submitForm();
-    handleSubmit();
+    void handleSubmit();
   },
 });
 
-/*const [registerModal, { setModalProps, closeModal, changeLoading }] = useModalInner(
-    async (data) => {
-      setModalProps({ confirmLoading: false, title: '版本切换' });
-      changeLoading(true);
-      await resetFields();
+/**
+ * 对应旧项目 useModalInner：打开时重置表单、按实例 ID 拉取可选版本并回填下拉框
+ */
+async function loadData() {
+  const data = modalApi.getData<Recordable<any>>() || {};
+  const record = data.record || data;
+  if (!record?.processInstanceId) return;
 
-      const { record } = data;
-
-      processInstanceId.value = record.processInstanceId;
-      const versions = await getProcessInstanceVersions(record.processInstanceId);
-      // 目前返回的版本数组是纯数字数组
-      const sorted = versions.sort((a, b) => a - b);
-
-      paramsList.value = [];
-
-      await updateSchema([
-        {
-          field: 'version',
-          componentProps: {
-            options: sorted.map((i) => ({ label: `v ${i}`, value: i })),
-          },
-        },
-      ]);
-      changeLoading(false);
-    },
-  );*/
-
-function handleAppendParam() {
-  paramsList.value.push({ key: '', value: '' });
-  // updateFormField();
-}
-function handleRemoveParam(idx: number) {
-  paramsList.value.splice(idx, 1);
-  updateFormField();
-}
-function updateFormField() {
-  // setFieldsValue({ params: paramsList.value });
-  formApi.setValues({ params: paramsList.value });
-}
-
-async function handleSubmit() {
+  modalApi.setState({
+    title: '版本切换',
+    loading: true,
+    confirmLoading: false,
+  });
   try {
-    modalApi.setState({ loading: true, confirmLoading: true });
-    const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
-    const values = await formApi.getValues();
+    await formApi.resetForm();
+    paramsList.value = [];
+    processInstanceId.value = record.processInstanceId;
 
-    const version = values['version'];
-    const params = paramsList.value.reduce((obj, cur) => {
-      obj[cur.key] = cur.value;
-      return obj;
-    }, {});
+    // 目前返回的版本数组是纯数字数组
+    const versions = await getProcessInstanceVersions(processInstanceId.value);
+    const sorted = Array.isArray(versions)
+      ? [...versions].sort((a, b) => Number(a) - Number(b))
+      : [];
 
-    await changeProcessInstanceVersion(
-      processInstanceId.value,
-      version,
-      params,
-    );
-    modalApi.close();
-    emit('success');
-  } catch (e) {
-    console.error(e);
+    await formApi.updateSchema([
+      {
+        fieldName: 'version',
+        componentProps: {
+          class: 'w-full',
+          placeholder: '请选择流程版本',
+          options: sorted.map((i) => ({ label: `v ${i}`, value: i })),
+        },
+      },
+    ]);
+  } catch (error) {
+    console.error(error);
+    message.error('获取流程版本失败');
   } finally {
     modalApi.setState({ loading: false, confirmLoading: false });
   }
 }
+
+function updateFormField() {
+  formApi.setValues({ params: paramsList.value });
+}
+
+function handleAppendParam() {
+  paramsList.value.push({ key: '', value: '' });
+  updateFormField();
+}
+
+function handleRemoveParam(idx: number) {
+  paramsList.value.splice(idx, 1);
+  updateFormField();
+}
+
+/** 对应旧项目 params 字段的 validator：Key 不能为空、不能重复 */
+function validateParams(): string | undefined {
+  const keysSet = new Set<string>();
+  for (const item of paramsList.value) {
+    const key = item.key?.trim();
+    if (!key) return '参数的 Key 不能为空';
+    if (keysSet.has(key)) return `参数 Key "${key}" 重复`;
+    keysSet.add(key);
+  }
+  return undefined;
+}
+
+async function handleSubmit() {
+  try {
+    const { valid } = await formApi.validate();
+    if (!valid) return;
+
+    const paramError = validateParams();
+    if (paramError) {
+      message.error(paramError);
+      return;
+    }
+
+    modalApi.setState({ confirmLoading: true });
+    const values = await formApi.getValues();
+    const params = paramsList.value.reduce<Record<string, string>>(
+      (obj, cur) => {
+        obj[cur.key] = cur.value;
+        return obj;
+      },
+      {},
+    );
+
+    await changeProcessInstanceVersion(
+      processInstanceId.value,
+      values.version,
+      params,
+    );
+    modalApi.close();
+    emit('success');
+  } catch (error) {
+    console.error(error);
+  } finally {
+    modalApi.setState({ confirmLoading: false });
+  }
+}
+
 defineExpose(modalApi);
 </script>
 
 <template>
   <BasicModal>
     <BasicForm>
-      <template #paramsList>
-        <FormItemRest>
-          <div class="params-grid-table" style="--column-num: 3">
-            <div class="params-grid-item params-grid-header">Key</div>
-            <div class="params-grid-item params-grid-header">Value</div>
-            <div class="params-grid-item params-grid-header">操作</div>
-            <template v-for="(p, idx) in paramsList" :key="idx">
-              <div class="params-grid-item">
-                <Input v-model:value="p.key" @input="updateFormField" />
-              </div>
-              <div class="params-grid-item">
-                <Input v-model:value="p.value" @input="updateFormField" />
-              </div>
-              <div class="params-grid-item">
-                <Popconfirm
-                  type="text"
-                  title="确定要删除这个参数吗？"
-                  @confirm="handleRemoveParam(idx)"
-                >
-                  移除
-                </Popconfirm>
-              </div>
-            </template>
+      <!-- vben5 表单字段插槽名必须使用 fieldName（此处为 params） -->
+      <template #params>
+        <div class="params-grid-table" style="
 
-            <div class="params-grid-empty" v-show="!paramsList.length">
-              <Empty description="暂无参数" />
+--column-num: 3">
+          <div class="params-grid-item params-grid-header">Key</div>
+          <div class="params-grid-item params-grid-header">Value</div>
+          <div class="params-grid-item params-grid-header">操作</div>
+          <template v-for="(p, idx) in paramsList" :key="idx">
+            <div class="params-grid-item">
+              <Input v-model:value="p.key" @input="updateFormField" />
             </div>
-            <div class="params-grid-footer">
-              <Button type="primary" block @click="handleAppendParam"
-                >添加参数</Button
+            <div class="params-grid-item">
+              <Input v-model:value="p.value" @input="updateFormField" />
+            </div>
+            <div class="params-grid-item">
+              <Popconfirm
+                title="确定要删除这个参数吗？"
+                ok-text="确定"
+                cancel-text="取消"
+                :ok-button-props="{ danger: true }"
+                @confirm="handleRemoveParam(idx)"
               >
+                <Button type="link" size="small" danger>移除</Button>
+              </Popconfirm>
             </div>
+          </template>
+
+          <div v-show="!paramsList.length" class="params-grid-empty">
+            <Empty description="暂无参数" />
           </div>
-        </FormItemRest>
+          <div class="params-grid-footer">
+            <Button type="primary" block @click="handleAppendParam">
+              添加参数
+            </Button>
+          </div>
+        </div>
       </template>
     </BasicForm>
   </BasicModal>
 </template>
+
+<style scoped lang="scss">
+.params-grid-table {
+  display: grid;
+  grid-template-columns: repeat(
+      calc(var(--column-num) - 1),
+      minmax(0, 1fr)
+    ) 80px;
+  align-items: center;
+  width: 100%;
+}
+
+.params-grid-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 8px;
+  overflow: hidden;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.params-grid-header {
+  height: 40px;
+  padding: 0 10px;
+  font-weight: 600;
+  color: hsl(var(--accent-foreground));
+  background-color: hsl(var(--accent));
+}
+
+.params-grid-empty,
+.params-grid-footer {
+  grid-column: 1 / calc(var(--column-num) + 1);
+  padding: 4px 8px;
+}
+
+.params-grid-empty {
+  color: hsl(var(--muted-foreground));
+  text-align: center;
+}
+
+.params-grid-footer {
+  padding-top: 12px;
+}
+</style>

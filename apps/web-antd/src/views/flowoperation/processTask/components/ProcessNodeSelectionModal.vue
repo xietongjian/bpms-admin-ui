@@ -1,13 +1,24 @@
 <script setup lang="ts">
+import type { Recordable } from '@vben/types';
+
 import { computed, ref, shallowRef } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import { BpmnViewer } from '@dragon-x/bpmn-viewer';
-import { Row, Col, message } from 'ant-design-vue';
-import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
-import { processNodeSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
-import { is } from 'bpmn-js/lib/util/ModelUtil';
-import { useVbenForm } from '#/adapter/form';
 import { usePreferences } from '@vben/preferences';
+
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
+import { Col, message, Row } from 'ant-design-vue';
+import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
+
+import { useVbenForm, z } from '#/adapter/form';
+import {
+  getBpmnByModelKey,
+  getHighLightedNodeVoByProcessInstanceId,
+} from '#/api/flowable/bpmn/modelInfo';
+import { findAllBackNodesByProcessInstanceId } from '#/api/process/process';
+import { processNodeSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
+
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 defineOptions({ name: 'ProcessNodeSelectionModal' });
 
@@ -23,23 +34,23 @@ const bpmnViewer = shallowRef<any>();
 const historyActivityIds = shallowRef<string[]>([]);
 const selectedActivityIds = shallowRef<string[]>([]);
 
-let submitMethod = Promise.resolve();
+type SubmitMethod = (
+  activityIds: string | string[],
+  formValues: Recordable<any>,
+) => Promise<unknown>;
 
-function handleViewerInit(v) {
+let submitMethod: SubmitMethod | undefined;
+
+/** 与旧项目一致：点击图上的元素即可选中/取消，双击取消由反选逻辑实现 */
+function handleViewerInit(v: NavigatedViewer) {
   navigatedViewer.value = v;
   v.on('element.click', 5000, ({ element }) => {
-    if (
-      is(element, 'bpmn:Task') &&
-      historyActivityIds.value.includes(element.id)
-    ) {
-      setTimeout(() => handleSelectElement(element), 40);
-    }
-
+    setTimeout(() => handleSelectElement(element), 40);
     return false;
   });
 }
 
-function handleSelectElement(element) {
+function handleSelectElement(element: any) {
   const selection = navigatedViewer.value!.get('selection');
   const selectedElements = selection.get();
 
@@ -47,47 +58,46 @@ function handleSelectElement(element) {
     if (selectedActivityIds.value.includes(element.id)) {
       selection.deselect(element);
       selectedActivityIds.value = [];
-      // setFieldsValue({ activityIds: undefined });
       formApi.setValues({ activityIds: undefined });
     } else {
       selection.select([element]);
       selectedActivityIds.value = [element.id];
-      // setFieldsValue({ activityIds: element.id });
       formApi.setValues({ activityIds: element.id });
     }
     return;
   }
 
   if (selectedActivityIds.value.includes(element.id)) {
-    selection.select(selectedElements.filter((e) => e.id !== element.id));
+    selection.select(selectedElements.filter((e: any) => e.id !== element.id));
   } else {
     selection.select([...selectedElements, element]);
   }
-  selectedActivityIds.value = selection.get().map((i) => i.id);
-  // setFieldsValue();
+  selectedActivityIds.value = selection.get().map((i: any) => i.id);
   formApi.setValues({ activityIds: selectedActivityIds.value });
 }
 
-function handleChangeSelect(ids) {
+/** 下拉选择节点时同步选中 BPMN 图上的元素 */
+function handleChangeSelect(ids: string | string[]) {
   const selection = navigatedViewer.value!.get('selection');
   const elementRegistry = navigatedViewer.value!.get('elementRegistry');
   if (multiple.value) {
-    const elements = elementRegistry.filter((e) => ids.includes(e.id));
+    const values = Array.isArray(ids) ? ids : [ids];
+    const elements = elementRegistry.filter((e: any) => values.includes(e.id));
     selection.select(elements);
-    selectedActivityIds.value = ids;
+    selectedActivityIds.value = values;
     return;
   }
-  const element = elementRegistry.find((e) => e.id === ids);
-  selection.select([element]);
-  selectedActivityIds.value = [element.id];
+  const id = Array.isArray(ids) ? ids[0] : ids;
+  const element = elementRegistry.find((e: any) => e.id === id);
+  if (element) {
+    selection.select([element]);
+    selectedActivityIds.value = [element.id];
+  }
 }
 
 const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
-    componentProps: {
-      // class: 'w-full',
-
-    },
+    labelWidth: 100,
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -95,88 +105,123 @@ const [BasicForm, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1',
 });
 
-/*const [registerModal, { setModalProps, changeLoading, closeModal }] = useModalInner(
-    async (data) => {
-      try {
-        changeLoading(true);
+/**
+ * 调用方沿用旧项目的 formSchema 形态（{ fieldName, required, ifShow }），
+ * 这里归一化为 vben5 的 updateSchema 参数：ifShow -> hide，required -> rules。
+ */
+function normalizeFormSchema(schemas: Recordable<any>[]) {
+  return schemas.map((item) => {
+    const patch: Recordable<any> = {
+      ...item,
+      fieldName: item.fieldName ?? item.field,
+    };
+    delete patch.field;
+    if (item.ifShow === true && patch.hide === undefined) {
+      patch.hide = false;
+    }
+    if (item.required && !patch.rules) {
+      patch.rules = z
+        .string()
+        .min(1, '请输入干预信息')
+        .max(4000, '字符长度不能大于4000！');
+    }
+    return patch;
+  });
+}
 
-        const { record, title, helpMessage, request, multi, formSchema } = data;
+/** 对应旧项目 useModalInner 的打开回调：加载高亮数据、节点列表并配置表单 */
+async function loadData() {
+  const data = modalApi.getData<Recordable<any>>();
+  if (!data?.record) return;
 
-        if (request) {
-          submitMethod = request;
-        }
+  const { record, title, helpMessage, request, multi, formSchema } = data;
+  submitMethod = request as SubmitMethod | undefined;
+  multiple.value = !!multi;
+  selectedActivityIds.value = [];
+  historyActivityIds.value = [];
 
-        await resetFields();
+  modalApi.setState({
+    title: title || '流程干预',
+    titleTooltip: helpMessage,
+    loading: true,
+    confirmLoading: false,
+  });
 
-        setModalProps({ title, helpMessage, width: 1100, minHeight: 400 });
+  try {
+    // 每次打开重置 schema，避免上次"干预"显示过的 message 残留到"复活"
+    formApi.setState({ schema: processNodeSelectionFormSchema });
+    await formApi.resetForm();
 
-        const procInstId = record.processInstanceId;
+    const procInstId = record.processInstanceId;
+    const highlight = procInstId
+      ? await getHighLightedNodeVoByProcessInstanceId({ procInstId })
+      : { modelXml: await getBpmnByModelKey(record) };
+    const {
+      modelXml,
+      hisActiveActivityIds = [],
+      highLightedFlows = [],
+      activeActivityIds = [],
+    } = highlight ?? {};
 
-        const { modelXml, hisActiveActivityIds, highLightedFlows, activeActivityIds } = procInstId
-          ? await getHighLightedNodeVoByProcessInstanceId({ procInstId })
-          : await getBpmnByModelKey(record);
+    await bpmnViewer.value?.createNewProcess(modelXml);
 
-        await bpmnViewer.value?.createNewProcess(modelXml);
+    if (procInstId) {
+      bpmnViewer.value?.setPassedNodes([
+        ...(highLightedFlows ?? []),
+        ...(hisActiveActivityIds ?? []),
+      ]);
+      bpmnViewer.value?.setActiveNodes([...(activeActivityIds ?? [])]);
+      bpmnViewer.value?.setProcessingMarker([...(activeActivityIds ?? [])]);
+    }
 
-        if (procInstId) {
-          bpmnViewer.value?.setPassedNodes([...highLightedFlows, ...hisActiveActivityIds]);
-          bpmnViewer.value?.setActiveNodes([...activeActivityIds]);
-          bpmnViewer.value?.setProcessingMarker([...activeActivityIds]);
-        }
+    if (Array.isArray(formSchema) && formSchema.length > 0) {
+      formApi.updateSchema(normalizeFormSchema(formSchema) as any);
+    }
 
-        if (formSchema) {
-          await updateSchema(formSchema);
-        }
+    const elements = procInstId
+      ? (await findAllBackNodesByProcessInstanceId({
+          processInstanceId: procInstId,
+        })) || []
+      : [];
 
-        const elements =
-          bpmnViewer.value
-            ?.getModeler()
-            .get('elementRegistry')
-            .filter((e) => is(e, 'bpmn:Task') && hisActiveActivityIds.includes(e.id)) || [];
-        await updateSchema([
-          {
-            field: 'activityIds',
-            componentProps: {
-              mode: multi ? 'multiple' : 'default',
-              options: elements.map((e) => ({
-                label: e.businessObject.name || e.id,
-                value: e.id,
-              })),
-              onChange: handleChangeSelect,
-            },
-          },
-        ]);
+    formApi.updateSchema([
+      {
+        fieldName: 'activityIds',
+        componentProps: {
+          popupClassName: 'process-nodes',
+          mode: multi ? 'multiple' : undefined,
+          options: elements.map((e: any) => ({
+            ...e,
+            label: e.nodeName || e.nodeId,
+            value: e.nodeId,
+          })),
+          onChange: handleChangeSelect,
+        },
+      },
+    ] as any);
 
-        historyActivityIds.value = hisActiveActivityIds || [];
-        selectedActivityIds.value = [];
-        multiple.value = multi;
-
-        changeLoading(false);
-      } catch (e) {
-        console.error(e);
-      } finally {
-        changeLoading(false);
-      }
-    },
-  );*/
+    historyActivityIds.value = hisActiveActivityIds || [];
+  } catch (error) {
+    console.error(error);
+    message.error('流程节点信息加载失败');
+  } finally {
+    modalApi.setState({ loading: false, confirmLoading: false });
+  }
+}
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
+  // vben5 用 class 控制弹窗宽度（对应旧项目 width: 1100）
+  class: 'w-[1100px]',
+  contentClass: 'p-0',
   onCancel() {
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        // formApi.setValues(values);
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
-    }
+    if (isOpen) void loadData();
   },
   onConfirm() {
-    // await formApi.submitForm();
-    // handleSubmit();
+    void handleSubmit();
   },
 });
 
@@ -186,7 +231,7 @@ async function handleSubmit() {
       ?.getModeler()
       ?.get('selection')
       .get()
-      .map((i) => i.id);
+      .map((i: any) => i.id);
 
     if (!selectedElements?.length) {
       return message.warn('请选择驳回到指定节点');
@@ -194,16 +239,17 @@ async function handleSubmit() {
     if (!multiple.value && selectedElements.length > 1) {
       return message.warn('只能选择一个元素节点');
     }
+    if (!submitMethod) {
+      return message.warn('未配置提交方法');
+    }
 
-    modalApi.setState({ loading: true, confirmLoading: true });
+    modalApi.setState({ confirmLoading: true });
 
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
     const formValues = await formApi.getValues();
 
-    delete formValues['activityIds'];
+    delete formValues.activityIds;
 
     await submitMethod(
       multiple.value ? selectedElements : selectedElements[0],
@@ -213,14 +259,15 @@ async function handleSubmit() {
     modalApi.close();
     emit('success');
   } finally {
-    modalApi.setState({ loading: false, confirmLoading: false });
+    modalApi.setState({ confirmLoading: false });
   }
 }
+
 defineExpose(modalApi);
 </script>
 
 <template>
-  <BasicModal wrapClassName="bpmn-viewer-node-select-container ">
+  <BasicModal>
     <Row class="bpmn-container-fill">
       <Col :span="16">
         <BpmnViewer
@@ -231,7 +278,7 @@ defineExpose(modalApi);
           @viewer-init="handleViewerInit"
         />
       </Col>
-      <Col :span="8">
+      <Col :span="8" class="bpmn-node-select-form">
         <BasicForm />
       </Col>
     </Row>
@@ -239,25 +286,29 @@ defineExpose(modalApi);
 </template>
 
 <style lang="scss">
-//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
+// 对应旧项目 BasicModal 的 minHeight: 400
 .bpmn-container-fill {
-  min-height: inherit;
   position: relative;
+  min-height: 400px;
+
   .bpmn-viewer {
     position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
   }
-}
-.bpmn-viewer-node-select-container {
-  .scroll-container {
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-  }
+
   .bpmn-viewer__toolbar {
     display: none;
   }
+}
+
+.bpmn-node-select-form {
+  max-height: 400px;
+  padding: 12px;
+  overflow-y: auto;
+}
+
+// 已流转过的节点（有 endTime）在下拉里显示为绿色，与旧项目一致
+.process-nodes .ant-select-item[endtime] {
+  color: #389e0d;
 }
 </style>

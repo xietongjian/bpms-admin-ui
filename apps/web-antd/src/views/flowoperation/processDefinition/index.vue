@@ -1,83 +1,34 @@
-<template>
-  <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="20"
-      :split-handle="false"
-      :left-collapsed-width="5"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="true"
-      :auto-content-height="true"
-      content-class="h-full">
-    <template #left>
-      <div class="h-full bg-card mr-2" >
-        <FlowCategoryTree class="h-full" @select="handleSelect"/>
-      </div>
-    </template>
-    <div class="bg-card h-full">
-      <BasicTable table-title="流程模板管理" >
-        <template #action="{row}">
-          <VbenTableAction :actions="createMainActions(row)"/>
-        </template>
-        <template #name="{row}">
-          {{row.name}}
-        </template>
-        <template #statusName="{row}">
-          <Tag v-if="row.status === 2" color="#2db7f5">{{row.statusName}}</Tag>
-          <Tag v-else-if="row.status === 3" color="#87d068">{{row.statusName}}</Tag>
-          <Tag v-else-if="row.status === 4" color="#f50">{{row.statusName}}</Tag>
-          <Tag v-else color="gray">{{row.statusName}}</Tag>
-        </template>
-        <template #expandContent="{ row }">
-          <SubBasicTable
-              :gridOptions="createSubGridOptions(row)"
-              @page-change="({ currentPage, pageSize }) => handlePageChange(row, currentPage, pageSize)"
-          >
-            <template #statusName="{row}">
-              <Tag v-if="row.suspensionState === 2" color="red">挂起</Tag>
-              <Tag v-else-if="row.suspensionState === 1" color="green">激活</Tag>
-              <Tag v-else color="gray">未知</Tag>
-            </template>
-            <template #action="{row: subRow}">
-              <VbenTableAction
-                  :actions="createSubActions(row, subRow)"
-              />
-            </template>
-          </SubBasicTable>
-        </template>
-      </BasicTable>
-
-      <BpmnPreviewModal ref="bpmnPreviewModalRef" />
-      <CodePreviewModal ref="codePreviewModalRef" :minHeight="200"/>
-      <EditActivityFormPermissionModal ref="editActivityFormPermissionModalRef" />
-
-    </div>
-  </ColPage>
-</template>
 <script lang="ts" setup>
-import {ref, reactive} from 'vue';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import {PerEnum} from '#/enums/perEnum';
-import type {Recordable} from '@vben/types';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
+
+import { reactive, ref } from 'vue';
+
+import { ColPage } from '@vben/common-ui';
+
+import { message, Tag } from 'ant-design-vue';
+
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import {ColPage} from '@vben/common-ui';
-
-import {getModelInfoPageList} from '#/api/flowable/bpmn/modelInfo';
-import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
-import {BpmnPreviewModal} from '#/views/components/preview';
+import { getModelInfoPageList } from '#/api/flowable/bpmn/modelInfo';
 import {
-  findHisProcessDefinitionPagerModel,
-  suspendProcessDefinition,
   activateProcessDefinition,
+  findHisProcessDefinitionPagerModel,
   loadXmlByProcessDefinitionId,
+  suspendProcessDefinition,
 } from '#/api/flowoperation/processDefinition';
-import {columns, hisDefinitionColumns, searchFormSchema} from './processDefinition.data';
+import { PerEnum } from '#/enums/perEnum';
+import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
+import { BpmnPreviewModal } from '#/views/components/preview';
 import CodePreviewModal from '#/views/components/preview/codePreview/index.vue';
+
 import EditActivityFormPermissionModal from './EditActivityFormPermissionModal.vue';
-import {message, Tag} from 'ant-design-vue'
+import {
+  columns,
+  hisDefinitionColumns,
+  searchFormSchema,
+} from './processDefinition.data';
 
 const currentModelInfo = ref<Recordable<any>>({});
 const currentCategory = ref<Recordable<any>>({});
@@ -85,9 +36,9 @@ const currentCategory = ref<Recordable<any>>({});
 const PerPrefix = 'ProcessDefinition:';
 const loading = reactive<any>({});
 
-const bpmnPreviewModalRef = ref(),
-    codePreviewModalRef = ref(),
-    editActivityFormPermissionModalRef = ref();
+const bpmnPreviewModalRef = ref();
+  const codePreviewModalRef = ref();
+  const editActivityFormPermissionModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -107,7 +58,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps = {
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   border: false,
   keepSource: true,
@@ -122,19 +73,19 @@ const gridOptions: VxeGridProps = {
   expandConfig: {
     trigger: 'row',
     lazy: true,
-    toggleMethod: ({row, expanded}) => {
+    toggleMethod: ({ row, expanded }) => {
       if (expanded) {
         tableApi.grid.reloadRowExpand(row);
       }
       return true;
     },
-    loadMethod: ({row}) => {
+    loadMethod: ({ row }) => {
       return loadSubData(row, 1, 10); // 首次展开加载第一页
     },
   },
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         currentModelInfo.value = {};
         formValues.categoryCode = currentCategory.value.code;
         return await getModelInfoPageList({
@@ -150,12 +101,12 @@ const gridOptions: VxeGridProps = {
 };
 
 const gridEvents: VxeGridListeners = {
-  radioChange: ({row}) => {
+  radioChange: ({ row }) => {
     // clickRow(row);
-  }
+  },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 const expandData = reactive<any>({});
 // 加载子表数据
 const loadSubData = async (row, currentPage, pageSize) => {
@@ -164,19 +115,19 @@ const loadSubData = async (row, currentPage, pageSize) => {
     const res = await findHisProcessDefinitionPagerModel({
       query: {
         pageNum: currentPage,
-        pageSize: pageSize,
+        pageSize,
       },
-      entity: {key: row.modelKey}
-    });// mockApi(row.id, currentPage, pageSize); // 模拟异步请求
+      entity: { key: row.modelKey },
+    }); // mockApi(row.id, currentPage, pageSize); // 模拟异步请求
     expandData[row.id] = {
       list: res.rows,
       currentPage,
       pageSize,
       total: res.total,
-      loaded: true // 标记已加载过
+      loaded: true, // 标记已加载过
     };
-  } catch (e){
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     loading[row.id] = false;
   }
@@ -189,7 +140,7 @@ const handlePageChange = (row, currentPage, pageSize) => {
 };
 const subGridOptions: VxeGridProps = {
   columns: hisDefinitionColumns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   border: false,
   keepSource: true,
@@ -203,7 +154,7 @@ const subGridOptions: VxeGridProps = {
   },
   proxyConfig: {
     enabled: false,
-    /*ajax: {
+    /* ajax: {
       query: async ({page}, formValues) => {
         currentModelInfo.value = {};
         return await findHisProcessDefinitionPagerModel({
@@ -221,20 +172,22 @@ const subGridOptions: VxeGridProps = {
 const createSubGridOptions = (row: Recordable<any>) => {
   return {
     columns: hisDefinitionColumns,
-    columnConfig: {resizable: true},
+    columnConfig: { resizable: true },
     loading: loading[row.id],
     data: expandData[row.id]?.list || [],
-    toolbarConfig: {enabled: false},
+    toolbarConfig: { enabled: false },
     pagerConfig: {
       currentPage: expandData[row.id]?.currentPage || 1,
       pageSize: expandData[row.id]?.pageSize || 10,
       total: expandData[row.id]?.total || 0,
-      align: 'center'
-    }
+      align: 'center',
+    },
   };
-}
+};
 
-const [SubBasicTable, subTableApi] = useVbenVxeGrid({gridOptions: subGridOptions});
+const [SubBasicTable, subTableApi] = useVbenVxeGrid({
+  gridOptions: subGridOptions,
+});
 
 function createMainActions(row: Recordable<any>) {
   return [
@@ -246,7 +199,10 @@ function createMainActions(row: Recordable<any>) {
   ];
 }
 
-function createSubActions(record: Recordable<any>, itemRecord: Recordable<any>) {
+function createSubActions(
+  record: Recordable<any>,
+  itemRecord: Recordable<any>,
+) {
   return [
     {
       tooltip: '流程图预览',
@@ -256,7 +212,7 @@ function createSubActions(record: Recordable<any>, itemRecord: Recordable<any>) 
     {
       tooltip: '查看XML',
       icon: 'ant-design:code-outlined',
-      onClick: handlePreviewXml.bind(null, itemRecord),
+      onClick: () => handlePreviewXml(itemRecord),
     },
     {
       tooltip: '编辑表单字段权限',
@@ -297,7 +253,7 @@ function handleEditActivityFormPermission(record: Recordable<any>) {
 }
 
 function handlePreview(record: Recordable<any>, e) {
-  bpmnPreviewModalRef.value.setData({modelKey: record.modelKey});
+  bpmnPreviewModalRef.value.setData({ modelKey: record.modelKey });
   bpmnPreviewModalRef.value.open();
 }
 
@@ -308,18 +264,37 @@ function handleDefPreview(record: Recordable<any>) {
   bpmnPreviewModalRef.value.open();
 }
 
-async function handlePreviewXml(record: Recordable<any>, e) {
-  e.stopPropagation();
-  const modelXml = await loadXmlByProcessDefinitionId({processDefinitionId: record.id});
-  codePreviewModalRef.value.setData({code: modelXml});
-  codePreviewModalRef.value.open();
-  codePreviewModalRef.value.setState({
-    title: `查看【${record.name}】的XML`,
-  });
+/**
+ * 查看流程定义 XML（对应旧项目 handlePreviewXml）
+ * 注意：vben5 的 TableAction onClick 不传事件参数，不能再用 e.stopPropagation()
+ */
+async function handlePreviewXml(record: Recordable<any>) {
+  // 旧项目用 openFullLoading 覆盖接口等待，vben5 用 message.loading 实现同等体验
+  const hide = message.loading('正在加载XML...', 0);
+  try {
+    const modelXml = await loadXmlByProcessDefinitionId({
+      processDefinitionId: record.id,
+    });
+    codePreviewModalRef.value.setData({ code: modelXml, type: 'xml' });
+    codePreviewModalRef.value.setState({
+      title: `查看【${record.name}】的XML`,
+    });
+    codePreviewModalRef.value.open();
+  } catch (error) {
+    console.error(error);
+    message.error('加载XML失败');
+  } finally {
+    if (typeof hide === 'function') hide();
+  }
 }
 
-async function handleSuspend(record: Recordable<any>, itemRecord: Recordable<any>) {
-  const {success, msg} = await suspendProcessDefinition({id: itemRecord.id});
+async function handleSuspend(
+  record: Recordable<any>,
+  itemRecord: Recordable<any>,
+) {
+  const { success, msg } = await suspendProcessDefinition({
+    id: itemRecord.id,
+  });
   if (success) {
     message.success(msg, 2);
     itemRecord.suspensionState = itemRecord.suspensionState === 1 ? 2 : 1;
@@ -328,8 +303,13 @@ async function handleSuspend(record: Recordable<any>, itemRecord: Recordable<any
   }
 }
 
-async function handleActivate(record: Recordable<any>, itemRecord: Recordable<any>) {
-  const {success, msg} = await activateProcessDefinition({id: itemRecord.id});
+async function handleActivate(
+  record: Recordable<any>,
+  itemRecord: Recordable<any>,
+) {
+  const { success, msg } = await activateProcessDefinition({
+    id: itemRecord.id,
+  });
   if (success) {
     message.success(msg, 2);
     itemRecord.suspensionState = itemRecord.suspensionState === 1 ? 2 : 1;
@@ -343,4 +323,77 @@ function handleSelect(node: any) {
   tableApi.reload();
 }
 </script>
+<template>
+  <ColPage
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="20"
+    :split-handle="false"
+    :left-collapsed-width="5"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="true"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <div class="h-full bg-card mr-2">
+        <FlowCategoryTree class="h-full" @select="handleSelect" />
+      </div>
+    </template>
+    <div class="bg-card h-full">
+      <BasicTable table-title="流程模板管理">
+        <template #action="{ row }">
+          <VbenTableAction :actions="createMainActions(row)" />
+        </template>
+        <template #name="{ row }">
+          {{ row.name }}
+        </template>
+        <template #statusName="{ row }">
+          <Tag v-if="row.status === 2" color="#2db7f5">
+{{
+            row.statusName
+          }}
+</Tag>
+          <Tag v-else-if="row.status === 3" color="#87d068">
+{{
+            row.statusName
+          }}
+</Tag>
+          <Tag v-else-if="row.status === 4" color="#f50">
+{{
+            row.statusName
+          }}
+</Tag>
+          <Tag v-else color="gray">{{ row.statusName }}</Tag>
+        </template>
+        <template #expandContent="{ row }">
+          <SubBasicTable
+            :grid-options="createSubGridOptions(row)"
+            @page-change="
+              ({ currentPage, pageSize }) =>
+                handlePageChange(row, currentPage, pageSize)
+            "
+          >
+            <template #statusName="{ row }">
+              <Tag v-if="row.suspensionState === 2" color="red">挂起</Tag>
+              <Tag v-else-if="row.suspensionState === 1" color="green">
+激活
+</Tag>
+              <Tag v-else color="gray">未知</Tag>
+            </template>
+            <template #action="{ row: subRow }">
+              <VbenTableAction :actions="createSubActions(row, subRow)" />
+            </template>
+          </SubBasicTable>
+        </template>
+      </BasicTable>
 
+      <BpmnPreviewModal ref="bpmnPreviewModalRef" />
+      <CodePreviewModal ref="codePreviewModalRef" :min-height="200" />
+      <EditActivityFormPermissionModal
+        ref="editActivityFormPermissionModalRef"
+      />
+    </div>
+  </ColPage>
+</template>

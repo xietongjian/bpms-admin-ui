@@ -1,123 +1,12 @@
-<template>
-  <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="20"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
-    <template #left>
-      <BpmFrameWorkTree
-          ref="frameWorkTree"
-          class="w-full h-full"
-          type="3"
-          :draggable="false"
-          :max-level="4"
-          @select="handleDetails"
-      >
-        <template #actions="{ node }">
-          <Tooltip
-              v-if="
-              node.extra?.type === '3' && hasAccessByCodes([PerPrefix + PerEnum.UPDATE])
-            "
-              title="关联流程"
-              placement="bottom"
-          >
-            <PlusOutlined
-                class="m-2"
-                style="color: #536dfe; cursor: pointer"
-                @click="handleModelInfoSelector(node)"
-            />
-          </Tooltip>
-          <Tooltip
-              v-if="
-              node.extra?.type === '4' && hasAccessByCodes([PerPrefix + PerEnum.UPDATE])
-            "
-              title="删除流程"
-              placement="bottom"
-          >
-            <DeleteOutlined
-                class="m-2"
-                style="color: #ed6f6f; cursor: pointer"
-                @click="handleDelete(node)"
-            />
-          </Tooltip>
-        </template>
-      </BpmFrameWorkTree>
-    </template>
-    <div class="ml-2 h-full bg-card" v-loading="previewLoading">
-      <div v-if="selectedNode?.id" class="flex h-full">
-        <div class="content-container w-full">
-          <BpmnViewer
-              v-if="showXml"
-              ref="viewerRef"
-              :show-download="selectedNode.extra.type === '3'"
-              :file-name="selectedNode.name"
-              :theme="isDark ? 'dark' : 'light'"
-              translate-prefix="bpmn.information."
-          />
-          <IntegralDesigner
-              v-else
-              ref="framePageRef"
-              translate-prefix="logicflow.base."
-              :editable="false"
-              :theme="isDark ? 'dark' : 'light'"
-          />
-          <div style="line-height: 200px; text-align: center">
-            <Spin tip="加载中..."/>
-          </div>
-        </div>
-        <div
-            class="ml-2 p-2 base-info-box"
-            :class="{ 'base-info-box-collapse': infoCollapsed }"
-            style="padding-top: 10px; overflow-y: scroll"
-        >
-          <Tooltip :title="infoCollapsed ? '展开' : '收起'" @click="infoCollapsed = !infoCollapsed">
-            <span style="cursor: pointer" class="font-bold text-md">
-              <MenuFoldOutlined v-show="infoCollapsed"/>
-              <MenuUnfoldOutlined v-show="!infoCollapsed"/>
-              基本信息
-            </span>
-          </Tooltip>
-
-          <Descriptions
-              class="mt-2 p-4"
-              v-if="!infoCollapsed"
-              size="middle"
-              :bordered="false"
-              :column="1"
-          >
-            <DescriptionsItem
-                v-for="item in detailsSchema"
-                :label="item.label">{{ selectedNodeInfo[item.fieldName] }}
-            </DescriptionsItem>
-          </Descriptions>
-        </div>
-      </div>
-
-      <div v-else class="p-4 h-full">
-        <Empty description="请选择左侧体系/架构进行预览！"/>
-      </div>
-    </div>
-
-    <FlowModelSelectorModal ref="modelInfoSelectorModalRef" @change="handleChange"/>
-  </ColPage>
-</template>
-
 <script lang="ts" setup>
-import {computed, createVNode, nextTick, ref, shallowRef} from 'vue';
+import type { Recordable } from '@vben/types';
 
-import type {Recordable} from '@vben/types';
+import { computed, createVNode, nextTick, ref, shallowRef } from 'vue';
 
-import {ColPage} from '@vben/common-ui';
-// import { useModal } from '@/components/Modal';
-// import ModelInfoSelectorModal from '#/components/Selector/src/ModelInfoSelectorModal.vue';
-import FlowModelSelectorModal from '#/components/selector/flow-model-selector/SelectorModal.vue';
+import { useAccess } from '@vben/access';
+import { ColPage } from '@vben/common-ui';
+import { usePreferences } from '@vben/preferences';
 
-import {message, Empty, Descriptions, DescriptionsItem, Modal, Spin, Tooltip} from 'ant-design-vue';
 import {
   DeleteOutlined,
   ExclamationCircleOutlined,
@@ -125,28 +14,44 @@ import {
   MenuUnfoldOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
-import {BpmnViewer} from '@dragon-x/bpmn-viewer';
-import {IntegralDesigner} from '#/assets/logicflow/lf-designer';
-// import { Description } from '@/components/Description';
-import {detailSystemViewSchema, detailViewSchema} from '#/views/bpm/framework/framework.data';
-import {detailSchema, flowDetailSchema} from '#/views/bpm/businessFlow/businessFlowApply.data';
-import {deleteByIds, saveOrUpdate} from '#/api/bpm/businessFlowModelinfo';
-import {getBusinessFlowById} from '#/api/bpm/businessFlowApply';
-import {getById} from '#/api/bpm/framework';
-import {getBpmnFlowById} from '#/api/bpm/businessflow';
-import BpmFrameWorkTree from '#/views/bpm/components/BpmFrameWorkTree.vue';
-import {usePreferences} from '@vben/preferences';
-import {useAccess} from "@vben/access";
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
+import {
+  Descriptions,
+  DescriptionsItem,
+  Empty,
+  message,
+  Modal,
+  Spin,
+  Tooltip,
+} from 'ant-design-vue';
 
-import {PerEnum} from '#/enums/perEnum';
+import { getBpmnFlowById } from '#/api/bpm/businessflow';
+import { getBusinessFlowById } from '#/api/bpm/businessFlowApply';
+import { deleteByIds, saveOrUpdate } from '#/api/bpm/businessFlowModelinfo';
+import { getById } from '#/api/bpm/framework';
+import { IntegralDesigner } from '#/assets/logicflow/lf-designer';
+// import { useModal } from '@/components/Modal';
+// import ModelInfoSelectorModal from '#/components/Selector/src/ModelInfoSelectorModal.vue';
+import FlowModelSelectorModal from '#/components/selector/flow-model-selector/SelectorModal.vue';
+import { PerEnum } from '#/enums/perEnum';
+import {
+  detailSchema,
+  flowDetailSchema,
+} from '#/views/bpm/businessFlow/businessFlowApply.data';
+import BpmFrameWorkTree from '#/views/bpm/components/BpmFrameWorkTree.vue';
+// import { Description } from '@/components/Description';
+import {
+  detailSystemViewSchema,
+  detailViewSchema,
+} from '#/views/bpm/framework/framework.data';
 // import { usePermission } from '@/hooks/web/usePermission';
 // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
 
-const {isDark} = usePreferences();
+const { isDark } = usePreferences();
 const PerPrefix = 'BusinessFlowModelinfo:';
 // const { createMessage } = useMessage();
 // const { hasPermission } = usePermission();
-const {hasAccessByCodes} = useAccess();
+const { hasAccessByCodes } = useAccess();
 
 const modelInfoSelectorModalRef = ref();
 const pageLoading = ref(false);
@@ -184,7 +89,7 @@ function handleModelInfoSelector(record: Recordable<any>) {
   businessFlowId.value = record.id;
   selectedBindTarget.value = record;
   modelInfoSelectorModalRef.value.setData({
-    record: record,
+    record,
     multiple: true,
     selectorProps: {
       selectedList: [],
@@ -209,12 +114,12 @@ async function handleChange(items: any[]) {
       businessFlowId: businessFlowId.value,
       modelInfoIds,
     };
-    const {success, msg} = await saveOrUpdate(saveData);
+    const { success, msg } = await saveOrUpdate(saveData);
 
     // await frameWorkTree.value?.fetch();
     await frameWorkTree.value?.handleReload(selectedBindTarget.value);
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     pageLoading.value = false;
   }
@@ -226,12 +131,12 @@ function handleDelete(node: Recordable<any>) {
     icon: createVNode(ExclamationCircleOutlined),
     okText: '确定',
     cancelText: '取消',
-    okButtonProps: {danger: true},
+    okButtonProps: { danger: true },
     content: `确定要发布【${node.name}】流程吗？`,
     onOk: async () => {
       try {
         pageLoading.value = true;
-        const {success, msg} = await deleteByIds([node.id]);
+        const { success, msg } = await deleteByIds([node.id]);
         if (success) {
           message.success('删除成功！');
           selectedNode.value = {};
@@ -240,8 +145,8 @@ function handleDelete(node: Recordable<any>) {
         }
         // await frameWorkTree.value?.fetch();
         await frameWorkTree.value?.handleDelete(node);
-      } catch (e) {
-        console.error(e);
+      } catch (error) {
+        console.error(error);
       } finally {
         pageLoading.value = false;
       }
@@ -260,13 +165,13 @@ async function handleDetails(node: Recordable<any>) {
 
     if (node.extra.type === '3') {
       showXml.value = true;
-      const res = await getBusinessFlowById({id: node.id});
+      const res = await getBusinessFlowById({ id: node.id });
       selectedNodeInfo.value = res || {};
       await nextTick();
-      if (!res?.diagramsInfoXml) {
-        viewerRef.value?.getModeler().clear();
-      } else {
+      if (res?.diagramsInfoXml) {
         viewerRef.value?.createNewProcess(res?.diagramsInfoXml);
+      } else {
+        viewerRef.value?.getModeler().clear();
       }
       return;
     }
@@ -275,23 +180,23 @@ async function handleDetails(node: Recordable<any>) {
       const res = await getBpmnFlowById(node.id);
       selectedNodeInfo.value = res || {};
       await nextTick();
-      if (!res?.modelEditorXml) {
-        viewerRef.value?.getModeler().clear();
-      } else {
+      if (res?.modelEditorXml) {
         viewerRef.value?.createNewProcess(res?.modelEditorXml);
+      } else {
+        viewerRef.value?.getModeler().clear();
       }
       return;
     }
     showXml.value = false;
-    const res = await getById({id: node.id});
+    const res = await getById({ id: node.id });
     selectedNodeInfo.value = res || {};
     await nextTick();
     const graphData = JSON.parse(res.diagramsInfoXml || '{}');
     setTimeout(() => {
       try {
         framePageRef.value?.importNewData(graphData);
-      } catch (e) {
-        console.error(e);
+      } catch (error) {
+        console.error(error);
       }
     }, 20);
   } finally {
@@ -300,6 +205,123 @@ async function handleDetails(node: Recordable<any>) {
 }
 </script>
 
+<template>
+  <ColPage
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="20"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <BpmFrameWorkTree
+        ref="frameWorkTree"
+        class="w-full h-full"
+        type="3"
+        :draggable="false"
+        :max-level="4"
+        @select="handleDetails"
+      >
+        <template #actions="{ node }">
+          <Tooltip
+            v-if="
+              node.extra?.type === '3' &&
+              hasAccessByCodes([PerPrefix + PerEnum.UPDATE])
+            "
+            title="关联流程"
+            placement="bottom"
+          >
+            <PlusOutlined
+              class="m-2"
+              style="color: #536dfe; cursor: pointer"
+              @click="handleModelInfoSelector(node)"
+            />
+          </Tooltip>
+          <Tooltip
+            v-if="
+              node.extra?.type === '4' &&
+              hasAccessByCodes([PerPrefix + PerEnum.UPDATE])
+            "
+            title="删除流程"
+            placement="bottom"
+          >
+            <DeleteOutlined
+              class="m-2"
+              style="color: #ed6f6f; cursor: pointer"
+              @click="handleDelete(node)"
+            />
+          </Tooltip>
+        </template>
+      </BpmFrameWorkTree>
+    </template>
+    <div class="h-full bg-card" v-loading="previewLoading">
+      <div v-if="selectedNode?.id" class="flex h-full">
+        <div class="content-container w-full">
+          <BpmnViewer
+            v-if="showXml"
+            ref="viewerRef"
+            :show-download="selectedNode.extra.type === '3'"
+            :file-name="selectedNode.name"
+            :theme="isDark ? 'dark' : 'light'"
+            translate-prefix="bpmn.information."
+          />
+          <IntegralDesigner
+            v-else
+            ref="framePageRef"
+            translate-prefix="logicflow.base."
+            :editable="false"
+            :theme="isDark ? 'dark' : 'light'"
+          />
+          <div style="line-height: 200px; text-align: center">
+            <Spin tip="加载中..." />
+          </div>
+        </div>
+        <div
+          class="ml-2 p-2 base-info-box"
+          :class="{ 'base-info-box-collapse': infoCollapsed }"
+          style="padding-top: 10px; overflow-y: scroll"
+        >
+          <Tooltip
+            :title="infoCollapsed ? '展开' : '收起'"
+            @click="infoCollapsed = !infoCollapsed"
+          >
+            <span style="cursor: pointer" class="font-bold text-md">
+              <MenuFoldOutlined v-show="infoCollapsed" />
+              <MenuUnfoldOutlined v-show="!infoCollapsed" />
+              基本信息
+            </span>
+          </Tooltip>
+
+          <Descriptions
+            class="mt-2 p-4"
+            v-if="!infoCollapsed"
+            size="middle"
+            :bordered="false"
+            :column="1"
+          >
+            <DescriptionsItem v-for="item in detailsSchema" :label="item.label">
+{{ selectedNodeInfo[item.fieldName] }}
+            </DescriptionsItem>
+          </Descriptions>
+        </div>
+      </div>
+
+      <div v-else class="p-4 h-full">
+        <Empty description="请选择左侧体系/架构进行预览！" />
+      </div>
+    </div>
+
+    <FlowModelSelectorModal
+      ref="modelInfoSelectorModalRef"
+      @change="handleChange"
+    />
+  </ColPage>
+</template>
+
 <style lang="scss">
 @import '#/assets/logicflow/style.css';
 @import '#/assets/hilight-js/index.css';
@@ -307,12 +329,12 @@ async function handleDetails(node: Recordable<any>) {
 </style>
 <style lang="scss" scoped>
 .content-container {
-  height: 100%;
+  position: relative;
   width: 100%;
   min-width: 70%;
-  position: relative;
-  overflow: hidden;
+  height: 100%;
   padding: 10px;
+  overflow: hidden;
 }
 
 .base-info-box-collapse {

@@ -1,27 +1,30 @@
 <script lang="ts" setup>
-import {PerEnum} from '#/enums/perEnum';
-import {ref, unref} from 'vue';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref, unref } from 'vue';
+
+import { ColPage } from '@vben/common-ui';
+
+import { Button, message, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import {getPagerModel, deleteById} from '#/api/org/positionInfo';
-
-import PositionInfoModal from './PositionInfoModal.vue';
-import {Button, Popconfirm, message, Tag} from 'ant-design-vue';
-import type {VbenFormProps} from '@vben/common-ui';
-import {ColPage} from '@vben/common-ui';
-
+import { deleteById, getPagerModel } from '#/api/org/positionInfo';
+import { PerEnum } from '#/enums/perEnum';
 import PositionSeqTree from '#/views/components/leftTree/PositionSeqTree.vue';
-import {columns, searchFormSchema} from './positionInfo.data';
-import type {Recordable} from '@vben/types';
 
-const PerPrefix = "PositionInfo:";
+import { columns, searchFormSchema } from './positionInfo.data';
+import PositionInfoModal from './PositionInfoModal.vue';
+
+const PerPrefix = 'PositionInfo:';
 const positionInfoModalRef = ref();
 
 // const [registerModal, { openModal, setModalProps }] = useModal();
 const currentTreeNode = ref<Recordable<any>>({});
 
-/*const [registerTable, { reload, setProps }] = useTable({
+/* const [registerTable, { reload, setProps }] = useTable({
   title: '列表',
   api: getPagerModel,
   columns,
@@ -61,14 +64,14 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<any> = {
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         formValues.positionSeqId = currentTreeNode.value?.id;
         return await getPagerModel({
           query: {
@@ -82,7 +85,7 @@ const gridOptions: VxeGridProps<any> = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function handleCreate() {
   if (!unref(currentTreeNode).id) {
@@ -142,7 +145,7 @@ function createActions(record: Recordable<any>) {
         title: '是否确认删除',
         confirm: handleDelete.bind(null, record),
         placement: 'left',
-        okButtonProps: {danger: true},
+        okButtonProps: { danger: true },
       },
     },
   ];
@@ -151,24 +154,31 @@ function createActions(record: Recordable<any>) {
 
 <template>
   <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="15"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
     <template #left>
-      <PositionSeqTree @select="handleSelect"/>
+      <PositionSeqTree @select="handleSelect" />
     </template>
-    <BasicTable table-title="岗位管理" class="ml-2">
+    <BasicTable table-title="岗位管理">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+          >
+新增
+</Button>
       </template>
 
-      <template #action="{row}">
+      <template #action="{ row }">
         <VbenTableAction :actions="createActions(row)" />
       </template>
       <template #status="{ row }">
@@ -176,6 +186,6 @@ function createActions(record: Recordable<any>) {
         <Tag v-else color="error">停用</Tag>
       </template>
     </BasicTable>
-    <PositionInfoModal ref="positionInfoModalRef" @success="handleSuccess"/>
+    <PositionInfoModal ref="positionInfoModalRef" @success="handleSuccess" />
   </ColPage>
 </template>

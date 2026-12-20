@@ -1,9 +1,10 @@
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
-import { getProcessStatusEnums } from '#/api/flowoperation/processInst';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { z } from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import {getAll} from "#/api/base/app";
+import { getAll } from '#/api/base/app';
+import { getProcessStatusEnums } from '#/api/flowoperation/processInst';
 
 let processStatus = [];
 const processStatusObj = {};
@@ -22,7 +23,7 @@ export const columns: VxeGridProps['columns'] = [
     align: 'left',
     minWidth: 300,
     resizable: true,
-    slots: {default: 'formName'}
+    slots: { default: 'formName' },
   },
   {
     title: '流程实例ID',
@@ -74,7 +75,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 120,
   },
@@ -117,11 +118,11 @@ export const searchFormSchema: FormSchema[] = [
       api: getAll,
       fieldNames: {
         value: 'sn',
-        label: 'name'
+        label: 'name',
       },
       placeholder: '请选择系统',
       allowClear: true,
-    }
+    },
   },
   {
     fieldName: 'processDefinitionKey',
@@ -173,7 +174,7 @@ export const searchFormSchema: FormSchema[] = [
       allowClear: true,
       format: 'YYYY-MM-DD',
       showTime: false,
-    }
+    },
   },
   {
     fieldName: 'processStatus',
@@ -189,7 +190,7 @@ export const searchFormSchema: FormSchema[] = [
         return true;
       },
       triggerFields: ['processStatus'],
-    }
+    },
   },
 ];
 
@@ -202,18 +203,14 @@ export const processNodeSelectionFormSchema: FormSchema[] = [
       placeholder: '请选择任务节点',
       options: [],
     },
-    rules: 'selectRequired'
+    rules: 'selectRequired',
   },
   {
     fieldName: 'message',
     hide: true,
     label: '干预信息',
     component: 'Textarea',
-    rules: z
-        .string()
-        .max(4000, "字符长度不能大于4000！")
-        .nullable()
-        .optional(),
+    rules: z.string().max(4000, '字符长度不能大于4000！').nullable().optional(),
     componentProps: {
       placeholder: '请输入干预信息',
       autoSize: {
@@ -233,30 +230,13 @@ export const processVersionSelectionFormSchema: FormSchema[] = [
       placeholder: '请选择流程版本',
       options: [],
     },
-    rules: 'selectRequired'
+    rules: 'selectRequired',
   },
   {
     fieldName: 'params',
     label: '参数',
-    slot: 'paramsList',
-    /*rules: [
-      {
-        trigger: 'change',
-        validator: async (_, value = []) => {
-          const keysSet = new Set();
-          for (const item of value) {
-            if (!item.key) {
-              return Promise.reject('参数的 Key 不能为空');
-            }
-            if (keysSet.has(item.key)) {
-              return Promise.reject(`参数 Key " ${item.key} " 重复`);
-            }
-            keysSet.add(item.key);
-          }
-          return Promise.resolve();
-        },
-      },
-    ],*/
+    // vben5 使用 `<template #params>`（插槽名即 fieldName）承载自定义内容，
+    // 参数 Key 非空 / 不重复的校验在 ProcessVersionSelectionModal 中完成。
   },
 ];
 

@@ -14,6 +14,7 @@ export default defineConfig(async () => {
         dedupe: ['vue-router'],
       },
       server: {
+        port: Number(process.env.VITE_PORT || 5666),
         proxy: {
           '/flow/': {
             changeOrigin: true,

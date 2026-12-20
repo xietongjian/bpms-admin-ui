@@ -1,22 +1,28 @@
 <script setup lang="ts">
-import {ref} from 'vue';
-import {ColPage, Page} from '@vben/common-ui';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import type {Recordable} from '@vben/types';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
+import { ColPage } from '@vben/common-ui';
+
+import { Button, message, Space, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import InstitutionCategoryTree from '../components/institutionCategoryTree.vue';
+import {
+  deleteInstitutionById,
+  getInstitutionTableData,
+} from '#/api/institution/institution';
+import { PerEnum } from '#/enums/perEnum';
 import InstitutionModal from '#/views/institution/institutionManagement/InstitutionModal.vue';
-import {deleteInstitutionById, getInstitutionTableData} from '#/api/institution/institution';
-import {InstitutionColumns, InstitutionSearchForm} from './schema.data';
-import {Space, Tag, Button, message} from 'ant-design-vue';
-import {PerEnum} from "#/enums/perEnum";
-import {getGroupListByPage} from "#/api/privilege/group";
 
-defineOptions({name: 'InstitutionManagement'});
-const PerPrefix = "InstitutionManagement:";
+import InstitutionCategoryTree from '../components/institutionCategoryTree.vue';
+import { InstitutionColumns, InstitutionSearchForm } from './schema.data';
+
+defineOptions({ name: 'InstitutionManagement' });
+const PerPrefix = 'InstitutionManagement:';
 
 const currentNode = ref<Recordable<any>>({});
 const institutionModalRef = ref();
@@ -39,14 +45,14 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps = {
   columns: InstitutionColumns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         formValues.categoryId = currentNode.value.id;
         return getInstitutionTableData({
           query: {
@@ -60,7 +66,7 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 async function handleSelect(node: any) {
   currentNode.value = node;
@@ -71,11 +77,11 @@ function handleCreate() {
   if (!currentNode.value.id) {
     return message.warn('请选择制度分类');
   }
-  let record = {categoryId: currentNode.value.id};
+  let record = { categoryId: currentNode.value.id };
 
   institutionModalRef.value.setData(record);
   institutionModalRef.value.setState({
-    title: `新增制度`
+    title: `新增制度`,
   });
   institutionModalRef.value.open();
 }
@@ -93,7 +99,7 @@ function handleDelete(institution: Recordable<any>) {
 }
 
 function handleSuccess() {
-  tableApi.reload()
+  tableApi.reload();
 }
 
 function createActions(record) {
@@ -120,52 +126,65 @@ function createActions(record) {
 
 <template>
   <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="20"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="20"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
     <template #left>
       <div class="h-full bg-card">
-        <InstitutionCategoryTree class="w-full" @select="handleSelect"/>
+        <InstitutionCategoryTree class="w-full" @select="handleSelect" />
       </div>
     </template>
 
-    <BasicTable table-title="制度管理" class="ml-2 w-full">
+    <BasicTable table-title="制度管理" class="w-full">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+          >
+新增
+</Button>
       </template>
 
-      <template #deptRangeData="{row}">
+      <template #deptRangeData="{ row }">
         <Space class="flex-wrap">
-          <Tag color="processing" v-for="(item, idx) of row.deptRangeData" :key="idx">{{
-              item.name
-            }}
+          <Tag
+            color="processing"
+            v-for="(item, idx) of row.deptRangeData"
+            :key="idx"
+            >
+{{ item.name }}
           </Tag>
         </Space>
       </template>
 
-      <template #privilegeRange="{row}">
-        {{row.privilegeRange ==='1'?'公开':'范围内可见'}}
+      <template #privilegeRange="{ row }">
+        {{ row.privilegeRange === '1' ? '公开' : '范围内可见' }}
       </template>
-      <template #positionRangeData="{row}">
+      <template #positionRangeData="{ row }">
         <Space class="flex-wrap">
-          <Tag color="processing" v-for="(item, idx) of row.positionRangeData" :key="idx">{{
-              item.name
-            }}
+          <Tag
+            color="processing"
+            v-for="(item, idx) of row.positionRangeData"
+            :key="idx"
+            >
+{{ item.name }}
           </Tag>
         </Space>
       </template>
 
-      <template #action="{row}">
-        <VbenTableAction :actions="createActions(row)"/>
+      <template #action="{ row }">
+        <VbenTableAction :actions="createActions(row)" />
       </template>
     </BasicTable>
 
-    <InstitutionModal ref="institutionModalRef" @success="handleSuccess"/>
+    <InstitutionModal ref="institutionModalRef" @success="handleSuccess" />
   </ColPage>
 </template>

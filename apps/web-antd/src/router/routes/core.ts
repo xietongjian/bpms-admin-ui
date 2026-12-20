@@ -4,6 +4,7 @@ import { LOGIN_PATH } from '@vben/constants';
 import { preferences } from '@vben/preferences';
 
 import { $t } from '#/locales';
+import { helperRoutes } from '#/router/routes/helper';
 
 const BasicLayout = () => import('#/layouts/basic.vue');
 const AuthPageLayout = () => import('#/layouts/auth.vue');
@@ -92,6 +93,8 @@ const coreRoutes: RouteRecordRaw[] = [
       },
     ],
   },
+  // 帮助中心：独立布局、免登录鉴权，name 会被 coreRouteNames 收集后由守卫直接放行
+  ...helperRoutes,
 ];
 
 export { coreRoutes, fallbackNotFoundRoute };

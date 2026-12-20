@@ -1,15 +1,283 @@
+<script lang="ts" setup>
+import type { Recordable } from '@vben/types';
+
+import { createVNode, nextTick, ref, shallowRef } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { useAccess } from '@vben/access';
+import { ColPage } from '@vben/common-ui';
+import { usePreferences } from '@vben/preferences';
+
+import {
+  EditOutlined,
+  ExclamationCircleOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  MoreOutlined,
+  PlusOutlined,
+} from '@ant-design/icons-vue';
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
+import {
+  Button,
+  Descriptions,
+  DescriptionsItem,
+  Dropdown,
+  Empty,
+  Menu,
+  MenuItem,
+  message,
+  Modal,
+  Spin,
+  Tooltip,
+} from 'ant-design-vue';
+
+import {
+  deleteBusinessFlowById,
+  moveBusinessFlowToFrame,
+} from '#/api/bpm/businessflow';
+import {
+  getBusinessFlowById,
+  publishProcess,
+} from '#/api/bpm/businessFlowApply';
+import { getById } from '#/api/bpm/framework';
+import { IntegralDesigner } from '#/assets/logicflow/lf-designer';
+import { Icon } from '#/components/icon';
+// import { detailSchema } from '#/views/bpm/businessFlow/businessFlowApply.data';
+import { PerEnum } from '#/enums/perEnum';
+import BpmFrameWorkTree from '#/views/bpm/components/BpmFrameWorkTree.vue';
+import {
+  detailSystemViewSchema,
+  detailViewSchema,
+} from '#/views/bpm/framework/framework.data';
+
+import AuthSettingModal from './AuthSettingModal.vue';
+import BusinessFlowApplyFormModal from './BusinessFlowApplyFormModal.vue';
+
+const PerPrefix = 'BusinessFlow:';
+
+const { isDark } = usePreferences();
+// const go = useGo();
+const { hasAccessByCodes } = useAccess();
+const router = useRouter();
+
+const frameWorkTree = shallowRef<any>();
+const framePageRef = shallowRef<any>();
+const viewerRef = shallowRef<any>();
+
+const selectedNode = ref<Recordable<any>>({});
+const currentCategory = ref<Recordable<any>>({});
+const infoCollapsed = ref(true);
+const frameworkInfo = ref<Record<string, any>>({});
+const businessInfo = ref<Record<string, any>>({});
+const loadingRef = ref(false);
+const showXml = ref(false);
+const previewLoading = ref(false);
+
+const authSettingModalRef = ref();
+  const businessFlowApplyFormModalRef = ref();
+
+function getDropdownMenu(node) {
+  if (node.extra?.type !== '3') {
+    return [];
+  }
+  const menus: any[] = [];
+  if (hasAccessByCodes([PerPrefix + PerEnum.AUTH])) {
+    menus.push({
+      icon: 'ant-design:setting-outlined',
+      color: '#536dfe',
+      clickFunc: () => handleAuthSetting(node),
+      label: '授权',
+    });
+  }
+  if (
+    hasAccessByCodes([PerPrefix + PerEnum.PUBLISH]) &&
+    node.extra?.status !== 1
+  ) {
+    menus.push({
+      icon: 'ant-design:file-done-outlined',
+      color: '#d4b106',
+      clickFunc: () => handlePublish(node),
+      label: '发布',
+    });
+  }
+  if (hasAccessByCodes([PerPrefix + PerEnum.DELETE])) {
+    menus.push({
+      icon: 'ant-design:file-done-outlined',
+      color: '#ED6F6F',
+      clickFunc: () => handleDeleteFlow(node),
+      label: '删除',
+    });
+  }
+  return menus;
+}
+
+function handleCreate(node) {
+  currentCategory.value = node;
+  businessFlowApplyFormModalRef.value.setData({
+    frameworkId: node.id,
+  });
+  businessFlowApplyFormModalRef.value.setState({});
+  businessFlowApplyFormModalRef.value.open();
+  // openBusinessFlowApplyFormModal(true, { frameworkId: node.id });
+  // setModalBaseProps();
+}
+
+function handleAuthSetting(record: Recordable<any>) {
+  businessFlowApplyFormModalRef.value.setData(record);
+  businessFlowApplyFormModalRef.value.setState({
+    title: `设置【${record.name}】的查阅权限`,
+  });
+  businessFlowApplyFormModalRef.value.open();
+}
+
+// 拖拽验证
+function validateDrag({ node, event }) {
+  if (node.extra.type !== '3') {
+    event.preventDefault?.();
+    return;
+  }
+}
+// 拖拽放置验证
+function allowDrop({ dropPosition, node }) {
+  if (dropPosition === 'inside') {
+    return node?.extra?.type === '2';
+  }
+  const parentNode = frameWorkTree.value?.findTreeNode(
+    (n) => n.id === node.parentId,
+  );
+  return parentNode && parentNode.extra?.type === '2';
+}
+
+async function handleDrop({ node, dragNode, dropPosition }) {
+  // 设置相关请求参数
+  const id: string = dragNode.id;
+  let pid: string;
+  // s1: 非根节点子级，直接设置当前节点 id
+  if (dropPosition === 'inside') {
+    pid = node.id;
+  }
+  // s2: 非根节点平级，共享父级节点
+  else {
+    pid = node.parentId;
+  }
+
+  if (!pid) {
+    return;
+  }
+
+  await moveBusinessFlowToFrame(pid, id);
+  await frameWorkTree.value.fetch();
+}
+
+// 详情
+async function handleDetail(node: Recordable<any>) {
+  try {
+    if (selectedNode.value.id === node.id) {
+      return;
+    }
+    selectedNode.value = node;
+    previewLoading.value = true;
+    if (node.extra.type === '3') {
+      showXml.value = true;
+      const res = await getBusinessFlowById({ id: node.id });
+      businessInfo.value = res || {};
+      await nextTick();
+      viewerRef.value?.getModeler().clear();
+      if (res?.diagramsInfoXml) {
+        viewerRef.value?.createNewProcess(res?.diagramsInfoXml);
+      }
+      return;
+    }
+    showXml.value = false;
+    const res = await getById({ id: node.id });
+    frameworkInfo.value = res || {};
+    await nextTick();
+    const graphData = JSON.parse(res.diagramsInfoXml || '{}');
+    setTimeout(() => {
+      try {
+        framePageRef.value?.importNewData(graphData);
+      } catch (error) {
+        console.error(error);
+      }
+    }, 20);
+  } finally {
+    previewLoading.value = false;
+  }
+}
+const commonModalProps = {
+  // title: '警告！',
+  icon: createVNode(ExclamationCircleOutlined),
+  okText: '确定',
+  cancelText: '取消',
+  okButtonProps: { danger: true },
+};
+// 发布
+function handlePublish(node) {
+  Modal.confirm({
+    ...commonModalProps,
+    content: `确定要发布【${node.name}】流程吗？`,
+    onOk: async () => {
+      try {
+        const { success, msg, data } = await publishProcess({ id: node.id });
+        if (success) {
+          message.success(msg);
+          // handleRequestSuccess();
+          await frameWorkTree.value?.handleUpdate(node, {
+            extra: { ...node.extra, status: true },
+          });
+        } else {
+          message.error(msg);
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    },
+  });
+}
+// 编辑流程
+function handleEditFlow(record: Recordable<any>) {
+  router.push({
+    name: 'BusinessFlowForm',
+    query: { dataType: 'flow', id: record.id },
+  });
+}
+// 删除流程
+function handleDeleteFlow(record: Recordable<any>) {
+  Modal.confirm({
+    ...commonModalProps,
+    content: `确定要删除【${record.name}】流程吗？`,
+    onOk: async () => {
+      try {
+        await deleteBusinessFlowById(record);
+        // frameWorkTree.value?.fetch();
+        await frameWorkTree.value?.handleDelete(record);
+        selectedNode.value = {};
+      } catch (error) {
+        console.error(error);
+      }
+    },
+  });
+}
+
+// 请求成功，刷新数据
+function handleRequestSuccess() {
+  frameWorkTree.value?.fetch();
+}
+</script>
+
 <template>
   <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="20"
-      :split-handle="false"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="false"
-      :auto-content-height="true"
-      content-class="h-full">
-    <template #left >
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="20"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
       <BpmFrameWorkTree
         ref="frameWorkTree"
         class="w-full h-full"
@@ -23,7 +291,10 @@
       >
         <template #actions="{ node }">
           <Tooltip
-            v-if="node.extra?.type === '2' && hasAccessByCodes([PerPrefix + PerEnum.ADD])"
+            v-if="
+              node.extra?.type === '2' &&
+              hasAccessByCodes([PerPrefix + PerEnum.ADD])
+            "
             title="流程建模"
             placement="bottom"
           >
@@ -34,7 +305,10 @@
             />
           </Tooltip>
           <Tooltip
-            v-if="node.extra?.type === '3' && hasAccessByCodes([PerPrefix + PerEnum.UPDATE])"
+            v-if="
+              node.extra?.type === '3' &&
+              hasAccessByCodes([PerPrefix + PerEnum.UPDATE])
+            "
             title="修改"
             placement="bottom"
           >
@@ -51,7 +325,12 @@
               <Menu>
                 <MenuItem v-for="i in getDropdownMenu(node)" :key="i.ev">
                   <span @click="i.clickFunc">
-                    <Icon :icon="i.icon" :color="i.color" class="mr-2" style="{ cursor: pointer }" />
+                    <Icon
+                      :icon="i.icon"
+                      :color="i.color"
+                      class="mr-2"
+                      style="{ cursor: pointer }"
+                    />
                     <span>{{ i.label }}</span>
                   </span>
                 </MenuItem>
@@ -61,7 +340,7 @@
         </template>
       </BpmFrameWorkTree>
     </template>
-    <div class="w-full h-full ml-2 shrink-0" v-loading="previewLoading">
+    <div class="w-full h-full shrink-0" v-loading="previewLoading">
       <div v-if="selectedNode?.id" class="flex h-full">
         <div class="content-container w-full bg-card">
           <BpmnViewer
@@ -79,7 +358,7 @@
             :editable="false"
             :theme="isDark ? 'dark' : 'light'"
           />
-          <div class="leading-50 text-center" >
+          <div class="leading-50 text-center">
             <Spin tip="加载中..." />
           </div>
         </div>
@@ -88,27 +367,34 @@
           :class="{ 'base-info-box-collapse': infoCollapsed }"
         >
           <div
-              class="font-bold text-md cursor-pointer"
-              :class="{'w-6 h-full': infoCollapsed}"
-              @click="infoCollapsed = !infoCollapsed"
+            class="font-bold text-md cursor-pointer"
+            :class="{ 'w-6 h-full': infoCollapsed }"
+            @click="infoCollapsed = !infoCollapsed"
           >
-            <Tooltip :title="infoCollapsed ? '展开' : '收起'" >
+            <Tooltip :title="infoCollapsed ? '展开' : '收起'">
               <MenuFoldOutlined v-show="infoCollapsed" />
               <MenuUnfoldOutlined v-show="!infoCollapsed" />
             </Tooltip>
             基本信息
           </div>
 
-          <div v-if="!infoCollapsed && selectedNode.extra.type !== '3'" class="mt-4">
-            <Descriptions
-                size="middle"
-                :bordered="false"
-                :column="{ md: 1 }"
-            >
-              <DescriptionsItem v-if="frameworkInfo.type === '1'" v-for="item in detailSystemViewSchema" :label="item.label">
+          <div
+            v-if="!infoCollapsed && selectedNode.extra.type !== '3'"
+            class="mt-4"
+          >
+            <Descriptions size="middle" :bordered="false" :column="{ md: 1 }">
+              <DescriptionsItem
+                v-if="frameworkInfo.type === '1'"
+                v-for="item in detailSystemViewSchema"
+                :label="item.label"
+              >
                 {{ frameworkInfo[item.fieldName] }}
               </DescriptionsItem>
-              <DescriptionsItem v-else v-for="item in detailViewSchema" :label="item.label">
+              <DescriptionsItem
+                v-else
+                v-for="item in detailViewSchema"
+                :label="item.label"
+              >
                 {{ frameworkInfo[item.fieldName] }}
               </DescriptionsItem>
             </Descriptions>
@@ -116,260 +402,28 @@
         </div>
       </div>
 
-      <div v-else class="p-4 h-full bg-card flex flex-col justify-center ">
+      <div v-else class="p-4 h-full bg-card flex flex-col justify-center">
         <Empty description="请选择左侧体系/架构进行预览！" />
       </div>
     </div>
 
     <!--  权限设置  -->
     <AuthSettingModal
-        ref="authSettingModalRef"
-        @success="handleRequestSuccess" />
+      ref="authSettingModalRef"
+      @success="handleRequestSuccess"
+    />
     <!--  编辑与新建  -->
     <BusinessFlowApplyFormModal
-        ref="businessFlowApplyFormModalRef"
-        @success="handleRequestSuccess" />
+      ref="businessFlowApplyFormModalRef"
+      @success="handleRequestSuccess"
+    />
   </ColPage>
 </template>
 
-<script lang="ts" setup>
-  import { createVNode, nextTick, ref, shallowRef } from 'vue';
-  import BusinessFlowApplyFormModal from './BusinessFlowApplyFormModal.vue';
-import { Icon } from '#/components/icon';
-  import AuthSettingModal from './AuthSettingModal.vue';
-  import { deleteBusinessFlowById, moveBusinessFlowToFrame } from '#/api/bpm/businessflow';
-  import { getBusinessFlowById, publishProcess } from '#/api/bpm/businessFlowApply';
-  import {ColPage} from '@vben/common-ui';
-  import { BpmnViewer } from '@dragon-x/bpmn-viewer';
-  import { IntegralDesigner } from '#/assets/logicflow/lf-designer';
-  import { getById } from '#/api/bpm/framework';
-  import { Button, Dropdown, Descriptions, DescriptionsItem, Empty, Menu, MenuItem, Modal, Spin, Tooltip, message } from 'ant-design-vue';
-  import { detailSystemViewSchema, detailViewSchema } from '#/views/bpm/framework/framework.data';
-  import {useRouter} from 'vue-router';
-  import {
-    ExclamationCircleOutlined,
-    MenuFoldOutlined,
-    MenuUnfoldOutlined,
-    MoreOutlined,
-    PlusOutlined,
-    EditOutlined
-  } from '@ant-design/icons-vue';
-  // import { detailSchema } from '#/views/bpm/businessFlow/businessFlowApply.data';
-
-  import BpmFrameWorkTree from '#/views/bpm/components/BpmFrameWorkTree.vue';
-  import { usePreferences } from '@vben/preferences';
-  import {useAccess} from "@vben/access";
-  import type {Recordable} from '@vben/types';
-  import {PerEnum} from "#/enums/perEnum";
-
-  const PerPrefix = "BusinessFlow:";
-
-  const { isDark } = usePreferences();
-  // const go = useGo();
-  const {hasAccessByCodes}  = useAccess();
-  const router = useRouter();
-
-  const frameWorkTree = shallowRef<any>();
-  const framePageRef = shallowRef<any>();
-  const viewerRef = shallowRef<any>();
-
-  const selectedNode = ref<Recordable<any>>({});
-  const currentCategory = ref<Recordable<any>>({});
-  const infoCollapsed = ref(true);
-  const frameworkInfo = ref<Record<string, any>>({});
-  const businessInfo = ref<Record<string, any>>({});
-  const loadingRef = ref(false);
-  const showXml = ref(false);
-  const previewLoading = ref(false);
-
-  const authSettingModalRef = ref(),
-      businessFlowApplyFormModalRef = ref();
-
-  function getDropdownMenu(node) {
-    if (node.extra?.type !== '3') {
-      return [];
-    }
-    const menus: any[] = [];
-    if (hasAccessByCodes([PerPrefix + PerEnum.AUTH])) {
-      menus.push({
-        icon: 'ant-design:setting-outlined',
-        color: '#536dfe',
-        clickFunc: () => handleAuthSetting(node),
-        label: '授权',
-      });
-    }
-    if (hasAccessByCodes([PerPrefix + PerEnum.PUBLISH]) && node.extra?.status !== 1) {
-      menus.push({
-        icon: 'ant-design:file-done-outlined',
-        color: '#d4b106',
-        clickFunc: () => handlePublish(node),
-        label: '发布',
-      });
-    }
-    if (hasAccessByCodes([PerPrefix + PerEnum.DELETE])) {
-      menus.push({
-        icon: 'ant-design:file-done-outlined',
-        color: '#ED6F6F',
-        clickFunc: () => handleDeleteFlow(node),
-        label: '删除',
-      });
-    }
-    return menus;
-  }
-
-  function handleCreate(node) {
-    currentCategory.value = node;
-    businessFlowApplyFormModalRef.value.setData({
-      frameworkId: node.id
-    });
-    businessFlowApplyFormModalRef.value.setState({});
-    businessFlowApplyFormModalRef.value.open();
-    // openBusinessFlowApplyFormModal(true, { frameworkId: node.id });
-    // setModalBaseProps();
-  }
-
-  function handleAuthSetting(record: Recordable<any>) {
-    businessFlowApplyFormModalRef.value.setData(record);
-    businessFlowApplyFormModalRef.value.setState({
-      title: '设置【' + record.name + '】的查阅权限',
-    });
-    businessFlowApplyFormModalRef.value.open();
-  }
-
-  // 拖拽验证
-  function validateDrag({ node, event }) {
-    if (node.extra.type !== '3') {
-      event.preventDefault?.();
-      return;
-    }
-  }
-  // 拖拽放置验证
-  function allowDrop({ dropPosition, node }) {
-    if (dropPosition === 'inside') {
-      return node?.extra?.type === '2';
-    }
-    const parentNode = frameWorkTree.value?.findTreeNode((n) => n.id === node.parentId);
-    return parentNode && parentNode.extra?.type === '2';
-  }
-
-  async function handleDrop({ node, dragNode, dropPosition }) {
-    // 设置相关请求参数
-    const id: string = dragNode.id;
-    let pid: string;
-    // s1: 非根节点子级，直接设置当前节点 id
-    if (dropPosition === 'inside') {
-      pid = node.id;
-    }
-    // s2: 非根节点平级，共享父级节点
-    else {
-      pid = node.parentId;
-    }
-
-    if (!pid) {
-      return;
-    }
-
-    await moveBusinessFlowToFrame(pid, id);
-    await frameWorkTree.value.fetch();
-  }
-
-  // 详情
-  async function handleDetail(node: Recordable<any>) {
-    try {
-      if (selectedNode.value.id === node.id) {
-        return;
-      }
-      selectedNode.value = node;
-      previewLoading.value = true;
-      if (node.extra.type === '3') {
-        showXml.value = true;
-        const res = await getBusinessFlowById({ id: node.id });
-        businessInfo.value = res || {};
-        await nextTick();
-        viewerRef.value?.getModeler().clear();
-        if (res?.diagramsInfoXml) {
-          viewerRef.value?.createNewProcess(res?.diagramsInfoXml);
-        }
-        return;
-      }
-      showXml.value = false;
-      const res = await getById({ id: node.id });
-      frameworkInfo.value = res || {};
-      await nextTick();
-      const graphData = JSON.parse(res.diagramsInfoXml || '{}');
-      setTimeout(() => {
-        try {
-          framePageRef.value?.importNewData(graphData);
-        } catch (e) {
-          console.error(e);
-        }
-      }, 20);
-    } finally {
-      previewLoading.value = false;
-    }
-  }
-  const commonModalProps = {
-    // title: '警告！',
-    icon: createVNode(ExclamationCircleOutlined),
-    okText: '确定',
-    cancelText: '取消',
-    okButtonProps: { danger: true },
-  };
-  // 发布
-  function handlePublish(node) {
-    Modal.confirm({
-      ...commonModalProps,
-      content: `确定要发布【${node.name}】流程吗？`,
-      onOk: async () => {
-        try {
-          const { success, msg, data } = await publishProcess({ id: node.id });
-          if (success) {
-            message.success(msg);
-            // handleRequestSuccess();
-            await frameWorkTree.value?.handleUpdate(node, {
-              extra: { ...node.extra, status: true },
-            });
-          } else {
-            message.error(msg);
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      },
-    });
-  }
-  // 编辑流程
-  function handleEditFlow(record: Recordable<any>) {
-    router.push({ name: 'BusinessFlowForm', query: { dataType: 'flow', id: record.id } });
-  }
-  // 删除流程
-  function handleDeleteFlow(record: Recordable<any>) {
-    Modal.confirm({
-      ...commonModalProps,
-      content: `确定要删除【${record.name}】流程吗？`,
-      onOk: async () => {
-        try {
-          await deleteBusinessFlowById(record);
-          // frameWorkTree.value?.fetch();
-          await frameWorkTree.value?.handleDelete(record);
-          selectedNode.value = {};
-        } catch (e) {
-          console.error(e);
-        }
-      },
-    });
-  }
-
-  // 请求成功，刷新数据
-  function handleRequestSuccess() {
-    frameWorkTree.value?.fetch();
-  }
-</script>
-
 <style lang="scss" scoped>
-  @import '#/assets/logicflow/style.css';
-  @import '#/assets/hilight-js/index.css';
-  @import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
+@import '#/assets/logicflow/style.css';
+@import '#/assets/hilight-js/index.css';
+@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 </style>
 <style lang="scss" scoped>
 /*  .content-container {

@@ -1021,3 +1021,48 @@ whereJson : [{type, field, value, operator, dataIndex, tableNameAlias}]
 ### 提交
 - `9f7a84a1b` 改用 npm 包
 - `59e4b48e7` 版本范围改为 `^1.1.1`
+## 第四十轮：实例管理「切换版本」弹窗修复
+
+### 问题
+`/flowoperation/processInst` 运行中实例 → 更多 →「切换版本」弹窗为半成品：
+520×244 无标题、版本下拉无选项（未请求版本接口）、参数区整块空白、提交缺少 processInstanceId。
+
+### 根因
+- 旧 `useModalInner` 打开逻辑被注释；`onOpenChange` 只做 `formApi.setValues`。
+- **vben5 表单字段插槽名必须是 `fieldName`**（`<slot :name="cSchema.fieldName">`），模板却沿用旧版 `#paramsList`。
+- `params-grid-*` 样式在旧项目由全局 `grid.less` 提供，新项目只在 `JsonVariablesEditor.vue` scoped 中存在。
+- `Popconfirm` 用法错误、无标题/宽度配置。
+
+### 修复
+重写弹窗：`useVbenModal({class:'w-[720px]', title:'版本切换'})` + `onOpenChange→loadData()` + `onConfirm→handleSubmit()`；
+`loadData` 复刻旧逻辑（resetForm → getProcessInstanceVersions → 排序 → updateSchema 填 options）；
+插槽改 `#params`、补齐 scoped 语义色表格样式（暗黑自适应）；
+提交前做 Key 非空/不重复校验；`data.ts` 清理 `slot:'paramsList'`，API 放宽 versionId 类型。
+
+### 验证
+- 亮/暗两套登录态实测：9 个版本选项、参数区渲染、输入/移除、必填与重复 Key 拦截、
+  提交（route 拦截）URL 与 body 正确、弹窗关闭、列表刷新，控制台 0 错误。
+- `pnpm build:antd` → 11 tasks successful。
+- 详见 `upgrade-logs/TEST_REPORT_VERSION_2026-12-20.md`。
+
+## 第四十一轮：模板管理「查看XML」点击无反应修复
+
+### 问题
+`/flowoperation/processDefinition` 展开子表后点「查看XML」无任何反应，控制台报
+`Cannot read properties of undefined (reading 'stopPropagation')`，XML 接口未发起。
+
+### 根因
+vben5 的 `VbenTableAction` 以 `action.onClick?.()` 调用，**不传事件参数**；
+迁移时沿用 vben2 的 `handlePreviewXml(record, e) { e.stopPropagation(); ... }`，e 为 undefined 直接抛错中断。
+DMN 决策页的「预览」「查看XML」等有完全相同隐患。
+
+### 修复
+- `processDefinition/index.vue`：动作改 `onClick: () => handlePreviewXml(itemRecord)`，函数去掉事件参数；
+  `message.loading` 复刻旧项目全屏加载，`setData({code, type:'xml'})` → `setState({title})` → `open()`。
+- `codePreview/index.vue`（4 个调用方共用）：新增 type→MODE 映射使 XML 正确高亮；
+  `onOpenChange` 加 `nextTick` 兼容 formMaking 先 open 后 setData；编辑器改 `h-[500px]` 容器铺满弹窗、只读。
+- 附带修复 `flowable/dmn/modelInfo/index.vue` 同类事件参数误用；`flowable/bpmn/modelInfo/index.vue` 补 `type:'xml'`。
+
+### 验证
+模板管理亮/暗、BPMN 模型、DMN 决策 4 组回归：弹窗尺寸/标题/接口/编辑器高度/XML 内容全部通过，0 控制台错误；
+`pnpm build:antd` → 11 tasks successful。详见 `upgrade-logs/TEST_REPORT_VIEW_XML_2026-12-20.md`。

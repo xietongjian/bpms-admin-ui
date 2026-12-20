@@ -20,31 +20,52 @@ enum Api {
 
 // 同步部门矩阵
 export const addMDeptVariables = (processInstanceId: string) =>
-  requestClient.post<any>(`${Api.AddMDeptVariables}/${processInstanceId}`, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.AddMDeptVariables}/${processInstanceId}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
 // 获取流程版本
 export function getProcessInstanceVersions(processInstanceId: string) {
-  return requestClient.post(Api.GetProcessInstanceVersions + '/' + processInstanceId);
+  return requestClient.post(
+    `${Api.GetProcessInstanceVersions}/${processInstanceId}`,
+  );
 }
 // 切换流程版本
-export function changeProcessInstanceVersion(processInstanceId: string, versionId: string, params) {
-  return requestClient.post(`${Api.ChangeProcessInstanceVersion}/${processInstanceId}/${versionId}`,
-      params, { successMessageMode: 'message', errorMessageMode: 'message' });
+export function changeProcessInstanceVersion(
+  processInstanceId: string,
+  versionId: number | string,
+  params: Record<string, any>,
+) {
+  return requestClient.post(
+    `${Api.ChangeProcessInstanceVersion}/${processInstanceId}/${versionId}`,
+    params,
+    { successMessageMode: 'message', errorMessageMode: 'message' },
+  );
 }
 // 执行流程实例
 export function executeProcessInstance(processInstanceId: string) {
-  return requestClient.post(Api.ExecuteProcessInstance + '/' + processInstanceId,{},
-    { successMessageMode: 'message', errorMessageMode: 'message' }
+  return requestClient.post(
+    `${Api.ExecuteProcessInstance}/${processInstanceId}`,
+    {},
+    { successMessageMode: 'message', errorMessageMode: 'message' },
   );
 }
 // 获取流程变量
 export function getProcessInstanceVariables(processInstanceId: string) {
-  return requestClient.get(Api.GetProcessInstanceVariables + '/' + processInstanceId);
+  return requestClient.get(
+    `${Api.GetProcessInstanceVariables}/${processInstanceId}`,
+  );
 }
 // 执行变量补偿
-export function compensateProcessInstanceVariables(processInstanceId: string, params) {
+export function compensateProcessInstanceVariables(
+  processInstanceId: string,
+  params,
+) {
   return requestClient.post(
-      `${Api.CompensateProcessInstanceVariables}/${processInstanceId}`, params,
+    `${Api.CompensateProcessInstanceVariables}/${processInstanceId}`,
+    params,
     { successMessageMode: 'message', errorMessageMode: 'message' },
   );
 }
@@ -54,7 +75,7 @@ export function compensateProcessInstanceVariables(processInstanceId: string, pa
  * @param params
  */
 export const findProcessinstancesPagerModel = (params: any) => {
-/*  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
+  /*  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
   const entity = params || {};
   if (entity) {
     delete entity['pageNum'];
@@ -86,7 +107,9 @@ export const findProcessinstancesPagerModel = (params: any) => {
  * /getCommentsByProcessInstanceId/{processInstanceId}
  */
 export const getCommentsByProcessInstanceId = (params: any) => {
-  return requestClient.get<any>(Api.GetCommentsByProcessInstanceId + '/' + params.processInstanceId);
+  return requestClient.get(
+    `${Api.GetCommentsByProcessInstanceId}/${params.processInstanceId}`,
+  );
 };
 
 /**
@@ -95,14 +118,16 @@ export const getCommentsByProcessInstanceId = (params: any) => {
  * /getStartHeadInfoVoByProcessInstanceId/{procInstId}
  */
 export const getStartHeadInfoVoByProcessInstanceId = (params: any) => {
-  return requestClient.get<any>(Api.GetStartHeadInfoVoByProcessInstanceId + '/' + params.procInstId);
+  return requestClient.get(
+    `${Api.GetStartHeadInfoVoByProcessInstanceId}/${params.procInstId}`,
+  );
 };
 
 /**
  * 获取所有流程审批状态
  */
 export const getProcessStatusEnums = () => {
-  return requestClient.get<any>(Api.GetProcessStatusEnums);
+  return requestClient.get(Api.GetProcessStatusEnums);
 };
 
 /**
@@ -111,7 +136,9 @@ export const getProcessStatusEnums = () => {
  * /getVariablesByProcessInstanceId/{processInstanceId}
  */
 export const getVariablesByProcessInstanceId = (params: any) => {
-  return requestClient.get<any>(Api.GetVariablesByProcessInstanceId + '/' + params.processInstanceId);
+  return requestClient.get(
+    `${Api.GetVariablesByProcessInstanceId}/${params.processInstanceId}`,
+  );
 };
 
 /**
@@ -120,11 +147,10 @@ export const getVariablesByProcessInstanceId = (params: any) => {
  */
 export const changeProcInstActive = (params: any) => {
   // params.suspensionState = 1激活 2挂起
-  const url =
-    (params.suspensionState === 1
+  const url = `${
+    params.suspensionState === 1
       ? Api.SuspendProcessInstanceById
-      : Api.ActivateProcessInstanceById) +
-    '/' +
-    params.procInstId;
-  return requestClient.post<any>(url, {}, { responseReturn: 'body' });
+      : Api.ActivateProcessInstanceById
+  }/${params.procInstId}`;
+  return requestClient.post(url, {}, { responseReturn: 'body' });
 };

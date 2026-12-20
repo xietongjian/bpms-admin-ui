@@ -1,8 +1,8 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import { getApps } from '#/api/process/process';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
-import { Badge } from 'ant-design-vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { getApps } from '#/api/process/process';
 // import { getApproveStatusIcon } from '@/utils';
 export const searchFormSchema: FormSchema[] = [
   {
@@ -33,22 +33,33 @@ export const searchFormSchema: FormSchema[] = [
       placeholder: '请选择系统',
       allowClear: true,
     },
-  }
+  },
 ];
 export const todoTableColumns: VxeGridProps['columns'] = [
+  {
+    type: 'seq',
+    width: 60,
+    title: '序号',
+  },
   {
     title: '状态',
     width: 80,
     align: 'left',
     field: 'processStatus',
-    slots: {default: 'processStatus'}
+    slots: { default: 'processStatus' },
   },
   {
     title: '流程标题',
     field: 'formName',
     align: 'left',
     minWidth: 300,
-    slots: {default: 'formName'}
+    slots: { default: 'formName' },
+  },
+  {
+    title: '任务名称',
+    width: 180,
+    field: 'name',
+    align: 'left',
   },
   {
     title: '停留时间',
@@ -58,10 +69,10 @@ export const todoTableColumns: VxeGridProps['columns'] = [
   },
   {
     title: '提交人',
-    width: 85,
+    width: 100,
     field: 'startPersonName',
     align: 'left',
-    slots: {default: 'startPersonName'}
+    slots: { default: 'startPersonName' },
   },
   {
     title: '到达时间',

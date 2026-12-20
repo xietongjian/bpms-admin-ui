@@ -1,273 +1,66 @@
-<template>
-  <ColPage
-    :left-max-width="50"
-    :left-min-width="10"
-    :left-width="15"
-    :split-handle="false"
-    :split-line="false"
-    :resizable="true"
-    :left-collapsible="false"
-    :auto-content-height="true"
-    content-class="h-full"
-  >
-    <template #left>
-      <div class="h-full bg-card">
-        <OrgTree class="h-full" @select="handleSelect" />
-      </div>
-    </template>
-    <BasicTable class="w-full ml-2" table-title="人员管理">
-      <template #toolbar-tools>
-        <Button
-          v-access:code="PerPrefix + PerEnum.ADD"
-          type="link"
-          @click="handleExportTemplate"
-          >导出模板</Button
-        >
-        <Button
-          v-access:code="PerPrefix + PerEnum.SYNC"
-          type="primary"
-          @click="confirmSyncAll"
-        >
-          全量同步
-        </Button>
-        <Button
-          v-access:code="PerPrefix + PerEnum.SYNC"
-          type="primary"
-          :disabled="!currentNode || currentNode.sourceType !== '2'"
-          @click="confirmSyncDept"
-        >
-          同步部门人员
-        </Button>
-        <Button
-          v-access:code="PerPrefix + PerEnum.ADD"
-          type="primary"
-          @click="handleCreate"
-          >新增</Button
-        >
-      </template>
-
-      <template #status="{ row }">
-        <Tag v-if="row.status === 1" color="green">在职</Tag>
-        <Tag v-else color="red">离职</Tag>
-      </template>
-      <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
-      </template>
-
-      <template #name="{ row }">
-        <EmpInfo :no="row.code" :name="row.name">
-          <Badge>
-            <template #count>
-              <WomanOutlined
-                v-if="row.sex === 2"
-                style="color: #f5222d; font-size: 12px"
-              />
-              <ManOutlined v-else style="color: #1890ff; font-size: 12px" />
-            </template>
-            <Avatar :src="row.headImg" @click="previewImageHandle(row.headImg)">
-              <template #icon>
-                <UserOutlined />
-              </template>
-            </Avatar>
-          </Badge>
-          {{ row.name }}
-        </EmpInfo>
-      </template>
-
-      <template #roles="{ row }">
-        <div v-if="row.roles && row.roles.length > 0" class="personal-roles">
-          <Popover title="角色详情" placement="left" class="role-details">
-            <template #content>
-              <div
-                class="personal-roles"
-                style="width: 300px; max-height: 400px; overflow: auto"
-              >
-                <div
-                  class="mb-2"
-                  v-if="
-                    row.roles.filter((item: any) => item.type === 0).length > 0
-                  "
-                >
-                  <h3 class="mb-0">人员角色</h3>
-                  <Divider
-                    style="height: 1px; background-color: #7cb305; margin: 0"
-                    orientation="left"
-                  />
-                  <Tag
-                    :color="
-                      role.type === 0
-                        ? 'green'
-                        : role.type === 1
-                          ? 'cyan'
-                          : 'blue'
-                    "
-                    class="role-item"
-                    v-for="role in row.roles.filter(
-                      (item: any) => item.type === 0,
-                    )"
-                  >
-                    {{ (role.companyName || '') + ' - ' + role.name }}
-                  </Tag>
-                </div>
-
-                <div
-                  class="mb-2"
-                  v-if="
-                    row.roles.filter((item: any) => item.type === 1).length > 0
-                  "
-                >
-                  <h3 class="mb-0">公司矩阵角色</h3>
-                  <Divider
-                    style="height: 1px; background-color: #7cb305; margin: 0"
-                    orientation="left"
-                  />
-                  <Tag
-                    :color="
-                      role.type === 0
-                        ? 'green'
-                        : role.type === 1
-                          ? 'cyan'
-                          : 'blue'
-                    "
-                    class="role-item"
-                    v-for="role in row.roles.filter(
-                      (item: any) => item.type === 1,
-                    )"
-                  >
-                    {{ (role.companyName || '') + ' - ' + role.name }}
-                  </Tag>
-                </div>
-
-                <div
-                  class="mb-2"
-                  v-if="
-                    row.roles.filter((item: any) => item.type === 2).length > 0
-                  "
-                >
-                  <h3 class="mb-0">部门矩阵角色</h3>
-                  <Divider
-                    style="height: 1px; background-color: #7cb305; margin: 0"
-                    orientation="left"
-                  />
-                  <Tag
-                    :color="
-                      role.type === 0
-                        ? 'green'
-                        : role.type === 1
-                          ? 'cyan'
-                          : 'blue'
-                    "
-                    class="role-item"
-                    v-for="role in row.roles.filter(
-                      (item: any) => item.type === 2,
-                    )"
-                  >
-                    {{ (role.companyName || '') + ' - ' + role.name }}
-                  </Tag>
-                </div>
-              </div>
-            </template>
-            <div>
-              <Tag>角色详情</Tag>
-              <Badge
-                :count="row.roles.length"
-                :number-style="{ backgroundColor: '#52c41a' }"
-              />
-            </div>
-          </Popover>
-        </div>
-        <div v-else>暂无</div>
-      </template>
-
-      <template #leaderName="{ row }">
-        <EmpInfo :no="row.leaderCode" :name="row.leaderName" />
-      </template>
-    </BasicTable>
-
-    <Image
-      :width="0"
-      :height="0"
-      :src="previewImage"
-      :preview="{
-        visible: previewImageVisible,
-        onVisibleChange: previewImageVisibleChange,
-      }"
-    />
-    <PersonalModal ref="personalModalRef" @success="handleSuccess" />
-    <ResetPasswordModal ref="resetPasswordModalRef" />
-    <!--    <PersonalSelector @register="registerPersonalModal" @success="handleSettingLeaderSuccess" />-->
-    <PersonalSelectorModal
-      ref="personalSelectorModalRef"
-      @change="handleSettingLeaderSuccess"
-    />
-  </ColPage>
-</template>
 <script lang="ts" setup>
-import { PerEnum } from '#/enums/perEnum';
-import { ref, unref } from 'vue';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import {
-  getPersonalPageList,
-  allocationRoles,
-  deleteByIds,
-  syncPersonalById,
-  syncAllPersonal,
-  syncPersonalsByDeptId,
-  deletePersonalRole,
-  setLeaderCode,
-  downloadPersonalExcelTemplate,
-  importPersonalExcelByData,
-  resetPassword,
-} from '#/api/org/personal';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref, unref } from 'vue';
+
 import { ColPage } from '@vben/common-ui';
-import OrgTree from '#/views/components/leftTree/OrgTree.vue';
+
 import {
   ManOutlined,
-  ImportOutlined,
-  WomanOutlined,
   UserOutlined,
+  WomanOutlined,
 } from '@ant-design/icons-vue';
-
-import PersonalModal from './PersonalModal.vue';
-import ResetPasswordModal from './ResetPasswordModal.vue';
-import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
 import {
-  Tag,
-  Popover,
-  Button,
   Avatar,
   Badge,
-  message,
-  Modal,
+  Button,
   Divider,
   Image,
+  message,
+  Modal,
+  Popover,
+  Tag,
 } from 'ant-design-vue';
 
-import { columns, searchFormSchema } from './personal.data';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import {
+  allocationRoles,
+  deleteByIds,
+  deletePersonalRole,
+  downloadPersonalExcelTemplate,
+  getPersonalPageList,
+  importPersonalExcelByData,
+  resetPassword,
+  setLeaderCode,
+  syncAllPersonal,
+  syncPersonalById,
+  syncPersonalsByDeptId,
+} from '#/api/org/personal';
+import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
+import { PerEnum } from '#/enums/perEnum';
+import { useLoading } from '#/hooks/useLoading';
 import { EmpInfo } from '#/views/components/EmpInfo';
+import OrgTree from '#/views/components/leftTree/OrgTree.vue';
 
+import { columns, searchFormSchema } from './personal.data';
 // import { PopConfirmButton } from '@/components/Button';
 // import { ImpExcel, ExcelData, jsonToSheetXlsx } from '@/components/Excel';
-
-import { saveOrUpdateRoleScope } from '#/api/flowsetting/rolePersonal';
-
-import { useLoading } from '#/hooks/useLoading';
+import PersonalModal from './PersonalModal.vue';
+import ResetPasswordModal from './ResetPasswordModal.vue';
 
 const PerPrefix = 'Personal:';
 
-const personalModalRef = ref(),
-  personalSelectorModalRef = ref();
+const personalModalRef = ref();
+  const personalSelectorModalRef = ref();
 const resetPasswordModalRef = ref();
 
 // const [registerModal, { openModal: openEditModal, setModalProps: setEditModalProps }] =
 //   useModal();
 // 人员选择弹窗
-/*const [
+/* const [
     registerPersonalModal,
     { openModal: openPersonalSelector, setModalProps: setPersonalModalProps },
   ] = useModal();*/
@@ -281,7 +74,7 @@ const previewImage = ref<string>('');
 const previewImageVisible = ref<boolean>(false);
 const currentNode = ref<Recordable<any>>({});
 
-/*const [registerTable, { reload, setLoading }] = useTable({
+/* const [registerTable, { reload, setLoading }] = useTable({
     title: '列表',
     api: getPersonalPageList,
     columns,
@@ -396,7 +189,7 @@ function handleSyncAll() {
         message.error(msg);
       }
     })
-    .catch((e) => {
+    .catch((error) => {
       tableApi.setLoading(false);
     });
 }
@@ -440,8 +233,8 @@ async function handleSyncDeptAllPersonal() {
     } else {
       message.error(msg);
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     tableApi.setLoading(false);
   }
@@ -479,7 +272,7 @@ function handleSettingLeader(record: Recordable<any>) {
   personalSelectorModalRef.value.setData({
     selectorProps: {
       multiple: false,
-      selectedList: selectedList,
+      selectedList,
     },
   });
   personalSelectorModalRef.value.setState({
@@ -528,15 +321,15 @@ async function loadDataSuccess(excelDataList: ExcelData[]) {
       //
       if (companyId && deptId && name && code && mobile) {
         saveDataList.push({
-          companyId: companyId,
-          deptId: deptId,
-          companyName: companyName,
-          deptName: deptName,
-          name: name,
-          code: code,
-          mobile: mobile,
-          positionName: positionName,
-          jobGradeName: jobGradeName,
+          companyId,
+          deptId,
+          companyName,
+          deptName,
+          name,
+          code,
+          mobile,
+          positionName,
+          jobGradeName,
         });
       }
     }
@@ -556,8 +349,8 @@ async function loadDataSuccess(excelDataList: ExcelData[]) {
         } else {
           message.error(result.msg);
         }
-      } catch (e) {
-        console.error('导入数据接口异常！', e);
+      } catch (error) {
+        console.error('导入数据接口异常！', error);
       } finally {
         tableApi.setLoading(false);
       }
@@ -571,7 +364,7 @@ async function handleSettingRoleSuccess(selectedRoles: any) {
   });
   await allocationRoles({
     personalId: unref(currentPersonal).id,
-    roles: roles,
+    roles,
   });
   reloadTable();
 }
@@ -712,3 +505,209 @@ function createActions(row: Recordable<any>) {
   // ];
 }
 </script>
+<template>
+  <ColPage
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="15"
+    :split-handle="false"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="false"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <div class="h-full bg-card">
+        <OrgTree class="h-full" @select="handleSelect" />
+      </div>
+    </template>
+    <BasicTable class="w-full" table-title="人员管理">
+      <template #toolbar-tools>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="link"
+          @click="handleExportTemplate"
+          >
+导出模板
+</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.SYNC"
+          type="primary"
+          @click="confirmSyncAll"
+        >
+          全量同步
+        </Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.SYNC"
+          type="primary"
+          :disabled="!currentNode || currentNode.sourceType !== '2'"
+          @click="confirmSyncDept"
+        >
+          同步部门人员
+        </Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+          >
+新增
+</Button>
+      </template>
+
+      <template #status="{ row }">
+        <Tag v-if="row.status === 1" color="green">在职</Tag>
+        <Tag v-else color="red">离职</Tag>
+      </template>
+      <template #action="{ row }">
+        <VbenTableAction :actions="createActions(row)" />
+      </template>
+
+      <template #name="{ row }">
+        <EmpInfo :no="row.code" :name="row.name">
+          <Badge>
+            <template #count>
+              <WomanOutlined
+                v-if="row.sex === 2"
+                style=" font-size: 12px;color: #f5222d"
+              />
+              <ManOutlined v-else style=" font-size: 12px;color: #1890ff" />
+            </template>
+            <Avatar :src="row.headImg" @click="previewImageHandle(row.headImg)">
+              <template #icon>
+                <UserOutlined />
+              </template>
+            </Avatar>
+          </Badge>
+          {{ row.name }}
+        </EmpInfo>
+      </template>
+
+      <template #roles="{ row }">
+        <div v-if="row.roles && row.roles.length > 0" class="personal-roles">
+          <Popover title="角色详情" placement="left" class="role-details">
+            <template #content>
+              <div
+                class="personal-roles"
+                style="width: 300px; max-height: 400px; overflow: auto"
+              >
+                <div
+                  class="mb-2"
+                  v-if="
+                    row.roles.filter((item: any) => item.type === 0).length > 0
+                  "
+                >
+                  <h3 class="mb-0">人员角色</h3>
+                  <Divider
+                    style="height: 1px; margin: 0; background-color: #7cb305"
+                    orientation="left"
+                  />
+                  <Tag
+                    :color="
+                      role.type === 0
+                        ? 'green'
+                        : role.type === 1
+                          ? 'cyan'
+                          : 'blue'
+                    "
+                    class="role-item"
+                    v-for="role in row.roles.filter(
+                      (item: any) => item.type === 0,
+                    )"
+                  >
+                    {{ `${role.companyName || '' } - ${ role.name}` }}
+                  </Tag>
+                </div>
+
+                <div
+                  class="mb-2"
+                  v-if="
+                    row.roles.filter((item: any) => item.type === 1).length > 0
+                  "
+                >
+                  <h3 class="mb-0">公司矩阵角色</h3>
+                  <Divider
+                    style="height: 1px; margin: 0; background-color: #7cb305"
+                    orientation="left"
+                  />
+                  <Tag
+                    :color="
+                      role.type === 0
+                        ? 'green'
+                        : role.type === 1
+                          ? 'cyan'
+                          : 'blue'
+                    "
+                    class="role-item"
+                    v-for="role in row.roles.filter(
+                      (item: any) => item.type === 1,
+                    )"
+                  >
+                    {{ `${role.companyName || '' } - ${ role.name}` }}
+                  </Tag>
+                </div>
+
+                <div
+                  class="mb-2"
+                  v-if="
+                    row.roles.filter((item: any) => item.type === 2).length > 0
+                  "
+                >
+                  <h3 class="mb-0">部门矩阵角色</h3>
+                  <Divider
+                    style="height: 1px; margin: 0; background-color: #7cb305"
+                    orientation="left"
+                  />
+                  <Tag
+                    :color="
+                      role.type === 0
+                        ? 'green'
+                        : role.type === 1
+                          ? 'cyan'
+                          : 'blue'
+                    "
+                    class="role-item"
+                    v-for="role in row.roles.filter(
+                      (item: any) => item.type === 2,
+                    )"
+                  >
+                    {{ `${role.companyName || '' } - ${ role.name}` }}
+                  </Tag>
+                </div>
+              </div>
+            </template>
+            <div>
+              <Tag>角色详情</Tag>
+              <Badge
+                :count="row.roles.length"
+                :number-style="{ backgroundColor: '#52c41a' }"
+              />
+            </div>
+          </Popover>
+        </div>
+        <div v-else>暂无</div>
+      </template>
+
+      <template #leaderName="{ row }">
+        <EmpInfo :no="row.leaderCode" :name="row.leaderName" />
+      </template>
+    </BasicTable>
+
+    <Image
+      :width="0"
+      :height="0"
+      :src="previewImage"
+      :preview="{
+        visible: previewImageVisible,
+        onVisibleChange: previewImageVisibleChange,
+      }"
+    />
+    <PersonalModal ref="personalModalRef" @success="handleSuccess" />
+    <ResetPasswordModal ref="resetPasswordModalRef" />
+    <!--    <PersonalSelector @register="registerPersonalModal" @success="handleSettingLeaderSuccess" />-->
+    <PersonalSelectorModal
+      ref="personalSelectorModalRef"
+      @change="handleSettingLeaderSuccess"
+    />
+  </ColPage>
+</template>

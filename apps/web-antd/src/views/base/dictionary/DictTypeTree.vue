@@ -18,6 +18,12 @@ const treeHeight = computed(() => {
 
 async function fetch() {
   treeData.value = (await getDicTypes()) as unknown as any[];
+  // 默认选中第一个分类（旧项目行为：首屏即有数据）
+  if (treeData.value.length > 0) {
+    const first = treeData.value[0];
+    basicTreeRef.value?.setSelectedKeys?.([first.id]);
+    emit('select', first);
+  }
 }
 
 function handleSelect(node: any) {
