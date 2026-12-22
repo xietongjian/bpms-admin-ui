@@ -1367,3 +1367,15 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 3. 保存成功回调 `handleSettingPersonalSuccess` 补 `await tableApi.grid.setRowExpand(currentRole.value, true)` 再 `reloadRowExpand`，对齐旧项目 `expandedRowKeys.value = [currentRole.id]` 的自动展开并刷新子表行为。
 4. Playwright 实测（`fc_tmp/qa/verify-role-personal.mjs`）：选择「集团总部」→ 点击主表格「添加人员」→ 弹出 850px 人员选择弹窗且不触发展开 → 勾选「诸葛亮」确认 → `saveBatch` 200（含 `orgId/orgType/roleVo`）→ 主表格行自动展开且子表显示「诸葛亮 集团总部 总裁办公室」→ 子表删除 200 且行移除；控制台无报错。测试数据已清理。
 5. 同时将第四十三至第四十九轮全部修复提交为 `1c527e15c`（pre-commit oxlint/oxfmt/eslint/stylelint 与 commitlint 全通过）。
+
+## 第五十一轮（2026-12-22）：公司矩阵人员 / 部门矩阵人员按旧项目逻辑完整实现
+
+1. 根因汇总：
+   - `views/flowsetting/companyMatrixRolePersonal/index.vue`、`deptMatrixRolePersonal/index.vue` 为早期半成品，残留 `debugger`、空 `setLoading()`、点击单元格未设弹窗标题/宽度、部门矩阵缺失「同步到所有子部门」、公司矩阵导入/导出模板未接通。
+   - `PersonalSelectorModal.vue` 的 `rowSelection` 使用 `onChange` 接收 `selectedRecords`，跨页时含 `undefined` 占位，导致保存时 `selectedPersonal.map(item => item.code)` 报错且丢失已选人员；按旧项目改为 `onSelect` / `onSelectAll` 增量维护 `selectedRowsList`（并修正 `rowClick` 中 `splice` 下标）。
+   - VXE4 的 `tableApi.grid.getTableData()` 返回 `{ fullData, visibleData }` 而非数组，直接遍历导致 `rows is not iterable`，首层展开与单元格刷新全部失败；所有调用点统一改为 `getTableData()?.fullData || []`。
+   - `ExportMatrixRoleExcelModal.vue` 用 `type:'checkbox'` 直接占「名称」列且未加载角色数据；拆出独立复选框列，打开弹窗 `nextTick` 后 `loadData(roles)`，确认后由公司矩阵页面用 ExcelJS 导出「公司ID/公司名称/角色名_(sn)」模板。
+   - `api/flowsetting/rolePersonal.ts` 补 `bachSaveOrUpdateRoleScope`，清理死代码；`getCompanyMatrixList` 不再修改入参。
+2. 公司矩阵人员：按旧项目实现 850px 人员选择弹窗（标题「设置公司【xx】->角色【xx】下的人员」）、EmpInfo 悬停卡片、Tag 删除确认、导入 Excel 解析与逐条保存、导出模板下载、`roleKeyword` 横向定位高亮、首层展开与 hover 高亮样式；单元格刷新用 `Object.assign(row, {[roleId]: res})` + `reloadRow(row)`，并补 `keepSource: true`。
+3. 部门矩阵人员：按旧项目实现左侧公司树联动、850px 弹窗与标题、EmpInfo、Tag 删除，以及「同步到所有子部门」（`SisternodeOutlined` + Popconfirm + `bachSaveOrUpdateRoleScope`，逐个子部门刷新单元格）。
+4. Playwright 严格实测（`fc_tmp/qa/verify-matrix.mjs`，控制台无报错）：公司矩阵 22 行/10 角色列，添加人员 200 并即时刷新、删除 200 并移除、导出模板 `公司矩阵角色.xlsx` 表头与数据正确、导入 Excel 200 并刷新、角色名横向查找正常；部门矩阵 16 行/6 角色列，添加人员 200、同步子部门 200 且 3 个子部门单元格刷新、删除 200 并移除。测试数据全部还原。

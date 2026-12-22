@@ -1,12 +1,5 @@
 <script lang="ts" setup>
-import {
-  computed,
-  nextTick,
-  reactive,
-  ref,
-  unref,
-  watch,
-} from 'vue';
+import { computed, nextTick, ref, unref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -49,11 +42,12 @@ const [BasicModal, modalApi] = useVbenModal({
       const { selectedList, multiple } =
         modalApi.getData<Record<string, any>>() || {};
       if (selectedList) {
-        // debugger;
-        selectedRowsList.value = JSON.parse(JSON.stringify(selectedList));
+        selectedRowsList.value = JSON.parse(
+          JSON.stringify(selectedList.filter(Boolean)),
+        );
         selectedRowsList.value.forEach((item) => {
-          item.code = item.value;
-          item.name = item.label;
+          item.code = item.value ?? item.code;
+          item.name = item.label ?? item.name;
         });
         selectedRowKeyList.value = selectedRowsList.value
           .map((item: any) => item.code)
@@ -114,10 +108,10 @@ const displayTree = computed(() => {
 
 const rowSelection = computed(() => {
   return {
-    preserveSelectedRowKeys: true,
     type: multiSelect.value ? 'checkbox' : 'radio',
     selectedRowKeys: selectedRowKeyList,
-    onChange: onSelectChange,
+    onSelect: onSelectChange,
+    onSelectAll: onSelectAllChange,
   };
 });
 
@@ -162,11 +156,6 @@ const pagination = ref({
   pageSizeOptions: ['15', '30', '50', '100'], // 每页数量选项
   onChange: changePage,
   onShowSizeChange: showSizeChange,
-});
-
-const state = reactive({
-  selectedList: [],
-  selectedRowKeys: [],
 });
 
 async function fetchTreeData() {
@@ -283,34 +272,37 @@ function handleRemoveAll() {
   selectedRowKeyList.value = [];
 }
 
-// 选择多选框选中行
-function onSelectChange(
-  selectedKeys: Array<object>,
-  selectedRecords: Array<object>,
+// 选择多选框选中行（对齐旧项目：增量维护已选列表，避免跨页选择丢失）
+function onSelectChange(record: any) {
+  rowClick(record);
+}
+
+// 全选/取消全选当前页（保留其他页已选中的数据）
+function onSelectAllChange(
+  selected: boolean,
+  _selectedRows: any[],
+  changeRows: any[],
 ) {
-  selectedRowsList.value = selectedRecords;
-  selectedRowKeyList.value = selectedKeys;
-  return;
-  // , ...state.selectedRowKeys
-  // FIXME 这里有个问题：点击行的时候可以进行分页选择，当点击复选框后会把其他页选中的都清掉
-  const selectedRowKeys = [...selectedKeys];
-  const selectedList = selectedRecords.map((item) => {
-    return { id: item.id, code: item.code, name: item.name };
+  if (!multiSelect.value) {
+    return;
+  }
+  const keys = [...selectedRowKeyList.value];
+  const list = [...selectedRowsList.value];
+  changeRows.forEach((record) => {
+    const idx = keys.indexOf(record.code);
+    if (selected && idx === -1) {
+      keys.push(record.code);
+      list.push(record);
+    } else if (!selected && idx !== -1) {
+      keys.splice(idx, 1);
+      const itemIdx = list.findIndex((item: any) => item.code === record.code);
+      if (itemIdx !== -1) {
+        list.splice(itemIdx, 1);
+      }
+    }
   });
-  const temp = [...state.selectedList, ...selectedList];
-  const result = selectedKeys.map((item) => {
-    const arr = temp.filter((itm) => {
-      return itm.code === item;
-    });
-    return arr[0];
-  });
-
-  selectedRowKeyList.value = selectedRowKeys;
-
-  Object.assign(state, {
-    selectedRowKeys,
-    selectedList: [...result],
-  });
+  selectedRowKeyList.value = keys;
+  selectedRowsList.value = list;
 }
 
 // 行点击
@@ -320,21 +312,16 @@ function rowClick(record: any) {
 
   const code = record.code;
   if (multiSelect.value) {
-    if (selectedRowKeys.length > 0) {
-      const haveKeyIdx = selectedRowKeys.indexOf(code);
-      if (haveKeyIdx == -1) {
-        selectedRowKeys.push(code);
-        selectedList.push(record);
-      } else {
-        selectedRowKeys.splice(haveKeyIdx, 1);
-        const idx = selectedList.findIndex((item) => item.code === code);
-        if (idx !== -1) {
-          selectedList.splice(haveKeyIdx, 1);
-        }
-      }
-    } else {
+    const haveKeyIdx = selectedRowKeys.indexOf(code);
+    if (haveKeyIdx === -1) {
       selectedRowKeys.push(code);
       selectedList.push(record);
+    } else {
+      selectedRowKeys.splice(haveKeyIdx, 1);
+      const idx = selectedList.findIndex((item) => item.code === code);
+      if (idx !== -1) {
+        selectedList.splice(idx, 1);
+      }
     }
     selectedRowsList.value = selectedList;
     selectedRowKeyList.value = selectedRowKeys;
@@ -345,7 +332,10 @@ function rowClick(record: any) {
 }
 
 function handleSubmit() {
-  emit('change', selectedRowsList.value);
+  emit(
+    'change',
+    selectedRowsList.value.filter((item) => item && item.code !== undefined),
+  );
   modalApi.close();
 }
 
@@ -360,11 +350,8 @@ function genPersonalData(record) {
 
 // 选择树
 function handleSelect(keys, e) {
-  if (e.selectedNodes && e.selectedNodes.length > 0) {
-    currentNode.value = e.selectedNodes[0];
-  } else {
-    currentNode.value = {};
-  }
+  currentNode.value =
+    e.selectedNodes && e.selectedNodes.length > 0 ? e.selectedNodes[0] : {};
   queryParam.value.pageNum = 1;
   unref(pagination).current = 1;
   fetchPageList({});
@@ -374,13 +361,13 @@ defineExpose(modalApi);
 </script>
 <template>
   <BasicModal class="h-[80%] w-[850px]">
-    <div class="selected-box group mb-3 flex min-h-[34px] items-center justify-between gap-2 rounded border border-dashed border-[#ccc] px-1 py-1 dark:border-[#4a4a4a]">
-      <div class="flex max-h-[62px] min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto">
-        <template
-          v-if="selectedRowsList && selectedRowsList.length > 0"
-          v-for="(item, index) in selectedRowsList"
-          :key="index"
-        >
+    <div
+      class="selected-box group mb-3 flex min-h-[34px] items-center justify-between gap-2 rounded border border-dashed border-[#ccc] px-1 py-1 dark:border-[#4a4a4a]"
+    >
+      <div
+        class="flex max-h-[62px] min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto"
+      >
+        <template v-for="(item, index) in selectedRowsList" :key="index">
           <Tag
             color="processing"
             closable
@@ -389,7 +376,12 @@ defineExpose(modalApi);
             {{ item?.name }}
           </Tag>
         </template>
-        <span class="empty border-0 border-transparent text-sm text-secondary-foreground/40" v-else> 请选择人员 </span>
+        <span
+          v-if="!selectedRowsList || selectedRowsList.length === 0"
+          class="empty border-0 border-transparent text-sm text-secondary-foreground/40"
+        >
+          请选择人员
+        </span>
       </div>
       <span
         v-if="selectedRowsList && selectedRowsList.length > 0"
@@ -432,7 +424,7 @@ defineExpose(modalApi);
           />
         </div>
 
-        <div ref="tableContainerRef" class="bg-card flex-1 border">
+        <div class="bg-card flex-1 border">
           <Table
             :bordered="false"
             size="small"

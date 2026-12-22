@@ -1,42 +1,32 @@
-<template>
-  <BasicModal class="w-[800px]" contentClass="">
-    <BasicTable
-      class="[&_.vxe-grid--form-wrapper>div]:pb-3 [&_.vxe-grid--form-wrapper form]:bg-red"
-    >
-    </BasicTable>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref, nextTick } from 'vue';
-import type { VxeGridProps, VxeGridListeners } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { nextTick, ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
 import { message } from 'ant-design-vue';
-import dayjs from 'dayjs';
 
-const emit = defineEmits(['success']);
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
-/*  const formOptions: VbenFormProps = {
-    showCollapseButton: false,
-    submitOnEnter: true,
-    commonConfig: {
-      labelWidth: 60,
-    },
-    actionWrapperClass: 'col-span-3 col-start-3 text-left ml-4',
-    resetButtonOptions: {
-      show: false,
-    },
-    schema: searchFormSchema,
-  };*/
+const emit = defineEmits<{
+  success: [params: { selectedRows: any[] }];
+}>();
 
-const columns: any[] = [
+const roles = ref<any[]>([]);
+
+const columns: VxeGridProps['columns'] = [
+  {
+    type: 'checkbox',
+    width: 50,
+  },
   {
     title: '名称',
-    type: 'checkbox',
     field: 'name',
     align: 'left',
+    minWidth: 180,
   },
   {
     title: '标识',
@@ -48,156 +38,100 @@ const columns: any[] = [
     title: '备注',
     field: 'note',
     align: 'left',
-  },
-];
-const searchFormSchema = [
-  {
-    fieldName: 'keyword',
-    label: '关键字',
-    component: 'Input',
-    componentProps: {
-      placeholder: '请输入名称/标识',
-      allowClear: true,
-    },
-    labelWidth: 60,
-    colProps: { span: 18 },
+    minWidth: 160,
   },
 ];
 
-const gridOptions: VxeGridProps<any> = {
-  showHeaderOverflow: true,
-  showOverflow: false,
-  columns,
-  columnConfig: { resizable: true },
-  checkboxConfig: {
-    highlight: true,
-    labelField: 'name',
-    trigger: 'row',
-  },
-  height: 'auto',
-  border: false,
-  stripe: true,
-  pagerConfig: {
-    enabled: false,
-  },
-  rowConfig: {
-    keyField: 'id',
-    isHover: true,
-  },
-  exportConfig: {},
-};
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
   submitOnEnter: true,
   commonConfig: {
     labelWidth: 60,
   },
-  actionWrapperClass: 'col-span-2 col-start-2 text-left ml-2',
+  actionWrapperClass: 'pl-2 !justify-end',
   resetButtonOptions: {
     show: false,
   },
-  schema: searchFormSchema,
+  schema: [
+    {
+      fieldName: 'keyword',
+      label: '关键字',
+      component: 'Input',
+      componentProps: {
+        placeholder: '请输入名称/标识',
+        allowClear: true,
+      },
+    },
+  ],
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({ gridOptions, formOptions });
+const gridOptions: VxeGridProps<any> = {
+  columns,
+  border: true,
+  stripe: true,
+  height: 400,
+  pagerConfig: { enabled: false },
+  rowConfig: { keyField: 'sn', isHover: true },
+  checkboxConfig: { highlight: true },
+  proxyConfig: {
+    autoLoad: false,
+    ajax: {
+      query: async (_params, formValues) => {
+        const list = Array.isArray(roles.value) ? roles.value : [];
+        const keyword = String(formValues?.keyword || '')
+          .trim()
+          .toLowerCase();
+        return keyword
+          ? list.filter(
+              (role) =>
+                String(role.name || '')
+                  .toLowerCase()
+                  .includes(keyword) ||
+                String(role.sn || '')
+                  .toLowerCase()
+                  .includes(keyword),
+            )
+          : list;
+      },
+    },
+  },
+};
+
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [BasicModal, modalApi] = useVbenModal({
+  title: '导出数据',
+  okText: '下载模板',
   draggable: true,
   onCancel() {
     modalApi.close();
   },
-  onOpenChange(isOpen: boolean) {
+  onOpenChange(isOpen) {
     if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
-      const { roles } = values;
-
-      setTimeout(() => {
-        const { reloadData } = tableApi.grid;
-        reloadData(roles);
-        modalApi.setState({ loading: false, confirmLoading: false });
+      const values = modalApi.getData<Record<string, any>>() || {};
+      roles.value = Array.isArray(values.roles) ? values.roles : [];
+      modalApi.setState({ loading: false, confirmLoading: false });
+      nextTick(() => {
+        tableApi.grid.loadData(roles.value);
       });
-    } else {
     }
   },
   onConfirm() {
-    // handleSubmit();
-    handleOk();
+    const selectedRows = tableApi.grid.getCheckboxRecords();
+    if (!selectedRows || selectedRows.length <= 0) {
+      message.warn('请选择要导出的角色！');
+      return;
+    }
+    emit('success', { selectedRows });
+    modalApi.close();
   },
 });
-
-/*const [registerModal, { closeModal }] = useModalInner((data) => {
-  const { roles, exportFileName } = data;
-  fileName.value = exportFileName;
-  // 展示用于导出的数据列
-  setTableData(roles);
-});*/
-
-async function handleOk() {
-  const selectedRow = tableApi.grid.getCheckboxRecords();
-
-  if (!selectedRow) {
-    message.warn('请选择要导出的行！');
-    return;
-  }
-
-  const { openExport, exportData, getFullData } = tableApi.grid;
-
-  const nowDate = dayjs().format('YYYYMMDDHHmmssSSS');
-
-  debugger;
-  // const res = await
-  exportData({
-    filename: `下载角色人员配置${nowDate}`,
-    sheetName: 'Sheet1',
-    download: true,
-    type: 'xlsx',
-    isHeader: true,
-    data: getFullData(),
-    /*original: false,
-    message: false,
-    isHeader: true,
-    useStyle:true, //是否导出样式
-    columns: [{
-        colId: 1,
-        field: 'test',
-        title: '第一列',
-        width: 100,
-        minWidth: 100,
-
-      },
-      { colId: 2, field: 'test1', title: '第二列', type: 'string' }
-    ],
-    data: [
-      {
-        test: 123123, test1: 33333
-      }
-    ],*/
-    // types: ['xlsx', 'pdf', 'doc'], //导出格式
-    //modes: ['all'], //导出所有
-  });
-  // 执行下载Excel功能
-  message.success('导出成功！');
-
-  // modalApi.close();
-
-  // emit('success', {
-  //   selectedRow,
-  // });
-}
 
 defineExpose(modalApi);
 </script>
 
-<style lang="scss">
-.export-matrix-role-modal {
-  .ant-modal-body {
-    .scroll-container {
-      padding: 0;
-    }
-  }
-
-  .vben-basic-table-form-container {
-    padding: 0;
-  }
-}
-</style>
+<template>
+  <BasicModal class="w-[800px]">
+    <BasicTable />
+  </BasicModal>
+</template>
