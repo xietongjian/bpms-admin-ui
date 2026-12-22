@@ -160,7 +160,7 @@ async function initData() {
 
   const values: OrgItem[] = Array.isArray(data.values) ? data.values : [];
   selectedList.value = values.map((item) => ({ ...item }));
-  selectedKeys.value = values.map((item) => item.id);
+  selectedKeys.value = values.map((item) => item.id ?? item.key ?? item.code);
 
   const selectType = String(data.selectType ?? data.type ?? '');
   const isCompany = ['1', 'company'].includes(selectType);
@@ -198,6 +198,9 @@ function handleSubmit() {
   );
   modalApi.close();
 }
+
+// OrgSelector 通过 ref 调用 setData/setState/open，与项目内其他选择器弹窗保持一致
+defineExpose(modalApi);
 </script>
 
 <template>
@@ -225,6 +228,7 @@ function handleSubmit() {
     </div>
     <div class="h-[340px] overflow-y-auto">
       <Tree
+        :checked-keys="selectedKeys"
         :checkable="multiSelect"
         :check-strictly="true"
         :expanded-keys="expandedKeys"
@@ -232,7 +236,6 @@ function handleSubmit() {
         :selectable="!multiSelect"
         :selected-keys="selectedKeys"
         :tree-data="displayTree"
-        show-icon
         @check="onCheck"
         @expand="onExpand"
         @select="onSelect"

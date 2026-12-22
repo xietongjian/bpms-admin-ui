@@ -725,12 +725,52 @@ async function initComponentAdapter() {
         slots,
       );
     },
-    PersonalSelector: withDefaultPlaceholder(PersonalSelector, 'select', {}),
+    PersonalSelector: (props, { attrs, slots }) => {
+      // PersonalSelector 内部用 defineModel(modelValue)，而表单默认传 value/onUpdate:value，
+      // 需在此桥接，否则编辑时无法回显、选择后无法回写到表单字段
+      const { value, 'onUpdate:value': onUpdateValue, ...restAttrs } = attrs;
+      const emitValue = onUpdateValue as ((val: any) => void) | undefined;
+      return h(
+        PersonalSelector,
+        {
+          ...props,
+          ...restAttrs,
+          placeholder:
+            props?.placeholder ||
+            restAttrs?.placeholder ||
+            $t('ui.placeholder.select'),
+          modelValue: value,
+          'onUpdate:modelValue': (val: any) => {
+            emitValue?.(val);
+          },
+        },
+        slots,
+      );
+    },
     FlowModelSelector: withDefaultPlaceholder(FlowModelSelector, 'select', {}),
     // 兼容旧名称：流程模板选择
     ModelInfoSelector: withDefaultPlaceholder(FlowModelSelector, 'select', {}),
     // 兼容旧名称：组织人员选择
-    OrgPersonalSelector: withDefaultPlaceholder(PersonalSelector, 'select', {}),
+    OrgPersonalSelector: (props, { attrs, slots }) => {
+      const { value, 'onUpdate:value': onUpdateValue, ...restAttrs } = attrs;
+      const emitValue = onUpdateValue as ((val: any) => void) | undefined;
+      return h(
+        PersonalSelector,
+        {
+          ...props,
+          ...restAttrs,
+          placeholder:
+            props?.placeholder ||
+            restAttrs?.placeholder ||
+            $t('ui.placeholder.select'),
+          modelValue: value,
+          'onUpdate:modelValue': (val: any) => {
+            emitValue?.(val);
+          },
+        },
+        slots,
+      );
+    },
     // 兼容旧名称：单选按钮组
     RadioButtonGroup: (props, { attrs, slots }) =>
       h(RadioGroup, { optionType: 'button', ...props, ...attrs }, slots),
@@ -752,11 +792,24 @@ async function initComponentAdapter() {
     }),
     // 兼容旧名称：文件上传
     UploadFile: withPreviewUpload(),
-    SysIconSelector: withDefaultPlaceholder(SysIconSelector, 'select', {
-      iconSlot: 'addonAfter',
-      inputComponent: Input,
-      modelValueProp: 'value',
-    }),
+    SysIconSelector: (props, { attrs, slots }) => {
+      // SysIconSelector 内部用 defineModel(modelValue)，而表单默认传 value/onUpdate:value，
+      // 需在此桥接，否则编辑时无法回显图标、选择后无法回写到表单字段
+      const { value, 'onUpdate:value': onUpdateValue, ...restAttrs } = attrs;
+      const emitValue = onUpdateValue as ((val: any) => void) | undefined;
+      return h(
+        SysIconSelector,
+        {
+          ...props,
+          ...restAttrs,
+          modelValue: value,
+          'onUpdate:modelValue': (val: any) => {
+            emitValue?.(val);
+          },
+        },
+        slots,
+      );
+    },
     /* PersonalSelector: (props, { attrs, slots }) => {
       return h(
         PersonalSelector,

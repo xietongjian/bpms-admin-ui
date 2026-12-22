@@ -1,15 +1,18 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import { Input, message, Upload } from 'ant-design-vue';
-import { accountFormSchema } from './account.data';
+
+import { PlusOutlined } from '@ant-design/icons-vue';
+import { message, Upload } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
 import { saveOrUpdate } from '#/api/privilege/account';
-import type { UploadChangeParam, UploadProps } from 'ant-design-vue';
-import { PlusOutlined, LoadingOutlined } from '@ant-design/icons-vue';
+
+import { accountFormSchema } from './account.data';
 
 const emit = defineEmits<{
-  onSuccess: [void];
+  onSuccess: [];
 }>();
 
 const [BasicModal, modalApi] = useVbenModal({
@@ -24,13 +27,18 @@ const [BasicModal, modalApi] = useVbenModal({
         const formData = JSON.parse(JSON.stringify(values));
         imageUrl.value = formData?.image;
 
-        formData.userNo &&
-          (formData.realNameSelector = [
+        if (formData.userNo && formData.realName) {
+          formData.realNameSelector = [
             {
+              name: formData.realName,
+              code: formData.userNo,
               label: formData.realName,
               value: formData.userNo,
+              key: formData.userNo,
+              headImg: 'init',
             },
-          ]);
+          ];
+        }
         await baseFormApi.setValues(formData);
         modalApi.setState({ loading: false, confirmLoading: false });
       }
@@ -118,7 +126,7 @@ defineExpose(modalApi);
 <template>
   <BasicModal class="w-[800px]">
     <BasicForm>
-      <template #headImgSlot="slotProps">
+      <template #headImgSlot>
         <div class="">
           <Upload
             style="margin: auto"
@@ -136,7 +144,7 @@ defineExpose(modalApi);
               class="w-[100px] h-[100px] object-contain"
             />
             <div v-else>
-              <plus-outlined />
+              <PlusOutlined />
               <div class="ant-upload-text">上传头像</div>
             </div>
           </Upload>

@@ -1,16 +1,16 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {FormValidPatternEnum} from "#/enums/commonEnum";
-import {z} from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
-import {checkEntityExist} from '#/api/form/bizForm';
-import {getAll} from '#/api/base/app';
-import {getAppliedRange} from '#/api/form/form';
-import {getAll as getAuthPoints} from '#/api/form/authPoint';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import pinyin from 'js-pinyin';
 
-import {OrderNoDefaultEnum} from '#/enums/commonEnum';
-import {getFlowCategoryTreeData} from "#/api/base/category";
+import { z } from '#/adapter/form';
+import { getAll } from '#/api/base/app';
+import { getFlowCategoryTreeData } from '#/api/base/category';
+import { getAll as getAuthPoints } from '#/api/form/authPoint';
+import { checkEntityExist } from '#/api/form/bizForm';
+import { getAppliedRange } from '#/api/form/form';
+import { FormValidPatternEnum, OrderNoDefaultEnum } from '#/enums/commonEnum';
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -48,7 +48,6 @@ export const columns: VxeGridProps['columns'] = [
     width: 70,
     align: 'center',
     formatter: ({ row }) => row.statusName || '-',
-
   },
   {
     title: '更新时间',
@@ -100,18 +99,18 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     fieldName: 'basicTitle',
     hideLabel: true,
     component: 'Input',
-    // slot: 'basicTitle',
-    formItemClass: 'm-0 p-0',
+    formItemClass: 'col-span-2 m-0 p-0',
   },
   {
     fieldName: 'showName',
     label: '名称/编号',
     component: 'Input',
+    formItemClass: 'col-span-2',
     dependencies: {
-      show(values, form) {
+      show(values) {
         return values.formType === 0;
       },
-      triggerFields: ['showName'],
+      triggerFields: ['formType'],
     },
   },
   {
@@ -124,7 +123,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
         return values.formType !== 0;
       },
       triggerFields: ['formType'],
-    }
+    },
   },
   {
     fieldName: 'modelKey',
@@ -141,25 +140,33 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       trigger(values, form) {
         if (!values.id && values.name) {
           // 将空格及特殊字符替换替换
-          let value = values.name ? values.name.replace(/[^_|^\d|^\[a-zA-Z\]|^\[\u4e00-\u9fa5\]]/g, '_') : '';
+          let value = values.name
+            ? values.name.replaceAll(
+                /[^_|^\d|^[a-zA-Z]|^[\u4E00-\u9FA5\]]/g,
+                '_',
+              )
+            : '';
           // 是否统一为小写
           // value = value.toLowerCase();
           value = pinyin.getCamelChars(value);
-          form.setFieldValue('modelKey', value);
+          void form.setFieldValue('modelKey', value);
         }
       },
       triggerFields: ['modelKey'],
       rules(values) {
-        const {id, modelId, sn} = values;
+        const { modelId } = values;
         return z
           .string({
-            required_error: "标识不能为空"
+            required_error: '标识不能为空',
           })
-          .min(1, "标识不能为空")
+          .min(1, '标识不能为空')
           .max(60, '字符长度不能大于60！')
-          .regex(new RegExp('^[a-zA-Z_]{1,}[0-9a-zA-Z_]{0,}$'), '请输入英文或数字且以英文或下划线开头！')
+          .regex(
+            /^[a-zA-Z_]{1,}[0-9a-zA-Z_]{0,}$/,
+            '请输入英文或数字且以英文或下划线开头！',
+          )
           .refine(
-            async (e) => {
+            async () => {
               let result = false;
               try {
                 result = await checkEntityExist({
@@ -174,8 +181,8 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
                  * fieldValue: value,
                  * fieldName: params.fieldName,
                  */
-              } catch (e) {
-                console.error(e);
+              } catch (error) {
+                console.error(error);
               }
               return result;
             },
@@ -184,7 +191,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
             },
           );
       },
-    }
+    },
   },
   {
     fieldName: 'appSn',
@@ -198,7 +205,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       allowClear: true,
       fieldNames: {
         value: 'sn',
-        label: 'name'
+        label: 'name',
       },
     },
     dependencies: {
@@ -210,7 +217,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       },
       triggerFields: ['formType', 'version'],
     },
-    wrapperClass: 'w-full'
+    wrapperClass: 'w-full',
   },
   {
     fieldName: 'categoryCode',
@@ -224,7 +231,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       childrenField: 'children',
       api: getFlowCategoryTreeData,
     },
-    wrapperClass: 'w-full'
+    wrapperClass: 'w-full',
   },
   {
     fieldName: 'flowOwnerNo',
@@ -237,7 +244,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       placeholder: '请选择人员',
       onChange: (_data) => {},
     },
-    wrapperClass: 'w-full'
+    wrapperClass: 'w-full',
   },
   {
     fieldName: 'ownDeptId',
@@ -252,7 +259,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       selectType: '2',
       placeholder: '请选择流程归属部门',
     },
-    wrapperClass: 'w-full'
+    wrapperClass: 'w-full',
   },
   {
     fieldName: 'processDockingNo',
@@ -266,7 +273,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       multiple: false,
       placeholder: '请选择人员',
     },
-    wrapperClass: 'w-full'
+    wrapperClass: 'w-full',
   },
   {
     fieldName: 'orderNo',
@@ -278,7 +285,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       min: OrderNoDefaultEnum.MIN,
       max: OrderNoDefaultEnum.MAX,
     },
-    wrapperClass: 'w-full'
+    wrapperClass: 'w-full',
   },
   {
     fieldName: 'modelIcon',
@@ -292,8 +299,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     fieldName: 'privilegeTitle',
     hideLabel: true,
     component: 'Input',
-    // slot: 'basicTitle',
-    formItemClass: 'm-0 p-0',
+    formItemClass: 'col-span-2 m-0 p-0',
   },
 
   {
@@ -305,7 +311,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
       api: getAppliedRange,
       getPopupContainer: () => document.body,
     },
-    rules: z.string().min(1, '请选择使用范围'),
+    rules: 'selectRequired',
   },
 
   {
@@ -313,12 +319,14 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     label: '适用组织',
     component: 'OrgSelector',
     rules: 'selectRequired',
+    formItemClass: 'col-span-2',
     componentProps: {
       type: 'org',
       labelInValue: true,
       multiple: true,
-      selectType: '1',
-      placeholder: '请选择公司/部门',
+      selectOnModal: true,
+      selectType: '3',
+      placeholder: '请选择适用组织',
     },
   },
   {
@@ -326,6 +334,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     label: '授权功能',
     component: 'CheckboxGroup',
     rules: 'selectRequired',
+    formItemClass: 'col-span-2',
     componentProps: {
       class: 'w-full',
       api: getAuthPoints,
@@ -339,6 +348,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     fieldName: 'superuser',
     label: '授权管理人员',
     component: 'PersonalSelector',
+    formItemClass: 'col-span-2',
     componentProps: {
       class: 'w-full',
       multiple: true,
@@ -351,6 +361,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     help: '相同节点是否跳过',
     component: 'RadioGroup',
     defaultValue: 1,
+    formItemClass: 'col-span-2',
     componentProps: {
       // api: getSkipSet,
       class: 'w-full',
@@ -362,6 +373,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     help: '驳回自动回原节点',
     component: 'RadioGroup',
     defaultValue: 0,
+    formItemClass: 'col-span-2',
     componentProps: {
       options: [
         {
@@ -381,6 +393,7 @@ export const modelInfoSettingFormSchema: FormSchema[] = [
     help: '该流程表单适用的平台',
     component: 'CheckboxGroup',
     defaultValue: [],
+    formItemClass: 'col-span-2',
     componentProps: {
       options: [
         {
@@ -416,8 +429,8 @@ export const copyModelInfoFormSchema: FormSchema[] = [
         required_error: '名称不能为空',
       })
       .trim()
-      .min(1, "名称不能为空")
-      .max(60, "字符长度不能大于60！")
+      .min(1, '名称不能为空')
+      .max(60, '字符长度不能大于60！'),
   },
   {
     fieldName: 'newCategoryCode',
@@ -450,8 +463,8 @@ export const copyBizModelInfoFormSchema: FormSchema[] = [
         required_error: '名称不能为空',
       })
       .trim()
-      .min(1, "名称不能为空")
-      .max(60, "字符长度不能大于60！")
+      .min(1, '名称不能为空')
+      .max(60, '字符长度不能大于60！'),
   },
   {
     fieldName: 'newModelKey',
@@ -459,24 +472,24 @@ export const copyBizModelInfoFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       rules(values) {
-        const {id, newModelKey} = values;
+        const { id, newModelKey } = values;
         return z
-          .string({required_error: '编码不能为空！'})
-          .min(1, {message: '编码不能为空！'})
-          .max(100, {message: '字符长度不能大于100！'})
+          .string({ required_error: '编码不能为空！' })
+          .min(1, { message: '编码不能为空！' })
+          .max(100, { message: '字符长度不能大于100！' })
           .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字')
           .refine(
-            async (e) => {
+            async () => {
               let result = false;
               try {
                 result = await checkEntityExist({
-                  id: id,
+                  id,
                   field: 'newModelKey',
                   fieldValue: newModelKey || '',
                   fieldName: '新表单Key',
                 });
-              } catch (e) {
-                console.error(e);
+              } catch (error) {
+                console.error(error);
               }
               return result;
             },
@@ -521,7 +534,7 @@ export const vxeFlowVariableTableColumns: VxeGridProps['columns'] = [
       placeholder: '请点击输入',
       attrs: {
         style: 'padding-left: 4px;padding-right: 4px;',
-      }
+      },
     },
   },
   {
@@ -533,7 +546,7 @@ export const vxeFlowVariableTableColumns: VxeGridProps['columns'] = [
       placeholder: '请点击输入',
       attrs: {
         style: 'padding-left: 4px;padding-right: 4px;',
-      }
+      },
     },
   },
   /*  {
@@ -545,13 +558,13 @@ export const vxeFlowVariableTableColumns: VxeGridProps['columns'] = [
     title: '内置变量',
     field: 'innerVariable',
     align: 'center',
-    slots: {default: 'innerVariableRender'},
+    slots: { default: 'innerVariableRender' },
   },
   {
     width: 160,
     title: '操作',
     align: 'center',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
   },
 ];
 
@@ -559,6 +572,6 @@ export const uploadVariableFileFormSchema: FormSchema[] = [
   {
     fieldName: 'filePath',
     label: '变量配置文件',
-    component: 'Input'
+    component: 'Input',
   },
 ];

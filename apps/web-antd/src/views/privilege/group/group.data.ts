@@ -1,9 +1,11 @@
-import { z } from '#/adapter/form';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { RemarkDefaultEnum,FormValidPatternEnum } from '#/enums/commonEnum';
-import { checkEntityExist } from '#/api/privilege/group';
+
+import { z } from '#/adapter/form';
 import { getAllList } from '#/api/privilege/account';
+import { checkEntityExist } from '#/api/privilege/group';
+import { FormValidPatternEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -28,7 +30,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'users',
     align: 'left',
     minWidth: 200,
-    slots: {default: 'users'},
+    slots: { default: 'users' },
   },
   {
     title: '备注',
@@ -38,7 +40,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 180,
   },
@@ -52,7 +54,7 @@ export const aclColumns: VxeGridProps['columns'] = [
     align: 'left',
     treeNode: true,
     width: 250,
-    /*customRender: ({ record }) => {
+    /* customRender: ({ record }) => {
       return h('span', { title: record.name + '[' + record.sn + ']' }, [
         h(Icon, { icon: record.image }),
         h('span', record.name),
@@ -62,8 +64,8 @@ export const aclColumns: VxeGridProps['columns'] = [
   {
     field: 'pvs',
     align: 'left',
-    slots: {default: 'pvs', header: 'pvsHeader'}
-    /*customRender: ({ record }) => {
+    slots: { default: 'pvs', header: 'pvsHeader' },
+    /* customRender: ({ record }) => {
       const pvs = record.pvs;
       const color = 'green';
       const result = pvs.map(item=>{
@@ -83,8 +85,8 @@ export const searchFormSchema: FormSchema[] = [
     componentProps: {
       placeholder: '请输入关键字',
       allowClear: true,
-    }
-  }
+    },
+  },
 ];
 
 export const formSchema: FormSchema[] = [
@@ -94,20 +96,20 @@ export const formSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: () => false,
-      triggerFields: [""]
-    }
+      triggerFields: [''],
+    },
   },
   {
     fieldName: 'name',
     label: '名称',
     component: 'Input',
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(64, "字符长度不能大于64")
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(64, '字符长度不能大于64'),
   },
   {
     fieldName: 'type',
@@ -116,6 +118,7 @@ export const formSchema: FormSchema[] = [
     componentProps: {
       allowClear: true,
       placeholder: '请选择类型',
+      class: 'w-full',
     },
   },
   {
@@ -126,35 +129,34 @@ export const formSchema: FormSchema[] = [
       rules(values) {
         const { id, sn } = values;
         return z
-            .string({
-              required_error: "用户组标识不能为空"
-            })
-            .min(1, "用户组标识不能为空")
-            .max(100, '最多输入100个字符')
-            .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字')
-            .refine(
-                async (e) => {
-                  let result = false;
-                  try {
-                    result = await checkEntityExist({
-                      id: id,
-                      field: 'sn',
-                      fieldValue: sn || '',
-                      fieldName: '用户组标识',
-                    });
-                  } catch (e) {
-                    console.error(e);
-                  }
-                  return result;
-                },
-                {
-                  message: '用户组标识已存在',
-                },
-            );
+          .string({
+            required_error: '用户组标识不能为空',
+          })
+          .min(1, '用户组标识不能为空')
+          .max(100, '最多输入100个字符')
+          .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字')
+          .refine(
+            async () => {
+              let result = false;
+              try {
+                result = await checkEntityExist({
+                  id,
+                  field: 'sn',
+                  fieldValue: sn || '',
+                  fieldName: '用户组标识',
+                });
+              } catch (error) {
+                console.error(error);
+              }
+              return result;
+            },
+            {
+              message: '用户组标识已存在',
+            },
+          );
       },
       triggerFields: ['sn'],
     },
-
   },
   {
     label: '备注',
@@ -176,8 +178,8 @@ export const setAccountFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: () => false,
-      triggerFields: [""]
-    }
+      triggerFields: [''],
+    },
   },
   {
     label: '选择用户',
@@ -191,9 +193,9 @@ export const setAccountFormSchema: FormSchema[] = [
       afterFetch: (res: any) => {
         return res.map((item: any) => {
           return {
-            label: item.realName + '(' + item.username + ')',
+            label: `${item.realName}(${item.username})`,
             field: item.id,
-          }
+          };
         });
       },
       mode: 'multiple',
@@ -239,7 +241,6 @@ export const groupUserListColumns: VxeGridProps['columns'] = [
     align: 'left',
   },
 ];
-
 
 export const accountListColumns: VxeGridProps['columns'] = [
   {
@@ -300,7 +301,7 @@ export const searchUserFormSchema: FormSchema[] = [
     },
     labelWidth: 60,
     colProps: {
-      span: 12
+      span: 12,
     },
   },
 ];

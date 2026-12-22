@@ -1,81 +1,28 @@
-<template>
-  <div class="border border-y-0 h-full m-auto flex max-w-[1200px] flex-row">
-    <div class="h-full !w-[200px] border-r">
-      <Menu
-        id="modelInfoSettingMenu"
-        v-model:selectedKeys="selectedKeys"
-        class="w-full !border-e-0 [&_li.ant-menu-item]:!rounded-none"
-        mode="inline"
-        :items="items"
-        @click="handleMenuClick"
-      />
-    </div>
-    <div
-      id="modelInfoSettingScrollId"
-      ref="modelInfoSettingScrollRef"
-      class="p-4 w-full h-full overflow-y-auto overflow-x-hidden"
-    >
-      <BasicForm v-loading="loadingRef">
-        <template #basicTitle>
-          <!--          <BasicTitle style="font-size: 18px" :span="true" class="mt-4 mb-0"> 基础信息 </BasicTitle>-->
-          <Divider
-            orientation="left"
-            orientation-margin="0px"
-            class="!size-18 mb-0 mt-1 !font-bold"
-          >
-            基础信息
-          </Divider>
-        </template>
-        <template #privilegeTitle>
-          <!--          <BasicTitle style="font-size: 18px" :span="true" class="mt-4 mb-0"> 权限配置 </BasicTitle>-->
-          <Divider
-            orientation="left"
-            orientation-margin="0px"
-            class="!size-18 mb-0 mt-1 !font-bold"
-          >
-            权限配置
-          </Divider>
-        </template>
-
-        <template #showName="{ modelValue }">
-          <Space style="font-weight: bold">
-            <TypographyText @click="doCopyContent(modelValue)">
-              {{ modelValue || '-' }}
-            </TypographyText>
-          </Space>
-        </template>
-      </BasicForm>
-      <div class="h-25"></div>
-    </div>
-  </div>
-</template>
 <script lang="ts" setup>
 import {
+  computed,
   defineComponent,
+  nextTick,
+  onMounted,
   ref,
   unref,
   watch,
-  onMounted,
-  computed,
-  nextTick,
 } from 'vue';
-import { modelInfoSettingFormSchema } from './modelInfo.data';
-import {
-  saveOrUpdate,
-  getByModelId,
-  checkEntityExist,
-} from '#/api/flowable/bpmn/modelInfo';
-import { getAppliedRange, getSkipSet } from '#/api/form/form';
-import { getAll } from '#/api/form/authPoint';
-import { getAll as getAllApps } from '#/api/base/app';
-import { message, Menu, Divider, Space, TypographyText } from 'ant-design-vue';
-import { useClipboard, useScroll } from '@vueuse/core';
-import { useVbenForm } from '#/adapter/form';
-defineComponent({
-  name: 'ModelInfoSetting',
-});
-const { copy } = useClipboard({ legacy: true });
 
+import { useClipboard, useScroll } from '@vueuse/core';
+import { Divider, Menu, message, Space, TypographyText } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { getAll as getAllApps } from '#/api/base/app';
+import {
+  checkEntityExist,
+  getByModelId,
+  saveOrUpdate,
+} from '#/api/flowable/bpmn/modelInfo';
+import { getAll } from '#/api/form/authPoint';
+import { getAppliedRange, getSkipSet } from '#/api/form/form';
+
+import { modelInfoSettingFormSchema } from './modelInfo.data';
 const props = defineProps({
   modelId: {
     type: String,
@@ -90,6 +37,11 @@ const props = defineProps({
     default: '',
   },
 });
+defineComponent({
+  name: 'ModelInfoSetting',
+});
+const { copy } = useClipboard({ legacy: true });
+
 const showStatusList = [
   {
     label: 'PC',
@@ -135,7 +87,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
     labelWidth: 120,
   },
@@ -143,7 +94,7 @@ const [BasicForm, formApi] = useVbenForm({
   scrollToFirstError: true,
   layout: 'horizontal',
   schema: modelInfoSettingFormSchema,
-  wrapperClass: 'grid-cols-1',
+  wrapperClass: 'grid-cols-2',
 });
 
 function handleMenuClick(event) {
@@ -152,7 +103,21 @@ function handleMenuClick(event) {
       scrollTo(0);
     }
     if (event.key === 'privilegeTitleId') {
-      scrollTo(510);
+      const container = document.querySelector('#modelInfoSettingScrollId');
+      const divider =
+        container &&
+        [...container.querySelectorAll('.ant-divider')].find((el) =>
+          el.textContent?.includes('权限配置'),
+        );
+      if (container && divider) {
+        y.value =
+          divider.getBoundingClientRect().top -
+          container.getBoundingClientRect().top +
+          container.scrollTop -
+          8;
+      } else {
+        scrollTo(0);
+      }
     }
   });
 }
@@ -238,35 +203,28 @@ function initFormSchema() {
         },
         {
           // 英文或数字且以英文或下划线开头
-          pattern: new RegExp('^[a-zA-Z_]{1,}[0-9a-zA-Z_]{0,}$'),
+          pattern: /^[a-zA-Z_]{1,}[0-9a-zA-Z_]{0,}$/,
           type: 'string',
           message: '请输入英文或数字且以英文或下划线开头！',
         },
         {
           trigger: ['change', 'blur'],
           validator: (_, value) => {
-            if (value) {
-              return checkEntityExist({
-                id: params.id,
-                field: params.field,
-                fieldValue: value,
-                fieldName: params.fieldName,
-              })
-                .then((res) => {
-                  if (res) {
-                    return Promise.resolve();
-                  } else {
-                    return Promise.reject(
-                      params.fieldName + '已存在，请修改！',
-                    );
-                  }
-                })
-                .catch((res) => {
-                  return Promise.reject(res);
-                });
-            } else {
+            if (!value) {
               return Promise.resolve();
             }
+            return checkEntityExist({
+              id: params.id,
+              field: params.field,
+              fieldValue: value,
+              fieldName: params.fieldName,
+            }).then((res) =>
+              res
+                ? Promise.resolve()
+                : Promise.reject(
+                    new Error(`${params.fieldName}已存在，请修改！`),
+                  ),
+            );
           },
         },
       ] as any[];
@@ -314,12 +272,13 @@ async function loadFormData(modelId) {
   // 获取数据回显
   getByModelId(modelId)
     .then(async (res) => {
-      const dockings = [] as any,
-        owner = [] as any,
-        ownDept = [] as any;
+      const dockings = [] as any;
+      const owner = [] as any;
+      const ownDept = [] as any;
       if (res.processDockingNo) {
         dockings.push({
           label: res.processDockingName,
+          value: res.processDockingNo,
           key: res.processDockingNo,
           name: res.processDockingName,
           code: res.processDockingNo,
@@ -328,15 +287,18 @@ async function loadFormData(modelId) {
 
       if (res.flowOwnerNo) {
         owner.push({
+          label: res.flowOwnerName,
+          value: res.flowOwnerNo,
           code: res.flowOwnerNo,
           name: res.flowOwnerName,
-          label: res.flowOwnerName,
           key: res.flowOwnerNo,
         });
       }
 
       if (res.ownDeptId) {
         ownDept.push({
+          id: res.ownDeptId,
+          value: res.ownDeptId,
           code: res.ownDeptId,
           shortName: res.ownDeptName,
           name: res.ownDeptName,
@@ -351,6 +313,7 @@ async function loadFormData(modelId) {
           item.shortName = item.orgName;
           item.id = item.orgId;
           item.key = item.orgId;
+          item.value = item.orgId;
           item.label = item.orgName;
           item.sourceType = item.orgType;
         });
@@ -382,7 +345,7 @@ async function loadFormData(modelId) {
                 options: ownDept,
               },
             },*/,
-        /*{
+        /* {
           field: 'applyCompanies',
           componentProps: {
             options: applyCompanies,
@@ -396,13 +359,10 @@ async function loadFormData(modelId) {
         },
       ]);
 
-      if (res.showStatus) {
-        res.showStatus = res.showStatus.split(';');
-      } else {
-        res.showStatus = [];
-      }
+      res.showStatus = res.showStatus ? res.showStatus.split(';') : [];
 
       formApi.setValues({
+        showName: `${res.name || ''} / ${res.modelKey || ''}`,
         modelKey: res.modelKey,
         name: res.name,
         categoryCode: res.categoryCode,
@@ -413,8 +373,8 @@ async function loadFormData(modelId) {
         processDockingNo: dockings,
         flowOwnerNo: owner,
         ownDeptId: ownDept,
-        applyCompanies: applyCompanies,
-        superuser: superuser,
+        applyCompanies,
+        superuser,
         authPointList,
         skipSet: res.skipSet,
         backFlag: res.backFlag ? 1 : 0,
@@ -439,10 +399,16 @@ async function handleSubmit() {
       return;
     }
     const values = await formApi.getValues();
+    // showName 仅为表单展示字段，不参与保存
+    delete values.showName;
     // 适用单位（公司）
     if (values.applyCompanies && values.applyCompanies.length > 0) {
-      let applyCompanies = values.applyCompanies.map((item) => {
-        return { id: item.value, name: item.label };
+      const applyCompanies = values.applyCompanies.map((item) => {
+        return {
+          orgId: item.orgId ?? item.id ?? item.value,
+          orgType: item.orgType ?? item.sourceType,
+          orgName: item.orgName ?? item.shortName ?? item.label ?? item.name,
+        };
       });
       values.applyCompanies = JSON.stringify(applyCompanies);
     } else {
@@ -457,8 +423,12 @@ async function handleSubmit() {
     }
 
     if (values.ownDeptId && values.ownDeptId.length > 0) {
-      values.ownDeptName = values.ownDeptId[0].name;
-      values.ownDeptId = values.ownDeptId[0].id;
+      values.ownDeptName =
+        values.ownDeptId[0].name ?? values.ownDeptId[0].shortName;
+      values.ownDeptId =
+        values.ownDeptId[0].id ??
+        values.ownDeptId[0].code ??
+        values.ownDeptId[0].key;
     } else {
       values.ownDeptId = '';
     }
@@ -489,11 +459,9 @@ async function handleSubmit() {
       values.processDockingNo = '';
     }
     values.backFlag = values.backFlag === 1;
-    if (values.showStatus && values.showStatus.length > 0) {
-      values.showStatus = values.showStatus.join(';');
-    } else {
-      values.showStatus = '';
-    }
+    values.showStatus = values.showStatus?.length
+      ? values.showStatus.join(';')
+      : '';
     if (Array.isArray(values.modelIcon) && values.modelIcon.length > 0) {
       values.modelIcon = values.modelIcon[0];
     }
@@ -502,15 +470,11 @@ async function handleSubmit() {
     if (success && data) {
       message.success({ content: msg, style: { marginTop: '40px' } });
       loadFormData(data.modelId);
-      return Promise.resolve(data);
+      return data;
     } else {
       message.error(msg);
-      return Promise.reject(msg);
+      throw new Error(msg);
     }
-  } catch (e) {
-    // debugger;
-    // scrollToField(e.errorFields[0].name[0]);
-    return Promise.reject(e);
   } finally {
     loadingRef.value = false;
     // setModalProps({ confirmLoading: false });
@@ -525,3 +489,54 @@ defineExpose({
   handleSubmit,
 });
 </script>
+<template>
+  <div class="border border-y-0 h-full m-auto flex max-w-[1200px] flex-row">
+    <div class="h-full !w-[200px] border-r">
+      <Menu
+        id="modelInfoSettingMenu"
+        v-model:selected-keys="selectedKeys"
+        class="w-full !border-e-0 [&_li.ant-menu-item]:!rounded-none"
+        mode="inline"
+        :items="items"
+        @click="handleMenuClick"
+      />
+    </div>
+    <div
+      id="modelInfoSettingScrollId"
+      ref="modelInfoSettingScrollRef"
+      class="p-4 w-full h-full overflow-y-auto overflow-x-hidden"
+    >
+      <BasicForm v-loading="loadingRef">
+        <template #basicTitle>
+          <!--          <BasicTitle style="font-size: 18px" :span="true" class="mt-4 mb-0"> 基础信息 </BasicTitle>-->
+          <Divider
+            orientation="left"
+            orientation-margin="0px"
+            class="!size-18 mb-0 mt-1 !font-bold"
+          >
+            基础信息
+          </Divider>
+        </template>
+        <template #privilegeTitle>
+          <!--          <BasicTitle style="font-size: 18px" :span="true" class="mt-4 mb-0"> 权限配置 </BasicTitle>-->
+          <Divider
+            orientation="left"
+            orientation-margin="0px"
+            class="!size-18 mb-0 mt-1 !font-bold"
+          >
+            权限配置
+          </Divider>
+        </template>
+
+        <template #showName="{ modelValue }">
+          <Space style="font-weight: bold">
+            <TypographyText @click="doCopyContent(modelValue)">
+              {{ modelValue || '-' }}
+            </TypographyText>
+          </Space>
+        </template>
+      </BasicForm>
+      <div class="h-25"></div>
+    </div>
+  </div>
+</template>

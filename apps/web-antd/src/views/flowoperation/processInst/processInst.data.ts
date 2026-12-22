@@ -6,16 +6,6 @@ import { z } from '#/adapter/form';
 import { getAll } from '#/api/base/app';
 import { getProcessStatusEnums } from '#/api/flowoperation/processInst';
 
-let processStatus = [];
-const processStatusObj = {};
-
-getProcessStatusEnums().then((res) => {
-  processStatus = res;
-  res.forEach((item) => {
-    processStatusObj[item.value] = item.label;
-  });
-});
-
 export const columns: VxeGridProps['columns'] = [
   {
     title: '流程标题',
@@ -44,6 +34,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'processStatusName',
     width: 100,
     align: 'center',
+    slots: { default: 'processStatusName' },
   },
   {
     title: '提交单位',
@@ -186,7 +177,7 @@ export const searchFormSchema: FormSchema[] = [
       valueField: 'label',
     },
     dependencies: {
-      disabled(values) {
+      disabled() {
         return true;
       },
       triggerFields: ['processStatus'],

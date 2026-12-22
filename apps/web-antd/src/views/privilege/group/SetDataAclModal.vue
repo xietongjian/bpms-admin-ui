@@ -1,52 +1,16 @@
-<template>
-  <BasicModal>
-    <div class="data-acl-wrapper">
-      <div class="selected-list">
-        <div class="selected-item">
-          <span class="label">应用：</span>
-          <div class="content">
-            <Tag v-for="item in struct.app" :key="item.sn" color="orange" :closable="true" @close="handleSelectorRemove(item, 'app')">{{ item.name }}</Tag>
-          </div>
-        </div>
-        <div class="selected-item">
-          <span class="label">组织树：</span>
-          <div class="content">
-            <Tag v-for="item in struct.dept" :key="item.id" :color="item.sourceType == 1 ? 'purple' : 'cyan'" :closable="true" @close="handleSelectorRemove(item, 'dept')">{{ item.name }}</Tag>
-          </div>
-        </div>
-        <div class="selected-item">
-          <span class="label">人员：</span>
-          <div class="content">
-            <Tag v-for="item in struct.user" :key="item.id" color="blue" :closable="true" @close="handleSelectorRemove(item, 'user')">{{ item.name }}</Tag>
-          </div>
-        </div>
-        <div class="selected-item">
-          <span class="label">报表：</span>
-          <div class="content">
-            <Tag v-for="item in struct.dataReport" :key="item.id" color="green" :closable="true" @close="handleSelectorRemove(item, 'dataReport')">{{ item.name }}</Tag>
-          </div>
-        </div>
-      </div>
-      <Segmented v-model:value="dataAclType" :options="dataAclTypeOptions" />
-      <div class="data-acl-list">
-        <AppSelector v-if="dataAclType === 'app'" :selected-keys="selectedAppKeys" @change="(_keys: any, rows: any) => handleSelectorChange('app', rows)" />
-        <DeptSelector v-if="dataAclType === 'dept'" :selected-keys="selectedDeptKeys" @change="(_keys: any, rows: any) => handleSelectorChange('dept', rows)" />
-        <PersonalSelector v-if="dataAclType === 'user'" :selected-keys="selectedUserKeys" @change="(_keys: any, rows: any) => handleSelectorChange('user', rows)" />
-        <DataReportSelector v-if="dataAclType === 'dataReport'" :selected-keys="selectedDataReportKeys" @change="(_keys: any, rows: any) => handleSelectorChange('dataReport', rows)" />
-      </div>
-    </div>
-  </BasicModal>
-</template>
-
 <script setup lang="ts">
-import { ref, reactive, computed } from 'vue';
-import { saveDataAcl, getDataAclByGroupId } from '#/api/privilege/dataAcl';
+import { computed, reactive, ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import { Segmented, Tag, message } from 'ant-design-vue';
+
+import { message, Segmented, Tag } from 'ant-design-vue';
+
+import { getDataAclByGroupId, saveDataAcl } from '#/api/privilege/dataAcl';
+
 import AppSelector from './components/AppSelector.vue';
+import DataReportSelector from './components/DataReportSelector.vue';
 import DeptSelector from './components/DeptSelector.vue';
 import PersonalSelector from './components/PersonalSelector.vue';
-import DataReportSelector from './components/DataReportSelector.vue';
 
 const emit = defineEmits(['success']);
 
@@ -104,9 +68,15 @@ const [BasicModal, modalApi] = useVbenModal({
 });
 
 const selectedAppKeys = computed(() => struct.app.map((item: any) => item.sn));
-const selectedDeptKeys = computed(() => struct.dept.map((item: any) => item.id));
-const selectedUserKeys = computed(() => struct.user.map((item: any) => item.code));
-const selectedDataReportKeys = computed(() => struct.dataReport.map((item: any) => item.id));
+const selectedDeptKeys = computed(() =>
+  struct.dept.map((item: any) => item.id),
+);
+const selectedUserKeys = computed(() =>
+  struct.user.map((item: any) => item.code),
+);
+const selectedDataReportKeys = computed(() =>
+  struct.dataReport.map((item: any) => item.id),
+);
 
 function handleSelectorChange(type: string, rows: any) {
   struct[type] = rows;
@@ -134,7 +104,7 @@ function handleSubmit() {
       groupId: record.value.id,
       groupName: record.value.name,
       groupSn: record.value.sn,
-      dataType: item.sourceType == 1 ? 'company' : 'dept',
+      dataType: Number(item.sourceType) === 1 ? 'company' : 'dept',
       dataId: item.id,
       dataName: item.name,
     });
@@ -174,15 +144,109 @@ function handleSubmit() {
 defineExpose(modalApi);
 </script>
 
+<template>
+  <BasicModal class="w-[1000px]">
+    <div class="data-acl-wrapper">
+      <div class="selected-list">
+        <div class="selected-item">
+          <span class="label">应用：</span>
+          <div class="content">
+            <Tag
+              v-for="item in struct.app"
+              :key="item.sn"
+              color="orange"
+              :closable="true"
+              @close="handleSelectorRemove(item, 'app')"
+            >
+              {{ item.name }}
+            </Tag>
+          </div>
+        </div>
+        <div class="selected-item">
+          <span class="label">组织树：</span>
+          <div class="content">
+            <Tag
+              v-for="item in struct.dept"
+              :key="item.id"
+              :color="Number(item.sourceType) === 1 ? 'purple' : 'cyan'"
+              :closable="true"
+              @close="handleSelectorRemove(item, 'dept')"
+            >
+              {{ item.name }}
+            </Tag>
+          </div>
+        </div>
+        <div class="selected-item">
+          <span class="label">人员：</span>
+          <div class="content">
+            <Tag
+              v-for="item in struct.user"
+              :key="item.id"
+              color="blue"
+              :closable="true"
+              @close="handleSelectorRemove(item, 'user')"
+            >
+              {{ item.name }}
+            </Tag>
+          </div>
+        </div>
+        <div class="selected-item">
+          <span class="label">报表：</span>
+          <div class="content">
+            <Tag
+              v-for="item in struct.dataReport"
+              :key="item.id"
+              color="green"
+              :closable="true"
+              @close="handleSelectorRemove(item, 'dataReport')"
+            >
+              {{ item.name }}
+            </Tag>
+          </div>
+        </div>
+      </div>
+      <Segmented v-model:value="dataAclType" :options="dataAclTypeOptions" />
+      <div class="data-acl-list">
+        <AppSelector
+          v-if="dataAclType === 'app'"
+          :selected-keys="selectedAppKeys"
+          @change="(_keys: any, rows: any) => handleSelectorChange('app', rows)"
+        />
+        <DeptSelector
+          v-if="dataAclType === 'dept'"
+          :selected-keys="selectedDeptKeys"
+          @change="
+            (_keys: any, rows: any) => handleSelectorChange('dept', rows)
+          "
+        />
+        <PersonalSelector
+          v-if="dataAclType === 'user'"
+          :selected-keys="selectedUserKeys"
+          @change="
+            (_keys: any, rows: any) => handleSelectorChange('user', rows)
+          "
+        />
+        <DataReportSelector
+          v-if="dataAclType === 'dataReport'"
+          :selected-keys="selectedDataReportKeys"
+          @change="
+            (_keys: any, rows: any) => handleSelectorChange('dataReport', rows)
+          "
+        />
+      </div>
+    </div>
+  </BasicModal>
+</template>
+
 <style lang="scss" scoped>
 .data-acl-wrapper {
   .selected-list {
+    max-height: 140px;
+    padding: 5px 12px 2px;
     margin-bottom: 12px;
+    overflow-y: auto;
     border: 1px solid var(--color-border-2);
     border-radius: 4px;
-    padding: 5px 12px 2px;
-    max-height: 140px;
-    overflow-y: auto;
 
     .selected-item {
       display: flex;
@@ -190,14 +254,14 @@ defineExpose(modalApi);
 
       .label {
         width: 70px;
-        color: var(--color-text-3);
         font-size: 13px;
+        color: var(--color-text-3);
         text-align: right;
       }
 
       .content {
-        flex: 1;
         display: flex;
+        flex: 1;
         flex-wrap: wrap;
         min-height: 25px;
       }
@@ -213,7 +277,7 @@ defineExpose(modalApi);
     }
 
     &::-webkit-scrollbar-thumb {
-      background-color: rgba(0, 0, 0, 0.1);
+      background-color: rgb(0 0 0 / 10%);
       border-radius: 3px;
     }
   }

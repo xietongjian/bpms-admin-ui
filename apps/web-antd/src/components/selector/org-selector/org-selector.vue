@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  onMounted,
-  ref,
-  unref,
-  useAttrs,
-  watch,
-} from 'vue';
+import { computed, onMounted, ref, unref, useAttrs, watch } from 'vue';
 
 import { CloseCircleOutlined, SearchOutlined } from '@ant-design/icons-vue';
 import { objectOmit } from '@vueuse/core';
@@ -67,7 +60,7 @@ function handleDropdownVisibleChange(open) {
 
 function handleFilterTreeNode(searchValue: string, treeNode: any) {
   if (!searchValue) return false;
-  return treeNode?.title?.indexOf(searchValue) > -1;
+  return treeNode?.title?.includes(searchValue) === true;
 }
 
 /* watchEffect(() => {
@@ -86,7 +79,6 @@ watch(
 watch(
   () => modelValue.value,
   (v) => {
-    debugger;
     emit('change', v);
     if (typeof props.change === 'function') {
       props.change(v);
@@ -155,7 +147,6 @@ async function initData() {
 
 function openSelectorModal() {
   // debugger;
-  console.log(props);
   orgSelectorModalRef.value.setData({
     values: modelValue.value,
     ...props,
@@ -192,6 +183,7 @@ const api = computed(() => {
 
 function clearSelectedList(e) {
   e.stopPropagation();
+  modelValue.value = [];
   emit('change', []);
 }
 

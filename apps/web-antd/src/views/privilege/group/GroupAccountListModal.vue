@@ -1,57 +1,26 @@
-<template>
-  <BasicModal class="w-[800px]">
-    <BasicTable class="m-0">
-      <template v-if="isUpdate" #toolbar>
-        <Popconfirm
-          :disabled="batchDeleteBtnDisabled"
-          title="确定要批量移除已选用户吗？"
-          @confirm="handleBatchDeleteUser"
-        >
-          <Button :disabled="batchDeleteBtnDisabled" danger> 批量移除 </Button>
-        </Popconfirm>
-        <Button type="primary" @click="handleAddUser"> 添加 </Button>
-      </template>
-      <template #action="{ row }">
-        <template v-if="isUpdate">
-          <VbenTableAction
-            :actions="[
-              {
-                auth: 'Group:' + PerEnum.DELETE,
-                tooltip: '移除',
-                icon: 'ant-design:delete-outlined',
-                danger: true,
-                popConfirm: {
-                  title: '是否确认移除',
-                  confirm: handleDelete.bind(null, row),
-                  placement: 'left',
-                },
-              },
-            ]"
-          />
-        </template>
-      </template>
-    </BasicTable>
-    <SetAccountModal ref="setAccountModalRef" @success="reloadTable" />
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref, computed, unref } from 'vue';
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { Button, message, Popconfirm } from 'ant-design-vue';
+
+import { computed, ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
 
-import {
-  groupUserListColumns,
-  searchGroupAccountListFormSchema,
-} from './group.data';
+import { Button, message, Popconfirm } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   delGroupUsers,
   getUserGroupVoListByPager,
 } from '#/api/privilege/group';
 import { PerEnum } from '#/enums/perEnum';
+
+import {
+  groupUserListColumns,
+  searchGroupAccountListFormSchema,
+} from './group.data';
 import SetAccountModal from './SetAccountModal.vue';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 
 const emit = defineEmits(['success']);
 
@@ -61,6 +30,8 @@ const setAccountModalRef = ref();
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
+  showConfirmButton: false,
+  cancelText: '关闭',
   onCancel() {
     modalApi.close();
   },
@@ -72,12 +43,7 @@ const [BasicModal, modalApi] = useVbenModal({
 
       if (data.record) {
         modalApi.setState({
-          title:
-            '查看【' +
-            data.record.name +
-            '(' +
-            data.record.sn +
-            ')】已分配的用户',
+          title: `查看【${data.record.name}(${data.record.sn})】已分配的用户`,
         });
       }
       // delay reload to ensure grid is mounted inside modal
@@ -130,7 +96,7 @@ const gridOptions: VxeGridProps = {
             pageNum: page.currentPage,
             pageSize: page.pageSize,
           },
-          entity: { ...formValues, groupId: currentGroup.value.id } || {},
+          entity: { ...formValues, groupId: currentGroup.value.id },
         });
       },
     },
@@ -150,7 +116,8 @@ function reloadTable() {
 
 function handleAddUser() {
   setAccountModalRef.value.setData({
-    groupId: currentGroup.value.id,
+    record: currentGroup.value,
+    isUpdate: false,
   });
   setAccountModalRef.value.open();
 }
@@ -165,17 +132,48 @@ async function handleBatchDeleteUser() {
   const selectedRows = tableApi.grid?.getCheckboxRecords?.() || [];
   if (selectedRows && selectedRows.length > 0) {
     const idList = selectedRows.map((item: any) => item.id);
-    return delGroupUsers({ groupId: currentGroup.value.id, idList }).then(
-      () => {
-        reloadTable();
-        return Promise.resolve();
-      },
-    );
+    await delGroupUsers({ groupId: currentGroup.value.id, idList });
+    reloadTable();
   } else {
     message.warning('请选择要移除的用户');
-    return Promise.resolve();
   }
 }
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-[900px]">
+    <BasicTable class="m-0">
+      <template v-if="isUpdate" #toolbar>
+        <Popconfirm
+          :disabled="batchDeleteBtnDisabled"
+          title="确定要批量移除已选用户吗？"
+          @confirm="handleBatchDeleteUser"
+        >
+          <Button :disabled="batchDeleteBtnDisabled" danger> 批量移除 </Button>
+        </Popconfirm>
+        <Button type="primary" @click="handleAddUser"> 添加 </Button>
+      </template>
+      <template #action="{ row }">
+        <template v-if="isUpdate">
+          <VbenTableAction
+            :actions="[
+              {
+                auth: `Group:${PerEnum.DELETE}`,
+                tooltip: '移除',
+                icon: 'ant-design:delete-outlined',
+                danger: true,
+                popConfirm: {
+                  title: '是否确认移除',
+                  confirm: handleDelete.bind(null, row),
+                  placement: 'left',
+                },
+              },
+            ]"
+          />
+        </template>
+      </template>
+    </BasicTable>
+    <SetAccountModal ref="setAccountModalRef" @success="reloadTable" />
+  </BasicModal>
+</template>

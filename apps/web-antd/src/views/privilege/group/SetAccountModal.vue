@@ -1,181 +1,266 @@
 <script lang="ts" setup>
-import { ref, watch } from 'vue';
+import type { VbenFormProps } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
-import { useVbenVxeGrid, type VxeGridProps } from '#/adapter/vxe-table';
 
-import { addGroupUsers, getUserGroupByGroupIdAndUserIdList } from '#/api/privilege/group';
+import { UserOutlined } from '@ant-design/icons-vue';
+import { Avatar, message, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { getAccountPageList } from '#/api/privilege/account';
+import {
+  addGroupUsers,
+  getUserGroupByGroupIdAndUserIdList,
+} from '#/api/privilege/group';
+import { PerEnum } from '#/enums/perEnum';
 import OrgTree from '#/views/components/leftTree/OrgTree.vue';
+
+import { accountListColumns, searchUserFormSchema } from './group.data';
 
 const emit = defineEmits(['success']);
 
 const loading = ref(false);
-const groupId = ref('');
-const selectNodes = ref<(string | number)[]>([]);
-const currentNode = ref<Record<string, any>>({});
-const selectRows = ref<any[]>([]);
-const addedUserIds = ref<string[]>([]);
+const currentGroup = ref<any>(null);
+const currentNode = ref<any>(null);
 
-function handleCheckboxChange({ records }: { records: any[] }) {
-  selectRows.value = [...records];
-}
+const formOptions: VbenFormProps = {
+  showCollapseButton: false,
+  submitOnEnter: true,
+  commonConfig: {
+    labelWidth: 60,
+  },
+  wrapperClass: 'grid grid-cols-1 md:grid-cols-2',
+  actionWrapperClass: 'pl-2 !justify-end',
+  actionPosition: 'left',
+  actionLayout: 'inline',
+  resetButtonOptions: {
+    show: false,
+  },
+  schema: searchUserFormSchema,
+};
 
-function handleSelect(_keys: (string | number)[], node: any) {
-  currentNode.value = node;
-  selectNodes.value = _keys;
-  tableApi.query();
-}
+const gridOptions: VxeGridProps<any> = {
+  columns: [
+    ...accountListColumns,
+    {
+      title: '操作',
+      field: 'action',
+      width: 100,
+      fixed: 'right',
+      slots: { default: 'action' },
+    },
+  ],
+  border: true,
+  showOverflow: true,
+  height: 420,
+  rowConfig: { keyField: 'id', isHover: true },
+  checkboxConfig: {
+    highlight: true,
+    checkMethod: ({ row }: { row: any }) => !row.added && !row.disabled,
+  },
+  proxyConfig: {
+    ajax: {
+      query: async ({ page }, formValues) => {
+        if (!currentGroup.value?.id) {
+          return { rows: [], total: 0 };
+        }
+        const entity: any = { ...formValues };
+        if (currentNode.value) {
+          if (currentNode.value.sourceType === '1') {
+            entity.companyId = currentNode.value.id;
+          } else {
+            entity.departmentId = currentNode.value.id;
+          }
+        }
+        const res = await getAccountPageList({
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity,
+        });
+        const rows = res?.rows || [];
+        const userIdList = rows.map((item: any) => item.id);
+        let addedUsers: any[] = [];
+        if (userIdList.length > 0) {
+          try {
+            addedUsers =
+              (await getUserGroupByGroupIdAndUserIdList({
+                groupId: currentGroup.value.id,
+                userIdList,
+              })) || [];
+          } catch {
+            addedUsers = [];
+          }
+        }
+        const addedIds = new Set(addedUsers.map((item: any) => item.userId));
+        rows.forEach((item: any) => {
+          item.added = addedIds.has(item.id);
+          item.disabled = item.added;
+        });
+        return { rows, total: res?.total ?? rows.length };
+      },
+    },
+  },
+};
+
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 const [BasicModal, modalApi] = useVbenModal({
   title: '添加人员',
-  class: 'w-[800px]',
-  onOpenChange: async (isOpen: boolean) => {
+  onCancel() {
+    modalApi.close();
+  },
+  async onOpenChange(isOpen: boolean) {
     if (isOpen) {
       const data = modalApi.getData<Record<string, any>>() || {};
-      groupId.value = data.groupId || '';
-      selectNodes.value = [];
-      currentNode.value = {};
-      selectRows.value = [];
-      addedUserIds.value = [];
-
-      if (groupId.value) {
-        try {
-          const res = await getUserGroupByGroupIdAndUserIdList({
-            groupId: groupId.value,
-            userIdList: [],
-          });
-          addedUserIds.value = (res || []).map((item: any) => item.userId);
-        } catch {
-          // ignore
-        }
+      currentGroup.value = data.record || null;
+      currentNode.value = null;
+      if (currentGroup.value) {
+        modalApi.setState({
+          title: `给组【${currentGroup.value.name}(${currentGroup.value.sn})】添加用户`,
+        });
       }
       setTimeout(() => {
         tableApi.query();
       }, 100);
     }
   },
-  onConfirm: handleSubmit,
+  onConfirm() {
+    handleSubmit();
+  },
   confirmLoading: loading,
 });
 
-function handleSubmit() {
-  if (selectRows.value.length === 0) {
+function handleSelect(node: any) {
+  currentNode.value = node;
+  tableApi.query();
+}
+
+async function handleAddOne(record: any) {
+  if (record.added || !currentGroup.value) {
     return;
   }
   loading.value = true;
-  const users = selectRows.value.map((item: any) => ({
-    userId: item.id,
-    username: item.username,
-  }));
-  addGroupUsers({ groupId: groupId.value, users })
-    .then(() => {
-      emit('success');
-      modalApi.close();
-    })
-    .catch(() => {})
-    .finally(() => {
-      loading.value = false;
+  try {
+    const { success, msg } = await addGroupUsers({
+      groupId: currentGroup.value.id,
+      users: [{ id: record.id, userNo: record.userNo }],
     });
+    if (success) {
+      record.added = true;
+      record.disabled = true;
+      message.success(msg);
+      emit('success');
+    } else {
+      message.error(msg);
+    }
+  } finally {
+    loading.value = false;
+  }
 }
 
-const gridOptions: VxeGridProps<any> = {
-  columns: [
-    { type: 'checkbox', width: 50 },
-    { title: '账号', field: 'username', minWidth: 120 },
-    { title: '姓名', field: 'nickname', minWidth: 120 },
-    { title: '邮箱', field: 'email', minWidth: 150 },
-    { title: '电话', field: 'tel', minWidth: 120 },
-    { title: '手机', field: 'mobile', minWidth: 120 },
-    { title: '组织', field: 'orgName', minWidth: 150 },
-  ],
-  border: true,
-  showOverflow: true,
-  height: 400,
-  rowConfig: { keyField: 'id', isHover: true },
-  checkboxConfig: {
-    highlight: true,
-    labelField: 'nickname',
-    checkMethod: ({ row }: { row: any }) =>
-      !addedUserIds.value.includes(row.id),
-  },
-  proxyConfig: {
-    ajax: {
-      query: async ({ page }: any) => {
-        const params: any = {
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
-        };
-        const node = currentNode.value;
-        if (node?.type === 'company') {
-          params.companyId = node.id;
-        } else if (node?.type === 'department') {
-          params.departmentId = node.id;
-        }
-        try {
-          const res = await getAccountPageList(params);
-          const list = (res?.records || []).filter((item: any) => item.id !== '1');
-          return {
-            page: { total: res?.total ?? list.length },
-            result: list,
-          };
-        } catch {
-          return { page: { total: 0 }, result: [] };
-        }
-      },
-    },
-  },
-};
-
-const [BasicTable, tableApi] = useVbenVxeGrid({ gridOptions });
-
-watch(
-  () => selectRows.value.length,
-  (len) => {
-    modalApi.setState({ confirmDisabled: len === 0 });
-  },
-  { immediate: true },
-);
+async function handleSubmit() {
+  const rows = tableApi.grid?.getCheckboxRecords?.() || [];
+  const selectedRows = rows.filter(
+    (item: any) => !item.added && !item.disabled,
+  );
+  if (selectedRows.length === 0) {
+    message.warning('请选择要添加的用户');
+    return;
+  }
+  loading.value = true;
+  try {
+    const users = selectedRows.map((item: any) => ({
+      id: item.id,
+      userNo: item.userNo,
+    }));
+    const { success, msg } = await addGroupUsers({
+      groupId: currentGroup.value.id,
+      users,
+    });
+    if (success) {
+      message.success(msg);
+      selectedRows.forEach((item: any) => {
+        item.added = true;
+        item.disabled = true;
+      });
+      tableApi.grid?.setCheckboxRecords?.([]);
+      emit('success');
+    } else {
+      message.error(msg);
+    }
+  } finally {
+    loading.value = false;
+  }
+}
 
 defineExpose(modalApi);
 </script>
+
 <template>
-  <BasicModal>
+  <BasicModal class="w-[1200px]">
     <div class="set-account-wrapper">
       <div class="set-account-left">
-        <div class="set-account-title">组织架构</div>
-        <OrgTree :checkable="false" :selectNodes="selectNodes" @select="handleSelect" />
+        <OrgTree class="h-full" @select="handleSelect" />
       </div>
       <div class="set-account-right">
-        <div class="set-account-title">人员信息</div>
-        <BasicTable @checkbox-change="handleCheckboxChange" @checkbox-all="handleCheckboxChange" />
+        <BasicTable>
+          <template #toolbar></template>
+          <template #image="{ row }">
+            <Avatar :src="row.image">
+              <template #icon>
+                <UserOutlined />
+              </template>
+            </Avatar>
+          </template>
+          <template #type="{ row }">
+            <Tag v-if="~~row.type === 1" color="#10AEFF">管理员</Tag>
+            <Tag v-else>普通用户</Tag>
+          </template>
+          <template #action="{ row }">
+            <VbenTableAction
+              :actions="[
+                {
+                  auth: `Group:${PerEnum.ADD}`,
+                  tooltip: row.added ? '已添加' : '选择',
+                  icon: 'ant-design:plus-outlined',
+                  disabled: row.added,
+                  onClick: handleAddOne.bind(null, row),
+                },
+              ]"
+            />
+          </template>
+        </BasicTable>
       </div>
     </div>
   </BasicModal>
 </template>
+
 <style scoped>
 .set-account-wrapper {
   display: flex;
-  height: 500px;
+  height: 550px;
 }
+
 .set-account-left {
-  width: 220px;
   flex-shrink: 0;
-  border-right: 1px solid #e8e8e8;
+  width: 220px;
+  padding: 0 8px 8px;
   overflow: auto;
-  padding: 0 8px 8px;
+  border-right: 1px solid #e8e8e8;
 }
+
 .set-account-right {
-  flex: 1;
-  overflow: hidden;
-  padding: 0 8px 8px;
   display: flex;
+  flex: 1;
   flex-direction: column;
-}
-.set-account-title {
-  font-weight: 600;
-  padding: 8px 0;
-  border-bottom: 1px solid #f0f0f0;
-  margin-bottom: 8px;
+  min-width: 0;
+  padding: 0 8px 8px;
+  overflow: hidden;
 }
 </style>

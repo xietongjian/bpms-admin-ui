@@ -1299,3 +1299,63 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 - 全量 93 页：`TOTAL=93 notok=0 consoleErr=5 httpErr=1`（均为已知 TreeSelect 告警 / 后端 500）。
 - 关键修复专项验证全部通过（背景图、公告、草稿页签、导入Excel、存档按钮、离线图标）。
 - 详见 `bpms-admin-ui_Vben5回归测试报告_第三轮_20261220.md`。
+
+## 第四十三轮（2026-12-22）：编辑流程弹窗基础配置修复
+
+1. `views/form/components/ModelInfoSetting.vue`：`wrapperClass` 从 `grid-cols-1` 改为 `grid-cols-2`，对齐旧项目两列栅格；左侧「权限配置」菜单滚动由硬编码 510px 改为按标题元素定位；`loadFormData` 补充 `showName`（`名称 / 编号`）回显。
+2. `views/form/components/modelInfo.data.ts`：`modelInfoSettingFormSchema` 按旧项目 `colProps`（12/24 栅格）补齐 `formItemClass: 'col-span-2'`（`basicTitle`/`showName`/`privilegeTitle`/`applyCompanies`/`authPointList`/`superuser`/`skipSet`/`backFlag`/`showStatus`）；`showName` 的 `triggerFields` 由 `['showName']` 修正为 `['formType']`；`appliedRange` 的 `rules` 由 `z.string().min(1)` 改为 `selectRequired`（后端 `appliedRange` 及 `getAppliedRange()` 的 value 均为 number，消除 `Invalid input: expected string, received number`）。
+3. Playwright 实测（`/form/custom/modelInfo` → 编辑 → 基础配置）：两列排版与旧项目一致、「名称/编号」行显示、使用范围正确回显「自定义(门户)」、点击保存无校验类型错误、控制台无报错（仅既有 TreeSelect 告警）。
+
+## 第四十四轮（2026-12-22）：归属部门无法选择部门修复
+
+1. `components/selector/org-selector/org-selector-modal.vue`：补充 `defineExpose(modalApi)`，`OrgSelector` 通过模板 ref 调用 `setData/setState/open` 时不再报 `orgSelectorModalRef.value.setData is not a function`，弹窗可正常打开；已选回显键兼容 `id ?? key ?? code`；移除 `show-icon`（iconify 字符串被 Ant Tree 当作文本渲染成图标名）。
+2. `components/selector/org-selector/org-selector.vue`：`clearSelectedList` 同步回写 `modelValue.value = []`，使清除后表单值真正清空；移除 watch 中的 `debugger` 残留。
+3. Playwright 实测（`/form/custom/modelInfo` → 编辑 → 基础配置 → 归属部门）：点击后弹出「选择组织」弹窗、45 个组织节点加载且 11 个公司节点禁用、可选择部门并确认回填、清除后重选正常、无新增控制台报错；ESLint 检查通过。
+
+## 第四十五轮（2026-12-22）：流程运维实例管理/任务管理状态列格式化
+
+1. `views/flowoperation/processInst/processInst.data.ts`：状态列补 `slots: { default: 'processStatusName' }`，使 `index.vue` 中已迁移的 `<ProcessStatus>`（含挂起标记 Badge）模板生效，不再显示纯文本。
+2. `views/components/process/ProcessStatus.vue`：对齐旧项目 `components/process/ProcessStatus.vue` —— 补 `back`（驳回，`#FAAD14` + `RollbackOutlined`）分支；配色统一为旧项目值（审批中/撤回 `#0096F5`、终止 `#FF0000`、结束 `#00D7B7`）；同步按项目 ESLint 规范调整 script 位置、import 排序与 prop 默认值。
+3. Playwright 实测（`/flowoperation/processInst`、`/flowoperation/processTask`）：两页状态列均渲染为带图标的彩色 Tag（审批中蓝色旋转图标、结束绿色勾选图标、终止红色图标），与旧项目一致；ESLint 检查通过。
+
+## 第四十六轮（2026-12-22）：审批记录编辑/删除逻辑同步
+
+1. `views/components/process/ApproveHistoryList.vue`：按旧项目完整迁移卡片式审批记录 UI 及编辑、删除、附件上传/删除/预览/下载逻辑；新增 `showDel`/`showEdit` props 与 `reload` 事件，向下兼容其他调用方；适配 Vben5（`useAccessStore` 认证头、`useVbenDrawer` 的 `FilePreviewDrawer`、`ant-design-vue` message、`DeleteOutlined` 替代 del.svg）。
+2. `views/flowoperation/processInst/ApproveHistoryModal.vue`：传递 `:show-del="true" :show-edit="true" @reload="loadData"`，抽出 `loadData()` 并兼容 `values.record || values`，弹窗宽 1000、关闭清空记录、空数据展示 `Empty`。
+3. 补齐旧项目依赖组件 `views/components/process/ActivityMarker.vue`、`views/components/common/widgets/duration/index.vue`；`api/process/process.ts` 中 `processHistoryDeleteById`、`deleteCommentAttachmentById`、`updateCommentNoteById` 改为 `responseReturn: 'body'`，对齐旧项目 `res.success` 判断。
+4. Playwright 实测（`/flowoperation/processInst` → 查看审批记录）：4 条卡片均显示编辑/删除按钮，点击编辑出现 Textarea 与上传/取消/确定，取消恢复正常，原样保存触发 `updateCommentNoteById` 200 且提示「操作成功!」，点击删除弹出确认框；ESLint 通过（仅保留旧有 `v-html` 警告）。
+
+## 第四十七轮（2026-12-22）：基础信息保存 500（参数组装对齐旧项目）
+
+1. `views/form/components/ModelInfoSetting.vue`：
+   - `handleSubmit` 中 `applyCompanies` 按旧项目组装为 `{ orgId, orgType, orgName }`（原 `{ id: item.value, name: item.label }` 丢失 `orgId`/`orgType`，导致后端 500），并兼容回显与新选择两种对象结构；
+   - `ownDeptId` 增加 `id ?? code ?? key` 兼容，回显 `ownDept` 补 `id`，避免提交时字段丢失；
+   - 删除仅用于展示的 `showName` 字段，与旧项目提交参数一致；
+   - 回显 `applyCompanies` 补 `value: item.orgId` 以适配弹窗选择回显；同步修复该文件 ESLint 规范问题。
+2. `views/form/components/modelInfo.data.ts`：`applyCompanies` 改为 `selectOnModal: true`、`selectType: '3'`，对齐旧项目的弹窗选择组织（原 TreeSelect 新选组织时丢失 `orgType`/`shortName`）；同步修复该文件 ESLint 规范问题。
+3. Playwright 实测（`/form/custom/modelInfo` → 编辑 → 基础配置 → 保存）：保存请求由 500 改为 200，`applyCompanies` 为完整 `[{"orgId":"...","orgType":"1","orgName":"云渡澜图"},...]`；清除后通过弹窗重选两家组织再保存同样 200 且参数一致；归属部门回归通过；ESLint 通过。
+
+## 第四十八轮（2026-12-22）：编辑时流程Owner/流程BP未初始化回显
+
+1. 根因：`PersonalSelector` 内部使用 `defineModel(modelValue)`，而 Vben5 表单默认传 `value`/`onUpdate:value`；`OrgSelector` 已在 `adapter/component/index.ts` 做桥接，`PersonalSelector` 却用 `withDefaultPlaceholder` 直接透传，导致编辑回显时组件 `modelValue` 始终为 `[]`，且选择后无法回写表单。
+2. `apps/web-antd/src/adapter/component/index.ts`：`PersonalSelector` 与 `OrgPersonalSelector` 改为与 `OrgSelector` 一致的桥接函数，将 `value`/`onUpdate:value` 映射为 `modelValue`/`onUpdate:modelValue`，并保留默认 placeholder。
+3. `views/components/selector/personal-selector/index.vue`：`clearSelectedList` 同步回写 `modelValue.value = []`，修复清除后表单值不置空；顺手修复既有 ESLint（`change` 默认值、未用 `option`）。
+4. `views/form/components/ModelInfoSetting.vue`：`loadFormData` 回显的 `dockings`/`owner`/`ownDept` 补 `value` 字段，兼容 Ant Select `labelInValue` 与弹窗已选项回显。
+5. Playwright 实测：编辑弹窗基础信息正确显示「流程Owner xr总裁」「流程BP 超级管理员」「归属部门 战略运营中心」；点击流程Owner弹窗已选人员正确勾选；改选「诸葛亮」保存 200 且请求体 `flowOwnerNo=200000014`；保存回归 200，ESLint 通过。
+
+## 第四十九轮（2026-12-22）：图标回显、权限管理与组织管理一批问题同步旧项目
+
+1. 编辑流程弹窗图标回显：`adapter/component/index.ts` 将 `SysIconSelector` 改为与 `OrgSelector` 一致的 `value/onUpdate:value` ↔ `modelValue/onUpdate:modelValue` 桥接函数；编辑时图标正确回显（img 64px、src 为已保存 SVG URL）。
+2. 账号管理：
+   - `views/privilege/account/SetGroupModal.vue`：弹窗改为 `w-[900px]`，提交 `userId: values.userId || values.id` 兼容旧字段；
+   - `views/privilege/account/account-modal.vue`：关联人员回显按旧项目补 `{name, code, label, value, key, headImg:'init'}` 完整结构；
+   - `views/privilege/account/account.data.ts`：用户名校验正则改为旧项目 `^[0-9a-zA-Z_-]{1,}$`（允许数字开头），关联人员 `dependencies.trigger` 按旧项目联动 `userNo`/`realName`，新建时同步 `username`/`sex`/`mobile`/`email`。
+3. 用户组管理：
+   - `views/privilege/group/SetDataAclModal.vue`：弹窗改为 `w-[1000px]`，清理 `index.vue` 中无效的 `width`/`minHeight` state；
+   - `views/privilege/group/index.vue`：注释「分配应用」操作及 `SetAppModal` 引用（与旧项目一致），分配用户/查看用户传 `{record, isUpdate}` 修复 `currentGroup` 丢失；
+   - `views/privilege/group/group.data.ts`：类型选择框加 `class: 'w-full'`（140px → 472px）；
+   - `views/privilege/group/GroupAccountListModal.vue`：弹窗 `w-[900px]`、`showConfirmButton: false`、取消文案「关闭」，添加用户时传 `{record, isUpdate: false}`；
+   - `views/privilege/group/SetAccountModal.vue`：按旧项目重写 —— 弹窗 `w-[1200px]`、左侧 `OrgTree` + `sourceType==='1'` 过滤 companyId/departmentId、右侧 `accountListColumns`/`searchUserFormSchema`、已添加用户由 `getUserGroupByGroupIdAndUserIdList` 标记禁用、支持单行「+」与批量添加（`{id, userNo}`）。
+4. 组织管理-通用角色：`views/org/role/index.vue` 配置所属公司传 `{values, multiple: true, selectType: 'company', title: '选择公司'}`，`OrgSelectorModal` 模板补 `:checked-keys="selectedKeys"`，多选与已选公司勾选恢复正常。
+5. Playwright 综合实测（`fc_tmp/qa/verify-privilege-round.mjs`）：图标回显正常、设置组弹窗 900px、账号编辑关联人员正常且数字开头用户名无校验错误、用户组无「分配应用」、数据权限弹窗 1000px、类型选择框 472px、已分配用户弹窗 900px 且 1022 条记录正常、添加用户弹窗 1200px 且已添加行禁用、通用角色选择公司弹窗多选且已选公司勾选；控制台无报错。
+6. 本轮 11 个改动文件 ESLint 全部通过（含原有格式问题一并修复）。

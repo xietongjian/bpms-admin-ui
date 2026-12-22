@@ -1,34 +1,34 @@
 <script lang="ts" setup>
-import { PerEnum } from '#/enums/perEnum';
-import type { Recordable } from '@vben/types';
-import { defineComponent, ref, unref } from 'vue';
-import {
-  Input,
-  Tag,
-  Space,
-  Button,
-  Badge,
-  Popover,
-  message,
-  Affix,
-  Divider,
-} from 'ant-design-vue';
-import { SettingOutlined } from '@ant-design/icons-vue';
-import { useVbenVxeGrid, type VxeGridProps, VbenTableAction } from '#/adapter/vxe-table';
-import { getRoleListByPage, deleteByIds, saveBatch } from '#/api/org/role';
 import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref, unref } from 'vue';
 
 // import { PageWrapper } from '@/components/Page';
 import { ColPage } from '@vben/common-ui';
-import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
-// import { useModal } from '@/components/Modal';
-import RoleModal from './RoleModal.vue';
+
+import {
+  Badge,
+  Button,
+  Divider,
+  message,
+  Popover,
+  Space,
+  Tag,
+} from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import { deleteByIds, getRoleListByPage, saveBatch } from '#/api/org/role';
+import OrgSelectorModal from '#/components/selector/org-selector/org-selector-modal.vue';
 // import OrgSelectorModal from '@/components/Selector/src/OrgSelectorModal.vue';
+import { PerEnum } from '#/enums/perEnum';
+import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
 
 import { columns, searchFormSchema } from './role.data';
-import { getCompanies } from '#/api/org/company';
-import { saveOrUpdateRoleScope } from '#/api/flowsetting/rolePersonal';
-import OrgSelectorModal from '#/components/selector/org-selector/org-selector-modal.vue';
+// import { useModal } from '@/components/Modal';
+import RoleModal from './RoleModal.vue';
 
 // import { OrgSelectType } from '@/components/Selector/src/types';
 // import SplitPane from '#/views/components/splitPane/index.vue';
@@ -37,14 +37,14 @@ import OrgSelectorModal from '#/components/selector/org-selector/org-selector-mo
 // 人员选择弹窗
 // const [registerOrgModal, { openModal: openOrgSelector, setModalProps: setOrgModalProps }] =
 //   useModal();
-const roleModalRef = ref(),
-  orgSelectorModalRef = ref();
+const orgSelectorModalRef = ref();
+const roleModalRef = ref();
 const currentRole = ref<Recordable<any>>({});
 const currentNode = ref<Recordable<any>>({});
 
 const PerPrefix = 'Role:';
 
-/*const [registerTable, { reload, setProps }] = useTable({
+/* const [registerTable, { reload, setProps }] = useTable({
   title: '列表',
   api: getRoleListByPage,
   columns,
@@ -178,13 +178,14 @@ function handleSettingCompany(record: Recordable<any>) {
   currentRole.value = record;
 
   orgSelectorModalRef.value.setData({
-    selectedList,
-    multiSelect: true,
+    values: selectedList,
+    multiple: true,
     selectType: 'company',
+    title: '选择公司',
   });
   orgSelectorModalRef.value.open();
 
-  /*openOrgSelector(true, {
+  /* openOrgSelector(true, {
     selectorProps: {
       multiple: true,
       selectType: OrgSelectType.COMPANY,
@@ -221,7 +222,7 @@ function handleSettingOrgSuccess(items: any[]) {
   const companyIds = items.map((item) => {
     return item.id;
   });
-  const data = { roleId: unref(currentRole).id, companyIds: companyIds };
+  const data = { roleId: unref(currentRole).id, companyIds };
 
   saveBatch(data).then((res) => {
     tableApi.reload();
@@ -258,8 +259,9 @@ function handleSelect(node: any) {
             class="ml-2"
             type="primary"
             @click="handleCreate"
-            >新增</Button
           >
+            新增
+          </Button>
         </template>
         <template #action="{ row }">
           <VbenTableAction :actions="createActions(row)" />
@@ -279,6 +281,7 @@ function handleSelect(node: any) {
                       color="blue"
                       class="company-item"
                       v-for="company in row.companies"
+                      :key="company.id"
                     >
                       {{ company.cname }}
                     </Tag>
@@ -323,8 +326,8 @@ function handleSelect(node: any) {
 
   .split-line {
     height: 1px;
-    background-color: #7cb305;
     margin: 0 0 2px;
+    background-color: #7cb305;
   }
 
   .company-item {

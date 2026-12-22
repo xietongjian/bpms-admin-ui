@@ -47,6 +47,7 @@ const props = withDefaults(defineProps<Props>(), {
   selectOnModal: false,
   modalTitle: '选择人员',
   placeholder: '请选择人员',
+  change: undefined,
 });
 const emit = defineEmits<{
   change: [object];
@@ -103,6 +104,7 @@ function handleChange(items: any[]) {
 
 function clearSelectedList(e) {
   e.stopPropagation();
+  modelValue.value = [];
   emit('change', []);
 }
 
@@ -133,13 +135,13 @@ function openSelectorModal() {
       :show-arrow="true"
       class="w-full [&_.ant-select-selection-overflow]:gap-1"
     >
-      <template #tagRender="{ value: val, label, closable, onClose, option }">
+      <template #tagRender="{ value: val, label, closable, onClose }">
         <EmpInfo :no="val" :name="label">
           <Tag
             class="personal-multiple-tag"
             color="processing"
             :closable="closable"
-            style="font-size: 14px; line-height: 20px; margin-right: 3px"
+            style="margin-right: 3px; font-size: 14px; line-height: 20px"
             @close="onClose"
           >
             <template #icon>

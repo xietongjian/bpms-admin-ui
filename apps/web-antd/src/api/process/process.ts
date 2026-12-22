@@ -604,18 +604,28 @@ export function exportApprovedTaskInstVoFormDataList(params: any) {
 
 // 删除审批记录
 export function processHistoryDeleteById(params: any) {
-  return requestClient.post(`${Api.ProcessHistoryDeleteById}/${params.id}`);
+  return requestClient.post(
+    `${Api.ProcessHistoryDeleteById}/${params.id}`,
+    undefined,
+    {
+      responseReturn: 'body',
+    },
+  );
 }
 
 // 删除审批记录附件
 export function deleteCommentAttachmentById(params: any) {
-  return requestClient.post(`${Api.DeleteCommentAttachmentById}/${params.id}`);
+  return requestClient.post(
+    `${Api.DeleteCommentAttachmentById}/${params.id}`,
+    undefined,
+    { responseReturn: 'body' },
+  );
 }
 
 // 编辑审批记录message
 export function updateCommentNoteById(params: any) {
   return requestClient.post(Api.UpdateCommentNoteById, params, {
-    responseReturn: 'raw',
+    responseReturn: 'body',
   });
 }
 

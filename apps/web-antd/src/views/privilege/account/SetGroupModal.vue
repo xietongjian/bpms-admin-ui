@@ -1,16 +1,15 @@
-<template>
-  <BasicModal v-bind="$attrs">
-    <BasicForm />
-  </BasicModal>
-</template>
 <script lang="ts" setup>
 import { nextTick } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import { useVbenForm } from '#/adapter/form';
+
 import { message } from 'ant-design-vue';
-import { setGroupFormSchema } from './account.data';
+
+import { useVbenForm } from '#/adapter/form';
 import { allocationRoles } from '#/api/privilege/account';
 import { getAllList } from '#/api/privilege/group';
+
+import { setGroupFormSchema } from './account.data';
 
 const emit = defineEmits(['success']);
 
@@ -74,7 +73,7 @@ async function handleSubmit() {
     const values = await baseFormApi.getValues();
     const groups = (values.groups || []).map((item: any) => ({ id: item }));
     const { success, msg } = await allocationRoles({
-      userId: values.id,
+      userId: values.userId || values.id,
       groups,
     });
     if (success) {
@@ -84,8 +83,8 @@ async function handleSubmit() {
     } else {
       message.error(msg);
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     modalApi.setState({ confirmLoading: false });
   }
@@ -93,3 +92,8 @@ async function handleSubmit() {
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-[900px]" v-bind="$attrs">
+    <BasicForm />
+  </BasicModal>
+</template>
