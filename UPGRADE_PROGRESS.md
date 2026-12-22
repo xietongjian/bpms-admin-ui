@@ -1359,3 +1359,11 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 4. 组织管理-通用角色：`views/org/role/index.vue` 配置所属公司传 `{values, multiple: true, selectType: 'company', title: '选择公司'}`，`OrgSelectorModal` 模板补 `:checked-keys="selectedKeys"`，多选与已选公司勾选恢复正常。
 5. Playwright 综合实测（`fc_tmp/qa/verify-privilege-round.mjs`）：图标回显正常、设置组弹窗 900px、账号编辑关联人员正常且数字开头用户名无校验错误、用户组无「分配应用」、数据权限弹窗 1000px、类型选择框 472px、已分配用户弹窗 900px 且 1022 条记录正常、添加用户弹窗 1200px 且已添加行禁用、通用角色选择公司弹窗多选且已选公司勾选；控制台无报错。
 6. 本轮 11 个改动文件 ESLint 全部通过（含原有格式问题一并修复）。
+
+## 第五十轮（2026-12-22）：通用角色人员主表格「添加人员」点击无反应
+
+1. 根因：`VbenTableAction` 核心（`packages/@core/ui-kit/shadcn-ui/src/components/table-action/table-action.vue`）调用 `action.onClick?.()` 时不传事件参数，而 `views/flowsetting/rolePersonal/index.vue` 的 `handleAddPersonal(record, e)` 直接执行 `e.stopPropagation()`，抛出 `Cannot read properties of undefined (reading 'stopPropagation')`，导致人员选择弹窗无法打开。
+2. `views/flowsetting/rolePersonal/index.vue`：按 Vben5 规范移除 `e.stopPropagation()` 参数依赖；在模板 `#action` 插槽外层包 `<div @click.stop>` 阻止点击操作按钮触发行展开（`expandConfig.trigger: 'row'`）；`setData` 按旧项目补 `selectedList: []`，`setState` 保持标题「设置角色【xxx】下的人员」与 850px 宽弹窗。
+3. 保存成功回调 `handleSettingPersonalSuccess` 补 `await tableApi.grid.setRowExpand(currentRole.value, true)` 再 `reloadRowExpand`，对齐旧项目 `expandedRowKeys.value = [currentRole.id]` 的自动展开并刷新子表行为。
+4. Playwright 实测（`fc_tmp/qa/verify-role-personal.mjs`）：选择「集团总部」→ 点击主表格「添加人员」→ 弹出 850px 人员选择弹窗且不触发展开 → 勾选「诸葛亮」确认 → `saveBatch` 200（含 `orgId/orgType/roleVo`）→ 主表格行自动展开且子表显示「诸葛亮 集团总部 总裁办公室」→ 子表删除 200 且行移除；控制台无报错。测试数据已清理。
+5. 同时将第四十三至第四十九轮全部修复提交为 `1c527e15c`（pre-commit oxlint/oxfmt/eslint/stylelint 与 commitlint 全通过）。

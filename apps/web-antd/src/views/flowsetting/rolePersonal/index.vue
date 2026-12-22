@@ -106,7 +106,7 @@ const gridOptions: VxeGridProps = {
         })
         .catch((error) => {
           console.error(error);
-          throw '加载人员失败！';
+          throw new Error('加载人员失败！');
         });
     },
     toggleMethod: ({ row, expanded }) => {
@@ -158,13 +158,13 @@ async function handleSettingPersonalSuccess(selectedPersonal: Array) {
   const { success, msg } = await saveOrUpdate(data);
   if (success) {
     message.success(msg);
-    tableApi.grid.reloadRowExpand(currentRole.value);
+    await tableApi.grid.setRowExpand(currentRole.value, true);
+    await tableApi.grid.reloadRowExpand(currentRole.value);
   }
 }
 
 // 人员选择弹窗
-function handleAddPersonal(record: Recordable<any>, e) {
-  e.stopPropagation();
+function handleAddPersonal(record: Recordable<any>) {
   if (!unref(currentNode).id) {
     message.warning('未选择公司');
     return;
@@ -173,6 +173,7 @@ function handleAddPersonal(record: Recordable<any>, e) {
 
   personalSelectorModalRef.value.setData({
     multiple: true,
+    selectedList: [],
   });
   personalSelectorModalRef.value.setState({
     title: `设置角色【${record.name}】下的人员`,
@@ -215,7 +216,9 @@ async function handleSelect(node: any) {
     </template>
     <BasicTable table-title="通用角色列表">
       <template #action="{ row }">
-        <VbenTableAction :actions="createMainActions(row)" />
+        <div @click.stop>
+          <VbenTableAction :actions="createMainActions(row)" />
+        </div>
       </template>
       <template #name="{ row }">
         {{ row.name }}
