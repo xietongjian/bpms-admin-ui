@@ -50,12 +50,12 @@ import { EmpInfo } from '#/views/components/EmpInfo';
 import OrgTree from '#/views/components/leftTree/OrgTree.vue';
 
 import { columns, searchFormSchema } from './personal.data';
-import PersonalModal from './PersonalModal.vue';
+import PersonalDrawer from './PersonalDrawer.vue';
 import ResetPasswordModal from './ResetPasswordModal.vue';
 
 const PerPrefix = 'Personal:';
 
-const personalModalRef = ref();
+const personalDrawerRef = ref();
 const personalSelectorModalRef = ref();
 const resetPasswordModalRef = ref();
 
@@ -172,11 +172,11 @@ function handleCreate() {
       };
     }
   }
-  personalModalRef.value.setData(record);
-  personalModalRef.value.open();
-  personalModalRef.value.setState({
+  personalDrawerRef.value.setData(record);
+  personalDrawerRef.value.setState({
     title: `新增人员`,
   });
+  personalDrawerRef.value.open();
 }
 
 function handleSyncAll() {
@@ -244,11 +244,11 @@ async function handleSyncDeptAllPersonal() {
 }
 
 function handleEdit(record: Recordable<any>) {
-  personalModalRef.value.setData(record);
-  personalModalRef.value.open();
-  personalModalRef.value.setState({
+  personalDrawerRef.value.setData(record);
+  personalDrawerRef.value.setState({
     title: `修改人员`,
   });
+  personalDrawerRef.value.open();
 }
 
 async function handleResetPassword(record: Recordable<any>) {
@@ -724,7 +724,7 @@ function createDropdownActions(row: Recordable<any>) {
         onVisibleChange: previewImageVisibleChange,
       }"
     />
-    <PersonalModal ref="personalModalRef" @success="handleSuccess" />
+    <PersonalDrawer ref="personalDrawerRef" @success="handleSuccess" />
     <ResetPasswordModal ref="resetPasswordModalRef" />
     <!--    <PersonalSelector @register="registerPersonalModal" @success="handleSettingLeaderSuccess" />-->
     <PersonalSelectorModal

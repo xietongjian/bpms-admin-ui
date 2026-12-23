@@ -5,11 +5,11 @@ import type { VxeGridProps } from '#/adapter/vxe-table';
 import { z } from '@vben/common-ui';
 
 import { getCompanies } from '#/api/org/company';
-import { getDepts } from '#/api/org/dept';
 import { getJobGradeTree } from '#/api/org/jobGrade';
 import { checkEntityExist } from '#/api/org/personal';
 import { getPositionInfoTree } from '#/api/org/positionInfo';
 import { FormValidPatternEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
+import { NationalityTypeOptions } from '#/enums/ethnicEnum';
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -78,17 +78,11 @@ export const columns: VxeGridProps['columns'] = [
     title: '离职日期',
     field: 'leaveDate',
     width: 100,
-    /* customRender: ({ text }) => {
-      return text ? formatToDate(text) : '';
-    },*/
   },
   {
     title: '创建时间',
     field: 'createTime',
     width: 130,
-    /* customRender: ({ text }) => {
-      return text ? formatToDateTime(text) : '';
-    },*/
   },
   {
     field: 'action',
@@ -112,6 +106,7 @@ export const searchFormSchema: FormSchema[] = [
   },
 ];
 
+// 与旧项目 getPersonalFormSchema 一致：抽屉顶部基础表单
 export const personalFormSchema: FormSchema[] = [
   {
     fieldName: 'id',
@@ -125,9 +120,7 @@ export const personalFormSchema: FormSchema[] = [
     component: 'Input',
     formItemClass: 'col-span-2 items-baseline',
     rules: z
-      .string({
-        required_error: '姓名不能为空',
-      })
+      .string({ required_error: '姓名不能为空' })
       .trim()
       .min(1, '名称不能为空')
       .max(20, '字符长度不能大于20'),
@@ -178,8 +171,9 @@ export const personalFormSchema: FormSchema[] = [
     label: '',
     component: 'Input',
     hideLabel: true,
+    slot: 'headImgSlot',
     wrapperClass:
-      'absolute [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:justify-center',
+      'absolute [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:justify-center',
     formItemClass: 'col-span-1 [&_>div]:relative [&_>div]:overflow-visible ',
   },
   {
@@ -191,6 +185,7 @@ export const personalFormSchema: FormSchema[] = [
       options: [
         { label: '男', value: 1 },
         { label: '女', value: 2 },
+        { label: '保密', value: -1 },
       ],
     },
     formItemClass: 'col-span-4 items-baseline',
@@ -213,32 +208,17 @@ export const personalFormSchema: FormSchema[] = [
     formItemClass: 'col-span-2 items-baseline',
   },
   {
-    fieldName: 'deptId',
+    fieldName: 'deptIdSelector',
     label: '所属部门',
-    component: 'ApiTreeSelect',
-    dependencies: {
-      triggerFields: ['companyId'],
-      componentProps: (values) =>
-        values.companyId
-          ? {
-              immediate: true,
-              params: { companyId: values.companyId },
-            }
-          : {
-              immediate: false,
-            },
-    },
+    component: 'OrgSelector',
+    defaultValue: '',
     componentProps: {
-      class: 'w-full',
-      api: getDepts,
-      childrenField: 'children',
-      treeDataSimpleMode: { id: 'value', pId: 'pid', rootPId: null },
-      labelField: 'title',
-      valueField: 'id',
+      multiple: false,
+      selectType: '2',
       allowClear: true,
-      getPopupContainer: () => document.body,
+      placeholder: '请选择部门',
     },
-    rules: 'selectRequired',
+    rules: z.string({ required_error: '请选择部门' }).min(1, '请选择部门'),
     formItemClass: 'col-span-2 items-baseline',
   },
   {
@@ -292,15 +272,15 @@ export const personalFormSchema: FormSchema[] = [
     component: 'Input',
     formItemClass: 'col-span-2 items-baseline',
     rules: z
-      .string({
-        required_error: '邮箱不能为空',
-        invalid_type_error: '格式不正确',
-      })
+      .string({ invalid_type_error: '格式不正确' })
       .max(256, '字符长度不能大于256')
       .regex(
         /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/,
         '请输入正确的邮箱地址',
-      ),
+      )
+      .nullish()
+      .optional()
+      .or(z.literal('')),
   },
   {
     fieldName: 'status',
@@ -316,6 +296,130 @@ export const personalFormSchema: FormSchema[] = [
     },
   },
   {
+    fieldName: 'deptArr',
+    label: '兼职部门',
+    component: 'OrgSelector',
+    componentProps: {
+      multiple: true,
+      selectType: '2',
+      allowClear: true,
+      placeholder: '请选择兼职部门',
+    },
+    formItemClass: 'col-span-4 items-baseline',
+  },
+  {
+    fieldName: 'hidePhone',
+    label: '手机隐藏',
+    component: 'RadioGroup',
+    defaultValue: 0,
+    componentProps: {
+      options: [
+        { label: '显示', value: 0 },
+        { label: '隐藏', value: 1 },
+      ],
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    fieldName: 'hideEmail',
+    label: '邮箱隐藏',
+    component: 'RadioGroup',
+    defaultValue: 0,
+    componentProps: {
+      options: [
+        { label: '显示', value: 0 },
+        { label: '隐藏', value: 1 },
+      ],
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+];
+
+// Tab1 个人信息（旧项目 getPersonalExtendFormSchema）
+export const personalExtendFormSchema: FormSchema[] = [
+  {
+    fieldName: 'nickName',
+    label: '昵称',
+    component: 'Input',
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    fieldName: 'age',
+    label: '年龄',
+    component: 'InputNumber',
+    componentProps: {
+      class: 'w-full',
+      min: 0,
+      max: 200,
+      step: 1,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    fieldName: 'nation',
+    label: '民族',
+    component: 'Select',
+    componentProps: {
+      class: 'w-full',
+      showSearch: true,
+      options: NationalityTypeOptions,
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    fieldName: 'nativePlace',
+    label: '籍贯',
+    component: 'Input',
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    fieldName: 'homePhone',
+    label: '家庭电话',
+    component: 'Input',
+    formItemClass: 'col-span-2 items-baseline',
+    rules: z
+      .string()
+      .regex(/^((1[0-9]\d{9})|((\d{3,4}-)?\d{7,8}))$/, '请输入正确的电话号码')
+      .nullish()
+      .optional()
+      .or(z.literal('')),
+  },
+  {
+    fieldName: 'officePhone',
+    label: '办公电话',
+    component: 'Input',
+    formItemClass: 'col-span-2 items-baseline',
+    rules: z
+      .string()
+      .regex(/^((1[0-9]\d{9})|((\d{3,4}-)?\d{7,8}))$/, '请输入正确的电话号码')
+      .nullish()
+      .optional()
+      .or(z.literal('')),
+  },
+  {
+    fieldName: 'birthdayDate',
+    label: '出生日期',
+    component: 'DatePicker',
+    componentProps: {
+      class: 'w-full',
+      valueFormat: 'YYYY-MM-DD',
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    fieldName: 'serviceDate',
+    label: '入职日期',
+    component: 'DatePicker',
+    componentProps: {
+      class: 'w-full',
+      valueFormat: 'YYYY-MM-DD',
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
     label: '地址',
     fieldName: 'address',
     component: 'Textarea',
@@ -327,5 +431,152 @@ export const personalFormSchema: FormSchema[] = [
       },
     },
     rules: z.string().max(500, '字符长度不能大于500！').nullish().optional(),
+  },
+];
+
+// Tab2 身份信息（旧项目 getPersonalIdentityFormSchema）
+export const personalIdentityFormSchema: FormSchema[] = [
+  {
+    label: '证件类型',
+    fieldName: 'certificateType',
+    component: 'Select',
+    componentProps: {
+      class: 'w-full',
+      options: [],
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    label: '证件号码',
+    fieldName: 'certificateNumber',
+    component: 'Input',
+    formItemClass: 'col-span-3 items-baseline',
+    dependencies: {
+      triggerFields: ['certificateType'],
+      rules(values) {
+        return z
+          .string()
+          .refine((value) => !value || !!values.certificateType, {
+            message: '请先选择证件类型',
+          })
+          .nullish()
+          .optional()
+          .or(z.literal(''));
+      },
+    },
+  },
+  {
+    label: '政治面貌',
+    fieldName: 'politicalStatus',
+    component: 'Select',
+    componentProps: {
+      class: 'w-full',
+      options: [],
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    label: '文化程度',
+    fieldName: 'degreeEducation',
+    component: 'Select',
+    componentProps: {
+      class: 'w-full',
+      options: [],
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-3 items-baseline',
+  },
+  {
+    label: '通信地址',
+    fieldName: 'mailAddress',
+    component: 'Textarea',
+    formItemClass: 'col-span-5 items-baseline',
+    componentProps: {
+      autoSize: {
+        minRows: RemarkDefaultEnum.MIN_ROWS,
+        maxRows: RemarkDefaultEnum.MAX_ROWS,
+      },
+    },
+    rules: z.string().max(400, '字符长度不能大于400！').nullish().optional(),
+  },
+];
+
+// Tab3 学历信息（旧项目 getPersonalEducationFormSchema）
+export const personalEducationFormSchema: FormSchema[] = [
+  {
+    label: '毕业院校',
+    fieldName: 'almaMater',
+    component: 'Input',
+    formItemClass: 'col-span-5 items-baseline',
+  },
+  {
+    label: '学制',
+    fieldName: 'educationalSystem',
+    component: 'Select',
+    componentProps: {
+      class: 'w-full',
+      options: [],
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    label: '学历',
+    fieldName: 'qualification',
+    component: 'Select',
+    componentProps: {
+      class: 'w-full',
+      options: [],
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-2 items-baseline',
+  },
+  {
+    label: '学位',
+    fieldName: 'degree',
+    component: 'Select',
+    componentProps: {
+      class: 'w-full',
+      options: [],
+      getPopupContainer: () => document.body,
+    },
+    formItemClass: 'col-span-1 items-baseline',
+  },
+];
+
+// Tab4 紧急联系人（旧项目 getPersonalEmergencyFormSchema）
+export const personalEmergencyFormSchema: FormSchema[] = [
+  {
+    label: '紧急联系人',
+    fieldName: 'emergencyContact',
+    component: 'Input',
+    formItemClass: 'col-span-3 items-baseline',
+  },
+  {
+    label: '紧急联系电话',
+    fieldName: 'emergencyPhone',
+    component: 'Input',
+    formItemClass: 'col-span-2 items-baseline',
+    rules: z
+      .string()
+      .regex(/^((1[0-9]\d{9})|((\d{3,4}-)?\d{7,8}))$/, '请输入正确的电话号码')
+      .nullish()
+      .optional()
+      .or(z.literal('')),
+  },
+  {
+    label: '紧急联系地址',
+    fieldName: 'emergencyAddress',
+    component: 'Textarea',
+    formItemClass: 'col-span-5 items-baseline',
+    componentProps: {
+      autoSize: {
+        minRows: RemarkDefaultEnum.MIN_ROWS,
+        maxRows: RemarkDefaultEnum.MAX_ROWS,
+      },
+    },
+    rules: z.string().max(400, '字符长度不能大于400！').nullish().optional(),
   },
 ];

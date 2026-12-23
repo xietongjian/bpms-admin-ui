@@ -8,8 +8,10 @@ enum Api {
   Delete = '/flow/org/personal/delete',
   DeletePersonalRole = '/flow/org/personalRole/deletePersonalRole',
   DownSystemDataImportTemplate = '/flow/base/systemDataImport/downSystemDataImportTemplate',
+  GenerateCodeByType = '/flow/base/jobnum/generateCodeByType',
   GetByCodes = '/flow/org/personal/getByCodes',
   GetCurrUserSignatureImg = '/flow/org/personal/getCurrUserSignatureImg',
+  GetPersonalDeptsByUserNo = '/flow/org/personalDept/getPersonalDeptsByUserNo',
   ImportPersonalExcelByData = '/flow/org/personal/importPersonalExcelByData',
   PersonalPageList = '/flow/org/personal/getPagerModel',
   PersonalPageListShowRows = '/flow/org/prodPersonal/getPagerModelShowRoles',
@@ -99,3 +101,15 @@ export const resetPassword = (code: string) =>
     {},
     { responseReturn: 'body' },
   );
+
+/** 生成工号（旧项目 generateCodeByType） */
+export const generateCodeByType = (type: string) =>
+  requestClient.post(
+    `${Api.GenerateCodeByType}/${type}`,
+    {},
+    { responseReturn: 'body' },
+  );
+
+/** 根据工号获取兼职部门（旧项目 getPersonalDeptsByUserNo） */
+export const getPersonalDeptsByUserNo = (params: { userNo: string }) =>
+  requestClient.get<any[]>(Api.GetPersonalDeptsByUserNo, { params });

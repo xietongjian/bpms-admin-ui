@@ -1400,3 +1400,17 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 2. `api/org/personal.ts`：`getPersonalPageList` 用解构 `{ showRoles, ...entity }` 分离 `showRoles` 与请求体，避免污染调用方入参；顺带清理 `downloadPersonalExcelTemplate` 历史 lint 债务（`comValue` 字符串化报错、未用参数）与 `resetPassword` 冗余泛型。
 3. `views/org/personal/index.vue`：列表请求补 `showRoles: true`，对齐旧项目 `getPagerModelShowRoles` 接口，使领导列与角色列正常加载、已选领导按 `leaderCode + leaderName` 回显 850px 单选弹窗，`setLeaderCode` 保存后刷新列表即时生效。
 4. Playwright 真实端到端实测（`fc_tmp/qa/verify-leader-fix.mjs`，控制台无报错）：首行「诸葛亮(200000014)」上级领导列显示「xr财务部」，弹窗回显 Tag「xr财务部」且单选选中；改为「xr总裁」后列表与二次打开弹窗均更新为「xr总裁」；恢复原领导「xr财务部」后列表与回显还原，测试数据已清理。
+
+## 第五十四轮（2026-12-23）：人员管理编辑改抽屉模式并同步四组扩展信息 Tab
+
+1. 对照旧项目 `PersonalDrawer.vue` 与 `personal.data.ts`：旧项目编辑人员为 70% 宽抽屉，顶部主表单 + 左侧 Tab 四个分区（个人信息、身份信息、学历信息、紧急联系人），通过 `getDictMapWithCodes` 加载证件类型/政治面貌/文化程度/学历/学制/学位/性别字典，提交时合并 5 个表单并附带 `deptIds`、`headImg`、`deptId`。
+2. API 补齐（仅 `apps/web-antd/src`）：
+   - `api/base/dictionary.ts` 新增 `getDictMapWithCodes`（`/flow/base/dicItem/getDicItemsByDictionaryCodeList`）。
+   - `api/org/personal.ts` 新增 `generateCodeByType`（`/flow/base/jobnum/generateCodeByType/{type}`）、`getPersonalDeptsByUserNo`（`/flow/org/personalDept/getPersonalDeptsByUserNo`，GET 参数需包在 `{ params }` 配置中）。
+   - `enums/ethnicEnum.ts` 从旧项目复制 56 个民族选项。
+3. `views/org/personal/personal.data.ts`：按旧项目重构 `personalFormSchema`（补性别「保密」、所属部门 `OrgSelector`、兼职部门 `deptArr`、`hidePhone`/`hideEmail`），并新增 `personalExtendFormSchema`、`personalIdentityFormSchema`、`personalEducationFormSchema`、`personalEmergencyFormSchema` 四组 schema。
+4. 新增 `views/org/personal/PersonalDrawer.vue`（Vben5 `useVbenDrawer` + 5 个 `useVbenForm` + `Tabs` 左侧四 Tab）：
+   - 70% 宽抽屉，打开时重置 5 个表单、加载字典选项、编辑态按工号加载兼职部门并回显（补 `label/value` 适配多选 TreeSelect）、新增态支持工号「生成」按钮；用 `isSettingValues` 标志避免 `setValues` 触发 `handleValuesChange` 误清空所属部门。
+   - 头像上传走 `uploadFile`（`/flow/api/public/uploadFile`），校验 JPG/PNG 与 2MB；提交时按 Tab 顺序校验全部 5 个表单，合并 payload 调用 `saveOrUpdate`，成功后关闭并刷新列表。
+   - `index.vue` 新增/修改改调抽屉，移除已废弃的 `PersonalModal.vue`。
+5. Playwright 严格实测（控制台无报错）：编辑抽屉 1120px、标题「修改人员」、4 Tab 与全字段回显（集团总部/财务管理中心/职级/岗位/手机/邮箱）、字典下拉 7 个证件类型选项、提交 payload 含全部扩展字段与 `deptIds`；真实保存地址与证件类型后列表/二次打开回显一致；新增抽屉标题「新增人员」、工号生成回填 `200000019`。测试数据全部还原（`certificateType`/`degreeEducation` 清空为 `''`，地址 `xxxx`、领导 `xr财务部` 保持原状）。
