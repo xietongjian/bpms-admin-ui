@@ -1,13 +1,13 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
 
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { computed, ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Button, message, Popconfirm } from 'ant-design-vue';
+import { Button, message, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
@@ -22,11 +22,11 @@ import {
 } from './group.data';
 import SetAccountModal from './SetAccountModal.vue';
 
-const emit = defineEmits(['success']);
-
+const PerPrefix = 'Group:';
 const isUpdate = ref(true);
 const currentGroup = ref<any>(null);
 const setAccountModalRef = ref();
+const selectedRows = ref<any[]>([]);
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
@@ -74,7 +74,17 @@ const formOptions: VbenFormProps = {
 };
 
 const gridOptions: VxeGridProps = {
-  columns: groupUserListColumns,
+  columns: [
+    { type: 'checkbox', width: 40 },
+    ...groupUserListColumns,
+    {
+      title: '操作',
+      field: 'action',
+      width: 100,
+      fixed: 'right',
+      slots: { default: 'action' },
+    },
+  ],
   checkboxConfig: {
     highlight: true,
     labelField: 'name',
@@ -88,6 +98,8 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        selectedRows.value = [];
+        tableApi.grid?.clearCheckboxRow?.();
         if (!currentGroup.value?.id) {
           return { rows: [], total: 0 };
         }
@@ -103,12 +115,19 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
+const gridEvents: VxeGridListeners = {
+  checkboxChange: ({ records }) => {
+    selectedRows.value = records || [];
+  },
+};
 
-const batchDeleteBtnDisabled = computed(() => {
-  const rows = tableApi.grid?.getCheckboxRecords?.() || [];
-  return rows.length <= 0;
+const [BasicTable, tableApi] = useVbenVxeGrid({
+  formOptions,
+  gridOptions,
+  gridEvents,
 });
+
+const batchDeleteBtnDisabled = computed(() => selectedRows.value.length <= 0);
 
 function reloadTable() {
   tableApi.query();
@@ -119,20 +138,29 @@ function handleAddUser() {
     record: currentGroup.value,
     isUpdate: false,
   });
+  setAccountModalRef.value.setState({
+    width: 1200,
+    confirmDisabled: true,
+  });
   setAccountModalRef.value.open();
 }
 
 function handleDelete(record: any) {
   delGroupUsers({ groupId: record.groupId, idList: [record.id] }).then(() => {
+    selectedRows.value = selectedRows.value.filter(
+      (item) => item.id !== record.id,
+    );
     reloadTable();
   });
 }
 
 async function handleBatchDeleteUser() {
-  const selectedRows = tableApi.grid?.getCheckboxRecords?.() || [];
-  if (selectedRows && selectedRows.length > 0) {
-    const idList = selectedRows.map((item: any) => item.id);
+  const rows = selectedRows.value;
+  if (rows.length > 0) {
+    const idList = rows.map((item: any) => item.id);
     await delGroupUsers({ groupId: currentGroup.value.id, idList });
+    selectedRows.value = [];
+    tableApi.grid?.clearCheckboxRow?.();
     reloadTable();
   } else {
     message.warning('请选择要移除的用户');
@@ -145,14 +173,27 @@ defineExpose(modalApi);
   <BasicModal class="w-[900px]">
     <BasicTable class="m-0">
       <template v-if="isUpdate" #toolbar>
-        <Popconfirm
-          :disabled="batchDeleteBtnDisabled"
-          title="确定要批量移除已选用户吗？"
-          @confirm="handleBatchDeleteUser"
-        >
-          <Button :disabled="batchDeleteBtnDisabled" danger> 批量移除 </Button>
-        </Popconfirm>
-        <Button type="primary" @click="handleAddUser"> 添加 </Button>
+        <Space>
+          <Popconfirm
+            title="确定要批量移除已选用户吗？"
+            @confirm="handleBatchDeleteUser"
+          >
+            <Button
+              v-access:code="PerPrefix + PerEnum.DELETE"
+              :disabled="batchDeleteBtnDisabled"
+              danger
+            >
+              批量移除
+            </Button>
+          </Popconfirm>
+          <Button
+            v-access:code="PerPrefix + PerEnum.ADD"
+            type="primary"
+            @click="handleAddUser"
+          >
+            添加
+          </Button>
+        </Space>
       </template>
       <template #action="{ row }">
         <template v-if="isUpdate">

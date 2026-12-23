@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
 
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { ref } from 'vue';
 
@@ -26,6 +26,7 @@ const emit = defineEmits(['success']);
 const loading = ref(false);
 const currentGroup = ref<any>(null);
 const currentNode = ref<any>(null);
+const selectedRows = ref<any[]>([]);
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -45,6 +46,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<any> = {
   columns: [
+    { type: 'checkbox', width: 40 },
     ...accountListColumns,
     {
       title: '操作',
@@ -65,6 +67,8 @@ const gridOptions: VxeGridProps<any> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        selectedRows.value = [];
+        modalApi.setState({ confirmDisabled: true });
         if (!currentGroup.value?.id) {
           return { rows: [], total: 0 };
         }
@@ -108,10 +112,25 @@ const gridOptions: VxeGridProps<any> = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
+const gridEvents: VxeGridListeners = {
+  checkboxChange: ({ records }) => {
+    const rows = (records || []).filter(
+      (item: any) => !item.added && !item.disabled,
+    );
+    selectedRows.value = rows;
+    modalApi.setState({ confirmDisabled: rows.length <= 0 });
+  },
+};
+
+const [BasicTable, tableApi] = useVbenVxeGrid({
+  formOptions,
+  gridOptions,
+  gridEvents,
+});
 
 const [BasicModal, modalApi] = useVbenModal({
   title: '添加人员',
+  confirmText: '批量保存',
   onCancel() {
     modalApi.close();
   },
@@ -123,6 +142,7 @@ const [BasicModal, modalApi] = useVbenModal({
       if (currentGroup.value) {
         modalApi.setState({
           title: `给组【${currentGroup.value.name}(${currentGroup.value.sn})】添加用户`,
+          confirmDisabled: true,
         });
       }
       setTimeout(() => {
@@ -152,9 +172,9 @@ async function handleAddOne(record: any) {
       users: [{ id: record.id, userNo: record.userNo }],
     });
     if (success) {
-      record.added = true;
-      record.disabled = true;
       message.success(msg);
+      await tableApi.query();
+      tableApi.grid?.clearCheckboxRow?.();
       emit('success');
     } else {
       message.error(msg);
@@ -165,17 +185,16 @@ async function handleAddOne(record: any) {
 }
 
 async function handleSubmit() {
-  const rows = tableApi.grid?.getCheckboxRecords?.() || [];
-  const selectedRows = rows.filter(
+  const rows = selectedRows.value.filter(
     (item: any) => !item.added && !item.disabled,
   );
-  if (selectedRows.length === 0) {
+  if (rows.length === 0) {
     message.warning('请选择要添加的用户');
     return;
   }
   loading.value = true;
   try {
-    const users = selectedRows.map((item: any) => ({
+    const users = rows.map((item: any) => ({
       id: item.id,
       userNo: item.userNo,
     }));
@@ -185,11 +204,8 @@ async function handleSubmit() {
     });
     if (success) {
       message.success(msg);
-      selectedRows.forEach((item: any) => {
-        item.added = true;
-        item.disabled = true;
-      });
-      tableApi.grid?.setCheckboxRecords?.([]);
+      await tableApi.query();
+      tableApi.grid?.clearCheckboxRow?.();
       emit('success');
     } else {
       message.error(msg);
