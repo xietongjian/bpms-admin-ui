@@ -1414,3 +1414,18 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - 头像上传走 `uploadFile`（`/flow/api/public/uploadFile`），校验 JPG/PNG 与 2MB；提交时按 Tab 顺序校验全部 5 个表单，合并 payload 调用 `saveOrUpdate`，成功后关闭并刷新列表。
    - `index.vue` 新增/修改改调抽屉，移除已废弃的 `PersonalModal.vue`。
 5. Playwright 严格实测（控制台无报错）：编辑抽屉 1120px、标题「修改人员」、4 Tab 与全字段回显（集团总部/财务管理中心/职级/岗位/手机/邮箱）、字典下拉 7 个证件类型选项、提交 payload 含全部扩展字段与 `deptIds`；真实保存地址与证件类型后列表/二次打开回显一致；新增抽屉标题「新增人员」、工号生成回填 `200000019`。测试数据全部还原（`certificateType`/`degreeEducation` 清空为 `''`，地址 `xxxx`、领导 `xr财务部` 保持原状）。
+
+## 第五十五轮（2026-12-23）：权限管理-用户组管理批量添加/批量移除用户
+
+1. 对照旧项目 `GroupAccountListModal.vue` 与 `SetAccountModal.vue`：给组【报表管理员(report_admin)】分配用户为两层弹窗，第一层展示组内已分配用户（支持批量勾选移除、单行移除、点击「添加」打开第二层），第二层左侧组织树 + 右侧候选用户（已入组行禁用勾选与「+」按钮，支持单行添加与勾选后「批量保存」）。
+2. 根因：Vben5 的 `useVbenVxeGrid` 不会自动注入复选框列，新项目两个弹窗的 `columns` 均缺少 `{ type: 'checkbox', width: 40 }`，且第一层还缺少操作列（`#action` 插槽无对应列），导致 `getCheckboxRecords()` 恒为空、批量添加/批量移除/单行移除全部不可用；同时原实现用 `getCheckboxRecords()` 非响应式驱动按钮禁用状态，且误用 VXE3 的 `setCheckboxRecords([])`（VXE4 应用 `clearCheckboxRow()`）。
+3. `views/privilege/group/GroupAccountListModal.vue`：
+   - `columns` 补复选框列与固定右侧操作列；`gridEvents.checkboxChange` 维护响应式 `selectedRows` 驱动「批量移除」禁用态。
+   - 工具栏「批量移除」「添加」补 `v-access:code` 权限控制（`Group:DELETE` / `Group:ADD`），保留 Popconfirm 二次确认；查询、批量移除、单行移除后同步清空勾选（`clearCheckboxRow()`）。
+   - 打开第二层时预设 `width: 1200`、`confirmDisabled: true`。
+4. `views/privilege/group/SetAccountModal.vue`：
+   - `columns` 补复选框列；`checkboxConfig.checkMethod` 禁用已入组行；`gridEvents.checkboxChange` 维护响应式 `selectedRows` 并联动 `confirmDisabled`，确认按钮文案对齐旧项目「批量保存」。
+   - 单行添加/批量保存成功后调用 `tableApi.query()` 刷新已添加状态，再 `clearCheckboxRow()` 清空勾选并 `emit('success')` 刷新第一层，避免 VXE 非响应式数据变更导致禁用态不更新。
+5. Playwright 严格端到端实测（`fc_tmp/qa/verify-group-users.mjs`、`verify-group-tree.mjs`、`verify-group-tree-check.mjs`，控制台无报错）：
+   - 第一层 900px、复选框列+操作列、未勾选时「批量移除」禁用；第二层 1200px、标题「给组【报表管理员(report_admin)】添加用户」、已入组行禁用、组织树点击带 `companyId` 过滤、搜索重查清空勾选。
+   - 勾选 2 名用户「批量保存」后请求体含 2 个 `{id, userNo}`，第二层两行转为禁用，第一层即时显示 2 人；勾选后「批量移除」二次确认后 2 人消失；单行添加 1 人 + 行内「移除」二次确认后均生效。测试成员已全部清理恢复初始 8 人。
