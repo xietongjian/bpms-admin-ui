@@ -11,7 +11,17 @@ enum Api {
  * @param params
  */
 export async function getFlowFileList(params: any) {
-  return requestClient.post<any>(Api.PageList, params);
+  const query = params?.query || {
+    pageNum: (params?.pageIndex ?? params?.pageNum ?? 0) + 1,
+    pageSize: params?.pageSize || 20,
+  };
+  const entity = { ...(params?.entity || params) };
+  delete entity.pageIndex;
+  delete entity.pageNum;
+  delete entity.pageSize;
+  delete entity.entity;
+  delete entity.query;
+  return requestClient.post(Api.PageList, { query, entity });
 }
 
 /**
@@ -19,7 +29,11 @@ export async function getFlowFileList(params: any) {
  * @param params
  */
 export async function deleteFileById(params: { id: string }) {
-  return requestClient.post<any>(Api.Delete, params, { responseReturn: 'body' });
+  return requestClient.post(
+    `${Api.Delete}/${params.id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }
 
 /**
@@ -27,5 +41,5 @@ export async function deleteFileById(params: { id: string }) {
  * @param ids
  */
 export async function batchDeleteFileByIdList(ids: string[]) {
-  return requestClient.post<any>(Api.DeleteBatch, ids, { responseReturn: 'body' });
+  return requestClient.post(Api.DeleteBatch, ids, { responseReturn: 'body' });
 }

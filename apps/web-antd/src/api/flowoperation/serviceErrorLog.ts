@@ -7,51 +7,59 @@ enum Api {
   TryAgain = '/flow/flowable/serviceErrorLogInfo/execute',
 }
 
-/**
- * 组装分页参数：后端要求 { query: { pageNum, pageSize }, entity }
- * 页面传入的是 vben 的 { pageIndex, pageSize, entity } 结构
- */
+/** 组装分页参数：后端要求 { query: { pageNum, pageSize }, entity } */
 function buildPageParams(params: any) {
   const query = {
-    pageNum: (params?.pageIndex ?? params?.pageNum ?? 0) + 1,
-    pageSize: params?.pageSize || 10,
+    pageNum: params?.query?.pageNum ?? params?.pageNum ?? 1,
+    pageSize: params?.query?.pageSize ?? params?.pageSize ?? 20,
   };
-  const entity = { ...(params?.entity || params || {}) };
+  const entity = { ...(params?.entity || params) };
   delete entity.pageIndex;
   delete entity.pageNum;
   delete entity.pageSize;
   delete entity.entity;
+  delete entity.query;
   return { entity, query };
 }
 
-/**
- * 获取错误日志分页列表
- * @param params
- */
+/** 获取错误日志分页列表 */
 export async function getPageList(params: any) {
-  return requestClient.post<any>(Api.PageList, buildPageParams(params));
+  const res = await requestClient.post(Api.PageList, buildPageParams(params));
+  const rows = res?.rows || res?.data?.rows || [];
+  rows.forEach((item: any) => {
+    if (item.requestInfo) {
+      try {
+        item.requestInfoJson = JSON.parse(item.requestInfo);
+      } catch {
+        delete item.requestInfoJson;
+      }
+    }
+    if (item.errorInfo) {
+      try {
+        item.errorInfoJson = JSON.parse(item.errorInfo);
+      } catch {
+        delete item.errorInfoJson;
+      }
+    }
+  });
+  return res;
 }
 
-/**
- * 重试
- * @param params
- */
-export async function tryAgain(params: any) {
-  return requestClient.post<any>(Api.TryAgain, params, { responseReturn: 'body' });
+/** 重新执行 */
+export async function tryAgain(params: { id: string }) {
+  return requestClient.post(
+    `${Api.TryAgain}/${params.id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }
 
-/**
- * 获取错误日志详情
- * @param params
- */
+/** 获取错误日志详情 */
 export async function getInfo(params: { id: string }) {
-  return requestClient.post<any>(Api.GetInfo, params);
+  return requestClient.get(`${Api.GetInfo}/${params.id}`);
 }
 
-/**
- * 获取流程高亮节点信息
- * @param params
- */
+/** 获取流程高亮节点信息 */
 export async function getProcessInfo(params: { processInstanceId: string }) {
-  return requestClient.post<any>(Api.GetProcessInfo, params);
+  return requestClient.get(`${Api.GetProcessInfo}/${params.processInstanceId}`);
 }

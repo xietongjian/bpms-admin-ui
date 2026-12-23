@@ -102,8 +102,8 @@ defineExpose(modalApi);
       message="用于第三方系统调用流程相关的接口获取token的密钥"
     />
     <BaseForm>
-      <template #sn="{ value }">
-        {{ value }}
+      <template #sn="{ modelValue }">
+        {{ modelValue }}
       </template>
 
       <template #ctrl>
@@ -127,7 +127,7 @@ defineExpose(modalApi);
               </template>
               <Button v-access:code="`App:${PerEnum.UPDATE}`" danger>
                 更新密钥
-</Button>
+              </Button>
             </Popconfirm>
 
             <Button type="primary" @click="handleCopy()"> 复制</Button>

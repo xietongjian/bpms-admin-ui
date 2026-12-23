@@ -1,40 +1,37 @@
 <script lang="ts" setup>
-import { ref, nextTick } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
 import { Page } from '@vben/common-ui';
-import { Button, message } from 'ant-design-vue';
-import { PerEnum } from '#/enums/perEnum';
+
+import { message, Popover } from 'ant-design-vue';
+
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-
-import { columns, searchFormSchema } from './serviceErrorLog.data';
-import ErrorInfoModal from './ErrorInfoModal.vue';
-import { BpmnPreviewModal } from '#/views/components/preview';
 import { getPageList, tryAgain } from '#/api/flowoperation/serviceErrorLog';
-import { getAll } from '#/api/base/app';
+import { JsonPreview } from '#/components/CodeEditor';
+import { BpmnPreviewModal } from '#/views/components/preview';
 
-const PerPrefix = 'ServiceErrorLog:';
+import ErrorInfoModal from './ErrorInfoModal.vue';
+import { columns, searchFormSchema } from './serviceErrorLog.data';
+
+defineOptions({ name: 'ServiceErrorLogInfo' });
 
 const errorInfoModalRef = ref();
 const bpmnPreviewModalRef = ref();
-const loadingRef = ref(false);
-const modelKeyOptions = ref<string[]>([]);
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
   submitOnEnter: true,
-  commonConfig: {
-    labelWidth: 80,
-  },
-  resetButtonOptions: {
-    show: false,
-  },
+  commonConfig: { labelWidth: 100 },
   schema: searchFormSchema,
-  wrapperClass: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
-  actionWrapperClass: 'pl-2 !justify-end md:!justify-start',
-  actionPosition: 'left',
+  wrapperClass: 'grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
   actionLayout: 'inline',
+  actionPosition: 'left',
+  resetButtonOptions: { show: true },
 };
 
 const gridOptions: VxeGridProps = {
@@ -42,34 +39,26 @@ const gridOptions: VxeGridProps = {
   columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
-  border: false,
+  border: true,
   stripe: true,
-  showOverflow: false,
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const params: any = {
-          pageIndex: page.currentPage - 1,
-          pageSize: page.pageSize,
-          entity: { ...formValues },
-        };
-
-        // 处理日期范围
-        if (formValues?._dateRange && formValues._dateRange.length === 2) {
-          params.entity.startTime = formValues._dateRange[0] + ' 00:00:00';
-          params.entity.endTime = formValues._dateRange[1] + ' 23:59:59';
-          delete params.entity._dateRange;
+        const entity: Recordable<any> = { ...formValues };
+        const modelKey = entity.modelKey;
+        if (Array.isArray(modelKey) && modelKey.length > 0) {
+          entity.modelKey =
+            modelKey[0]?.modelKey || modelKey[0]?.key || modelKey[0];
         }
-
-        // 处理 modelKey
-        if (params.entity.modelKey && params.entity.modelKey.length > 0) {
-          const key = params.entity.modelKey[0]?.modelKey || params.entity.modelKey;
-          if (typeof key === 'string') {
-            params.entity.modelKey = key;
-          }
+        if (Array.isArray(entity.dateRange) && entity.dateRange.length === 2) {
+          entity.startTime = `${entity.dateRange[0]} 00:00:00`;
+          entity.endTime = `${entity.dateRange[1]} 23:59:59`;
         }
-
-        return await getPageList(params);
+        delete entity.dateRange;
+        return await getPageList({
+          query: { pageNum: page.currentPage, pageSize: page.pageSize },
+          entity,
+        });
       },
     },
   },
@@ -77,33 +66,18 @@ const gridOptions: VxeGridProps = {
 
 const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-nextTick(() => {
-  getAll().then((res) => {
-    if (res && Array.isArray(res)) {
-      modelKeyOptions.value = res.map((item: any) => item.id || item.sn);
-    }
-  });
-});
-
 function handleView(record: Recordable<any>) {
   errorInfoModalRef.value.setData(record);
   errorInfoModalRef.value.open();
-  errorInfoModalRef.value.setState({
-    title: '查看详情',
-  });
 }
 
 async function handleTry(record: Recordable<any>) {
-  try {
-    const { msg, success } = await tryAgain({ id: record.id });
-    if (success) {
-      message.success(msg || '重新执行成功');
-      tableApi.reload();
-    } else {
-      message.error(msg);
-    }
-  } catch (e: any) {
-    message.error(e?.message || '重新执行失败');
+  const { success, msg } = await tryAgain({ id: record.id });
+  if (success === false) {
+    message.error(msg || '重新执行失败');
+  } else {
+    message.success(msg || '重新执行成功');
+    await tableApi.reload();
   }
 }
 
@@ -124,7 +98,7 @@ function handleProcess(record: Recordable<any>) {
   bpmnPreviewModalRef.value.setState({
     title: `预览-${record.processName}`,
     centered: true,
-    showOkBtn: false,
+    showOkButton: false,
     cancelText: '关闭',
   });
 }
@@ -134,14 +108,15 @@ function createActions(row: Recordable<any>) {
     {
       icon: 'ant-design:redo-outlined',
       tooltip: '重新执行',
-      color: 'error',
+      danger: true,
       popConfirm: {
         title: '是否确认重新执行',
         confirm: handleTry.bind(null, row),
+        okButtonProps: { danger: true },
       },
     },
     {
-      icon: 'ant-design:file-search-outlined',
+      icon: 'ant-design:bulb-outlined',
       tooltip: '查看详情',
       onClick: handleView.bind(null, row),
     },
@@ -157,6 +132,50 @@ function createActions(row: Recordable<any>) {
 <template>
   <Page auto-content-height>
     <BasicTable table-title="错误日志">
+      <template #nodeName="{ row }">
+        <Popover
+          trigger="hover"
+          placement="top"
+          :overlay-style="{ maxWidth: '500px' }"
+        >
+          <div class="truncate">{{ row.nodeName }}</div>
+          <template #content>
+            <div>{{ row.nodeName }}</div>
+          </template>
+        </Popover>
+      </template>
+
+      <template #requestInfo="{ row }">
+        <Popover
+          trigger="hover"
+          placement="top"
+          :overlay-style="{ width: '500px' }"
+        >
+          <div class="truncate">{{ row.requestInfo }}</div>
+          <template #content>
+            <JsonPreview
+              v-if="row.requestInfoJson"
+              :data="row.requestInfoJson"
+            />
+            <div v-else>{{ row.requestInfo }}</div>
+          </template>
+        </Popover>
+      </template>
+
+      <template #errorInfo="{ row }">
+        <Popover
+          trigger="hover"
+          placement="top"
+          :overlay-style="{ width: '500px' }"
+        >
+          <div class="truncate">{{ row.errorInfo }}</div>
+          <template #content>
+            <JsonPreview v-if="row.errorInfoJson" :data="row.errorInfoJson" />
+            <div v-else>{{ row.errorInfo }}</div>
+          </template>
+        </Popover>
+      </template>
+
       <template #action="{ row }">
         <VbenTableAction :actions="createActions(row)" />
       </template>

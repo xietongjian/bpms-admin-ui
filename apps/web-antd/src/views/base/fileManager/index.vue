@@ -1,25 +1,34 @@
 <script lang="ts" setup>
-import { computed, ref } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
+
+import { createVNode, ref } from 'vue';
+
 import { Page } from '@vben/common-ui';
-import { Button, Modal, Tag, message } from 'ant-design-vue';
+
 import { ExclamationCircleOutlined } from '@ant-design/icons-vue';
-import { createVNode } from 'vue';
-import { PerEnum } from '#/enums/perEnum';
+import { Button, message, Modal, Tag } from 'ant-design-vue';
+
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { columns, searchFormSchema } from './fileManager.data';
-import { batchDeleteFileByIdList, deleteFileById, getFlowFileList } from '#/api/base/fileManager';
+import {
+  batchDeleteFileByIdList,
+  deleteFileById,
+  getFlowFileList,
+} from '#/api/base/fileManager';
 import { downloadFile } from '#/api/sys/download';
+import { PerEnum } from '#/enums/perEnum';
 import { COS_PREVIEW_SUPPORTED_FORMATS } from '#/utils';
 import FilePreviewDrawer from '#/views/components/common/widgets/fileViewer/FilePreviewDrawer.vue';
+
+import { columns, searchFormSchema } from './fileManager.data';
 
 const PerPrefix = 'FileManager:';
 
 // 选中的 key
 const selectedRowKeys = ref<string[]>([]);
-const selectedRows = ref<Recordable[]>([]);
+const selectedRows = ref<Recordable<any>[]>([]);
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -53,33 +62,36 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         const { uploadTime, ...restParams } = formValues || {};
-        const params: any = {
-          pageIndex: page.currentPage - 1,
-          pageSize: page.pageSize,
-          entity: { ...restParams },
-        };
-        if (uploadTime && uploadTime.length === 2) {
-          params.entity.uploadTimeStart = uploadTime[0];
-          params.entity.uploadTimeEnd = uploadTime[1];
+        const entity: Recordable<any> = { ...restParams };
+        if (Array.isArray(uploadTime) && uploadTime.length === 2) {
+          entity.startTime = uploadTime[0];
+          entity.endTime = uploadTime[1];
         }
-        return await getFlowFileList(params);
+        return await getFlowFileList({
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity,
+        });
       },
     },
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
+const gridEvents: VxeGridListeners = {
+  checkboxChange: ({ records }) => {
+    selectedRows.value = records || [];
+    selectedRowKeys.value = (records || []).map((item: any) => item.id);
+  },
+};
+
+const [BasicTable, tableApi] = useVbenVxeGrid({
+  formOptions,
+  gridOptions,
+  gridEvents,
+});
 const filePreviewDrawerRef = ref();
-
-// 选择配置
-const checkboxConfig = computed(() => ({
-  checkMethod: ({ row }: { row: Recordable }) => true,
-}));
-
-function handleSelectionChange(params: { records: Recordable[]; reserves: Recordable[] }) {
-  selectedRowKeys.value = params.records.map((item: any) => item.id);
-  selectedRows.value = params.records;
-}
 
 function handlePreview(record: Recordable<any>) {
   const fileName = record.fileName;
@@ -89,7 +101,12 @@ function handlePreview(record: Recordable<any>) {
     message.warning(`不支持预览 ${fileType} 格式的文件`);
     return;
   }
-  filePreviewDrawerRef.value?.setData({ fileName, filePath, fileType, width: '50%' });
+  filePreviewDrawerRef.value?.setData({
+    fileName,
+    filePath,
+    fileType,
+    width: '50%',
+  });
   filePreviewDrawerRef.value?.open();
 }
 
@@ -110,8 +127,8 @@ async function handleDelete(record: Recordable<any>) {
     } else {
       message.error(msg);
     }
-  } catch (e: any) {
-    message.error(e?.message || '删除失败');
+  } catch (error: any) {
+    message.error(error?.message || '删除失败');
   }
 }
 
@@ -133,13 +150,14 @@ function handleBatchDelete() {
     onOk() {
       return batchDeleteFileByIdList(ids).then((res: any) => {
         const { success, msg } = res || {};
-        if (success) {
+        if (success === false) {
+          message.error(msg);
+        } else {
           message.success(msg || '删除成功！');
           selectedRowKeys.value = [];
           selectedRows.value = [];
+          tableApi.grid?.clearCheckboxRow?.();
           tableApi.reload();
-        } else {
-          message.error(msg);
         }
       });
     },
@@ -184,11 +202,7 @@ function createActions(row: Recordable<any>) {
 
 <template>
   <Page auto-content-height>
-    <BasicTable
-      table-title="文件管理列表"
-      @checkbox-change="handleSelectionChange"
-      @checkbox-all="handleSelectionChange"
-    >
+    <BasicTable table-title="文件管理列表">
       <template #toolbar-tools>
         <Button
           v-access:code="PerPrefix + PerEnum.DELETE"
@@ -204,9 +218,7 @@ function createActions(row: Recordable<any>) {
       </template>
 
       <template #fileStatus="{ row }">
-        <Tag v-if="row.fileStatus === '0' || row.fileStatus === 0" color="green">
-          正常
-        </Tag>
+        <Tag v-if="row.status === 1" color="green"> 正常 </Tag>
         <Tag v-else color="red">删除</Tag>
       </template>
 

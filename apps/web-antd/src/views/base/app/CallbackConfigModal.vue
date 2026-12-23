@@ -56,6 +56,7 @@ const callbackRequestExample = ref(`{
 const formOptions: VbenFormProps = {
   commonConfig: { labelWidth: 150 },
   showCollapseButton: false,
+  showDefaultActions: false,
   schema: [
     {
       fieldName: 'id',
@@ -140,7 +141,12 @@ const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({
 async function refreshSecretKey() {
   if (!currentId.value) return;
   const result = await refreshCallbackSecretKey(currentId.value);
-  secretKey.value = result || '';
+  if (!result) {
+    message.error('生成密钥失败');
+    return;
+  }
+  message.success('操作成功');
+  secretKey.value = result;
   formApi.setFieldValue('callbackSecretKey', secretKey.value);
 }
 
@@ -169,15 +175,17 @@ defineExpose(modalApi);
           <template #content>
             <div class="w-[600px]">
               <CodeEditor
-                v-model:value="callbackRequestExample"
+                v-model="callbackRequestExample"
                 readonly
+                :auto-format="false"
                 :mode="MODE.JSON"
+                height="300px"
               />
             </div>
           </template>
           <TypographyLink href="javascript:void(0)">
-查看成功回调示例
-</TypographyLink>
+            查看成功回调示例
+          </TypographyLink>
         </Popover>
       </template>
     </Alert>
@@ -198,8 +206,8 @@ defineExpose(modalApi);
           :ok-button-props="{ danger: true }"
         >
           <template #icon>
-<QuestionCircleOutlined style="color: red" />
-</template>
+            <QuestionCircleOutlined style="color: red" />
+          </template>
           <Button v-access:code="`App:${PerEnum.UPDATE}`">更新密钥</Button>
         </Popconfirm>
         <Button type="primary" @click="handleCopy">复制</Button>

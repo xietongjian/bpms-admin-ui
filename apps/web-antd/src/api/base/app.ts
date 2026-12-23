@@ -12,7 +12,7 @@ enum Api {
 
 // 生成/重新生成回调密钥
 export async function refreshCallbackSecretKey(id: string) {
-  return requestClient.post<any>(Api.RefreshCallbackSecretKey + '/' + id, {}, { responseReturn: 'body' });
+  return requestClient.post<string>(`${Api.RefreshCallbackSecretKey}/${id}`);
 }
 
 /**
@@ -20,7 +20,7 @@ export async function refreshCallbackSecretKey(id: string) {
  * @param params
  */
 export async function getAll(params?: any) {
-  return requestClient.post<any>(Api.GetAll, { ...params });
+  return requestClient.post(Api.GetAll, { ...params });
 }
 
 /**
@@ -28,7 +28,7 @@ export async function getAll(params?: any) {
  * @param data
  */
 export async function deleteByIds(data: Array<string>) {
-  return requestClient.post<any>(Api.Delete, data, { responseReturn: 'body' });
+  return requestClient.post(Api.Delete, data, { responseReturn: 'body' });
 }
 
 /**
@@ -36,22 +36,26 @@ export async function deleteByIds(data: Array<string>) {
  * @param params
  */
 export async function getAppListByPage(params: any) {
-  return requestClient.post<any>(Api.PageList, params);
+  return requestClient.post(Api.PageList, params);
 }
 
 export async function saveOrUpdate(params: any) {
-  return requestClient.post<any>(Api.SaveOrUpdate, params, {
-    responseReturn: 'body'
+  return requestClient.post(Api.SaveOrUpdate, params, {
+    responseReturn: 'body',
   });
 }
 export async function checkEntityExist(params: any) {
-  return requestClient.post<any>(Api.CheckEntityExist, params);
+  return requestClient.post(Api.CheckEntityExist, params);
 }
 
 /**
  * 更新应用密钥
  * @param params
  */
-export async function refreshSecretKey (params: string) {
-  return requestClient.post<any>(Api.RefreshSecretKey + '/' + params, {}, {responseReturn: 'body'});
+export async function refreshSecretKey(params: string) {
+  return requestClient.post(
+    `${Api.RefreshSecretKey}/${params}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }

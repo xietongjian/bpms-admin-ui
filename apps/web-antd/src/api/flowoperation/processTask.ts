@@ -63,7 +63,7 @@ export const getPagerModelRunTasks = (params) => {
     query.sqlOrderBy = { 't1.CREATE_TIME_': 'DESC' };
   }
   const queryParam = { query, entity };
-  return requestClient.post<any>(Api.GetPagerModelRunTasks, queryParam);
+  return requestClient.post(Api.GetPagerModelRunTasks, queryParam);
 };
 
 /**
@@ -75,8 +75,9 @@ export const getPagerModelTasks = (params: any) => {
     pageNum: params?.query?.pageNum,
     pageSize: params?.query?.pageSize,
   };
-  const { procTaskDataType, name, assigneeIsNull, ...entity } =
-    params?.entity || {};
+  const procTaskDataType =
+    params?.procTaskDataType ?? params?.entity?.procTaskDataType;
+  const { name, assigneeIsNull, ...entity } = params?.entity || {};
 
   // 排序（兼容 vxe 的 asc/desc 与 antd 的 ascend/descend）
   if (params.field) {
@@ -107,7 +108,7 @@ export const getPagerModelTasks = (params: any) => {
     procTaskDataType === 'running'
       ? Api.GetPagerModelRunTasks
       : Api.GetPagerModelHistoryTasks;
-  return requestClient.post<any>(url, { query, entity });
+  return requestClient.post(url, { query, entity });
 };
 
 /**
@@ -116,7 +117,7 @@ export const getPagerModelTasks = (params: any) => {
  * /getCommentsByProcessInstanceId/{processInstanceId}
  */
 export const getCommentsByProcessInstanceId = (params: any) => {
-  return requestClient.get<any>(
+  return requestClient.get(
     `${Api.GetCommentsByProcessInstanceId}/${params.processInstanceId}`,
   );
 };
@@ -127,7 +128,7 @@ export const getCommentsByProcessInstanceId = (params: any) => {
  * /getCommentsByProcessInstanceId/{processInstanceId}
  */
 export const saveOrUpdateReadInfo = (params: any) => {
-  return requestClient.post<any>(Api.SaveOrUpdateReadInfo, params);
+  return requestClient.post(Api.SaveOrUpdateReadInfo, params);
 };
 
 /**
@@ -135,7 +136,7 @@ export const saveOrUpdateReadInfo = (params: any) => {
  * @param params
  */
 export const completeBackStage = (params: any) => {
-  return requestClient.post<any>(
+  return requestClient.post(
     `${Api.CompleteBackStage}/${params.taskId}/${params.processInstanceId}`,
     {},
     { responseReturn: 'body' },
@@ -147,7 +148,7 @@ export const completeBackStage = (params: any) => {
  * @param params
  */
 export const updateAssignee = (params: any) => {
-  return requestClient.post<any>(Api.UpdateAssignee, params, {
+  return requestClient.post(Api.UpdateAssignee, params, {
     responseReturn: 'body',
   });
 };
@@ -158,7 +159,7 @@ export const updateAssignee = (params: any) => {
  */
 export const stopProcess = (params: any) => {
   // /stopProcess/{taskId}/{processInstanceId}
-  return requestClient.post<any>(Api.StopProcess, params, {
+  return requestClient.post(Api.StopProcess, params, {
     responseReturn: 'body',
   });
 };
@@ -169,7 +170,7 @@ export const stopProcess = (params: any) => {
  * /getVariablesByProcessInstanceId/{processInstanceId}
  */
 export const getVariablesByProcessInstanceId = (params: any) => {
-  return requestClient.get<any>(
+  return requestClient.get(
     `${Api.GetVariablesByProcessInstanceId}/${params.processInstanceId}`,
   );
 };
@@ -193,12 +194,12 @@ export function getCurrTaskApplyersByProcessInstanceId(params: any) {
 
 export function getCustomFormInfoVoByModelKeyAndBusinessKey(params: any) {
   const url = Api.GetCustomFormInfoVoByModelKeyAndBusinessKey;
-  return requestClient.post<any>(url, params, { responseReturn: 'body' });
+  return requestClient.post(url, params, { responseReturn: 'body' });
 }
 
 export function getBizInfoVoByModelKey(params) {
   const url = Api.GetBizInfoVoByModelKey;
-  return requestClient.get<any>(
+  return requestClient.get(
     `${url}/${params.modelKey}?businessKey=${params.bizId}&procInstId=${
       params.procInstId
     }`,

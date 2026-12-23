@@ -32,7 +32,6 @@ import {
   updateAssignee,
 } from '#/api/flowoperation/processTask';
 import PersonalSelectorModal from '#/components/selector/personal-selector/PersonalSelectorModal.vue';
-
 import { PerEnum } from '#/enums/perEnum';
 import { EmpInfo } from '#/views/components/EmpInfo';
 import {
@@ -148,10 +147,7 @@ async function handleSettingPersonalSuccess(selectedPersonal: Array<any>) {
   });
   if (success) {
     message.success(msg, 2);
-    // tableApi.reload();
-    currentTask.value.assignee = selectedPersonal[0].code;
-    currentTask.value.assigneeName = selectedPersonal[0].name;
-    tableApi.grid.reloadRow(currentTask.value);
+    await tableApi.reload();
   } else {
     message.error(msg, 2);
   }

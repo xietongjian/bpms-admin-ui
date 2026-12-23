@@ -1,25 +1,12 @@
-<template>
-  <BasicModal class="w-[500px]">
-    <BasicForm>
-      <template #processName="slotProps">
-        {{ slotProps.value ?? '-' }}
-      </template>
-      <template #elementName="slotProps">
-        {{ slotProps.value ?? '-' }}
-      </template>
-    </BasicForm>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref, computed, unref } from 'vue';
-// import { BasicModal, useModalInner } from '@/components/Modal';
-// import { BasicForm, useForm } from '@/components/Form/index';
 import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
 import { useVbenForm } from '#/adapter/form';
-import { Input, message } from 'ant-design-vue';
+import { updateDuedateById } from '#/api/flowoperation/processJob';
 
 import { timerJobFormSchema } from './processJob.data';
-import { updateDuedateById } from '#/api/flowoperation/processJob';
 
 const emit = defineEmits(['success', 'register']);
 /*
@@ -45,7 +32,7 @@ const [BasicModal, modalApi] = useVbenModal({
   },
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
+      const values = modalApi.getData() as Record<string, any> | undefined;
       if (values) {
         values.jobId = values.id;
         formApi.setValues(values);
@@ -63,7 +50,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -99,3 +85,15 @@ async function handleSubmit() {
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-[500px]">
+    <BasicForm>
+      <template #processName="{ modelValue }">
+        {{ modelValue ?? '-' }}
+      </template>
+      <template #elementName="{ modelValue }">
+        {{ modelValue ?? '-' }}
+      </template>
+    </BasicForm>
+  </BasicModal>
+</template>
