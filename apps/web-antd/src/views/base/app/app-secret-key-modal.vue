@@ -5,15 +5,16 @@ import { useVbenModal } from '@vben/common-ui';
 import { QuestionMarkCircleOutline } from '@vben/icons';
 
 import { useClipboard } from '@vueuse/core';
-import { Button, message, Popconfirm, Space } from 'ant-design-vue';
+import { Alert, Button, message, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { refreshSecretKey } from '#/api/base/app';
+import { PerEnum } from '#/enums/perEnum';
 
 import { secretKeyFormSchema } from './app.data';
 
 const emit = defineEmits<{
-  onSuccess: [void];
+  onSuccess: [];
 }>();
 
 const { copy, text } = useClipboard({ legacy: true });
@@ -25,6 +26,7 @@ const secretKeyIsNull = ref(true);
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
+  cancelText: '关闭',
   onCancel() {
     modalApi.close();
   },
@@ -82,6 +84,10 @@ async function refreshSecretKeyHandle() {
 
 async function handleCopy() {
   const values = await baseFormApi.getValues();
+  if (!values.secretKey) {
+    message.warning('请重新获取密钥！');
+    return;
+  }
   await copy(values.secretKey);
   message.success('已复制到剪切板！');
 }
@@ -89,18 +95,27 @@ async function handleCopy() {
 defineExpose(modalApi);
 </script>
 <template>
-  <BasicModal class="w-[600px]">
+  <BasicModal class="w-[700px]">
+    <Alert
+      closable
+      class="mb-5"
+      message="用于第三方系统调用流程相关的接口获取token的密钥"
+    />
     <BaseForm>
-      <template #sn="{ field, value }">
+      <template #sn="{ value }">
         {{ value }}
       </template>
 
-      <template #ctrl="slotProps">
+      <template #ctrl>
         <div class="">
           <Space class="mt-2">
-            <Button v-if="secretKeyIsNull" @click="refreshSecretKeyHandle()">
+            <Button
+              v-access:code="`App:${PerEnum.UPDATE}`"
+              v-if="secretKeyIsNull"
+              @click="refreshSecretKeyHandle()"
+            >
               生成密钥
-</Button>
+            </Button>
             <Popconfirm
               v-else
               title="确定要重新生成秘钥吗？"
@@ -110,7 +125,9 @@ defineExpose(modalApi);
               <template #icon>
                 <QuestionMarkCircleOutline class="text-red-500 size-6" />
               </template>
-              <Button danger> 更新密钥</Button>
+              <Button v-access:code="`App:${PerEnum.UPDATE}`" danger>
+                更新密钥
+</Button>
             </Popconfirm>
 
             <Button type="primary" @click="handleCopy()"> 复制</Button>

@@ -1379,3 +1379,17 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 2. 公司矩阵人员：按旧项目实现 850px 人员选择弹窗（标题「设置公司【xx】->角色【xx】下的人员」）、EmpInfo 悬停卡片、Tag 删除确认、导入 Excel 解析与逐条保存、导出模板下载、`roleKeyword` 横向定位高亮、首层展开与 hover 高亮样式；单元格刷新用 `Object.assign(row, {[roleId]: res})` + `reloadRow(row)`，并补 `keepSource: true`。
 3. 部门矩阵人员：按旧项目实现左侧公司树联动、850px 弹窗与标题、EmpInfo、Tag 删除，以及「同步到所有子部门」（`SisternodeOutlined` + Popconfirm + `bachSaveOrUpdateRoleScope`，逐个子部门刷新单元格）。
 4. Playwright 严格实测（`fc_tmp/qa/verify-matrix.mjs`，控制台无报错）：公司矩阵 22 行/10 角色列，添加人员 200 并即时刷新、删除 200 并移除、导出模板 `公司矩阵角色.xlsx` 表头与数据正确、导入 Excel 200 并刷新、角色名横向查找正常；部门矩阵 16 行/6 角色列，添加人员 200、同步子部门 200 且 3 个子部门单元格刷新、删除 200 并移除。测试数据全部还原。
+
+## 第五十二轮（2026-12-23）：人员管理、系统配置、应用管理、系统变量、操作日志一批同步
+
+1. 组织管理-人员管理（`views/org/personal`）：
+   - `personal.data.ts` 操作列 120 → 180，容纳图标按钮与「更多」下拉；`index.vue` 按旧项目 `TableAction` 拆分 `createActions`（修改/重置密码/删除 3 个图标）与 `createDropdownActions`（设置领导、同步收进下拉，Vben5 为 `dropdownActions`）；模板传 `:dropdown-actions`。
+   - `handleSettingLeader` 的 `setData` 由 `{selectorProps:{...}}` 改为弹窗实际读取的顶层 `{multiple:false, selectedList}`，`setState` 补 `width:850`，修复已选领导不回显。
+   - 清理该批文件既有 oxlint 问题（未用 import/参数、ternary、`String.raw` 正则）。
+2. 基础管理-系统管理-系统配置（`views/base/systemConfig/customConfig.vue`）：旧实现（卡片式编辑 + `getAll`）实际白屏。按旧项目 `Collapse` 折叠面板只读展示重写：`getSystemConfigListByPage({query:{pageNum:1,pageSize:10000},entity:{keyword}})`、关键字搜索、空态、`_IMG` 图片 / `_SWITCH` 开关 / 颜色块 / 文本 + 「备注：」；`SYS_COM_WORKBENCH_LAYOUT` 与 `SYS_COM_FM_styleSheets` 的 `SettingOutlined` 入口分别打开全屏 `WorkbenchLayoutModal` 与新 `CodeEditorModal.vue`（1200px、MODE.CSS、CodeMirror 编辑并 `saveOrUpdate`）。
+3. 应用管理（`views/base/app`）：
+   - 根因：`CallbackConfigModal.vue` 未 `defineExpose(modalApi)`，导致「配置回调」点击无反应；补 expose 并按旧项目同步 Alert 文案、Popconfirm 文案、`配置了回调地址，必需生成密钥！` 提示、生成/更新密钥的 `App:UPDATE` 权限。
+   - `index.vue` 弹窗标题按旧项目改为「修改【xx】的密钥」「配置应用【xx】的回调地址」；`app-secret-key-modal.vue` 宽度 600 → 700、补 Alert「用于第三方系统调用流程相关的接口获取token的密钥」、取消文案「关闭」、空密钥复制提示与权限控制。
+4. 系统变量（`views/base/systemConfig/index.vue`、`systemConfig.data.ts`）：按旧项目补序号列与列宽、`border:true`、图片列改用 `configValue`（接口返回 `imageBase64` 为空导致图片不显示）、修改弹窗标题由「添加」改「修改」、上传改用 `file.arrayBuffer()`、清理 `placement`/空函数。
+5. 操作日志（`views/privilege/loginLog`）：`loginLog.data.ts` 列按旧项目重排（独立 checkbox 列、工号/姓名/IP/类型彩色 Tag/内容/参数+复制/时间格式化），`index.vue` 补 slots；`LoginLogDetailModal.vue` 参考旧项目 `Description` 重写为 1000px `Descriptions`（8 项、类型 Tag、参数 `JsonPreview`、取消文案「关闭」）。
+6. Playwright 严格实测（控制台无报错）：人员管理操作列 180px/4 按钮位、下拉「设置领导/同步」、850px 弹窗与 `setLeaderCode` 链路（请求拦截避免脏数据）；系统配置 35 面板/2 设置图标/搜索过滤/工作台布局全屏弹窗/1200px 代码编辑器、颜色块·图片·Switch·文本·备注展示；应用管理两弹窗均 700px 且标题/Alert/按钮/表单字段正确；系统变量序号列与 3 张图片 URL 正常、修改标题「修改」；操作日志列与类型 Tag、1000px 详情弹窗 8 项。

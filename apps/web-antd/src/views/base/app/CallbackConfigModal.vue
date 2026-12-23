@@ -1,23 +1,27 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-import { useVbenModal } from '@vben/common-ui';
-import type { Recordable } from '@vben/types';
 import type { VbenFormProps } from '@vben/common-ui';
-import { useVbenForm } from '#/adapter/form';
+import type { Recordable } from '@vben/types';
+
+import { ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { QuestionCircleOutlined } from '@ant-design/icons-vue';
+import { useClipboard } from '@vueuse/core';
 import {
   Alert,
   Button,
+  message,
   Popconfirm,
   Popover,
   Space,
   TypographyLink,
-  message,
 } from 'ant-design-vue';
-import { QuestionCircleOutlined } from '@ant-design/icons-vue';
-import { useClipboard } from '@vueuse/core';
 
+import { useVbenForm } from '#/adapter/form';
 import { refreshCallbackSecretKey, saveOrUpdate } from '#/api/base/app';
 import { CodeEditor, MODE } from '#/components/CodeEditor';
+import { PerEnum } from '#/enums/perEnum';
 
 defineOptions({ name: 'CallbackConfigModal' });
 
@@ -104,7 +108,6 @@ const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({
     secretKey.value = record.callbackSecretKey || '';
     formApi.resetForm();
     formApi.setValues({ ...record, callbackSecretKey: secretKey.value });
-    modalApi.setState({ title: `配置回调 - ${record.name || ''}` });
   },
   onConfirm: async () => {
     try {
@@ -112,7 +115,7 @@ const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({
       const values = (await formApi.validateAndSubmitForm()) as Recordable<any>;
       if (!values) return;
       if (values.callbackUrl && !secretKey.value) {
-        message.warning('请先生成回调密钥');
+        message.warning('配置了回调地址，必需生成密钥！');
         return;
       }
       const { success, msg } = await saveOrUpdate({
@@ -143,40 +146,61 @@ async function refreshSecretKey() {
 
 async function handleCopy() {
   if (!secretKey.value) {
-    message.warning('请先生成密钥');
+    message.warning('请重新获取密钥！');
     return;
   }
   await copy(secretKey.value);
   message.success('已复制');
 }
+
+defineExpose(modalApi);
 </script>
 
 <template>
   <BasicModal class="w-[700px]">
-    <Alert closable class="mb-5" type="info" message="配置回调后，流程状态变更时将自动推送数据到回调地址">
+    <Alert
+      closable
+      class="mb-5"
+      type="info"
+      message="流程在执行过程中，会向业务系统提供的 callbackUrl 回传以下报文，需通过以下密钥进行AES解密才可获得"
+    >
       <template #description>
         <Popover title="回调报文示例" placement="right">
           <template #content>
             <div class="w-[600px]">
-              <CodeEditor v-model:value="callbackRequestExample" readonly :mode="MODE.JSON" />
+              <CodeEditor
+                v-model:value="callbackRequestExample"
+                readonly
+                :mode="MODE.JSON"
+              />
             </div>
           </template>
-          <TypographyLink href="javascript:void(0)">查看成功回调示例</TypographyLink>
+          <TypographyLink href="javascript:void(0)">
+查看成功回调示例
+</TypographyLink>
         </Popover>
       </template>
     </Alert>
     <BasicForm />
     <div class="mt-2 pl-[150px]">
       <Space>
-        <Button v-if="!secretKey" @click="refreshSecretKey">生成密钥</Button>
+        <Button
+          v-access:code="`App:${PerEnum.UPDATE}`"
+          v-if="!secretKey"
+          @click="refreshSecretKey"
+        >
+          生成密钥
+        </Button>
         <Popconfirm
           v-else
-          title="重新生成密钥？旧密钥将立即失效"
+          title="重新生成秘钥会导致业务端解密失败，确定要重新生成吗？"
           @confirm="refreshSecretKey"
           :ok-button-props="{ danger: true }"
         >
-          <template #icon><QuestionCircleOutlined style="color: red" /></template>
-          <Button>更新密钥</Button>
+          <template #icon>
+<QuestionCircleOutlined style="color: red" />
+</template>
+          <Button v-access:code="`App:${PerEnum.UPDATE}`">更新密钥</Button>
         </Popconfirm>
         <Button type="primary" @click="handleCopy">复制</Button>
       </Space>

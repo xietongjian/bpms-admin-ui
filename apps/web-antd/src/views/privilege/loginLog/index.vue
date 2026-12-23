@@ -1,25 +1,36 @@
 <script lang="ts" setup>
-import { VbenTableAction } from '#/adapter/vxe-table';
-import {ref} from 'vue';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {Recordable} from '@vben/types';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import {Page} from '@vben/common-ui';
-import {Button, message, Modal} from 'ant-design-vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import {columns, searchFormSchema} from './loginLog.data';
-import LoginLogModal from './LoginLogModal.vue';
+import { ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { CopyOutlined } from '@ant-design/icons-vue';
+import { useClipboard } from '@vueuse/core';
+import { Button, message, Modal, Tag, Tooltip } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import { deleteByIds, getLoginLogListByPage } from '#/api/privilege/loginLog';
+import { PerEnum } from '#/enums/perEnum';
+import { formatToDateTime } from '#/utils/dateUtil';
+
+import {
+  columns,
+  operationTypeOptions,
+  searchFormSchema,
+} from './loginLog.data';
 import LoginLogDetailModal from './LoginLogDetailModal.vue';
-import {getLoginLogListByPage, deleteByIds} from '#/api/privilege/loginLog';
-import {PerEnum} from "#/enums/perEnum";
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
+import LoginLogModal from './LoginLogModal.vue';
 
 const [modal, contextHolder] = Modal.useModal();
+const { copy } = useClipboard({ legacy: true });
 
 const loginLogModalRef = ref();
 const detailModalRef = ref();
-const PerPrefix = "LoginLog:";
+const PerPrefix = 'LoginLog:';
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -35,7 +46,9 @@ const formOptions: VbenFormProps = {
   resetButtonOptions: {
     show: false,
   },
-  fieldMappingTime: [['dateRange', ['startTimeStr', 'endTimeStr'], 'YYYY-MM-DD']],
+  fieldMappingTime: [
+    ['dateRange', ['startTimeStr', 'endTimeStr'], 'YYYY-MM-DD'],
+  ],
   schema: searchFormSchema,
 };
 
@@ -45,14 +58,14 @@ const gridOptions: VxeGridProps = {
     labelField: 'ip',
   },
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         return getLoginLogListByPage({
           query: {
             pageNum: page.currentPage,
@@ -65,15 +78,14 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 async function handleDelete(record: Recordable<any>) {
-  const {success, msg} = await deleteByIds([record.id]);
+  const { success, msg } = await deleteByIds([record.id]);
   if (success) {
     message.success(msg);
     tableApi.reload();
-
-  }else {
+  } else {
     message.error(msg);
   }
 }
@@ -89,15 +101,15 @@ function handleDeleteAll() {
     title: '提示',
     content: '确定要删除所选行吗？',
     okButtonProps: {
-      danger: true
+      danger: true,
     },
     onOk: async () => {
       const ids = selectedRows.map((item) => item.id);
-      const {success, msg} = await deleteByIds(ids);
-      if(success){
+      const { success, msg } = await deleteByIds(ids);
+      if (success) {
         message.success(msg);
         tableApi.reload();
-      }else {
+      } else {
         message.error(msg);
       }
     },
@@ -106,7 +118,14 @@ function handleDeleteAll() {
 
 function handleDetail(record: Recordable<any>) {
   detailModalRef.value.setData({ record });
+  detailModalRef.value.setState({ title: '详情' });
   detailModalRef.value.open();
+}
+
+async function handleCopyParams(text: string) {
+  if (!text) return;
+  await copy(text);
+  message.success('已复制');
 }
 
 function createActions(row: Recordable<any>): any[] {
@@ -134,15 +153,58 @@ function createActions(row: Recordable<any>): any[] {
   <Page auto-content-height>
     <BasicTable table-title="登录日志列表">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix+PerEnum.DELETE"
-                type="primary" danger
-                @click="handleDeleteAll"> 删除</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.DELETE"
+          type="primary"
+          danger
+          @click="handleDeleteAll"
+        >
+          删除
+        </Button>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)"/>
+        <VbenTableAction :actions="createActions(row)" />
+      </template>
+      <template #operationType="{ row }">
+        <Tag
+          v-if="
+            operationTypeOptions.find(
+              (item) => item.value === row.operationType,
+            )
+          "
+          :color="
+            operationTypeOptions.find(
+              (item) => item.value === row.operationType,
+            )?.color
+          "
+        >
+          {{
+            operationTypeOptions.find(
+              (item) => item.value === row.operationType,
+            )?.label
+          }}
+        </Tag>
+        <span v-else>{{ row.operationType || '-' }}</span>
+      </template>
+      <template #operationParams="{ row }">
+        <div v-if="row.operationParams" class="flex items-center gap-1">
+          <span class="min-w-0 truncate" :title="row.operationParams">
+            {{ row.operationParams }}
+          </span>
+          <Tooltip title="复制">
+            <CopyOutlined
+              class="shrink-0 cursor-pointer text-primary"
+              @click="handleCopyParams(row.operationParams)"
+            />
+          </Tooltip>
+        </div>
+        <span v-else>-</span>
+      </template>
+      <template #operationTime="{ row }">
+        {{ formatToDateTime(row.operationTime) }}
       </template>
     </BasicTable>
-    <LoginLogModal ref="loginLogModalRef"/>
+    <LoginLogModal ref="loginLogModalRef" />
     <LoginLogDetailModal ref="detailModalRef" />
     <contextHolder />
   </Page>

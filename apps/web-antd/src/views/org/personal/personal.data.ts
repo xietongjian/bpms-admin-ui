@@ -1,14 +1,15 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { z } from '@vben/common-ui';
+
+import { getCompanies } from '#/api/org/company';
+import { getDepts } from '#/api/org/dept';
+import { getJobGradeTree } from '#/api/org/jobGrade';
 import { checkEntityExist } from '#/api/org/personal';
-
-import type {VxeGridProps} from '#/adapter/vxe-table';
-
-import { RemarkDefaultEnum,FormValidPatternEnum } from '#/enums/commonEnum';
-import {z} from "@vben/common-ui";
-import {getCompanies, getCompaniesListData} from "#/api/org/company";
-import {getDeptListData, getDepts} from "#/api/org/dept";
-import {getJobGradeTree} from "#/api/org/jobGrade";
-import {getPositionInfoTree} from "#/api/org/positionInfo";
+import { getPositionInfoTree } from '#/api/org/positionInfo';
+import { FormValidPatternEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -16,7 +17,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'name',
     width: 120,
     align: 'left',
-    slots: {default: 'name'}
+    slots: { default: 'name' },
   },
   {
     title: '工号',
@@ -29,7 +30,7 @@ export const columns: VxeGridProps['columns'] = [
     title: '状态',
     field: 'status',
     width: 60,
-    slots: {default: 'status'}
+    slots: { default: 'status' },
   },
   {
     title: '邮箱',
@@ -64,20 +65,20 @@ export const columns: VxeGridProps['columns'] = [
     field: 'leaderName',
     width: 100,
     align: 'center',
-    slots: {default: 'leaderName'},
+    slots: { default: 'leaderName' },
   },
   {
     title: '角色',
     field: 'roles',
     minWidth: 120,
     align: 'left',
-    slots: {default: 'roles'},
+    slots: { default: 'roles' },
   },
   {
     title: '离职日期',
     field: 'leaveDate',
     width: 100,
-    /*customRender: ({ text }) => {
+    /* customRender: ({ text }) => {
       return text ? formatToDate(text) : '';
     },*/
   },
@@ -85,16 +86,16 @@ export const columns: VxeGridProps['columns'] = [
     title: '创建时间',
     field: 'createTime',
     width: 130,
-    /*customRender: ({ text }) => {
+    /* customRender: ({ text }) => {
       return text ? formatToDateTime(text) : '';
     },*/
   },
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
-    width: 120,
+    width: 180,
   },
 ];
 
@@ -124,12 +125,12 @@ export const personalFormSchema: FormSchema[] = [
     component: 'Input',
     formItemClass: 'col-span-2 items-baseline',
     rules: z
-        .string({
-          required_error: '姓名不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(20, "字符长度不能大于20"),
+      .string({
+        required_error: '姓名不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(20, '字符长度不能大于20'),
   },
   {
     fieldName: 'code',
@@ -137,37 +138,37 @@ export const personalFormSchema: FormSchema[] = [
     component: 'Input',
     formItemClass: 'col-span-2 items-baseline',
     componentProps: {
-      class: 'w-full'
+      class: 'w-full',
     },
     dependencies: {
       rules(values) {
         const { id, code } = values;
         return z
-            .string({
-              required_error: "工号不能为空"
-            })
-            .min(1, "工号不能为空")
-            .max(100, '最多输入100个字符')
-            .regex(new RegExp(FormValidPatternEnum.CODE), '请输入英文或数字')
-            .refine(
-                async (e) => {
-                  let result = false;
-                  try {
-                    result = await checkEntityExist({
-                      id: id,
-                      field: 'code',
-                      fieldValue: code || '',
-                      fieldName: '人员工号',
-                    });
-                  } catch (e) {
-                    console.error(e);
-                  }
-                  return result;
-                },
-                {
-                  message: '工号已存在',
-                },
-            );
+          .string({
+            required_error: '工号不能为空',
+          })
+          .min(1, '工号不能为空')
+          .max(100, '最多输入100个字符')
+          .regex(new RegExp(FormValidPatternEnum.CODE), '请输入英文或数字')
+          .refine(
+            async () => {
+              let result = false;
+              try {
+                result = await checkEntityExist({
+                  id,
+                  field: 'code',
+                  fieldValue: code || '',
+                  fieldName: '人员工号',
+                });
+              } catch (error) {
+                console.error(error);
+              }
+              return result;
+            },
+            {
+              message: '工号已存在',
+            },
+          );
       },
       triggerFields: ['code'],
     },
@@ -177,7 +178,8 @@ export const personalFormSchema: FormSchema[] = [
     label: '',
     component: 'Input',
     hideLabel: true,
-    wrapperClass: 'absolute [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:justify-center',
+    wrapperClass:
+      'absolute [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:justify-center',
     formItemClass: 'col-span-1 [&_>div]:relative [&_>div]:overflow-visible ',
   },
   {
@@ -216,18 +218,15 @@ export const personalFormSchema: FormSchema[] = [
     component: 'ApiTreeSelect',
     dependencies: {
       triggerFields: ['companyId'],
-      componentProps: (values, schema) => {
-        if(values.companyId){
-          return {
-            immediate: true,
-            params: {companyId: values.companyId}
-          }
-        } else {
-          return {
-            immediate: false,
-          }
-        }
-      },
+      componentProps: (values) =>
+        values.companyId
+          ? {
+              immediate: true,
+              params: { companyId: values.companyId },
+            }
+          : {
+              immediate: false,
+            },
     },
     componentProps: {
       class: 'w-full',
@@ -280,12 +279,12 @@ export const personalFormSchema: FormSchema[] = [
     component: 'Input',
     formItemClass: 'col-span-2 items-baseline',
     rules: z
-        .string({
-          required_error: '手机号不能为空',
-          invalid_type_error: '格式不正确',
-        })
-        .max(11, "字符长度不能大于11")
-        .regex(new RegExp('^(1[0-9])\\d{9}$'), "请输入正确的手机号"),
+      .string({
+        required_error: '手机号不能为空',
+        invalid_type_error: '格式不正确',
+      })
+      .max(11, '字符长度不能大于11')
+      .regex(/^(1[0-9])\d{9}$/, '请输入正确的手机号'),
   },
   {
     label: '邮箱',
@@ -293,12 +292,15 @@ export const personalFormSchema: FormSchema[] = [
     component: 'Input',
     formItemClass: 'col-span-2 items-baseline',
     rules: z
-        .string({
-          required_error: '邮箱不能为空',
-          invalid_type_error: '格式不正确',
-        })
-        .max(256, "字符长度不能大于256")
-        .regex(new RegExp('^\\w+([-+.]\\w+)*@\\w+([-.]\\w+)*\\.\\w+([-.]\\w+)*$'), "请输入正确的邮箱地址"),
+      .string({
+        required_error: '邮箱不能为空',
+        invalid_type_error: '格式不正确',
+      })
+      .max(256, '字符长度不能大于256')
+      .regex(
+        /^\w+([-+.]\w+)*@\w+([-.]\w+)*\.\w+([-.]\w+)*$/,
+        '请输入正确的邮箱地址',
+      ),
   },
   {
     fieldName: 'status',
@@ -324,10 +326,6 @@ export const personalFormSchema: FormSchema[] = [
         maxRows: RemarkDefaultEnum.MAX_ROWS,
       },
     },
-    rules: z
-        .string()
-        .max(500, "字符长度不能大于500！")
-        .nullish()
-        .optional(),
+    rules: z.string().max(500, '字符长度不能大于500！').nullish().optional(),
   },
 ];

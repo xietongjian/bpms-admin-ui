@@ -272,13 +272,12 @@ function handleSettingLeader(record: Recordable<any>) {
   }
 
   personalSelectorModalRef.value.setData({
-    selectorProps: {
-      multiple: false,
-      selectedList,
-    },
+    multiple: false,
+    selectedList,
   });
   personalSelectorModalRef.value.setState({
     title: `给【${record.name}(${record.code})】设置领导`,
+    width: 850,
   });
   personalSelectorModalRef.value.open();
 }
@@ -466,6 +465,16 @@ function createActions(row: Recordable<any>) {
       onClick: handleEdit.bind(null, row),
     },
     {
+      auth: [PerPrefix + PerEnum.UPDATE],
+      danger: true,
+      icon: 'mdi:password-reset',
+      popConfirm: {
+        confirm: handleResetPassword.bind(null, row),
+        title: '是否确认重置该人员密码？',
+      },
+      tooltip: '重置密码',
+    },
+    {
       auth: [PerPrefix + PerEnum.DELETE],
       tooltip: '删除',
       icon: 'ant-design:delete-outlined',
@@ -475,35 +484,28 @@ function createActions(row: Recordable<any>) {
         confirm: handleDelete.bind(null, row),
       },
     },
+  ];
+}
+
+// 与旧项目 TableAction 的 dropDownActions 一致：设置领导、同步收进「更多」下拉
+function createDropdownActions(row: Recordable<any>) {
+  return [
+    {
+      auth: [PerPrefix + PerEnum.UPDATE],
+      text: '设置领导',
+      icon: 'ant-design:setting-outlined',
+      onClick: handleSettingLeader.bind(null, row),
+    },
     {
       auth: [PerPrefix + PerEnum.SYNC],
-      tooltip: '同步',
+      text: '同步',
       icon: 'ant-design:cloud-sync-outlined',
       popConfirm: {
         title: '是否同步用户信息？',
-        placement: 'left',
         confirm: handleSync.bind(null, row),
       },
     },
-    {
-      auth: [PerPrefix + PerEnum.UPDATE],
-      color: 'error',
-      icon: 'mdi:password-reset',
-      popConfirm: {
-        confirm: handleResetPassword.bind(null, row),
-        title: '是否确认重置该人员密码？',
-      },
-      tooltip: '重置密码',
-    },
   ];
-  // :dropDownActions="[
-  //   {
-  //     auth: 'Personal:' + PerEnum.UPDATE,
-  //         label: '设置领导',
-  //       icon: 'ant-design:setting-outlined',
-  //       onClick: handleSettingLeader.bind(null, record),
-  //   },
-  // ];
 }
 </script>
 <template>
@@ -573,7 +575,10 @@ function createActions(row: Recordable<any>) {
         <Tag v-else color="red">离职</Tag>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
+        <VbenTableAction
+          :actions="createActions(row)"
+          :dropdown-actions="createDropdownActions(row)"
+        />
       </template>
 
       <template #name="{ row }">

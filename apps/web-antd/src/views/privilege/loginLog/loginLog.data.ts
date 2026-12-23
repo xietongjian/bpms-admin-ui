@@ -1,56 +1,72 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
+
+// 操作类型与旧项目 privilege.option.operationType 一致
+export const operationTypeOptions = [
+  { value: 'ADD', label: '新增', color: 'blue' },
+  { value: 'UPDATE', label: '更新', color: 'orange' },
+  { value: 'DELETE', label: '删除', color: 'red' },
+  { value: 'QUERY', label: '查询', color: 'green' },
+  { value: 'IMPORT', label: '导入', color: 'cyan' },
+  { value: 'EXPORT', label: '导出', color: 'purple' },
+];
 
 export const columns: VxeGridProps['columns'] = [
   {
     type: 'checkbox',
-    title: '访问IP',
-    field: 'ip',
-    minWidth: 100,
-    align: 'left',
-    showHeaderOverflow: true,
+    width: 40,
   },
   {
-    title: '操作人ID',
-    field: 'operationId',
-    width: 300,
-    align: 'left',
-    showHeaderOverflow: true,
-  },
-  {
-    title: '操作人工号',
-    field: 'operationPerson',
-    width: 100,
-    align: 'left',
-    showHeaderOverflow: true,
-  },
-  {
-    title: '操作人姓名',
+    title: '工号',
     field: 'operationUsername',
     width: 100,
     align: 'left',
-    showHeaderOverflow: true,
   },
   {
-    title: '操作内容',
-    field: 'operationContent',
+    title: '姓名',
+    field: 'operationPerson',
     width: 100,
     align: 'left',
-    showHeaderOverflow: true,
   },
   {
-    title: '操作时间',
-    field: 'operationTime',
-    width: 200,
+    title: 'IP',
+    field: 'ip',
+    width: 120,
     align: 'left',
-    // customRender: ({ text }) => {
-    //   return formatToDateTime(text);
-    // },
+  },
+  {
+    title: '类型',
+    field: 'operationType',
+    width: 100,
+    align: 'left',
+    slots: { default: 'operationType' },
+  },
+  {
+    title: '内容',
+    field: 'operationContent',
+    minWidth: 180,
+    align: 'left',
+    showOverflow: true,
+  },
+  {
+    title: '参数',
+    field: 'operationParams',
+    minWidth: 220,
+    align: 'left',
+    slots: { default: 'operationParams' },
+  },
+  {
+    title: '时间',
+    field: 'operationTime',
+    width: 160,
+    align: 'left',
+    slots: { default: 'operationTime' },
   },
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 120,
   },
@@ -90,7 +106,7 @@ export const formSchema: FormSchema[] = [
     fieldName: 'operationUsername',
     label: '操作人的姓名',
     component: 'Input',
-    /*rules: [
+    /* rules: [
       {
         whitespace: true,
         message: '操作人的姓名不能为空！',

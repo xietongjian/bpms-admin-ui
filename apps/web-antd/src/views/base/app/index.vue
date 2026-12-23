@@ -91,13 +91,16 @@ function handleViewSecretKey(record: any) {
   appSecretKeyModalRef.value.setData(record);
   appSecretKeyModalRef.value.open();
   appSecretKeyModalRef.value.setState({
-    title: '查看密钥',
+    title: `修改【${record.name}】的密钥`,
   });
 }
 
 function handleEditCallbackConfig(record: any) {
   callbackConfigModalRef.value.setData({ record, isUpdate: true });
   callbackConfigModalRef.value.open();
+  callbackConfigModalRef.value.setState({
+    title: `配置应用【${record.name}】的回调地址`,
+  });
 }
 
 async function handleDelete(record: any) {

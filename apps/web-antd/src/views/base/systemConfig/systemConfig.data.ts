@@ -1,44 +1,59 @@
-import { z } from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import { checkEntityExist } from '#/api/base/systemConfig';
-import {FormValidPatternEnum, OrderNoDefaultEnum, RemarkDefaultEnum} from '#/enums/commonEnum';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
-const END_WITH_IMG = "_IMG"
-const END_WITH_SWITCH = "_SWITCH"
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { z } from '#/adapter/form';
+import { checkEntityExist } from '#/api/base/systemConfig';
+import {
+  FormValidPatternEnum,
+  OrderNoDefaultEnum,
+  RemarkDefaultEnum,
+} from '#/enums/commonEnum';
+
+const END_WITH_IMG = '_IMG';
+const END_WITH_SWITCH = '_SWITCH';
 
 export const columns: VxeGridProps['columns'] = [
   {
+    title: '序号',
+    type: 'seq',
+    width: 50,
+  },
+  {
     title: '名称',
     field: 'configName',
+    minWidth: 100,
     align: 'left',
   },
   {
     title: '标识',
     field: 'configSn',
-    width: 100,
+    minWidth: 100,
     align: 'left',
   },
   {
     title: '配置Key',
     field: 'configKey',
-    width: 100,
+    minWidth: 100,
     align: 'left',
   },
   {
     title: '配置Value',
     field: 'configValue',
+    minWidth: 100,
     align: 'left',
   },
   {
     title: '图片',
     field: 'image',
+    minWidth: 100,
     align: 'center',
-    slots: {default: 'image'}
+    slots: { default: 'image' },
   },
   {
     title: '备注',
     field: 'remark',
+    minWidth: 200,
     align: 'left',
   },
   {
@@ -55,8 +70,9 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: '操作',
     field: 'action',
+    fixed: 'right',
     align: 'center',
-    width: 120,
+    width: 110,
     slots: {
       default: 'action',
     },
@@ -92,12 +108,12 @@ export const formSchema: FormSchema[] = [
       triggerFields: ['configName'],
     },
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(30, "字符长度不能大于30！")
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(30, '字符长度不能大于30！'),
   },
   {
     fieldName: 'configSn',
@@ -110,33 +126,36 @@ export const formSchema: FormSchema[] = [
       rules(values) {
         const { id, configSn } = values;
         return z
-            .string({
-              required_error: "标识不能为空！"
-            })
-            .min(1, "标识不能为空！")
-            .max(30, '字符长度不能大于30！')
-            .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字且以英文或下划线开头！')
-            .refine(
-                async (e) => {
-                  let result = false;
-                  try {
-                    result = await checkEntityExist({
-                      id: id,
-                      field: 'configSn',
-                      fieldValue: configSn || '',
-                      fieldName: '标识',
-                    });
-                  } catch (e) {
-                    console.error(e);
-                  }
-                  return result;
-                },
-                {
-                  message: '标识已存在',
-                },
-            );
+          .string({
+            required_error: '标识不能为空！',
+          })
+          .min(1, '标识不能为空！')
+          .max(30, '字符长度不能大于30！')
+          .regex(
+            new RegExp(FormValidPatternEnum.SN),
+            '请输入英文或数字且以英文或下划线开头！',
+          )
+          .refine(
+            async () => {
+              let result = false;
+              try {
+                result = await checkEntityExist({
+                  id,
+                  field: 'configSn',
+                  fieldValue: configSn || '',
+                  fieldName: '标识',
+                });
+              } catch (error) {
+                console.error(error);
+              }
+              return result;
+            },
+            {
+              message: '标识已存在',
+            },
+          );
       },
-    }
+    },
   },
   {
     fieldName: 'configKey',
@@ -149,33 +168,36 @@ export const formSchema: FormSchema[] = [
       rules(values) {
         const { id, configKey } = values;
         return z
-            .string({
-              required_error: "配置Key不能为空！"
-            })
-            .min(1, "配置Key不能为空！")
-            .max(30, '字符长度不能大于30！')
-            .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字且以英文或下划线开头！')
-            .refine(
-                async (e) => {
-                  let result = false;
-                  try {
-                    result = await checkEntityExist({
-                      id: id,
-                      field: 'configKey',
-                      fieldValue: configKey || '',
-                      fieldName: '配置Key',
-                    });
-                  } catch (e) {
-                    console.error(e);
-                  }
-                  return result;
-                },
-                {
-                  message: '配置Key已存在',
-                },
-            );
+          .string({
+            required_error: '配置Key不能为空！',
+          })
+          .min(1, '配置Key不能为空！')
+          .max(30, '字符长度不能大于30！')
+          .regex(
+            new RegExp(FormValidPatternEnum.SN),
+            '请输入英文或数字且以英文或下划线开头！',
+          )
+          .refine(
+            async () => {
+              let result = false;
+              try {
+                result = await checkEntityExist({
+                  id,
+                  field: 'configKey',
+                  fieldValue: configKey || '',
+                  fieldName: '配置Key',
+                });
+              } catch (error) {
+                console.error(error);
+              }
+              return result;
+            },
+            {
+              message: '配置Key已存在',
+            },
+          );
       },
-    }
+    },
   },
   {
     fieldName: 'configValue',
@@ -187,11 +209,7 @@ export const formSchema: FormSchema[] = [
         maxRows: RemarkDefaultEnum.MAX_ROWS,
       },
     },
-    rules: z
-      .string()
-      .max(1024, "字符长度不能大于1024！")
-      .nullable()
-      .optional()
+    rules: z.string().max(1024, '字符长度不能大于1024！').nullable().optional(),
   },
   {
     fieldName: 'configOrder',
@@ -214,16 +232,9 @@ export const formSchema: FormSchema[] = [
         maxRows: RemarkDefaultEnum.MAX_ROWS,
       },
     },
-    rules: z
-        .string()
-        .max(1024, "字符长度不能大于1024！")
-        .nullable()
-        .optional()
+    rules: z.string().max(1024, '字符长度不能大于1024！').nullable().optional(),
   },
 ];
-
-
-
 
 export const textDataFormSchema: FormSchema[] = [
   {
@@ -237,16 +248,16 @@ export const textDataFormSchema: FormSchema[] = [
     label: '名称',
     component: 'Input',
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(30, "字符长度不能大于30！")
-  }
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(30, '字符长度不能大于30！'),
+  },
 ];
 
-export const imgDataFormSchema: FormSchema[] =  (item) => {
+export const imgDataFormSchema: FormSchema[] = (item) => {
   return [
     {
       fieldName: 'id',
@@ -261,42 +272,28 @@ export const imgDataFormSchema: FormSchema[] =  (item) => {
       component: 'Input',
       defaultValue: item.configValue,
       rules: z
-          .string({
-            required_error: '名称不能为空',
-          })
-          .trim()
-          .min(1, "名称不能为空")
-          .max(30, "字符长度不能大于30！")
-    }
+        .string({
+          required_error: '名称不能为空',
+        })
+        .trim()
+        .min(1, '名称不能为空')
+        .max(30, '字符长度不能大于30！'),
+    },
   ];
 };
 
-export const dynamicFormSchema: FormSchema[] =  (item) => {
-  const schema = [{
-    fieldName: 'id',
-    label: 'ID',
-    component: 'Input',
-    defaultValue: item.id,
-    hide: true,
-  }];
-  let extenalSchema = null;
-  if(item.configSn.endsWith(END_WITH_IMG)){
-    extenalSchema = {
-      fieldName: 'configName',
-      label: item.configName,
-      component: 'Upload',
-      description: item.remark,
-      defaultValue: item.configValue,
-      wrapperClass: 'flex-col items-start',
-      rules: z
-          .string({
-            required_error: '名称不能为空',
-          })
-          .trim()
-          .min(1, "名称不能为空")
-          .max(30, "字符长度不能大于30！")
-    };
-
+export const dynamicFormSchema: FormSchema[] = (item) => {
+  const schema = [
+    {
+      fieldName: 'id',
+      label: 'ID',
+      component: 'Input',
+      defaultValue: item.id,
+      hide: true,
+    },
+  ];
+  let extenalSchema: any;
+  if (item.configSn.endsWith(END_WITH_IMG)) {
     extenalSchema = {
       component: 'Upload',
       componentProps: {
@@ -313,7 +310,7 @@ export const dynamicFormSchema: FormSchema[] =  (item) => {
       },
       fieldName: 'files',
       label: item.configName,
-      defaultValue: [{url: item.imageBase64}],
+      defaultValue: [{ url: item.imageBase64 }],
       renderComponentContent: () => {
         return {
           default: () => '点击上传图片',
@@ -321,8 +318,7 @@ export const dynamicFormSchema: FormSchema[] =  (item) => {
       },
       rules: 'required',
     };
-
-  } else if(item.configSn.endsWith(END_WITH_SWITCH)){
+  } else if (item.configSn.endsWith(END_WITH_SWITCH)) {
     extenalSchema = {
       fieldName: 'configName',
       label: item.configName,
@@ -331,13 +327,13 @@ export const dynamicFormSchema: FormSchema[] =  (item) => {
       defaultValue: item.configValue,
       wrapperClass: 'flex-col items-start',
       rules: z
-          .string({
-            required_error: '名称不能为空',
-          })
-          .trim()
-          .min(1, "名称不能为空")
-          .max(30, "字符长度不能大于30！")
-    }
+        .string({
+          required_error: '名称不能为空',
+        })
+        .trim()
+        .min(1, '名称不能为空')
+        .max(30, '字符长度不能大于30！'),
+    };
   } else {
     extenalSchema = {
       fieldName: 'configName',
@@ -347,16 +343,16 @@ export const dynamicFormSchema: FormSchema[] =  (item) => {
       defaultValue: item.configValue,
       wrapperClass: 'flex-col items-start',
       rules: z
-          .string({
-            required_error: '名称不能为空',
-          })
-          .trim()
-          .min(1, "名称不能为空")
-          .max(30, "字符长度不能大于30！")
-    }
+        .string({
+          required_error: '名称不能为空',
+        })
+        .trim()
+        .min(1, '名称不能为空')
+        .max(30, '字符长度不能大于30！'),
+    };
   }
 
-  schema.push( extenalSchema);
+  schema.push(extenalSchema);
 
   return schema;
 };
@@ -373,11 +369,11 @@ export const switchDataFormSchema: FormSchema[] = [
     label: '名称',
     component: 'Input',
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(30, "字符长度不能大于30！")
-  }
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(30, '字符长度不能大于30！'),
+  },
 ];
