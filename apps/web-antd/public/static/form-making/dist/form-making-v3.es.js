@@ -1,3 +1,22 @@
+var __defProp = Object.defineProperty;
+var __defProps = Object.defineProperties;
+var __getOwnPropDescs = Object.getOwnPropertyDescriptors;
+var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+var __hasOwnProp = Object.prototype.hasOwnProperty;
+var __propIsEnum = Object.prototype.propertyIsEnumerable;
+var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+var __spreadValues = (a, b) => {
+  for (var prop in b || (b = {}))
+    if (__hasOwnProp.call(b, prop))
+      __defNormalProp(a, prop, b[prop]);
+  if (__getOwnPropSymbols)
+    for (var prop of __getOwnPropSymbols(b)) {
+      if (__propIsEnum.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    }
+  return a;
+};
+var __spreadProps = (a, b) => __defProps(a, __getOwnPropDescs(b));
 import { defineComponent, h, getCurrentInstance, effectScope, inject, onMounted, onUnmounted, shallowRef, ref, computed, onBeforeMount, watch, Fragment, isRef, createVNode, Text, resolveComponent, TransitionGroup, nextTick, resolveDirective, withDirectives, openBlock, createElementBlock, normalizeStyle, createBlock, normalizeClass, createSlots, withCtx, renderSlot, createCommentVNode, createTextVNode, toDisplayString as toDisplayString$1, createElementVNode, defineAsyncComponent, renderList, vShow, mergeProps, withModifiers, withKeys, reactive, onDeactivated, unref, provide, onActivated, isVNode as isVNode$1, onBeforeUnmount, watchEffect, Transition, Teleport, onUpdated, vModelText, resolveDynamicComponent, useCssVars, onBeforeUpdate, toHandlers } from "vue";
 import "element-plus";
 var normalize = "";
@@ -2273,7 +2292,7 @@ function baseCompile(message, options = {}) {
     detectError = true;
     onError(err);
   };
-  return { ...baseCompile$1(message, options), detectError };
+  return __spreadProps(__spreadValues({}, baseCompile$1(message, options)), { detectError });
 }
 const compileToFunction = (message, context) => {
   if (!isString$3(message)) {
@@ -2301,11 +2320,10 @@ function compile(message, context) {
     if (cached2) {
       return cached2;
     }
-    const { ast, detectError } = baseCompile(message, {
-      ...context,
+    const { ast, detectError } = baseCompile(message, __spreadProps(__spreadValues({}, context), {
       location: false,
       jit: true
-    });
+    }));
     const msg = format(ast);
     return !detectError ? compileCache[cacheKey] = msg : msg;
   } else {
@@ -2406,13 +2424,7 @@ function resolveMessageFormat(context, key, locale, fallbackLocale, fallbackWarn
       break;
     }
     if (!isImplicitFallback(targetLocale, locales)) {
-      const missingRet = handleMissing(
-        context,
-        key,
-        targetLocale,
-        missingWarn,
-        type
-      );
+      const missingRet = handleMissing(context, key, targetLocale, missingWarn, type);
       if (missingRet !== key) {
         format2 = missingRet;
       }
@@ -2532,11 +2544,7 @@ function datetime(context, ...args) {
   isBoolean(options.fallbackWarn) ? options.fallbackWarn : context.fallbackWarn;
   const part = !!options.part;
   const locale = getLocale(context, options);
-  const locales = localeFallbacker(
-    context,
-    fallbackLocale,
-    locale
-  );
+  const locales = localeFallbacker(context, fallbackLocale, locale);
   if (!isString$3(key) || key === "") {
     return new Intl.DateTimeFormat(locale, overrides).format(value);
   }
@@ -2654,11 +2662,7 @@ function number(context, ...args) {
   isBoolean(options.fallbackWarn) ? options.fallbackWarn : context.fallbackWarn;
   const part = !!options.part;
   const locale = getLocale(context, options);
-  const locales = localeFallbacker(
-    context,
-    fallbackLocale,
-    locale
-  );
+  const locales = localeFallbacker(context, fallbackLocale, locale);
   if (!isString$3(key) || key === "") {
     return new Intl.NumberFormat(locale, overrides).format(value);
   }
@@ -2958,12 +2962,8 @@ function createComposer(options = {}, VueI18nLegacy) {
   const _ref = inBrowser$2 ? ref : shallowRef;
   const translateExistCompatible = !!options.translateExistCompatible;
   let _inheritLocale = isBoolean(options.inheritLocale) ? options.inheritLocale : true;
-  const _locale = _ref(
-    __root && _inheritLocale ? __root.locale.value : isString$3(options.locale) ? options.locale : DEFAULT_LOCALE
-  );
-  const _fallbackLocale = _ref(
-    __root && _inheritLocale ? __root.fallbackLocale.value : isString$3(options.fallbackLocale) || isArray$1(options.fallbackLocale) || isPlainObject$2(options.fallbackLocale) || options.fallbackLocale === false ? options.fallbackLocale : _locale.value
-  );
+  const _locale = _ref(__root && _inheritLocale ? __root.locale.value : isString$3(options.locale) ? options.locale : DEFAULT_LOCALE);
+  const _fallbackLocale = _ref(__root && _inheritLocale ? __root.fallbackLocale.value : isString$3(options.fallbackLocale) || isArray$1(options.fallbackLocale) || isPlainObject$2(options.fallbackLocale) || options.fallbackLocale === false ? options.fallbackLocale : _locale.value);
   const _messages = _ref(getLocaleMessages(_locale.value, options));
   const _datetimeFormats = _ref(isPlainObject$2(options.datetimeFormats) ? options.datetimeFormats : { [_locale.value]: {} });
   const _numberFormats = _ref(isPlainObject$2(options.numberFormats) ? options.numberFormats : { [_locale.value]: {} });
@@ -3110,44 +3110,23 @@ function createComposer(options = {}, VueI18nLegacy) {
     type: "vnode"
   };
   function translateVNode(...args) {
-    return wrapWithDeps(
-      (context) => {
-        let ret;
-        const _context2 = context;
-        try {
-          _context2.processor = processor;
-          ret = Reflect.apply(translate, null, [_context2, ...args]);
-        } finally {
-          _context2.processor = null;
-        }
-        return ret;
-      },
-      () => parseTranslateArgs(...args),
-      "translate",
-      (root) => root[TranslateVNodeSymbol](...args),
-      (key) => [createTextNode(key)],
-      (val) => isArray$1(val)
-    );
+    return wrapWithDeps((context) => {
+      let ret;
+      const _context2 = context;
+      try {
+        _context2.processor = processor;
+        ret = Reflect.apply(translate, null, [_context2, ...args]);
+      } finally {
+        _context2.processor = null;
+      }
+      return ret;
+    }, () => parseTranslateArgs(...args), "translate", (root) => root[TranslateVNodeSymbol](...args), (key) => [createTextNode(key)], (val) => isArray$1(val));
   }
   function numberParts(...args) {
-    return wrapWithDeps(
-      (context) => Reflect.apply(number, null, [context, ...args]),
-      () => parseNumberArgs(...args),
-      "number format",
-      (root) => root[NumberPartsSymbol](...args),
-      NOOP_RETURN_ARRAY,
-      (val) => isString$3(val) || isArray$1(val)
-    );
+    return wrapWithDeps((context) => Reflect.apply(number, null, [context, ...args]), () => parseNumberArgs(...args), "number format", (root) => root[NumberPartsSymbol](...args), NOOP_RETURN_ARRAY, (val) => isString$3(val) || isArray$1(val));
   }
   function datetimeParts(...args) {
-    return wrapWithDeps(
-      (context) => Reflect.apply(datetime, null, [context, ...args]),
-      () => parseDateTimeArgs(...args),
-      "datetime format",
-      (root) => root[DatetimePartsSymbol](...args),
-      NOOP_RETURN_ARRAY,
-      (val) => isString$3(val) || isArray$1(val)
-    );
+    return wrapWithDeps((context) => Reflect.apply(datetime, null, [context, ...args]), () => parseDateTimeArgs(...args), "datetime format", (root) => root[DatetimePartsSymbol](...args), NOOP_RETURN_ARRAY, (val) => isString$3(val) || isArray$1(val));
   }
   function setPluralRules(rules2) {
     _pluralRules = rules2;
@@ -4177,12 +4156,8 @@ function useI18nForLegacy(instance2, scope, root, options = {}) {
     throw createI18nError(I18nErrorCodes.MUST_DEFINE_I18N_OPTION_IN_ALLOW_COMPOSITION);
   }
   const _inheritLocale = isBoolean(options.inheritLocale) ? options.inheritLocale : !isString$3(options.locale);
-  const _locale = ref(
-    !isLocalScope || _inheritLocale ? root.locale.value : isString$3(options.locale) ? options.locale : DEFAULT_LOCALE
-  );
-  const _fallbackLocale = ref(
-    !isLocalScope || _inheritLocale ? root.fallbackLocale.value : isString$3(options.fallbackLocale) || isArray$1(options.fallbackLocale) || isPlainObject$2(options.fallbackLocale) || options.fallbackLocale === false ? options.fallbackLocale : _locale.value
-  );
+  const _locale = ref(!isLocalScope || _inheritLocale ? root.locale.value : isString$3(options.locale) ? options.locale : DEFAULT_LOCALE);
+  const _fallbackLocale = ref(!isLocalScope || _inheritLocale ? root.fallbackLocale.value : isString$3(options.fallbackLocale) || isArray$1(options.fallbackLocale) || isPlainObject$2(options.fallbackLocale) || options.fallbackLocale === false ? options.fallbackLocale : _locale.value);
   const _messages = ref(getLocaleMessages(_locale.value, options));
   const _datetimeFormats = ref(isPlainObject$2(options.datetimeFormats) ? options.datetimeFormats : { [_locale.value]: {} });
   const _numberFormats = ref(isPlainObject$2(options.numberFormats) ? options.numberFormats : { [_locale.value]: {} });
@@ -6807,13 +6782,8 @@ function project(entries) {
   }, {});
 }
 function getComponentAttributes({ $attrs, componentData = {} }) {
-  const attributes = project(
-    Object.entries($attrs).filter(([key, _2]) => isHtmlAttribute(key))
-  );
-  return {
-    ...attributes,
-    ...componentData
-  };
+  const attributes = project(Object.entries($attrs).filter(([key, _2]) => isHtmlAttribute(key)));
+  return __spreadValues(__spreadValues({}, attributes), componentData);
 }
 function createSortableOption({ $attrs, callBackBuilder }) {
   const options = project(getValidSortableEntries($attrs));
@@ -6823,10 +6793,9 @@ function createSortableOption({ $attrs, callBackBuilder }) {
     });
   });
   const draggable = `[data-draggable]${options.draggable || ""}`;
-  return {
-    ...options,
+  return __spreadProps(__spreadValues({}, options), {
     draggable
-  };
+  });
 }
 function getValidSortableEntries(value) {
   return Object.entries(value).filter(([key, _2]) => !isHtmlAttribute(key)).map(([key, value2]) => [camelize$1(key), value2]).filter(([key, _2]) => !isReadOnly(key));
@@ -6883,9 +6852,7 @@ class ComponentStructure {
       return 0;
     }
     const firstDomListElement = getHtmlElementFromNode(defaultNodes[0]);
-    const indexFirstDomListElement = [...domChildren].findIndex(
-      (element2) => element2 === firstDomListElement
-    );
+    const indexFirstDomListElement = [...domChildren].findIndex((element2) => element2 === firstDomListElement);
     return domIndex < indexFirstDomListElement ? 0 : length;
   }
 }
@@ -6895,20 +6862,16 @@ function getSlot(slots, key) {
 }
 function computeNodes({ $slots, realList, getKey }) {
   const normalizedList = realList || [];
-  const [header, footer] = ["header", "footer"].map(
-    (name2) => getSlot($slots, name2)
-  );
+  const [header, footer] = ["header", "footer"].map((name2) => getSlot($slots, name2));
   const { item: item2 } = $slots;
   if (!item2) {
     throw new Error("draggable element must have an item slot");
   }
-  const defaultNodes = normalizedList.flatMap(
-    (element, index2) => item2({ element, index: index2 }).map((node) => {
-      node.key = getKey(element);
-      node.props = { ...node.props || {}, "data-draggable": true };
-      return node;
-    })
-  );
+  const defaultNodes = normalizedList.flatMap((element, index2) => item2({ element, index: index2 }).map((node) => {
+    node.key = getKey(element);
+    node.props = __spreadProps(__spreadValues({}, node.props || {}), { "data-draggable": true });
+    return node;
+  }));
   if (defaultNodes.length !== normalizedList.length) {
     throw new Error("Item slot must have only one child");
   }
@@ -7020,9 +6983,7 @@ const draggableComponent = defineComponent({
   },
   created() {
     if (this.list !== null && this.modelValue !== null) {
-      console$1.error(
-        "modelValue and list props are mutually exclusive! Please set one or another."
-      );
+      console$1.error("modelValue and list props are mutually exclusive! Please set one or another.");
     }
   },
   mounted() {
@@ -7113,15 +7074,12 @@ const draggableComponent = defineComponent({
       const context = { list, component };
       if (to !== related && list) {
         const destination = component.getUnderlyingVm(related) || {};
-        return { ...destination, ...context };
+        return __spreadValues(__spreadValues({}, destination), context);
       }
       return context;
     },
     getVmIndexFromDomIndex(domIndex) {
-      return this.componentStructure.getVmIndexFromDomIndex(
-        domIndex,
-        this.targetDomElement
-      );
+      return this.componentStructure.getVmIndexFromDomIndex(domIndex, this.targetDomElement);
     },
     onDragStart(evt) {
       this.context = this.getUnderlyingVm(evt.item);
@@ -7163,13 +7121,9 @@ const draggableComponent = defineComponent({
       if (!relatedContext.element) {
         return 0;
       }
-      const domChildren = [...evt.to.children].filter(
-        (el) => el.style["display"] !== "none"
-      );
+      const domChildren = [...evt.to.children].filter((el) => el.style["display"] !== "none");
       const currentDomIndex = domChildren.indexOf(evt.related);
-      const currentIndex = relatedContext.component.getVmIndexFromDomIndex(
-        currentDomIndex
-      );
+      const currentIndex = relatedContext.component.getVmIndexFromDomIndex(currentDomIndex);
       const draggedInList = domChildren.indexOf(draggingElement) !== -1;
       return draggedInList || !evt.willInsertAfter ? currentIndex : currentIndex + 1;
     },
@@ -7180,15 +7134,13 @@ const draggableComponent = defineComponent({
       }
       const relatedContext = this.getRelatedContextFromMoveEvent(evt);
       const futureIndex = this.computeFutureIndex(relatedContext, evt);
-      const draggedContext = {
-        ...this.context,
+      const draggedContext = __spreadProps(__spreadValues({}, this.context), {
         futureIndex
-      };
-      const sendEvent = {
-        ...evt,
+      });
+      const sendEvent = __spreadProps(__spreadValues({}, evt), {
         relatedContext,
         draggedContext
-      };
+      });
       return move2(sendEvent, originalEvent);
     },
     onDragEnd() {
@@ -7409,70 +7361,103 @@ const COS_PREVIEW_SUPPORTED_FORMATS = [
 function convertCurrency(amount) {
   const numbers = ["\u96F6", "\u58F9", "\u8D30", "\u53C1", "\u8086", "\u4F0D", "\u9646", "\u67D2", "\u634C", "\u7396"];
   const units = ["", "\u62FE", "\u4F70", "\u4EDF"];
-  const bigUnits = ["", "\u4E07", "\u4EBF", "\u5146"];
-  if (amount === 0 || !amount) {
-    return "\u96F6\u5143";
+  const bigUnits = ["", "\u4E07", "\u4EBF", "\u5146", "\u4EAC", "\u5793", "\u79ED", "\u7A70"];
+  if (amount === "" || amount === null || amount === void 0 || amount === "-") {
+    return "";
   }
-  let isNegative = false;
-  if (amount < 0) {
-    isNegative = true;
-    amount = Math.abs(amount);
+  if (typeof amount === "string" && amount.trim() === "") {
+    return "";
   }
-  let [integerPart, decimalPart = ""] = amount.toString().split(".");
+  let raw = String(amount).trim().replace(/,/g, "").replace(/[。．｡]/g, ".");
+  if (raw === "" || raw === "-") {
+    return "";
+  }
+  const numeric = Number(raw);
+  if (!Number.isFinite(numeric)) {
+    return "";
+  }
+  const isNegative = numeric < 0;
+  raw = raw.replace(/^[+-]/, "");
+  let [integerPart, decimalPart = ""] = raw.split(".");
+  integerPart = integerPart.replace(/^0+(?=\d)/, "") || "0";
+  const convertGroup = (group) => {
+    let groupStr = "";
+    let zeroFlag = false;
+    for (let i = 0; i < 4; i++) {
+      const digit = parseInt(group[i], 10);
+      const unit = units[3 - i];
+      if (digit === 0) {
+        if (groupStr !== "") {
+          zeroFlag = true;
+        }
+      } else {
+        if (zeroFlag) {
+          groupStr += "\u96F6";
+          zeroFlag = false;
+        }
+        groupStr += numbers[digit] + unit;
+      }
+    }
+    return groupStr;
+  };
   let result = "";
   if (integerPart === "0") {
     result = "\u96F6";
   } else {
     const groups = [];
-    while (integerPart.length > 0) {
-      groups.push(integerPart.slice(-4));
-      integerPart = integerPart.slice(0, -4);
+    let temp = integerPart;
+    while (temp.length > 0) {
+      groups.unshift(temp.slice(-4));
+      temp = temp.slice(0, -4);
     }
-    groups.reverse();
+    let pendingZero = false;
     for (let i = 0; i < groups.length; i++) {
-      let group = groups[i];
-      let groupStr = "";
-      for (let j = 0; j < group.length; j++) {
-        const digit = parseInt(group[j]);
-        const unit = units[group.length - 1 - j];
-        if (digit === 0) {
-          if (groupStr.slice(-1) !== "\u96F6" && groupStr !== "") {
-            groupStr += "\u96F6";
-          }
-        } else {
-          groupStr += numbers[digit] + unit;
+      const group = groups[i].padStart(4, "0");
+      const groupIndex = groups.length - 1 - i;
+      const groupStr = convertGroup(group);
+      if (groupStr === "") {
+        if (result !== "") {
+          pendingZero = true;
         }
+        continue;
       }
-      groupStr = groupStr.replace(/零+$/, "");
-      if (groupStr !== "") {
-        result += groupStr + bigUnits[groups.length - 1 - i];
+      if (result !== "" && (pendingZero || group[0] === "0")) {
+        result += "\u96F6";
       }
+      pendingZero = false;
+      result += groupStr + (bigUnits[groupIndex] || "");
     }
     if (result === "") {
       result = "\u96F6";
     }
-    result = result.replace(/零+/g, "\u96F6");
   }
   result += "\u5143";
-  if (decimalPart) {
-    if (decimalPart.length > 0) {
-      const jiao = parseInt(decimalPart[0]);
-      if (jiao > 0) {
-        result += numbers[jiao] + "\u89D2";
-      } else if (result !== "\u96F6\u5143") {
+  const fractionUnits = ["\u89D2", "\u5206", "\u5398", "\u6BEB", "\u4E1D", "\u5FFD", "\u5FAE", "\u7EA4", "\u6C99", "\u5C18", "\u57C3", "\u6E3A", "\u6F20"];
+  let decimalDigits = (decimalPart || "").replace(/\D/g, "").split("");
+  while (decimalDigits.length > 0 && decimalDigits[decimalDigits.length - 1] === "0") {
+    decimalDigits.pop();
+  }
+  decimalDigits = decimalDigits.slice(0, fractionUnits.length);
+  if (decimalDigits.length === 0) {
+    result += "\u6574";
+  } else {
+    let zeroFlag = false;
+    let hasDecimalOutput = false;
+    for (let i = 0; i < decimalDigits.length; i++) {
+      const digit = parseInt(decimalDigits[i], 10);
+      if (digit === 0) {
+        if (hasDecimalOutput || i > 0) {
+          zeroFlag = true;
+        }
+        continue;
+      }
+      if (i > 0 && (zeroFlag || !hasDecimalOutput) && result !== "\u96F6\u5143") {
         result += "\u96F6";
       }
+      zeroFlag = false;
+      hasDecimalOutput = true;
+      result += numbers[digit] + fractionUnits[i];
     }
-    if (decimalPart.length > 1) {
-      const fen = parseInt(decimalPart[1]);
-      if (fen > 0) {
-        result += numbers[fen] + "\u5206";
-      }
-    } else if (decimalPart.length === 1 && parseInt(decimalPart[0]) === 0) {
-      result += "\u6574";
-    }
-  } else {
-    result += "\u6574";
   }
   if (isNegative) {
     result = "\u8D1F" + result;
@@ -7725,7 +7710,7 @@ const _sfc_main$27 = {
   }
 };
 const _hoisted_1$1x = { key: 0 };
-const _hoisted_2$1g = ["element-loading-text"];
+const _hoisted_2$1f = ["element-loading-text"];
 function _sfc_render$1$(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_button = resolveComponent("el-button");
   const _component_el_dialog = resolveComponent("el-dialog");
@@ -7778,7 +7763,7 @@ function _sfc_render$1$(_ctx, _cache, $props, $setup, $data, $options) {
               _: 1
             }, 8, ["onClick"])
           ])
-        ], 8, _hoisted_2$1g)), [
+        ], 8, _hoisted_2$1f)), [
           [_directive_loading, $data.loading]
         ])
       ]),
@@ -7899,9 +7884,9 @@ var lodash = { exports: {} };
 (function(module, exports) {
   (function() {
     var undefined$1;
-    var VERSION2 = "4.17.23";
+    var VERSION2 = "4.18.1";
     var LARGE_ARRAY_SIZE = 200;
-    var CORE_ERROR_TEXT = "Unsupported core-js use. Try https://npms.io/search?q=ponyfill.", FUNC_ERROR_TEXT = "Expected a function", INVALID_TEMPL_VAR_ERROR_TEXT = "Invalid `variable` option passed into `_.template`";
+    var CORE_ERROR_TEXT = "Unsupported core-js use. Try https://npms.io/search?q=ponyfill.", FUNC_ERROR_TEXT = "Expected a function", INVALID_TEMPL_VAR_ERROR_TEXT = "Invalid `variable` option passed into `_.template`", INVALID_TEMPL_IMPORTS_ERROR_TEXT = "Invalid `imports` option passed into `_.template`";
     var HASH_UNDEFINED = "__lodash_hash_undefined__";
     var MAX_MEMOIZE_SIZE = 500;
     var PLACEHOLDER = "__lodash_placeholder__";
@@ -8596,10 +8581,8 @@ var lodash = { exports: {} };
       var nativeObjectToString = objectProto.toString;
       var objectCtorString = funcToString.call(Object2);
       var oldDash = root._;
-      var reIsNative = RegExp2(
-        "^" + funcToString.call(hasOwnProperty2).replace(reRegExpChar, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$"
-      );
-      var Buffer = moduleExports ? context.Buffer : undefined$1, Symbol2 = context.Symbol, Uint8Array2 = context.Uint8Array, allocUnsafe = Buffer ? Buffer.allocUnsafe : undefined$1, getPrototype = overArg(Object2.getPrototypeOf, Object2), objectCreate = Object2.create, propertyIsEnumerable = objectProto.propertyIsEnumerable, splice = arrayProto.splice, spreadableSymbol = Symbol2 ? Symbol2.isConcatSpreadable : undefined$1, symIterator = Symbol2 ? Symbol2.iterator : undefined$1, symToStringTag = Symbol2 ? Symbol2.toStringTag : undefined$1;
+      var reIsNative = RegExp2("^" + funcToString.call(hasOwnProperty2).replace(reRegExpChar, "\\$&").replace(/hasOwnProperty|(function).*?(?=\\\()| for .+?(?=\\\])/g, "$1.*?") + "$");
+      var Buffer2 = moduleExports ? context.Buffer : undefined$1, Symbol2 = context.Symbol, Uint8Array2 = context.Uint8Array, allocUnsafe = Buffer2 ? Buffer2.allocUnsafe : undefined$1, getPrototype = overArg(Object2.getPrototypeOf, Object2), objectCreate = Object2.create, propertyIsEnumerable = objectProto.propertyIsEnumerable, splice = arrayProto.splice, spreadableSymbol = Symbol2 ? Symbol2.isConcatSpreadable : undefined$1, symIterator = Symbol2 ? Symbol2.iterator : undefined$1, symToStringTag = Symbol2 ? Symbol2.toStringTag : undefined$1;
       var defineProperty = function() {
         try {
           var func = getNative(Object2, "defineProperty");
@@ -8609,11 +8592,11 @@ var lodash = { exports: {} };
         }
       }();
       var ctxClearTimeout = context.clearTimeout !== root.clearTimeout && context.clearTimeout, ctxNow = Date2 && Date2.now !== root.Date.now && Date2.now, ctxSetTimeout = context.setTimeout !== root.setTimeout && context.setTimeout;
-      var nativeCeil = Math2.ceil, nativeFloor = Math2.floor, nativeGetSymbols = Object2.getOwnPropertySymbols, nativeIsBuffer = Buffer ? Buffer.isBuffer : undefined$1, nativeIsFinite = context.isFinite, nativeJoin = arrayProto.join, nativeKeys = overArg(Object2.keys, Object2), nativeMax = Math2.max, nativeMin = Math2.min, nativeNow = Date2.now, nativeParseInt = context.parseInt, nativeRandom = Math2.random, nativeReverse = arrayProto.reverse;
-      var DataView = getNative(context, "DataView"), Map2 = getNative(context, "Map"), Promise2 = getNative(context, "Promise"), Set2 = getNative(context, "Set"), WeakMap = getNative(context, "WeakMap"), nativeCreate = getNative(Object2, "create");
-      var metaMap = WeakMap && new WeakMap();
+      var nativeCeil = Math2.ceil, nativeFloor = Math2.floor, nativeGetSymbols = Object2.getOwnPropertySymbols, nativeIsBuffer = Buffer2 ? Buffer2.isBuffer : undefined$1, nativeIsFinite = context.isFinite, nativeJoin = arrayProto.join, nativeKeys = overArg(Object2.keys, Object2), nativeMax = Math2.max, nativeMin = Math2.min, nativeNow = Date2.now, nativeParseInt = context.parseInt, nativeRandom = Math2.random, nativeReverse = arrayProto.reverse;
+      var DataView = getNative(context, "DataView"), Map2 = getNative(context, "Map"), Promise2 = getNative(context, "Promise"), Set2 = getNative(context, "Set"), WeakMap2 = getNative(context, "WeakMap"), nativeCreate = getNative(Object2, "create");
+      var metaMap = WeakMap2 && new WeakMap2();
       var realNames = {};
-      var dataViewCtorString = toSource(DataView), mapCtorString = toSource(Map2), promiseCtorString = toSource(Promise2), setCtorString = toSource(Set2), weakMapCtorString = toSource(WeakMap);
+      var dataViewCtorString = toSource(DataView), mapCtorString = toSource(Map2), promiseCtorString = toSource(Promise2), setCtorString = toSource(Set2), weakMapCtorString = toSource(WeakMap2);
       var symbolProto = Symbol2 ? Symbol2.prototype : undefined$1, symbolValueOf = symbolProto ? symbolProto.valueOf : undefined$1, symbolToString = symbolProto ? symbolProto.toString : undefined$1;
       function lodash2(value) {
         if (isObjectLike(value) && !isArray2(value) && !(value instanceof LazyWrapper)) {
@@ -9789,19 +9772,12 @@ var lodash = { exports: {} };
         if (!length) {
           return true;
         }
-        var isRootPrimitive = object == null || typeof object !== "object" && typeof object !== "function";
         while (++index2 < length) {
-          var key = path[index2];
-          if (typeof key !== "string") {
-            continue;
-          }
+          var key = toKey(path[index2]);
           if (key === "__proto__" && !hasOwnProperty2.call(object, "__proto__")) {
             return false;
           }
-          if (key === "constructor" && index2 + 1 < length && typeof path[index2 + 1] === "string" && path[index2 + 1] === "prototype") {
-            if (isRootPrimitive && index2 === 0) {
-              continue;
-            }
+          if ((key === "constructor" || key === "prototype") && index2 < length - 1) {
             return false;
           }
         }
@@ -10100,18 +10076,7 @@ var lodash = { exports: {} };
           var holders = length < 3 && args[0] !== placeholder && args[length - 1] !== placeholder ? [] : replaceHolders(args, placeholder);
           length -= holders.length;
           if (length < arity) {
-            return createRecurry(
-              func,
-              bitmask,
-              createHybrid,
-              wrapper.placeholder,
-              undefined$1,
-              args,
-              holders,
-              undefined$1,
-              undefined$1,
-              arity - length
-            );
+            return createRecurry(func, bitmask, createHybrid, wrapper.placeholder, undefined$1, args, holders, undefined$1, undefined$1, arity - length);
           }
           var fn = this && this !== root && this instanceof wrapper ? Ctor : func;
           return apply2(fn, this, args);
@@ -10189,18 +10154,7 @@ var lodash = { exports: {} };
           length -= holdersCount;
           if (isCurried && length < arity) {
             var newHolders = replaceHolders(args, placeholder);
-            return createRecurry(
-              func,
-              bitmask,
-              createHybrid,
-              wrapper.placeholder,
-              thisArg,
-              args,
-              newHolders,
-              argPos,
-              ary2,
-              arity - length
-            );
+            return createRecurry(func, bitmask, createHybrid, wrapper.placeholder, thisArg, args, newHolders, argPos, ary2, arity - length);
           }
           var thisBinding = isBind ? thisArg : this, fn = isBindKey ? thisBinding[func] : func;
           length = args.length;
@@ -10647,7 +10601,7 @@ var lodash = { exports: {} };
         return result2;
       };
       var getTag = baseGetTag;
-      if (DataView && getTag(new DataView(new ArrayBuffer(1))) != dataViewTag || Map2 && getTag(new Map2()) != mapTag || Promise2 && getTag(Promise2.resolve()) != promiseTag || Set2 && getTag(new Set2()) != setTag || WeakMap && getTag(new WeakMap()) != weakMapTag) {
+      if (DataView && getTag(new DataView(new ArrayBuffer(1))) != dataViewTag || Map2 && getTag(new Map2()) != mapTag || Promise2 && getTag(Promise2.resolve()) != promiseTag || Set2 && getTag(new Set2()) != setTag || WeakMap2 && getTag(new WeakMap2()) != weakMapTag) {
         getTag = function(value) {
           var result2 = baseGetTag(value), Ctor = result2 == objectTag ? value.constructor : undefined$1, ctorString = Ctor ? toSource(Ctor) : "";
           if (ctorString) {
@@ -11133,7 +11087,7 @@ var lodash = { exports: {} };
         var index2 = -1, length = pairs == null ? 0 : pairs.length, result2 = {};
         while (++index2 < length) {
           var pair = pairs[index2];
-          result2[pair[0]] = pair[1];
+          baseAssignValue(result2, pair[0], pair[1]);
         }
         return result2;
       }
@@ -12517,13 +12471,15 @@ var lodash = { exports: {} };
           options = undefined$1;
         }
         string = toString3(string);
-        options = assignInWith({}, options, settings, customDefaultsAssignIn);
-        var imports = assignInWith({}, options.imports, settings.imports, customDefaultsAssignIn), importsKeys = keys(imports), importsValues = baseValues(imports, importsKeys);
+        options = assignWith({}, options, settings, customDefaultsAssignIn);
+        var imports = assignWith({}, options.imports, settings.imports, customDefaultsAssignIn), importsKeys = keys(imports), importsValues = baseValues(imports, importsKeys);
+        arrayEach(importsKeys, function(key) {
+          if (reForbiddenIdentifierChars.test(key)) {
+            throw new Error2(INVALID_TEMPL_IMPORTS_ERROR_TEXT);
+          }
+        });
         var isEscaping, isEvaluating, index2 = 0, interpolate = options.interpolate || reNoMatch, source2 = "__p += '";
-        var reDelimiters = RegExp2(
-          (options.escape || reNoMatch).source + "|" + interpolate.source + "|" + (interpolate === reInterpolate ? reEsTemplate : reNoMatch).source + "|" + (options.evaluate || reNoMatch).source + "|$",
-          "g"
-        );
+        var reDelimiters = RegExp2((options.escape || reNoMatch).source + "|" + interpolate.source + "|" + (interpolate === reInterpolate ? reEsTemplate : reNoMatch).source + "|" + (options.evaluate || reNoMatch).source + "|$", "g");
         var sourceURL = "//# sourceURL=" + (hasOwnProperty2.call(options, "sourceURL") ? (options.sourceURL + "").replace(/\s/g, " ") : "lodash.templateSources[" + ++templateCounter + "]") + "\n";
         string.replace(reDelimiters, function(match, escapeValue, interpolateValue, esTemplateValue, evaluateValue, offset) {
           interpolateValue || (interpolateValue = esTemplateValue);
@@ -13394,9 +13350,9 @@ const _sfc_main$25 = {
   },
   computed: {
     rowWidthCalc() {
-      let width2 = this.showControl ? "50px" : "0";
+      let width2 = this.showControl ? "40px" : "0";
       if (this.widget.options.selection) {
-        width2 += " + 50px";
+        width2 += " + 40px";
       }
       this.columns.forEach((column2) => {
         if (this.displayFields[column2.model]) {
@@ -13406,7 +13362,7 @@ const _sfc_main$25 = {
       return width2;
     },
     rowLeftWidthCalc() {
-      let width2 = this.widget.options.selection ? "50px" : "0px";
+      let width2 = this.widget.options.selection ? "40px" : "0px";
       this.columns.forEach((column2) => {
         if (this.displayFields[column2.model] && column2.options.fixedColumn && column2.options.fixedColumnPosition != "right") {
           width2 += " + " + (column2.options.width || "200px");
@@ -13445,66 +13401,66 @@ const _sfc_main$25 = {
   }
 };
 const _hoisted_1$1v = { class: "fm-virtual-table" };
-const _hoisted_2$1f = {
+const _hoisted_2$1e = {
   role: "table",
   class: "fm-virtual-table-main"
 };
-const _hoisted_3$_ = { class: "fm-virtual-table__body" };
-const _hoisted_4$V = {
+const _hoisted_3$$ = { class: "fm-virtual-table__body" };
+const _hoisted_4$W = {
   class: "fm-virtual-table__body-wrapper",
   ref: "bodyWrapper"
 };
-const _hoisted_5$P = { class: "fm-virtual-table__header" };
-const _hoisted_6$z = { class: "fm-virtual-table__header-content" };
-const _hoisted_7$u = {
+const _hoisted_5$R = { class: "fm-virtual-table__header" };
+const _hoisted_6$B = { class: "fm-virtual-table__header-content" };
+const _hoisted_7$w = {
   key: 0,
   class: "fm-virtual-table__header-cell",
   style: {
-    width: `50px`
+    width: `60px`
   }
 };
-const _hoisted_8$n = ["title"];
-const _hoisted_9$l = {
+const _hoisted_8$p = ["title"];
+const _hoisted_9$n = {
   role: "table",
   class: "fm-virtual-table-main fm-virtual-table-main__left"
 };
-const _hoisted_10$j = { class: "fm-virtual-table__body" };
-const _hoisted_11$d = { class: "fm-virtual-table__header" };
-const _hoisted_12$b = { class: "fm-virtual-table__header-content" };
-const _hoisted_13$7 = { class: "fm-virtual-table__header-row" };
-const _hoisted_14$6 = {
+const _hoisted_10$l = { class: "fm-virtual-table__body" };
+const _hoisted_11$g = { class: "fm-virtual-table__header" };
+const _hoisted_12$e = { class: "fm-virtual-table__header-content" };
+const _hoisted_13$a = { class: "fm-virtual-table__header-row" };
+const _hoisted_14$8 = {
   key: 0,
   class: "fm-virtual-table__header-cell",
   style: {
-    width: 50 + "px"
+    width: 40 + "px"
   }
 };
-const _hoisted_15$6 = {
+const _hoisted_15$8 = {
   class: "fm-virtual-table__header-cell-text",
   title: "Column"
 };
-const _hoisted_16$3 = {
+const _hoisted_16$6 = {
   key: 1,
   class: "fm-virtual-table__header-cell",
   style: {
-    width: 50 + "px"
+    width: 60 + "px"
   }
 };
-const _hoisted_17$3 = ["title"];
-const _hoisted_18$2 = {
+const _hoisted_17$6 = ["title"];
+const _hoisted_18$3 = {
   role: "table",
   class: "fm-virtual-table-main fm-virtual-table-main__right"
 };
-const _hoisted_19$2 = { class: "fm-virtual-table__body" };
-const _hoisted_20$2 = { class: "fm-virtual-table__header" };
-const _hoisted_21$2 = { class: "fm-virtual-table__header-content" };
-const _hoisted_22$2 = { class: "fm-virtual-table__header-row" };
-const _hoisted_23$1 = ["title"];
+const _hoisted_19$3 = { class: "fm-virtual-table__body" };
+const _hoisted_20$3 = { class: "fm-virtual-table__header" };
+const _hoisted_21$3 = { class: "fm-virtual-table__header-content" };
+const _hoisted_22$3 = { class: "fm-virtual-table__header-row" };
+const _hoisted_23$2 = ["title"];
 function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
   return openBlock(), createElementBlock("div", _hoisted_1$1v, [
-    createElementVNode("div", _hoisted_2$1f, [
-      createElementVNode("div", _hoisted_3$_, [
-        createElementVNode("div", _hoisted_4$V, [
+    createElementVNode("div", _hoisted_2$1e, [
+      createElementVNode("div", _hoisted_3$$, [
+        createElementVNode("div", _hoisted_4$W, [
           renderSlot(_ctx.$slots, "default", {
             rowWidthCalc: $options.rowWidthCalc,
             rowLeftWidthCalc: $options.rowLeftWidthCalc,
@@ -13512,8 +13468,8 @@ function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
           })
         ], 512)
       ]),
-      createElementVNode("div", _hoisted_5$P, [
-        createElementVNode("div", _hoisted_6$z, [
+      createElementVNode("div", _hoisted_5$R, [
+        createElementVNode("div", _hoisted_6$B, [
           createElementVNode("div", {
             class: "fm-virtual-table__header-row",
             style: normalizeStyle({
@@ -13522,7 +13478,7 @@ function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
               width: `calc(${$options.rowWidthCalc})`
             })
           }, [
-            $props.showControl ? (openBlock(), createElementBlock("div", _hoisted_7$u)) : createCommentVNode("", true),
+            $props.showControl ? (openBlock(), createElementBlock("div", _hoisted_7$w)) : createCommentVNode("", true),
             $options.rowLeftWidthCalc != "0px" ? (openBlock(), createElementBlock("div", {
               key: 1,
               class: "fm-virtual-table__header-cell",
@@ -13545,7 +13501,7 @@ function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
                   createElementVNode("div", {
                     class: "fm-virtual-table__header-cell-text",
                     title: column2.options.hideLabel ? "" : column2.name
-                  }, toDisplayString$1(column2.options.hideLabel ? "" : column2.name), 9, _hoisted_8$n)
+                  }, toDisplayString$1(column2.options.hideLabel ? "" : column2.name), 9, _hoisted_8$p)
                 ], 6)) : createCommentVNode("", true)
               ], 64);
             }), 256)),
@@ -13560,21 +13516,21 @@ function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    createElementVNode("div", _hoisted_9$l, [
-      createElementVNode("div", _hoisted_10$j, [
+    createElementVNode("div", _hoisted_9$n, [
+      createElementVNode("div", _hoisted_10$l, [
         createElementVNode("div", null, [
           renderSlot(_ctx.$slots, "left")
         ])
       ]),
-      createElementVNode("div", _hoisted_11$d, [
-        createElementVNode("div", _hoisted_12$b, [
-          createElementVNode("div", _hoisted_13$7, [
-            $props.widget.options.selection ? (openBlock(), createElementBlock("div", _hoisted_14$6, [
-              createElementVNode("div", _hoisted_15$6, [
+      createElementVNode("div", _hoisted_11$g, [
+        createElementVNode("div", _hoisted_12$e, [
+          createElementVNode("div", _hoisted_13$a, [
+            $props.widget.options.selection ? (openBlock(), createElementBlock("div", _hoisted_14$8, [
+              createElementVNode("div", _hoisted_15$8, [
                 renderSlot(_ctx.$slots, "selection")
               ])
             ])) : createCommentVNode("", true),
-            $props.showControl ? (openBlock(), createElementBlock("div", _hoisted_16$3, [..._cache[0] || (_cache[0] = [
+            $props.showControl ? (openBlock(), createElementBlock("div", _hoisted_16$6, [..._cache[0] || (_cache[0] = [
               createElementVNode("div", {
                 class: "fm-virtual-table__header-cell-text",
                 title: "Column"
@@ -13595,7 +13551,7 @@ function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
                   createElementVNode("div", {
                     class: "fm-virtual-table__header-cell-text",
                     title: column2.options.hideLabel ? "" : column2.name
-                  }, toDisplayString$1(column2.options.hideLabel ? "" : column2.name), 9, _hoisted_17$3)
+                  }, toDisplayString$1(column2.options.hideLabel ? "" : column2.name), 9, _hoisted_17$6)
                 ], 6)) : createCommentVNode("", true)
               ], 64);
             }), 256))
@@ -13603,15 +13559,15 @@ function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
         ])
       ])
     ]),
-    createElementVNode("div", _hoisted_18$2, [
-      createElementVNode("div", _hoisted_19$2, [
+    createElementVNode("div", _hoisted_18$3, [
+      createElementVNode("div", _hoisted_19$3, [
         createElementVNode("div", null, [
           renderSlot(_ctx.$slots, "right")
         ])
       ]),
-      createElementVNode("div", _hoisted_20$2, [
-        createElementVNode("div", _hoisted_21$2, [
-          createElementVNode("div", _hoisted_22$2, [
+      createElementVNode("div", _hoisted_20$3, [
+        createElementVNode("div", _hoisted_21$3, [
+          createElementVNode("div", _hoisted_22$3, [
             (openBlock(true), createElementBlock(Fragment, null, renderList($props.columns, (column2) => {
               return openBlock(), createElementBlock(Fragment, null, [
                 $props.displayFields[column2.model] && column2.options.fixedColumn && column2.options.fixedColumnPosition == "right" ? (openBlock(), createElementBlock("div", {
@@ -13627,7 +13583,7 @@ function _sfc_render$1Z(_ctx, _cache, $props, $setup, $data, $options) {
                   createElementVNode("div", {
                     class: "fm-virtual-table__header-cell-text",
                     title: column2.options.hideLabel ? "" : column2.name
-                  }, toDisplayString$1(column2.options.hideLabel ? "" : column2.name), 9, _hoisted_23$1)
+                  }, toDisplayString$1(column2.options.hideLabel ? "" : column2.name), 9, _hoisted_23$2)
                 ], 6)) : createCommentVNode("", true)
               ], 64);
             }), 256))
@@ -15961,10 +15917,9 @@ const formTableMixin = {
       this.disabledFields[this.columns[i].model] = this.columns[i].options.disabled;
     }
     this.tableData = this.value ? this.value.map((item2) => {
-      return {
-        ...item2,
+      return __spreadProps(__spreadValues({}, item2), {
         fm_key: item2["fm_key"] || Math.random().toString(36).slice(-8)
-      };
+      });
     }) : [];
     this.tableHideFields = this.value ? this.value.map((v) => Object.fromEntries(Object.keys(this.displayFields).map((field) => [field, !this.displayFields[field]]))) : [];
     this.tableDisabledFields = this.value ? this.value.map((v) => Object.fromEntries(Object.keys(this.disabledFields).map((field) => [field, this.disabledFields[field]]))) : [];
@@ -16088,7 +16043,7 @@ const formTableMixin = {
         disabledItem[this.columns[i].model] = this.disabledFields[this.columns[i].model];
       }
       item2["fm_key"] = Math.random().toString(36).slice(-8);
-      this.tableData = [...this.tableData, { ...item2 }];
+      this.tableData = [...this.tableData, __spreadValues({}, item2)];
       this.tableHideFields.push(hideItem);
       this.tableDisabledFields.push(disabledItem);
       this.changeItem = {};
@@ -16315,7 +16270,7 @@ const _sfc_main$22 = {
   },
   methods: {
     handleRemove(index2) {
-      const removeData = { ...this.tableData[index2] };
+      const removeData = __spreadValues({}, this.tableData[index2]);
       if ((this.preview && this.platform != "mobile" || !this.preview && !this.mobileScreen) && !this.widget.options.virtualTable) {
         this.$refs.formTable.toggleRowSelection(this.tableData[index2], false);
       } else {
@@ -16404,23 +16359,23 @@ const _sfc_main$22 = {
   }
 };
 const _hoisted_1$1u = { class: "scope-ctrl" };
-const _hoisted_2$1e = {
+const _hoisted_2$1d = {
   key: 0,
   class: "scope-drag"
 };
-const _hoisted_3$Z = { class: "scope-index" };
-const _hoisted_4$U = { class: "scope-action" };
-const _hoisted_5$O = { key: 0 };
-const _hoisted_6$y = { class: "scope-ctrl" };
-const _hoisted_7$t = {
+const _hoisted_3$_ = { class: "scope-index" };
+const _hoisted_4$V = { class: "scope-action" };
+const _hoisted_5$Q = { key: 0 };
+const _hoisted_6$A = { class: "scope-ctrl" };
+const _hoisted_7$v = {
   key: 0,
   class: "scope-drag"
 };
-const _hoisted_8$m = { class: "scope-index" };
-const _hoisted_9$k = { class: "scope-action" };
-const _hoisted_10$i = { key: 0 };
-const _hoisted_11$c = { class: "form-table-mobile-item__top" };
-const _hoisted_12$a = { class: "form-table-mobile-item__content" };
+const _hoisted_8$o = { class: "scope-index" };
+const _hoisted_9$m = { class: "scope-action" };
+const _hoisted_10$k = { key: 0 };
+const _hoisted_11$f = { class: "form-table-mobile-item__top" };
+const _hoisted_12$d = { class: "form-table-mobile-item__content" };
 function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_table_column = resolveComponent("el-table-column");
   const _component_el_button = resolveComponent("el-button");
@@ -16451,7 +16406,8 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
             key: 0,
             type: "selection",
             fixed: "left",
-            width: "50",
+            align: "center",
+            width: "40",
             "reserve-selection": ""
           })) : createCommentVNode("", true),
           _ctx.showControl ? (openBlock(), createBlock(_component_el_table_column, {
@@ -16462,13 +16418,13 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
           }, {
             default: withCtx((scope) => [
               createElementVNode("div", _hoisted_1$1u, [
-                _ctx.enableDraggableSort ? (openBlock(), createElementBlock("div", _hoisted_2$1e, [..._cache[1] || (_cache[1] = [
+                _ctx.enableDraggableSort ? (openBlock(), createElementBlock("div", _hoisted_2$1d, [..._cache[1] || (_cache[1] = [
                   createElementVNode("i", { class: "fm-iconfont icon-drag scope-drag-handle" }, null, -1)
                 ])])) : createCommentVNode("", true),
-                createElementVNode("div", _hoisted_3$Z, [
+                createElementVNode("div", _hoisted_3$_, [
                   createElementVNode("span", null, toDisplayString$1((_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + scope.$index + 1), 1)
                 ]),
-                createElementVNode("div", _hoisted_4$U, [
+                createElementVNode("div", _hoisted_4$V, [
                   withDirectives(createVNode(_component_el_popconfirm, {
                     teleported: true,
                     title: _ctx.$t("fm.description.deleteConfirm"),
@@ -16494,7 +16450,7 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
                   }, 8, ["title", "onConfirm"]), [
                     [vShow, !_ctx.printRead && _ctx.isDelete]
                   ]),
-                  _ctx.printRead || !_ctx.isDelete ? (openBlock(), createElementBlock("span", _hoisted_5$O, toDisplayString$1((_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + scope.$index + 1), 1)) : createCommentVNode("", true)
+                  _ctx.printRead || !_ctx.isDelete ? (openBlock(), createElementBlock("span", _hoisted_5$Q, toDisplayString$1((_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + scope.$index + 1), 1)) : createCommentVNode("", true)
                 ])
               ])
             ]),
@@ -16586,7 +16542,7 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
               default: withCtx(() => [
                 _ctx.showControl ? (openBlock(), createBlock(_component_VirtualCell, {
                   key: 0,
-                  width: "50px"
+                  width: "60px"
                 })) : createCommentVNode("", true),
                 rowLeftWidthCalc != "0px" ? (openBlock(), createBlock(_component_VirtualCell, {
                   key: 1,
@@ -16662,7 +16618,7 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
               default: withCtx(() => [
                 _ctx.widget.options.selection ? (openBlock(), createBlock(_component_VirtualCell, {
                   key: 0,
-                  width: "50px",
+                  width: "40px",
                   class: "fm-table-check"
                 }, {
                   default: withCtx(() => [
@@ -16675,17 +16631,18 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
                 }, 1024)) : createCommentVNode("", true),
                 _ctx.showControl ? (openBlock(), createBlock(_component_VirtualCell, {
                   key: 1,
-                  width: "60px"
+                  width: "60px",
+                  style: { "padding": "0" }
                 }, {
                   default: withCtx(() => [
-                    createElementVNode("div", _hoisted_6$y, [
-                      _ctx.enableDraggableSort ? (openBlock(), createElementBlock("div", _hoisted_7$t, [..._cache[3] || (_cache[3] = [
+                    createElementVNode("div", _hoisted_6$A, [
+                      _ctx.enableDraggableSort ? (openBlock(), createElementBlock("div", _hoisted_7$v, [..._cache[3] || (_cache[3] = [
                         createElementVNode("i", { class: "fm-iconfont icon-drag scope-drag-handle" }, null, -1)
                       ])])) : createCommentVNode("", true),
-                      createElementVNode("div", _hoisted_8$m, [
+                      createElementVNode("div", _hoisted_8$o, [
                         createElementVNode("span", null, toDisplayString$1((_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + index2 + 1), 1)
                       ]),
-                      createElementVNode("div", _hoisted_9$k, [
+                      createElementVNode("div", _hoisted_9$m, [
                         withDirectives(createVNode(_component_el_popconfirm, {
                           teleported: true,
                           title: _ctx.$t("fm.description.deleteConfirm"),
@@ -16711,7 +16668,7 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
                         }, 8, ["title", "onConfirm"]), [
                           [vShow, !_ctx.printRead && _ctx.isDelete]
                         ]),
-                        _ctx.printRead || !_ctx.isDelete ? (openBlock(), createElementBlock("span", _hoisted_10$i, toDisplayString$1((_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + index2 + 1), 1)) : createCommentVNode("", true)
+                        _ctx.printRead || !_ctx.isDelete ? (openBlock(), createElementBlock("span", _hoisted_10$k, toDisplayString$1((_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + index2 + 1), 1)) : createCommentVNode("", true)
                       ])
                     ])
                   ]),
@@ -16857,7 +16814,7 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
           class: "form-table-mobile-item",
           key: _ctx.tableData[(_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + index2]["fm_key"]
         }, [
-          createElementVNode("div", _hoisted_11$c, [
+          createElementVNode("div", _hoisted_11$f, [
             _ctx.widget.options.selection ? (openBlock(), createBlock(_component_el_checkbox, {
               key: 0,
               modelValue: $data.checkSelectKeys.includes(_ctx.tableData[(_ctx.paging ? _ctx.pageSize * (_ctx.currentPage - 1) : 0) + index2]["fm_key"]),
@@ -16890,7 +16847,7 @@ function _sfc_render$1W(_ctx, _cache, $props, $setup, $data, $options) {
               _: 1
             }, 8, ["title", "onConfirm"])) : createCommentVNode("", true)
           ]),
-          createElementVNode("div", _hoisted_12$a, [
+          createElementVNode("div", _hoisted_12$d, [
             (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.columns, (column2) => {
               return openBlock(), createBlock(_component_generate_form_item, {
                 key: column2.key,
@@ -17060,9 +17017,9 @@ const _sfc_main$21 = {
   }
 };
 const _hoisted_1$1t = { class: "event-panel-config" };
-const _hoisted_2$1d = { class: "event-panel-item" };
-const _hoisted_3$Y = ["onClick", "title"];
-const _hoisted_4$T = ["onClick", "title"];
+const _hoisted_2$1c = { class: "event-panel-item" };
+const _hoisted_3$Z = ["onClick", "title"];
+const _hoisted_4$U = ["onClick", "title"];
 function _sfc_render$1V(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_option = resolveComponent("el-option");
   const _component_el_select = resolveComponent("el-select");
@@ -17086,7 +17043,7 @@ function _sfc_render$1V(_ctx, _cache, $props, $setup, $data, $options) {
             title: _ctx.$i18n.locale == "zh-cn" ? (_a2 = $data.eventEnum[item2.eventName]) != null ? _a2 : item2.eventName : item2.eventName
           }, {
             default: withCtx(() => [
-              createElementVNode("div", _hoisted_2$1d, [
+              createElementVNode("div", _hoisted_2$1c, [
                 createVNode(_component_el_select, {
                   size: "default",
                   style: { "width": "100%", "margin-bottom": "5px" },
@@ -17109,12 +17066,12 @@ function _sfc_render$1V(_ctx, _cache, $props, $setup, $data, $options) {
                   class: "fm-iconfont icon-code",
                   onClick: ($event) => $options.handleCode(item2),
                   title: _ctx.$t("fm.eventscript.config.code")
-                }, null, 8, _hoisted_3$Y),
+                }, null, 8, _hoisted_3$Z),
                 createElementVNode("i", {
                   class: "fm-iconfont icon-trash",
                   onClick: ($event) => $options.handleRemove(item2, index2),
                   title: _ctx.$t("fm.tooltip.trash")
-                }, null, 8, _hoisted_4$T)
+                }, null, 8, _hoisted_4$U)
               ])
             ]),
             _: 2
@@ -18452,17 +18409,9 @@ var codemirror$1 = { exports: {} };
     };
     function highlightLine(cm, line, context, forceToEnd) {
       var st = [cm.state.modeGen], lineClasses = {};
-      runMode(
-        cm,
-        line.text,
-        cm.doc.mode,
-        context,
-        function(end, style) {
-          return st.push(end, style);
-        },
-        lineClasses,
-        forceToEnd
-      );
+      runMode(cm, line.text, cm.doc.mode, context, function(end, style) {
+        return st.push(end, style);
+      }, lineClasses, forceToEnd);
       var state = context.state;
       var loop = function(o2) {
         context.baseTokens = st;
@@ -18759,11 +18708,7 @@ var codemirror$1 = { exports: {} };
           var endsAfter = span.to == null || (marker.inclusiveRight ? span.to >= endCh : span.to > endCh);
           if (endsAfter || span.from == endCh && marker.type == "bookmark" && (!isInsert || span.marker.insertLeft)) {
             var startsBefore = span.from == null || (marker.inclusiveLeft ? span.from <= endCh : span.from < endCh);
-            (nw || (nw = [])).push(new MarkedSpan(
-              marker,
-              startsBefore ? null : span.from - endCh,
-              span.to == null ? null : span.to - endCh
-            ));
+            (nw || (nw = [])).push(new MarkedSpan(marker, startsBefore ? null : span.from - endCh, span.to == null ? null : span.to - endCh));
           }
         }
       }
@@ -19414,12 +19359,7 @@ var codemirror$1 = { exports: {} };
             }
           }
           if (collapsed && (collapsed.from || 0) == pos) {
-            buildCollapsedSpan(
-              builder,
-              (collapsed.to == null ? len + 1 : collapsed.to) - pos,
-              collapsed.marker,
-              collapsed.from == null
-            );
+            buildCollapsedSpan(builder, (collapsed.to == null ? len + 1 : collapsed.to) - pos, collapsed.marker, collapsed.from == null);
             if (collapsed.to == null) {
               return;
             }
@@ -19437,15 +19377,7 @@ var codemirror$1 = { exports: {} };
             var end = pos + text.length;
             if (!collapsed) {
               var tokenText = end > upto ? text.slice(0, upto - pos) : text;
-              builder.addToken(
-                builder,
-                tokenText,
-                style ? style + spanStyle : spanStyle,
-                spanStartStyle,
-                pos + tokenText.length == nextChange ? spanEndStyle : "",
-                css2,
-                attributes
-              );
+              builder.addToken(builder, tokenText, style ? style + spanStyle : spanStyle, spanStartStyle, pos + tokenText.length == nextChange ? spanEndStyle : "", css2, attributes);
             }
             if (end >= upto) {
               text = text.slice(upto - pos);
@@ -19637,12 +19569,7 @@ var codemirror$1 = { exports: {} };
       }
       if (lineView.line.gutterClass) {
         var wrap = ensureLineWrapped(lineView);
-        lineView.gutterBackground = elt(
-          "div",
-          null,
-          "CodeMirror-gutter-background " + lineView.line.gutterClass,
-          "left: " + (cm.options.fixedGutter ? dims.fixedPos : -dims.gutterTotalWidth) + "px; width: " + dims.gutterTotalWidth + "px"
-        );
+        lineView.gutterBackground = elt("div", null, "CodeMirror-gutter-background " + lineView.line.gutterClass, "left: " + (cm.options.fixedGutter ? dims.fixedPos : -dims.gutterTotalWidth) + "px; width: " + dims.gutterTotalWidth + "px");
         cm.display.input.setUneditable(lineView.gutterBackground);
         wrap.insertBefore(lineView.gutterBackground, lineView.text);
       }
@@ -19657,25 +19584,13 @@ var codemirror$1 = { exports: {} };
           gutterWrap.className += " " + lineView.line.gutterClass;
         }
         if (cm.options.lineNumbers && (!markers || !markers["CodeMirror-linenumbers"])) {
-          lineView.lineNumber = gutterWrap.appendChild(
-            elt(
-              "div",
-              lineNumberFor(cm.options, lineN),
-              "CodeMirror-linenumber CodeMirror-gutter-elt",
-              "left: " + dims.gutterLeft["CodeMirror-linenumbers"] + "px; width: " + cm.display.lineNumInnerWidth + "px"
-            )
-          );
+          lineView.lineNumber = gutterWrap.appendChild(elt("div", lineNumberFor(cm.options, lineN), "CodeMirror-linenumber CodeMirror-gutter-elt", "left: " + dims.gutterLeft["CodeMirror-linenumbers"] + "px; width: " + cm.display.lineNumInnerWidth + "px"));
         }
         if (markers) {
           for (var k = 0; k < cm.display.gutterSpecs.length; ++k) {
             var id = cm.display.gutterSpecs[k].className, found = markers.hasOwnProperty(id) && markers[id];
             if (found) {
-              gutterWrap.appendChild(elt(
-                "div",
-                [found],
-                "CodeMirror-gutter-elt",
-                "left: " + dims.gutterLeft[id] + "px; width: " + dims.gutterWidth[id] + "px"
-              ));
+              gutterWrap.appendChild(elt("div", [found], "CodeMirror-gutter-elt", "left: " + dims.gutterLeft[id] + "px; width: " + dims.gutterWidth[id] + "px"));
             }
           }
         }
@@ -20311,24 +20226,12 @@ var codemirror$1 = { exports: {} };
     function coordsBidiPart(cm, lineObj, lineNo2, preparedMeasure, order, x, y) {
       var index2 = findFirst(function(i2) {
         var part2 = order[i2], ltr2 = part2.level != 1;
-        return boxIsAfter(cursorCoords(
-          cm,
-          Pos(lineNo2, ltr2 ? part2.to : part2.from, ltr2 ? "before" : "after"),
-          "line",
-          lineObj,
-          preparedMeasure
-        ), x, y, true);
+        return boxIsAfter(cursorCoords(cm, Pos(lineNo2, ltr2 ? part2.to : part2.from, ltr2 ? "before" : "after"), "line", lineObj, preparedMeasure), x, y, true);
       }, 0, order.length - 1);
       var part = order[index2];
       if (index2 > 0) {
         var ltr = part.level != 1;
-        var start = cursorCoords(
-          cm,
-          Pos(lineNo2, ltr ? part.from : part.to, ltr ? "after" : "before"),
-          "line",
-          lineObj,
-          preparedMeasure
-        );
+        var start = cursorCoords(cm, Pos(lineNo2, ltr ? part.from : part.to, ltr ? "after" : "before"), "line", lineObj, preparedMeasure);
         if (boxIsAfter(start, x, y, true) && start.top > y) {
           part = order[index2 - 1];
         }
@@ -21435,12 +21338,7 @@ var codemirror$1 = { exports: {} };
         setScrollLeft(cm, op.scrollLeft, true, true);
       }
       if (op.scrollToPos) {
-        var rect = scrollPosIntoView(
-          cm,
-          clipPos(doc2, op.scrollToPos.from),
-          clipPos(doc2, op.scrollToPos.to),
-          op.scrollToPos.margin
-        );
+        var rect = scrollPosIntoView(cm, clipPos(doc2, op.scrollToPos.from), clipPos(doc2, op.scrollToPos.to), op.scrollToPos.margin);
         maybeScrollWindow(cm, rect);
       }
       var hidden2 = op.maybeHiddenMarkers, unhidden = op.maybeUnhiddenMarkers;
@@ -21831,11 +21729,7 @@ var codemirror$1 = { exports: {} };
       }
       var doc2 = cm.doc, last = lineNumberFor(cm.options, doc2.first + doc2.size - 1), display = cm.display;
       if (last.length != display.lineNumChars) {
-        var test = display.measure.appendChild(elt(
-          "div",
-          [elt("div", last)],
-          "CodeMirror-linenumber CodeMirror-gutter-elt"
-        ));
+        var test = display.measure.appendChild(elt("div", [elt("div", last)], "CodeMirror-linenumber CodeMirror-gutter-elt"));
         var innerW = test.firstChild.offsetWidth, padding = test.offsetWidth - innerW;
         display.lineGutter.style.width = "";
         display.lineNumInnerWidth = Math.max(innerW, display.lineGutter.offsetWidth - padding) + 1;
@@ -21906,12 +21800,7 @@ var codemirror$1 = { exports: {} };
       d.cursorDiv = elt("div", null, "CodeMirror-cursors");
       d.measure = elt("div", null, "CodeMirror-measure");
       d.lineMeasure = elt("div", null, "CodeMirror-measure");
-      d.lineSpace = eltP(
-        "div",
-        [d.measure, d.lineMeasure, d.selectionDiv, d.cursorDiv, d.lineDiv],
-        null,
-        "position: relative; outline: none"
-      );
+      d.lineSpace = eltP("div", [d.measure, d.lineMeasure, d.selectionDiv, d.cursorDiv, d.lineDiv], null, "position: relative; outline: none");
       var lines = eltP("div", [d.lineSpace], "CodeMirror-lines");
       d.mover = elt("div", [lines], null, "position: relative");
       d.sizer = elt("div", [d.mover], "CodeMirror-sizer");
@@ -22165,10 +22054,7 @@ var codemirror$1 = { exports: {} };
       if (!change2.text) {
         return change2.to;
       }
-      return Pos(
-        change2.from.line + change2.text.length - 1,
-        lst(change2.text).length + (change2.text.length == 1 ? change2.from.ch : 0)
-      );
+      return Pos(change2.from.line + change2.text.length - 1, lst(change2.text).length + (change2.text.length == 1 ? change2.from.ch : 0));
     }
     function adjustForChange(pos, change2) {
       if (cmp(pos, change2.from) < 0) {
@@ -22187,10 +22073,7 @@ var codemirror$1 = { exports: {} };
       var out = [];
       for (var i2 = 0; i2 < doc2.sel.ranges.length; i2++) {
         var range2 = doc2.sel.ranges[i2];
-        out.push(new Range(
-          adjustForChange(range2.anchor, change2),
-          adjustForChange(range2.head, change2)
-        ));
+        out.push(new Range(adjustForChange(range2.anchor, change2), adjustForChange(range2.head, change2)));
       }
       return normalizeSelection(doc2.cm, out, doc2.sel.primIndex);
     }
@@ -22576,10 +22459,7 @@ var codemirror$1 = { exports: {} };
         update: function(ranges) {
           this.ranges = [];
           for (var i2 = 0; i2 < ranges.length; i2++) {
-            this.ranges[i2] = new Range(
-              clipPos(doc2, ranges[i2].anchor),
-              clipPos(doc2, ranges[i2].head)
-            );
+            this.ranges[i2] = new Range(clipPos(doc2, ranges[i2].anchor), clipPos(doc2, ranges[i2].head));
           }
         },
         origin: options && options.origin
@@ -22870,10 +22750,7 @@ var codemirror$1 = { exports: {} };
       }
       doc2.first += distance;
       doc2.sel = new Selection(map(doc2.sel.ranges, function(range2) {
-        return new Range(
-          Pos(range2.anchor.line + distance, range2.anchor.ch),
-          Pos(range2.head.line + distance, range2.head.ch)
-        );
+        return new Range(Pos(range2.anchor.line + distance, range2.anchor.ch), Pos(range2.head.line + distance, range2.head.ch));
       }), doc2.sel.primIndex);
       if (doc2.cm) {
         regChange(doc2.cm, doc2.first, doc2.first - distance, distance);
@@ -23474,11 +23351,7 @@ var codemirror$1 = { exports: {} };
         if (marker.collapsed && curLine != from.line) {
           updateLineHeight(line, 0);
         }
-        addMarkedSpan(line, new MarkedSpan(
-          marker,
-          curLine == from.line ? from.ch : null,
-          curLine == to.line ? to.ch : null
-        ), doc2.cm && doc2.cm.curOp);
+        addMarkedSpan(line, new MarkedSpan(marker, curLine == from.line ? from.ch : null, curLine == to.line ? to.ch : null), doc2.cm && doc2.cm.curOp);
         ++curLine;
       });
       if (marker.collapsed) {
@@ -23748,10 +23621,7 @@ var codemirror$1 = { exports: {} };
         }
         var out = [];
         for (var i2 = 0; i2 < ranges.length; i2++) {
-          out[i2] = new Range(
-            clipPos(this, ranges[i2].anchor),
-            clipPos(this, ranges[i2].head || ranges[i2].anchor)
-          );
+          out[i2] = new Range(clipPos(this, ranges[i2].anchor), clipPos(this, ranges[i2].head || ranges[i2].anchor));
         }
         if (primary == null) {
           primary = Math.min(ranges.length - 1, this.sel.primIndex);
@@ -24046,13 +23916,7 @@ var codemirror$1 = { exports: {} };
         return index2;
       },
       copy: function(copyHistory) {
-        var doc2 = new Doc(
-          getLines(this, this.first, this.first + this.size),
-          this.modeOption,
-          this.first,
-          this.lineSep,
-          this.direction
-        );
+        var doc2 = new Doc(getLines(this, this.first, this.first + this.size), this.modeOption, this.first, this.lineSep, this.direction);
         doc2.scrollTop = this.scrollTop;
         doc2.scrollLeft = this.scrollLeft;
         doc2.sel = this.sel;
@@ -24168,11 +24032,9 @@ var codemirror$1 = { exports: {} };
               var change2 = {
                 from: pos,
                 to: pos,
-                text: cm.doc.splitLines(
-                  text.filter(function(t2) {
-                    return t2 != null;
-                  }).join(cm.doc.lineSeparator())
-                ),
+                text: cm.doc.splitLines(text.filter(function(t2) {
+                  return t2 != null;
+                }).join(cm.doc.lineSeparator())),
                 origin: "paste"
               };
               makeChange(cm.doc, change2);
@@ -24806,28 +24668,19 @@ var codemirror$1 = { exports: {} };
         return cm.extendSelection(Pos(cm.lastLine()));
       },
       goLineStart: function(cm) {
-        return cm.extendSelectionsBy(
-          function(range2) {
-            return lineStart(cm, range2.head.line);
-          },
-          { origin: "+move", bias: 1 }
-        );
+        return cm.extendSelectionsBy(function(range2) {
+          return lineStart(cm, range2.head.line);
+        }, { origin: "+move", bias: 1 });
       },
       goLineStartSmart: function(cm) {
-        return cm.extendSelectionsBy(
-          function(range2) {
-            return lineStartSmart(cm, range2.head);
-          },
-          { origin: "+move", bias: 1 }
-        );
+        return cm.extendSelectionsBy(function(range2) {
+          return lineStartSmart(cm, range2.head);
+        }, { origin: "+move", bias: 1 });
       },
       goLineEnd: function(cm) {
-        return cm.extendSelectionsBy(
-          function(range2) {
-            return lineEnd(cm, range2.head.line);
-          },
-          { origin: "+move", bias: -1 }
-        );
+        return cm.extendSelectionsBy(function(range2) {
+          return lineEnd(cm, range2.head.line);
+        }, { origin: "+move", bias: -1 });
       },
       goLineRight: function(cm) {
         return cm.extendSelectionsBy(function(range2) {
@@ -24947,22 +24800,12 @@ var codemirror$1 = { exports: {} };
               }
               if (cur.ch > 0) {
                 cur = new Pos(cur.line, cur.ch + 1);
-                cm.replaceRange(
-                  line.charAt(cur.ch - 1) + line.charAt(cur.ch - 2),
-                  Pos(cur.line, cur.ch - 2),
-                  cur,
-                  "+transpose"
-                );
+                cm.replaceRange(line.charAt(cur.ch - 1) + line.charAt(cur.ch - 2), Pos(cur.line, cur.ch - 2), cur, "+transpose");
               } else if (cur.line > cm.doc.first) {
                 var prev2 = getLine(cm.doc, cur.line - 1).text;
                 if (prev2) {
                   cur = new Pos(cur.line, 1);
-                  cm.replaceRange(
-                    line.charAt(0) + cm.doc.lineSeparator() + prev2.charAt(prev2.length - 1),
-                    Pos(cur.line - 1, prev2.length - 1),
-                    cur,
-                    "+transpose"
-                  );
+                  cm.replaceRange(line.charAt(0) + cm.doc.lineSeparator() + prev2.charAt(prev2.length - 1), Pos(cur.line - 1, prev2.length - 1), cur, "+transpose");
                 }
               }
             }
@@ -25424,17 +25267,9 @@ var codemirror$1 = { exports: {} };
         startSel = doc2.sel;
       } else if (ourIndex == -1) {
         ourIndex = ranges.length;
-        setSelection(
-          doc2,
-          normalizeSelection(cm, ranges.concat([ourRange]), ourIndex),
-          { scroll: false, origin: "*mouse" }
-        );
+        setSelection(doc2, normalizeSelection(cm, ranges.concat([ourRange]), ourIndex), { scroll: false, origin: "*mouse" });
       } else if (ranges.length > 1 && ranges[ourIndex].empty() && behavior.unit == "char" && !behavior.extend) {
-        setSelection(
-          doc2,
-          normalizeSelection(cm, ranges.slice(0, ourIndex).concat(ranges.slice(ourIndex + 1)), 0),
-          { scroll: false, origin: "*mouse" }
-        );
+        setSelection(doc2, normalizeSelection(cm, ranges.slice(0, ourIndex).concat(ranges.slice(ourIndex + 1)), 0), { scroll: false, origin: "*mouse" });
         startSel = doc2.sel;
       } else {
         replaceOneSelection(doc2, ourIndex, ourRange, sel_mouse);
@@ -25461,11 +25296,7 @@ var codemirror$1 = { exports: {} };
           if (!ranges2.length) {
             ranges2.push(new Range(start, start));
           }
-          setSelection(
-            doc2,
-            normalizeSelection(cm, startSel.ranges.slice(0, ourIndex).concat(ranges2), ourIndex),
-            { origin: "*mouse", scroll: false }
-          );
+          setSelection(doc2, normalizeSelection(cm, startSel.ranges.slice(0, ourIndex).concat(ranges2), ourIndex), { origin: "*mouse", scroll: false });
           cm.scrollIntoView(pos);
         } else {
           var oldRange = ourRange;
@@ -26302,18 +26133,14 @@ var codemirror$1 = { exports: {} };
           if (mode.startState) {
             throw new Error("Overlays may not be stateful.");
           }
-          insertSorted(
-            this.state.overlays,
-            {
-              mode,
-              modeSpec: spec,
-              opaque: options && options.opaque,
-              priority: options && options.priority || 0
-            },
-            function(overlay) {
-              return overlay.priority;
-            }
-          );
+          insertSorted(this.state.overlays, {
+            mode,
+            modeSpec: spec,
+            opaque: options && options.opaque,
+            priority: options && options.priority || 0
+          }, function(overlay) {
+            return overlay.priority;
+          });
           this.state.modeGen++;
           regChange(this);
         }),
@@ -27223,10 +27050,7 @@ var codemirror$1 = { exports: {} };
         ++cutFront;
       }
       var newBot = lst(newText), oldBot = lst(oldText);
-      var maxCutEnd = Math.min(
-        newBot.length - (newText.length == 1 ? cutFront : 0),
-        oldBot.length - (oldText.length == 1 ? cutFront : 0)
-      );
+      var maxCutEnd = Math.min(newBot.length - (newText.length == 1 ? cutFront : 0), oldBot.length - (oldText.length == 1 ? cutFront : 0));
       while (cutEnd < maxCutEnd && newBot.charCodeAt(newBot.length - cutEnd - 1) == oldBot.charCodeAt(oldBot.length - cutEnd - 1)) {
         ++cutEnd;
       }
@@ -27605,14 +27429,8 @@ var codemirror$1 = { exports: {} };
       if (cm.options.moveInputWithCursor) {
         var headPos = cursorCoords(cm, doc2.sel.primary().head, "div");
         var wrapOff = display.wrapper.getBoundingClientRect(), lineOff = display.lineDiv.getBoundingClientRect();
-        result.teTop = Math.max(0, Math.min(
-          display.wrapper.clientHeight - 10,
-          headPos.top + lineOff.top - wrapOff.top
-        ));
-        result.teLeft = Math.max(0, Math.min(
-          display.wrapper.clientWidth - 10,
-          headPos.left + lineOff.left - wrapOff.left
-        ));
+        result.teTop = Math.max(0, Math.min(display.wrapper.clientHeight - 10, headPos.top + lineOff.top - wrapOff.top));
+        result.teLeft = Math.max(0, Math.min(display.wrapper.clientWidth - 10, headPos.left + lineOff.left - wrapOff.left));
       }
       return result;
     };
@@ -27728,13 +27546,7 @@ var codemirror$1 = { exports: {} };
         ++same;
       }
       runInOp(cm, function() {
-        applyTextInput(
-          cm,
-          text.slice(same),
-          prevInput.length - same,
-          null,
-          this$1$1.composing ? "*compose" : null
-        );
+        applyTextInput(cm, text.slice(same), prevInput.length - same, null, this$1$1.composing ? "*compose" : null);
         if (text.length > 1e3 || text.indexOf("\n") > -1) {
           input.value = this$1$1.prevInput = "";
         } else {
@@ -27742,11 +27554,7 @@ var codemirror$1 = { exports: {} };
         }
         if (this$1$1.composing) {
           this$1$1.composing.range.clear();
-          this$1$1.composing.range = cm.markText(
-            this$1$1.composing.start,
-            cm.getCursor("to"),
-            { className: "CodeMirror-composing" }
-          );
+          this$1$1.composing.range = cm.markText(this$1$1.composing.start, cm.getCursor("to"), { className: "CodeMirror-composing" });
         }
       });
       return true;
@@ -27909,12 +27717,9 @@ var codemirror$1 = { exports: {} };
         };
       };
       textarea.style.display = "none";
-      var cm = CodeMirror2(
-        function(node) {
-          return textarea.parentNode.insertBefore(node, textarea.nextSibling);
-        },
-        options
-      );
+      var cm = CodeMirror2(function(node) {
+        return textarea.parentNode.insertBefore(node, textarea.nextSibling);
+      }, options);
       return cm;
     }
     function addLegacyProps(CodeMirror3) {
@@ -28458,17 +28263,7 @@ var codemirror = "";
           }
         }
         if (type2 == "switch")
-          return cont(
-            pushlex("form"),
-            parenExpr,
-            expect("{"),
-            pushlex("}", "switch"),
-            pushblockcontext,
-            block,
-            poplex,
-            poplex,
-            popcontext
-          );
+          return cont(pushlex("form"), parenExpr, expect("{"), pushlex("}", "switch"), pushblockcontext, block, poplex, poplex, popcontext);
         if (type2 == "case")
           return cont(expression, expect(":"));
         if (type2 == "default")
@@ -29373,10 +29168,7 @@ var ayuDark = "";
       });
     }
     function charsAround(cm, pos) {
-      var str = cm.getRange(
-        Pos(pos.line, pos.ch - 1),
-        Pos(pos.line, pos.ch + 1)
-      );
+      var str = cm.getRange(Pos(pos.line, pos.ch - 1), Pos(pos.line, pos.ch + 1));
       return str.length == 2 ? str : null;
     }
     function stringStartsAfter(cm, pos) {
@@ -29552,19 +29344,11 @@ var simplescrollbars = "";
       this.vert.node.style.display = needsV ? "block" : "none";
       this.horiz.node.style.display = needsH ? "block" : "none";
       if (needsV) {
-        this.vert.update(
-          measure.scrollHeight,
-          measure.clientHeight,
-          measure.viewHeight - (needsH ? width2 : 0)
-        );
+        this.vert.update(measure.scrollHeight, measure.clientHeight, measure.viewHeight - (needsH ? width2 : 0));
         this.vert.node.style.bottom = needsH ? width2 + "px" : "0";
       }
       if (needsH) {
-        this.horiz.update(
-          measure.scrollWidth,
-          measure.clientWidth,
-          measure.viewWidth - (needsV ? width2 : 0) - measure.barLeft
-        );
+        this.horiz.update(measure.scrollWidth, measure.clientWidth, measure.viewWidth - (needsV ? width2 : 0) - measure.barLeft);
         this.horiz.node.style.right = needsV ? width2 + "px" : "0";
         this.horiz.node.style.left = measure.barLeft + "px";
       }
@@ -29918,22 +29702,22 @@ const _sfc_main$1$ = {
   }
 };
 const _hoisted_1$1s = { class: "fm-formula-container" };
-const _hoisted_2$1c = { style: { "display": "flex", "justify-content": "space-between" } };
-const _hoisted_3$X = ["id"];
-const _hoisted_4$S = ["onClick"];
-const _hoisted_5$N = { style: { "font-size": "12px" } };
-const _hoisted_6$x = ["onClick"];
-const _hoisted_7$s = { style: { "font-size": "12px" } };
-const _hoisted_8$l = ["onClick"];
-const _hoisted_9$j = { style: { "padding": "0 5px", "max-width": "50%" } };
-const _hoisted_10$h = { key: 0 };
-const _hoisted_11$b = { style: { "font-size": "12px" } };
-const _hoisted_12$9 = ["onClick"];
-const _hoisted_13$6 = { style: { "padding": "0 5px", "max-width": "50%" } };
-const _hoisted_14$5 = ["onClick"];
-const _hoisted_15$5 = { style: { "padding": "0 5px", "max-width": "50%" } };
-const _hoisted_16$2 = { key: 0 };
-const _hoisted_17$2 = { style: { "font-size": "12px" } };
+const _hoisted_2$1b = { style: { "display": "flex", "justify-content": "space-between" } };
+const _hoisted_3$Y = ["id"];
+const _hoisted_4$T = ["onClick"];
+const _hoisted_5$P = { style: { "font-size": "12px" } };
+const _hoisted_6$z = ["onClick"];
+const _hoisted_7$u = { style: { "font-size": "12px" } };
+const _hoisted_8$n = ["onClick"];
+const _hoisted_9$l = { style: { "padding": "0 5px", "max-width": "50%" } };
+const _hoisted_10$j = { key: 0 };
+const _hoisted_11$e = { style: { "font-size": "12px" } };
+const _hoisted_12$c = ["onClick"];
+const _hoisted_13$9 = { style: { "padding": "0 5px", "max-width": "50%" } };
+const _hoisted_14$7 = ["onClick"];
+const _hoisted_15$7 = { style: { "padding": "0 5px", "max-width": "50%" } };
+const _hoisted_16$5 = { key: 0 };
+const _hoisted_17$5 = { style: { "font-size": "12px" } };
 function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_card = resolveComponent("el-card");
   const _component_el_col = resolveComponent("el-col");
@@ -29954,7 +29738,7 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
               class: "formula-card"
             }, {
               header: withCtx(() => [
-                createElementVNode("div", _hoisted_2$1c, [
+                createElementVNode("div", _hoisted_2$1b, [
                   createElementVNode("span", null, toDisplayString$1(_ctx.$t("fm.formula.header")), 1),
                   createElementVNode("span", null, [
                     createElementVNode("i", {
@@ -29968,7 +29752,7 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                 createElementVNode("div", {
                   id: $data.editorId,
                   class: "formula-editor"
-                }, null, 8, _hoisted_3$X)
+                }, null, 8, _hoisted_3$Y)
               ]),
               _: 1
             })
@@ -30011,7 +29795,7 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                             }, [
                               createElementVNode("span", null, [
                                 createTextVNode(toDisplayString$1(node.data.name) + " {", 1),
-                                createElementVNode("span", _hoisted_5$N, toDisplayString$1(node.data.id), 1),
+                                createElementVNode("span", _hoisted_5$P, toDisplayString$1(node.data.id), 1),
                                 _cache[1] || (_cache[1] = createTextVNode("}", -1))
                               ]),
                               createVNode(_component_el_tag, { type: "info" }, {
@@ -30020,7 +29804,7 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                                 ]),
                                 _: 2
                               }, 1024)
-                            ], 8, _hoisted_4$S)
+                            ], 8, _hoisted_4$T)
                           ]),
                           _: 1
                         }, 8, ["data"])
@@ -30053,7 +29837,7 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                             }, [
                               createElementVNode("span", null, [
                                 createTextVNode(toDisplayString$1(node.data.name) + " {", 1),
-                                createElementVNode("span", _hoisted_7$s, toDisplayString$1(node.data.id), 1),
+                                createElementVNode("span", _hoisted_7$u, toDisplayString$1(node.data.id), 1),
                                 _cache[2] || (_cache[2] = createTextVNode("}", -1))
                               ]),
                               createVNode(_component_el_tag, { type: "info" }, {
@@ -30062,7 +29846,7 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                                 ]),
                                 _: 2
                               }, 1024)
-                            ], 8, _hoisted_6$x)
+                            ], 8, _hoisted_6$z)
                           ]),
                           _: 1
                         }, 8, ["data"])
@@ -30091,12 +29875,12 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                               style: { "display": "flex", "justify-content": "space-between", "width": "95%" },
                               onClick: ($event) => $options.handleVariableNode(node.data)
                             }, [
-                              createElementVNode("span", _hoisted_9$j, [
+                              createElementVNode("span", _hoisted_9$l, [
                                 createTextVNode(toDisplayString$1(node.data.name) + " ", 1),
-                                node.data.desc && _ctx.$i18n.locale == "zh-cn" ? (openBlock(), createElementBlock("span", _hoisted_10$h, "\uFF08" + toDisplayString$1(node.data.desc) + "\uFF09", 1)) : createCommentVNode("", true)
+                                node.data.desc && _ctx.$i18n.locale == "zh-cn" ? (openBlock(), createElementBlock("span", _hoisted_10$j, "\uFF08" + toDisplayString$1(node.data.desc) + "\uFF09", 1)) : createCommentVNode("", true)
                               ]),
-                              createElementVNode("span", _hoisted_11$b, toDisplayString$1(node.data.id), 1)
-                            ], 8, _hoisted_8$l)
+                              createElementVNode("span", _hoisted_11$e, toDisplayString$1(node.data.id), 1)
+                            ], 8, _hoisted_8$n)
                           ]),
                           _: 1
                         }, 8, ["data"])) : createCommentVNode("", true),
@@ -30113,8 +29897,8 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                               style: { "display": "flex", "justify-content": "space-between", "width": "90%" },
                               onClick: ($event) => $options.handleVariableNode(node.data)
                             }, [
-                              createElementVNode("span", _hoisted_13$6, toDisplayString$1(node.data.name), 1)
-                            ], 8, _hoisted_12$9)
+                              createElementVNode("span", _hoisted_13$9, toDisplayString$1(node.data.name), 1)
+                            ], 8, _hoisted_12$c)
                           ]),
                           _: 1
                         }, 8, ["data"])) : createCommentVNode("", true),
@@ -30130,13 +29914,13 @@ function _sfc_render$1U(_ctx, _cache, $props, $setup, $data, $options) {
                               style: { "display": "flex", "justify-content": "space-between", "width": "95%", "align-items": "center" },
                               onClick: ($event) => $options.handleArgsNode(node.data)
                             }, [
-                              createElementVNode("span", _hoisted_15$5, [
+                              createElementVNode("span", _hoisted_15$7, [
                                 createElementVNode("span", null, toDisplayString$1(node.data.name), 1),
                                 _cache[3] || (_cache[3] = createTextVNode()),
-                                node.data.desc && _ctx.$i18n.locale == "zh-cn" ? (openBlock(), createElementBlock("span", _hoisted_16$2, "\uFF08" + toDisplayString$1(node.data.desc) + "\uFF09", 1)) : createCommentVNode("", true)
+                                node.data.desc && _ctx.$i18n.locale == "zh-cn" ? (openBlock(), createElementBlock("span", _hoisted_16$5, "\uFF08" + toDisplayString$1(node.data.desc) + "\uFF09", 1)) : createCommentVNode("", true)
                               ]),
-                              createElementVNode("span", _hoisted_17$2, toDisplayString$1(node.data.id), 1)
-                            ], 8, _hoisted_14$5)
+                              createElementVNode("span", _hoisted_17$5, toDisplayString$1(node.data.id), 1)
+                            ], 8, _hoisted_14$7)
                           ]),
                           _: 1
                         }, 8, ["data"])
@@ -30453,7 +30237,7 @@ const _sfc_main$1Y = {
   }
 };
 const _hoisted_1$1q = { class: "array-dynamic-container" };
-const _hoisted_2$1b = ["onClick"];
+const _hoisted_2$1a = ["onClick"];
 function _sfc_render$1R(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_input = resolveComponent("el-input");
   const _component_formula_input = resolveComponent("formula-input");
@@ -30488,7 +30272,7 @@ function _sfc_render$1R(_ctx, _cache, $props, $setup, $data, $options) {
           style: { "font-size": "16px", "margin": "0 10px", "cursor": "pointer", "color": "#F56C6C" }
         }, [..._cache[0] || (_cache[0] = [
           createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
-        ])], 8, _hoisted_2$1b)) : createCommentVNode("", true)
+        ])], 8, _hoisted_2$1a)) : createCommentVNode("", true)
       ]);
     }), 128)),
     $props.operable ? (openBlock(), createBlock(_component_el_button, {
@@ -30635,8 +30419,8 @@ const _sfc_main$1W = {
   }
 };
 const _hoisted_1$1p = { class: "code-line" };
-const _hoisted_2$1a = { class: "code-line" };
-const _hoisted_3$W = { style: { "text-align": "right", "margin": "0" } };
+const _hoisted_2$19 = { class: "code-line" };
+const _hoisted_3$X = { style: { "text-align": "right", "margin": "0" } };
 function _sfc_render$1P(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_code_editor = resolveComponent("code-editor");
   const _component_el_button = resolveComponent("el-button");
@@ -30671,8 +30455,8 @@ function _sfc_render$1P(_ctx, _cache, $props, $setup, $data, $options) {
         height: "150px",
         key: $data.key
       }, null, 8, ["modelValue"])),
-      createElementVNode("div", _hoisted_2$1a, toDisplayString$1($props.suffix), 1),
-      createElementVNode("div", _hoisted_3$W, [
+      createElementVNode("div", _hoisted_2$19, toDisplayString$1($props.suffix), 1),
+      createElementVNode("div", _hoisted_3$X, [
         createVNode(_component_el_button, {
           size: "small",
           bg: "",
@@ -30776,11 +30560,11 @@ const _sfc_main$1V = {
   methods: {
     handleAdd() {
       const key = Math.random().toString(36).slice(-8);
-      this.columns.push({ ...this.columnItem, key });
+      this.columns.push(__spreadProps(__spreadValues({}, this.columnItem), { key }));
     },
     handleParentAdd() {
       const key = Math.random().toString(36).slice(-8);
-      this.columns.push({ ..._.cloneDeep(this.parentItem), key });
+      this.columns.push(__spreadProps(__spreadValues({}, _.cloneDeep(this.parentItem)), { key }));
     },
     handleDetail(index2) {
       if (this.showPopover) {
@@ -30817,18 +30601,18 @@ const _sfc_main$1V = {
   }
 };
 const _hoisted_1$1o = { class: "fm-columns-config-container" };
-const _hoisted_2$19 = {
+const _hoisted_2$18 = {
   key: 0,
   class: "column-config-header"
 };
-const _hoisted_3$V = ["onClick"];
-const _hoisted_4$R = ["onClick"];
-const _hoisted_5$M = ["onClick"];
-const _hoisted_6$w = {
+const _hoisted_3$W = ["onClick"];
+const _hoisted_4$S = ["onClick"];
+const _hoisted_5$O = ["onClick"];
+const _hoisted_6$y = {
   key: 0,
   class: "column-config-parent"
 };
-const _hoisted_7$r = { style: { "display": "flex", "align-items": "center", "height": "28px", "width": "100%" } };
+const _hoisted_7$t = { style: { "display": "flex", "align-items": "center", "height": "28px", "width": "100%" } };
 function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_input = resolveComponent("el-input");
   const _component_columns_config = resolveComponent("columns-config", true);
@@ -30843,7 +30627,7 @@ function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_scrollbar = resolveComponent("el-scrollbar");
   const _component_el_popover = resolveComponent("el-popover");
   return openBlock(), createElementBlock("div", _hoisted_1$1o, [
-    $data.columns.length ? (openBlock(), createElementBlock("div", _hoisted_2$19, [
+    $data.columns.length ? (openBlock(), createElementBlock("div", _hoisted_2$18, [
       createElementVNode("label", null, toDisplayString$1(_ctx.$t("fm.config.widget.columnLabel")), 1),
       createElementVNode("label", null, toDisplayString$1(_ctx.$t("fm.config.widget.columnProp")), 1)
     ])) : createCommentVNode("", true),
@@ -30871,7 +30655,7 @@ function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
               style: { "font-size": "16px", "margin-right": "5px", "cursor": "pointer" }
             }, [..._cache[14] || (_cache[14] = [
               createElementVNode("i", { class: "fm-iconfont icon-zidingyishuju" }, null, -1)
-            ])], 10, _hoisted_3$V),
+            ])], 10, _hoisted_3$W),
             createVNode(_component_el_input, {
               class: normalizeClass({ "is-template": item2.headerSlot }),
               disabled: item2.headerSlot,
@@ -30896,13 +30680,13 @@ function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
               class: "expand-action"
             }, [..._cache[15] || (_cache[15] = [
               createElementVNode("i", { class: "fm-iconfont icon-icon_function_shouqi" }, null, -1)
-            ])], 12, _hoisted_4$R)) : createCommentVNode("", true),
+            ])], 12, _hoisted_4$S)) : createCommentVNode("", true),
             createElementVNode("i", {
               style: { "font-size": "16px", "margin": "0 5px", "cursor": "pointer" },
               onClick: ($event) => $options.handleRemove(index2)
             }, [..._cache[16] || (_cache[16] = [
               createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
-            ])], 8, _hoisted_5$M),
+            ])], 8, _hoisted_5$O),
             _cache[17] || (_cache[17] = createElementVNode("i", {
               class: "drag-item",
               style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
@@ -30910,7 +30694,7 @@ function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
               createElementVNode("i", { class: "fm-iconfont icon-drag" })
             ], -1))
           ], 2),
-          item2.isParent ? withDirectives((openBlock(), createElementBlock("div", _hoisted_6$w, [
+          item2.isParent ? withDirectives((openBlock(), createElementBlock("div", _hoisted_6$y, [
             createVNode(_component_columns_config, {
               modelValue: item2.children,
               "onUpdate:modelValue": ($event) => item2.children = $event
@@ -31060,7 +30844,7 @@ function _sfc_render$1O(_ctx, _cache, $props, $setup, $data, $options) {
                   label: _ctx.$t("fm.config.widget.columnFixed")
                 }, {
                   default: withCtx(() => [
-                    createElementVNode("div", _hoisted_7$r, [
+                    createElementVNode("div", _hoisted_7$t, [
                       createVNode(_component_el_switch, {
                         modelValue: $data.columnDetail.fixed,
                         "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => $data.columnDetail.fixed = $event)
@@ -31195,13 +30979,13 @@ const _sfc_main$1U = {
     },
     handleAdd() {
       const key = Math.random().toString(36).slice(-8);
-      this.data.buttons.push({ ...this.buttonItem, key });
+      this.data.buttons.push(__spreadProps(__spreadValues({}, this.buttonItem), { key }));
     }
   }
 };
 const _hoisted_1$1n = { class: "fm-operation-config-container" };
-const _hoisted_2$18 = { class: "button-config-item" };
-const _hoisted_3$U = ["onClick"];
+const _hoisted_2$17 = { class: "button-config-item" };
+const _hoisted_3$V = ["onClick"];
 function _sfc_render$1N(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_input_number = resolveComponent("el-input-number");
   const _component_el_form_item = resolveComponent("el-form-item");
@@ -31238,7 +31022,7 @@ function _sfc_render$1N(_ctx, _cache, $props, $setup, $data, $options) {
             (openBlock(), createElementBlock("div", {
               key: item2.key
             }, [
-              createElementVNode("div", _hoisted_2$18, [
+              createElementVNode("div", _hoisted_2$17, [
                 createVNode(_component_el_input, {
                   modelValue: item2.name,
                   "onUpdate:modelValue": ($event) => item2.name = $event,
@@ -31285,7 +31069,7 @@ function _sfc_render$1N(_ctx, _cache, $props, $setup, $data, $options) {
                   onClick: ($event) => $options.handleRemove(index2)
                 }, [..._cache[4] || (_cache[4] = [
                   createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
-                ])], 8, _hoisted_3$U),
+                ])], 8, _hoisted_3$V),
                 _cache[5] || (_cache[5] = createElementVNode("i", {
                   class: "drag-item",
                   style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
@@ -31390,8 +31174,8 @@ const _sfc_main$1T = {
   }
 };
 const _hoisted_1$1m = { class: "fm-extend-config" };
-const _hoisted_2$17 = { class: "fm-extend-content" };
-const _hoisted_3$T = ["onClick"];
+const _hoisted_2$16 = { class: "fm-extend-content" };
+const _hoisted_3$U = ["onClick"];
 function _sfc_render$1M(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_input = resolveComponent("el-input");
   const _component_formula_input = resolveComponent("formula-input");
@@ -31411,7 +31195,7 @@ function _sfc_render$1M(_ctx, _cache, $props, $setup, $data, $options) {
           type: "textarea",
           autosize: ""
         }, null, 8, ["modelValue", "onUpdate:modelValue"]),
-        createElementVNode("div", _hoisted_2$17, [
+        createElementVNode("div", _hoisted_2$16, [
           item2.valueType === "fx" ? (openBlock(), createBlock(_component_formula_input, {
             key: 0,
             modelValue: item2.value,
@@ -31479,7 +31263,7 @@ function _sfc_render$1M(_ctx, _cache, $props, $setup, $data, $options) {
           style: { "font-size": "16px", "margin": "0 10px", "cursor": "pointer", "color": "#F56C6C" }
         }, [..._cache[0] || (_cache[0] = [
           createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
-        ])], 8, _hoisted_3$T)
+        ])], 8, _hoisted_3$U)
       ]);
     }), 128)),
     createVNode(_component_el_button, {
@@ -31564,19 +31348,19 @@ const _sfc_main$1S = {
   }
 };
 const _hoisted_1$1l = { class: "fm-state-config" };
-const _hoisted_2$16 = { class: "fm-state-item" };
-const _hoisted_3$S = {
+const _hoisted_2$15 = { class: "fm-state-item" };
+const _hoisted_3$T = {
   key: 0,
   class: "fm-state-content"
 };
-const _hoisted_4$Q = { key: 0 };
+const _hoisted_4$R = { key: 0 };
 function _sfc_render$1L(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_switch = resolveComponent("el-switch");
   const _component_el_radio = resolveComponent("el-radio");
   const _component_el_radio_group = resolveComponent("el-radio-group");
   const _component_formula_input = resolveComponent("formula-input");
   return openBlock(), createElementBlock("div", _hoisted_1$1l, [
-    createElementVNode("div", _hoisted_2$16, [
+    createElementVNode("div", _hoisted_2$15, [
       createElementVNode("div", null, toDisplayString$1($props.label) + ":", 1),
       createElementVNode("div", null, [
         createVNode(_component_el_switch, {
@@ -31585,7 +31369,7 @@ function _sfc_render$1L(_ctx, _cache, $props, $setup, $data, $options) {
         }, null, 8, ["modelValue"])
       ])
     ]),
-    $data.select ? (openBlock(), createElementBlock("div", _hoisted_3$S, [
+    $data.select ? (openBlock(), createElementBlock("div", _hoisted_3$T, [
       createElementVNode("div", null, [
         createVNode(_component_el_radio_group, {
           modelValue: $data.fx,
@@ -31605,7 +31389,7 @@ function _sfc_render$1L(_ctx, _cache, $props, $setup, $data, $options) {
           _: 1
         }, 8, ["modelValue"])
       ]),
-      $data.fx ? (openBlock(), createElementBlock("div", _hoisted_4$Q, [
+      $data.fx ? (openBlock(), createElementBlock("div", _hoisted_4$R, [
         createVNode(_component_formula_input, {
           modelValue: $data.fxValue,
           "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => $data.fxValue = $event),
@@ -31893,13 +31677,7 @@ var settle$1 = function settle2(resolve, reject, response) {
   if (!response.status || !validateStatus2 || validateStatus2(response.status)) {
     resolve(response);
   } else {
-    reject(createError$1(
-      "Request failed with status code " + response.status,
-      response.config,
-      null,
-      response.request,
-      response
-    ));
+    reject(createError$1("Request failed with status code " + response.status, response.config, null, response.request, response));
   }
 };
 var utils$a = utils$e;
@@ -32130,12 +31908,7 @@ var xhr = function xhrAdapter(config) {
       if (config.timeoutErrorMessage) {
         timeoutErrorMessage = config.timeoutErrorMessage;
       }
-      reject(createError(
-        timeoutErrorMessage,
-        config,
-        transitional3.clarifyTimeoutError ? "ETIMEDOUT" : "ECONNABORTED",
-        request3
-      ));
+      reject(createError(timeoutErrorMessage, config, transitional3.clarifyTimeoutError ? "ETIMEDOUT" : "ECONNABORTED", request3));
       request3 = null;
     };
     if (utils$7.isStandardBrowserEnv()) {
@@ -32309,43 +32082,21 @@ function throwIfCancellationRequested(config) {
 var dispatchRequest$1 = function dispatchRequest2(config) {
   throwIfCancellationRequested(config);
   config.headers = config.headers || {};
-  config.data = transformData.call(
-    config,
-    config.data,
-    config.headers,
-    config.transformRequest
-  );
-  config.headers = utils$4.merge(
-    config.headers.common || {},
-    config.headers[config.method] || {},
-    config.headers
-  );
-  utils$4.forEach(
-    ["delete", "get", "head", "post", "put", "patch", "common"],
-    function cleanHeaderConfig(method) {
-      delete config.headers[method];
-    }
-  );
+  config.data = transformData.call(config, config.data, config.headers, config.transformRequest);
+  config.headers = utils$4.merge(config.headers.common || {}, config.headers[config.method] || {}, config.headers);
+  utils$4.forEach(["delete", "get", "head", "post", "put", "patch", "common"], function cleanHeaderConfig(method) {
+    delete config.headers[method];
+  });
   var adapter = config.adapter || defaults$1.adapter;
   return adapter(config).then(function onAdapterResolution(response) {
     throwIfCancellationRequested(config);
-    response.data = transformData.call(
-      config,
-      response.data,
-      response.headers,
-      config.transformResponse
-    );
+    response.data = transformData.call(config, response.data, response.headers, config.transformResponse);
     return response;
   }, function onAdapterRejection(reason) {
     if (!isCancel(reason)) {
       throwIfCancellationRequested(config);
       if (reason && reason.response) {
-        reason.response.data = transformData.call(
-          config,
-          reason.response.data,
-          reason.response.headers,
-          config.transformResponse
-        );
+        reason.response.data = transformData.call(config, reason.response.data, reason.response.headers, config.transformResponse);
       }
     }
     return Promise.reject(reason);
@@ -32447,12 +32198,7 @@ validators$1.transitional = function transitional2(validator2, version2, message
     }
     if (version2 && !deprecatedWarnings[opt]) {
       deprecatedWarnings[opt] = true;
-      console.warn(
-        formatMessage(
-          opt,
-          " has been deprecated since v" + version2 + " and will be removed in the near future"
-        )
-      );
+      console.warn(formatMessage(opt, " has been deprecated since v" + version2 + " and will be removed in the near future"));
     }
     return validator2 ? validator2(value, opt, opts) : true;
   };
@@ -32704,23 +32450,17 @@ var axios = axios$2.exports;
 const request$1 = axios.create({
   withCredentials: false
 });
-request$1.interceptors.request.use(
-  (config) => {
-    config.headers["flowtoken"] = localStorage.getItem("flowtoken");
-    return config;
-  },
-  (error) => {
-    return Promise.reject(new Error(error).message);
-  }
-);
-request$1.interceptors.response.use(
-  (response) => {
-    return response.data;
-  },
-  (error) => {
-    return Promise.reject(new Error(error).message);
-  }
-);
+request$1.interceptors.request.use((config) => {
+  config.headers["flowtoken"] = localStorage.getItem("flowtoken");
+  return config;
+}, (error) => {
+  return Promise.reject(new Error(error).message);
+});
+request$1.interceptors.response.use((response) => {
+  return response.data;
+}, (error) => {
+  return Promise.reject(new Error(error).message);
+});
 function treeDataTranslate(data2, id = "id", pid = "parentId") {
   var res = [];
   var temp = {};
@@ -32776,7 +32516,7 @@ function genOrgData(selectedList, orgTreeData) {
       parentList.splice(0, 1);
     }
     parentList = parentList.reverse();
-    return { ...item2, parentList };
+    return __spreadProps(__spreadValues({}, item2), { parentList });
   });
 }
 function urlToBase64(url, mineType) {
@@ -32865,10 +32605,7 @@ const API = {
 };
 const editorUploadAction = BASE_URL + API.editorUploadAction;
 const ajaxListPerson = (params) => {
-  return request$1.post(
-    BASE_URL + API.ajaxListPerson,
-    { query: { pageSize: params.pager.pageSize, pageNum: params.pager.pageNum }, entity: { ...params.searchInfo } }
-  ).then((res) => {
+  return request$1.post(BASE_URL + API.ajaxListPerson, { query: { pageSize: params.pager.pageSize, pageNum: params.pager.pageNum }, entity: __spreadValues({}, params.searchInfo) }).then((res) => {
     const { rows } = res.data;
     if (rows) {
       res.data.rows = rows.map((item2) => {
@@ -32890,10 +32627,7 @@ const ajaxListPerson = (params) => {
   });
 };
 const getPersonalByCodes = (codes) => {
-  return request$1.post(
-    BASE_URL + API.getPersonalByCodes,
-    codes
-  ).then((res) => {
+  return request$1.post(BASE_URL + API.getPersonalByCodes, codes).then((res) => {
     const { data: data2 } = res;
     return Promise.resolve(data2);
   });
@@ -32902,18 +32636,14 @@ const ajaxListProcess = (params) => {
   try {
     const currentUser = window.currentUser || window.parent.currentUser;
     params.searchInfo.userCode = currentUser.no || currentUser.personalCode || currentUser.userNo;
-    return request$1.post(
-      BASE_URL + API.getPagerModelRelateFlow,
-      { query: { pageSize: params.pager.pageSize, pageNum: params.pager.pageNum }, entity: { ...params.searchInfo } }
-    ).then((res) => {
+    return request$1.post(BASE_URL + API.getPagerModelRelateFlow, { query: { pageSize: params.pager.pageSize, pageNum: params.pager.pageNum }, entity: __spreadValues({}, params.searchInfo) }).then((res) => {
       if (res.data.rows) {
         res.data.rows = res.data.rows.map((item2) => {
-          return {
-            ...item2,
+          return __spreadProps(__spreadValues({}, item2), {
             id: item2.processInstanceId,
             dataType: "process",
             url: `/#/process/view/${item2.modelKey}/${item2.processInstanceId}/${item2.businessKey}/0/0`
-          };
+          });
         });
       }
       return Promise.resolve(res.data);
@@ -32926,21 +32656,17 @@ const ajaxListProcess = (params) => {
 const getBpmModelByPagerModel = (params) => {
   try {
     params.status = 3;
-    return request$1.post(
-      API.GetBpmModelByPagerModel,
-      {
-        query: { pageSize: params.pager.pageSize, pageNum: params.pager.pageNum },
-        entity: { ...params.searchInfo }
-      }
-    ).then((res) => {
+    return request$1.post(API.GetBpmModelByPagerModel, {
+      query: { pageSize: params.pager.pageSize, pageNum: params.pager.pageNum },
+      entity: __spreadValues({}, params.searchInfo)
+    }).then((res) => {
       if (res.data.rows) {
         res.data.rows = res.data.rows.map((item2) => {
-          return {
-            ...item2,
+          return __spreadProps(__spreadValues({}, item2), {
             id: item2.processInstanceId,
             dataType: "process",
             url: `/#/process/view/${item2.modelKey}/${item2.processInstanceId}/${item2.businessKey}/0/0`
-          };
+          });
         });
       }
       return Promise.resolve(res.data);
@@ -33259,10 +32985,11 @@ var _sfc_main232 = /* @__PURE__ */ defineComponent({
     ]));
   }
 }), share_default = _sfc_main232;
-var EmpInfoPopover_vue_vue_type_style_index_0_scoped_true_lang = "";
+var EmpInfoPopover_vue_vue_type_style_index_0_lang = "";
+var EmpInfoPopover_vue_vue_type_style_index_1_scoped_true_lang = "";
 const _sfc_main$1R = {
   name: "EmpInfoPopover",
-  components: {},
+  components: { Male: male_default, Female: female_default, QuestionFilled: question_filled_default },
   props: {
     code: {
       type: String,
@@ -33280,6 +33007,14 @@ const _sfc_main$1R = {
       },
       loading: false
     };
+  },
+  computed: {
+    organization() {
+      const data2 = this.data || {};
+      const company = data2.companyFullName || data2.companyName;
+      const dept = data2.deptFullName || data2.deptName;
+      return [company, dept].filter(Boolean).join(" - ") || "-";
+    }
   },
   methods: {
     getStorage(key) {
@@ -33306,8 +33041,8 @@ const _sfc_main$1R = {
       }
       this.loading = true;
       getPersonalByCodes([this.code]).then((res) => {
-        this.data = res[0];
-        this.setStorage(res[0]);
+        this.data = (res == null ? void 0 : res[0]) || { userName: "-" };
+        this.setStorage(this.data);
       }).finally(() => {
         this.loading = false;
       });
@@ -33316,13 +33051,35 @@ const _sfc_main$1R = {
 };
 const _hoisted_1$1k = {
   class: "user-base-info",
-  "element-loading-background": "rgba(48, 49, 51, 0.5)"
+  "element-loading-background": "var(--el-mask-color-extra-light)"
 };
-const _hoisted_2$15 = { class: "cursor-pointer" };
+const _hoisted_2$14 = { class: "user-base-info__title" };
+const _hoisted_3$S = { class: "user-base-info__body" };
+const _hoisted_4$Q = { class: "user-base-info__details" };
+const _hoisted_5$N = { class: "user-base-info__row" };
+const _hoisted_6$x = { class: "user-base-info__label" };
+const _hoisted_7$s = { class: "user-base-info__value" };
+const _hoisted_8$m = { class: "user-base-info__text" };
+const _hoisted_9$k = { class: "user-base-info__row" };
+const _hoisted_10$i = { class: "user-base-info__label" };
+const _hoisted_11$d = { class: "user-base-info__value" };
+const _hoisted_12$b = { class: "user-base-info__row" };
+const _hoisted_13$8 = { class: "user-base-info__label" };
+const _hoisted_14$6 = { class: "user-base-info__value" };
+const _hoisted_15$6 = { class: "user-base-info__details user-base-info__details--full" };
+const _hoisted_16$4 = { class: "user-base-info__row" };
+const _hoisted_17$4 = { class: "user-base-info__label" };
+const _hoisted_18$2 = ["title"];
+const _hoisted_19$2 = { class: "user-base-info__row" };
+const _hoisted_20$2 = { class: "user-base-info__label" };
+const _hoisted_21$2 = ["title"];
+const _hoisted_22$2 = { class: "cursor-pointer" };
 function _sfc_render$1K(_ctx, _cache, $props, $setup, $data, $options) {
+  const _component_Male = resolveComponent("Male");
+  const _component_el_icon = resolveComponent("el-icon");
+  const _component_Female = resolveComponent("Female");
+  const _component_QuestionFilled = resolveComponent("QuestionFilled");
   const _component_el_avatar = resolveComponent("el-avatar");
-  const _component_el_col = resolveComponent("el-col");
-  const _component_el_row = resolveComponent("el-row");
   const _component_el_popover = resolveComponent("el-popover");
   const _directive_loading = resolveDirective("loading");
   return openBlock(), createBlock(_component_el_popover, {
@@ -33331,73 +33088,104 @@ function _sfc_render$1K(_ctx, _cache, $props, $setup, $data, $options) {
     trigger: "hover",
     onShow: $options.onShowHandle,
     "show-after": 200,
-    effect: "dark"
+    effect: "light",
+    "popper-class": "emp-info-popover"
   }, {
-    default: withCtx(() => [
-      withDirectives((openBlock(), createElementBlock("div", _hoisted_1$1k, [
-        createVNode(_component_el_row, {
-          type: "flex",
-          align: "middle"
-        }, {
-          default: withCtx(() => [
-            createVNode(_component_el_col, {
-              span: 6,
-              style: { "text-align": "center" }
+    default: withCtx(() => {
+      var _a2, _b, _c, _d, _e, _f, _g, _h;
+      return [
+        withDirectives((openBlock(), createElementBlock("div", _hoisted_1$1k, [
+          createElementVNode("div", _hoisted_2$14, toDisplayString$1(_ctx.$t("fm.config.widget.selector.empInfoTitle")), 1),
+          createElementVNode("div", _hoisted_3$S, [
+            createElementVNode("div", _hoisted_4$Q, [
+              createElementVNode("div", _hoisted_5$N, [
+                createElementVNode("span", _hoisted_6$x, toDisplayString$1(_ctx.$t("fm.config.widget.selector.empInfoName")), 1),
+                createElementVNode("span", _hoisted_7$s, [
+                  createElementVNode("span", _hoisted_8$m, toDisplayString$1(((_a2 = $data.data) == null ? void 0 : _a2.userName) || $props.name || "-"), 1),
+                  ((_b = $data.data) == null ? void 0 : _b.sex) == 1 ? (openBlock(), createBlock(_component_el_icon, {
+                    key: 0,
+                    class: "user-base-info__gender is-male"
+                  }, {
+                    default: withCtx(() => [
+                      createVNode(_component_Male)
+                    ]),
+                    _: 1
+                  })) : ((_c = $data.data) == null ? void 0 : _c.sex) == 2 ? (openBlock(), createBlock(_component_el_icon, {
+                    key: 1,
+                    class: "user-base-info__gender is-female"
+                  }, {
+                    default: withCtx(() => [
+                      createVNode(_component_Female)
+                    ]),
+                    _: 1
+                  })) : (openBlock(), createBlock(_component_el_icon, {
+                    key: 2,
+                    class: "user-base-info__gender is-unknown"
+                  }, {
+                    default: withCtx(() => [
+                      createVNode(_component_QuestionFilled)
+                    ]),
+                    _: 1
+                  }))
+                ])
+              ]),
+              createElementVNode("div", _hoisted_9$k, [
+                createElementVNode("span", _hoisted_10$i, toDisplayString$1(_ctx.$t("fm.config.widget.selector.empInfoEmployee")), 1),
+                createElementVNode("span", _hoisted_11$d, toDisplayString$1(((_d = $data.data) == null ? void 0 : _d.code) || $props.code || "-"), 1)
+              ]),
+              createElementVNode("div", _hoisted_12$b, [
+                createElementVNode("span", _hoisted_13$8, toDisplayString$1(_ctx.$t("fm.config.widget.selector.empInfoMobile")), 1),
+                createElementVNode("span", _hoisted_14$6, toDisplayString$1(((_e = $data.data) == null ? void 0 : _e.mobile) || "-"), 1)
+              ])
+            ]),
+            createVNode(_component_el_avatar, {
+              class: "user-base-info__avatar",
+              size: 72,
+              src: (_f = $data.data) == null ? void 0 : _f.headImg
             }, {
               default: withCtx(() => {
-                var _a2;
+                var _a3;
                 return [
-                  createElementVNode("div", null, [
-                    createVNode(_component_el_avatar, {
-                      size: "large",
-                      src: (_a2 = $data.data) == null ? void 0 : _a2.headImg
-                    }, {
-                      default: withCtx(() => [
-                        createTextVNode(toDisplayString$1($data.data.userName || $props.name), 1)
-                      ]),
-                      _: 1
-                    }, 8, ["src"])
-                  ])
+                  createTextVNode(toDisplayString$1(((_a3 = $data.data) == null ? void 0 : _a3.userName) || $props.name), 1)
                 ];
               }),
               _: 1
-            }),
-            createVNode(_component_el_col, { span: 18 }, {
-              default: withCtx(() => [
-                createTextVNode(" \u5DE5\u53F7\uFF1A" + toDisplayString$1($data.data.code || $props.code), 1),
-                _cache[0] || (_cache[0] = createElementVNode("br", null, null, -1)),
-                createTextVNode(" \u59D3\u540D\uFF1A" + toDisplayString$1($data.data.userName || $props.name), 1),
-                _cache[1] || (_cache[1] = createElementVNode("br", null, null, -1)),
-                createTextVNode(" \u624B\u673A\uFF1A" + toDisplayString$1($data.data.mobile), 1),
-                _cache[2] || (_cache[2] = createElementVNode("br", null, null, -1)),
-                createTextVNode(" \u90AE\u7BB1\uFF1A" + toDisplayString$1($data.data.email), 1),
-                _cache[3] || (_cache[3] = createElementVNode("br", null, null, -1)),
-                createTextVNode(" \u516C\u53F8\uFF1A" + toDisplayString$1($data.data.companyFullName || $data.data.companyName || "-"), 1),
-                _cache[4] || (_cache[4] = createElementVNode("br", null, null, -1)),
-                createTextVNode(" \u90E8\u95E8\uFF1A" + toDisplayString$1($data.data.deptFullName || $data.data.deptName || "-"), 1),
-                _cache[5] || (_cache[5] = createElementVNode("br", null, null, -1))
+            }, 8, ["src"]),
+            createElementVNode("div", _hoisted_15$6, [
+              createElementVNode("div", _hoisted_16$4, [
+                createElementVNode("span", _hoisted_17$4, toDisplayString$1(_ctx.$t("fm.config.widget.selector.empInfoEmail")), 1),
+                createElementVNode("span", {
+                  class: "user-base-info__value",
+                  title: (_g = $data.data) == null ? void 0 : _g.email
+                }, toDisplayString$1(((_h = $data.data) == null ? void 0 : _h.email) || "-"), 9, _hoisted_18$2)
               ]),
-              _: 1
-            })
-          ]),
-          _: 1
-        })
-      ])), [
-        [_directive_loading, $data.loading]
-      ])
-    ]),
+              createElementVNode("div", _hoisted_19$2, [
+                createElementVNode("span", _hoisted_20$2, toDisplayString$1(_ctx.$t("fm.config.widget.selector.empInfoOrganization")), 1),
+                createElementVNode("span", {
+                  class: "user-base-info__value",
+                  title: $options.organization
+                }, toDisplayString$1($options.organization), 9, _hoisted_21$2)
+              ])
+            ])
+          ])
+        ])), [
+          [_directive_loading, $data.loading]
+        ])
+      ];
+    }),
     reference: withCtx(() => [
-      createElementVNode("span", _hoisted_2$15, [
+      createElementVNode("span", _hoisted_22$2, [
         renderSlot(_ctx.$slots, "default", {}, () => [
-          _cache[6] || (_cache[6] = createTextVNode("-", -1))
+          _cache[0] || (_cache[0] = createTextVNode("-", -1))
         ], true)
       ])
     ]),
     _: 3
   }, 8, ["onShow"]);
 }
-var EmpInfoPopover = /* @__PURE__ */ _export_sfc(_sfc_main$1R, [["render", _sfc_render$1K], ["__scopeId", "data-v-56d78206"]]);
-var OrgInfoPopover_vue_vue_type_style_index_0_scoped_true_lang = "";
+var EmpInfoPopover = /* @__PURE__ */ _export_sfc(_sfc_main$1R, [["render", _sfc_render$1K], ["__scopeId", "data-v-2b8880d0"]]);
+var OrgInfoPopover_vue_vue_type_style_index_0_lang = "";
+var OrgInfoPopover_vue_vue_type_style_index_1_scoped_true_lang = "";
 const _sfc_main$1Q = {
   name: "OrgInfoPopover",
   components: { OfficeBuilding: office_building_default, Share: share_default },
@@ -33439,9 +33227,9 @@ const _sfc_main$1Q = {
 };
 const _hoisted_1$1j = {
   class: "org-base-info",
-  "element-loading-background": "rgba(48, 49, 51, 0.8)"
+  "element-loading-background": "var(--el-mask-color-extra-light)"
 };
-const _hoisted_2$14 = {
+const _hoisted_2$13 = {
   key: 0,
   class: "org-parent-container"
 };
@@ -33449,34 +33237,45 @@ const _hoisted_3$R = {
   key: 0,
   class: "org-company"
 };
-const _hoisted_4$P = {
+const _hoisted_4$P = { class: "org-text" };
+const _hoisted_5$M = {
   key: 1,
   class: "org-dept"
 };
-const _hoisted_5$L = { key: 1 };
-const _hoisted_6$v = {
+const _hoisted_6$w = { class: "org-text" };
+const _hoisted_7$r = {
+  key: 2,
+  class: "org-separator"
+};
+const _hoisted_8$l = {
+  key: 1,
+  class: "org-single"
+};
+const _hoisted_9$j = {
   key: 0,
   class: "org-company"
 };
-const _hoisted_7$q = {
+const _hoisted_10$h = { class: "org-text" };
+const _hoisted_11$c = {
   key: 1,
   class: "org-dept"
 };
-const _hoisted_8$k = { class: "cursor-pointer" };
-const _hoisted_9$i = {
+const _hoisted_12$a = { class: "org-text" };
+const _hoisted_13$7 = { class: "cursor-pointer" };
+const _hoisted_14$5 = {
   key: 0,
   class: "org-company"
 };
-const _hoisted_10$g = {
+const _hoisted_15$5 = { class: "org-text" };
+const _hoisted_16$3 = {
   key: 1,
   class: "org-dept"
 };
+const _hoisted_17$3 = { class: "org-text" };
 function _sfc_render$1J(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_Share = resolveComponent("Share");
   const _component_el_icon = resolveComponent("el-icon");
   const _component_OfficeBuilding = resolveComponent("OfficeBuilding");
-  const _component_el_col = resolveComponent("el-col");
-  const _component_el_row = resolveComponent("el-row");
   const _component_el_popover = resolveComponent("el-popover");
   const _directive_loading = resolveDirective("loading");
   return openBlock(), createBlock(_component_el_popover, {
@@ -33485,92 +33284,79 @@ function _sfc_render$1J(_ctx, _cache, $props, $setup, $data, $options) {
     trigger: "hover",
     onShow: $options.onShowHandle,
     "show-after": 200,
-    effect: "dark"
+    effect: "light",
+    "popper-class": "org-info-popover"
   }, {
     default: withCtx(() => [
       withDirectives((openBlock(), createElementBlock("div", _hoisted_1$1j, [
-        createVNode(_component_el_row, {
-          type: "flex",
-          align: "middle"
-        }, {
-          default: withCtx(() => [
-            createVNode(_component_el_col, { span: 24 }, {
-              default: withCtx(() => [
-                $props.data.parentList && $props.data.parentList.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_2$14, [
-                  (openBlock(true), createElementBlock(Fragment, null, renderList($props.data.parentList, (itm, idx) => {
-                    return openBlock(), createElementBlock("div", {
-                      key: itm.id
-                    }, [
-                      itm.type == "2" ? (openBlock(), createElementBlock("span", _hoisted_3$R, [
-                        createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
-                          default: withCtx(() => [
-                            createVNode(_component_Share)
-                          ]),
-                          _: 1
-                        }),
-                        createTextVNode(" " + toDisplayString$1(itm.text), 1)
-                      ])) : (openBlock(), createElementBlock("span", _hoisted_4$P, [
-                        createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
-                          default: withCtx(() => [
-                            createVNode(_component_OfficeBuilding)
-                          ]),
-                          _: 1
-                        }),
-                        createTextVNode(" " + toDisplayString$1(itm.text), 1)
-                      ])),
-                      idx < $props.data.parentList.length - 1 ? (openBlock(), createElementBlock(Fragment, { key: 2 }, [
-                        createTextVNode(" \xA0/\xA0 ")
-                      ], 64)) : createCommentVNode("", true)
-                    ]);
-                  }), 128))
-                ])) : (openBlock(), createElementBlock("div", _hoisted_5$L, [
-                  $props.data.type == "2" ? (openBlock(), createElementBlock("span", _hoisted_6$v, [
-                    createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
-                      default: withCtx(() => [
-                        createVNode(_component_Share)
-                      ]),
-                      _: 1
-                    }),
-                    createTextVNode(" " + toDisplayString$1($props.data.text), 1)
-                  ])) : (openBlock(), createElementBlock("span", _hoisted_7$q, [
-                    createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
-                      default: withCtx(() => [
-                        createVNode(_component_OfficeBuilding)
-                      ]),
-                      _: 1
-                    }),
-                    createTextVNode(" " + toDisplayString$1($props.data.text), 1)
-                  ]))
-                ]))
-              ]),
-              _: 1
-            })
-          ]),
-          _: 1
-        })
-      ])), [
-        [_directive_loading, $data.loading]
-      ])
-    ]),
-    reference: withCtx(() => [
-      createElementVNode("span", _hoisted_8$k, [
-        renderSlot(_ctx.$slots, "default", {}, () => [
-          $props.data.type === "2" ? (openBlock(), createElementBlock("span", _hoisted_9$i, [
-            createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
+        $props.data.parentList && $props.data.parentList.length > 0 ? (openBlock(), createElementBlock("div", _hoisted_2$13, [
+          (openBlock(true), createElementBlock(Fragment, null, renderList($props.data.parentList, (itm, idx) => {
+            return openBlock(), createElementBlock("div", {
+              key: itm.id || idx,
+              class: "org-path-item"
+            }, [
+              itm.type == "2" ? (openBlock(), createElementBlock("span", _hoisted_3$R, [
+                createVNode(_component_el_icon, { class: "org-icon" }, {
+                  default: withCtx(() => [
+                    createVNode(_component_Share)
+                  ]),
+                  _: 1
+                }),
+                createElementVNode("span", _hoisted_4$P, toDisplayString$1(itm.text), 1)
+              ])) : (openBlock(), createElementBlock("span", _hoisted_5$M, [
+                createVNode(_component_el_icon, { class: "org-icon" }, {
+                  default: withCtx(() => [
+                    createVNode(_component_OfficeBuilding)
+                  ]),
+                  _: 1
+                }),
+                createElementVNode("span", _hoisted_6$w, toDisplayString$1(itm.text), 1)
+              ])),
+              idx < $props.data.parentList.length - 1 ? (openBlock(), createElementBlock("span", _hoisted_7$r, "/")) : createCommentVNode("", true)
+            ]);
+          }), 128))
+        ])) : (openBlock(), createElementBlock("div", _hoisted_8$l, [
+          $props.data.type == "2" ? (openBlock(), createElementBlock("span", _hoisted_9$j, [
+            createVNode(_component_el_icon, { class: "org-icon" }, {
               default: withCtx(() => [
                 createVNode(_component_Share)
               ]),
               _: 1
             }),
-            createTextVNode(" " + toDisplayString$1($props.data.fullDeptName || $props.data.text), 1)
-          ])) : (openBlock(), createElementBlock("span", _hoisted_10$g, [
-            createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
+            createElementVNode("span", _hoisted_10$h, toDisplayString$1($props.data.text), 1)
+          ])) : (openBlock(), createElementBlock("span", _hoisted_11$c, [
+            createVNode(_component_el_icon, { class: "org-icon" }, {
               default: withCtx(() => [
                 createVNode(_component_OfficeBuilding)
               ]),
               _: 1
             }),
-            createTextVNode(" " + toDisplayString$1($props.data.fullCompanyName || $props.data.text), 1)
+            createElementVNode("span", _hoisted_12$a, toDisplayString$1($props.data.text), 1)
+          ]))
+        ]))
+      ])), [
+        [_directive_loading, $data.loading]
+      ])
+    ]),
+    reference: withCtx(() => [
+      createElementVNode("span", _hoisted_13$7, [
+        renderSlot(_ctx.$slots, "default", {}, () => [
+          $props.data.type === "2" ? (openBlock(), createElementBlock("span", _hoisted_14$5, [
+            createVNode(_component_el_icon, { class: "org-icon" }, {
+              default: withCtx(() => [
+                createVNode(_component_Share)
+              ]),
+              _: 1
+            }),
+            createElementVNode("span", _hoisted_15$5, toDisplayString$1($props.data.fullDeptName || $props.data.text), 1)
+          ])) : (openBlock(), createElementBlock("span", _hoisted_16$3, [
+            createVNode(_component_el_icon, { class: "org-icon" }, {
+              default: withCtx(() => [
+                createVNode(_component_OfficeBuilding)
+              ]),
+              _: 1
+            }),
+            createElementVNode("span", _hoisted_17$3, toDisplayString$1($props.data.fullCompanyName || $props.data.text), 1)
           ]))
         ], true)
       ])
@@ -33578,8 +33364,9 @@ function _sfc_render$1J(_ctx, _cache, $props, $setup, $data, $options) {
     _: 3
   }, 8, ["onShow"]);
 }
-var OrgInfoPopover = /* @__PURE__ */ _export_sfc(_sfc_main$1Q, [["render", _sfc_render$1J], ["__scopeId", "data-v-2ef7c271"]]);
-var ProcessInfoPopover_vue_vue_type_style_index_0_scoped_true_lang = "";
+var OrgInfoPopover = /* @__PURE__ */ _export_sfc(_sfc_main$1Q, [["render", _sfc_render$1J], ["__scopeId", "data-v-18f135f1"]]);
+var ProcessInfoPopover_vue_vue_type_style_index_0_lang = "";
+var ProcessInfoPopover_vue_vue_type_style_index_1_scoped_true_lang = "";
 const _sfc_main$1P = {
   name: "ProcessInfoPopover",
   components: { Connection: connection_default, Share: share_default },
@@ -33633,18 +33420,25 @@ const _sfc_main$1P = {
 };
 const _hoisted_1$1i = {
   class: "link-process-base-info",
-  "element-loading-background": "rgba(48, 49, 51, 0.8)"
+  "element-loading-background": "var(--el-mask-color-extra-light)"
 };
-const _hoisted_2$13 = { class: "link-process" };
-const _hoisted_3$Q = { class: "cursor-pointer" };
-const _hoisted_4$O = { class: "link-process" };
+const _hoisted_2$12 = { class: "link-process-base-info__row" };
+const _hoisted_3$Q = { class: "link-process-base-info__label" };
+const _hoisted_4$O = { class: "link-process-base-info__row" };
+const _hoisted_5$L = { class: "link-process-base-info__label" };
+const _hoisted_6$v = { class: "link-process-base-info__value" };
+const _hoisted_7$q = { class: "link-process-base-info__row" };
+const _hoisted_8$k = { class: "link-process-base-info__label" };
+const _hoisted_9$i = { class: "link-process" };
+const _hoisted_10$g = { class: "link-process__text" };
+const _hoisted_11$b = { class: "cursor-pointer" };
+const _hoisted_12$9 = { class: "link-process" };
+const _hoisted_13$6 = { class: "link-process__text" };
 function _sfc_render$1I(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_tag = resolveComponent("el-tag");
   const _component_Connection = resolveComponent("Connection");
   const _component_el_icon = resolveComponent("el-icon");
   const _component_el_link = resolveComponent("el-link");
-  const _component_el_col = resolveComponent("el-col");
-  const _component_el_row = resolveComponent("el-row");
   const _component_el_popover = resolveComponent("el-popover");
   const _directive_loading = resolveDirective("loading");
   return openBlock(), createBlock(_component_el_popover, {
@@ -33652,72 +33446,62 @@ function _sfc_render$1I(_ctx, _cache, $props, $setup, $data, $options) {
     width: "auto",
     trigger: "hover",
     onShow: $options.onShowHandle,
-    "show-after": 200
+    "show-after": 200,
+    effect: "light",
+    "popper-class": "process-info-popover"
   }, {
     default: withCtx(() => [
       withDirectives((openBlock(), createElementBlock("div", _hoisted_1$1i, [
-        createVNode(_component_el_row, {
-          type: "flex",
-          align: "middle"
-        }, {
-          default: withCtx(() => [
-            createVNode(_component_el_col, { span: 24 }, {
+        createElementVNode("p", _hoisted_2$12, [
+          createElementVNode("span", _hoisted_3$Q, toDisplayString$1(_ctx.$t("fm.config.widget.selector.columnSubmitter")) + "\uFF1A", 1),
+          createVNode(_component_el_tag, null, {
+            default: withCtx(() => [
+              createTextVNode(toDisplayString$1($props.data.submiterName) + "-[" + toDisplayString$1($props.data.submitterCode) + "]", 1)
+            ]),
+            _: 1
+          })
+        ]),
+        createElementVNode("p", _hoisted_4$O, [
+          createElementVNode("span", _hoisted_5$L, toDisplayString$1(_ctx.$t("fm.config.widget.selector.columnProcessSubmitTime")) + "\uFF1A", 1),
+          createElementVNode("span", _hoisted_6$v, toDisplayString$1($props.data.startDate), 1)
+        ]),
+        createElementVNode("p", _hoisted_7$q, [
+          createElementVNode("span", _hoisted_8$k, toDisplayString$1(_ctx.$t("fm.config.widget.selector.processName")) + "\uFF1A", 1),
+          createElementVNode("span", _hoisted_9$i, [
+            createVNode(_component_el_link, {
+              type: "primary",
+              underline: false,
+              href: $options.toProcessDetail,
+              target: "_blank"
+            }, {
               default: withCtx(() => [
-                createElementVNode("div", null, [
-                  createElementVNode("p", null, [
-                    _cache[0] || (_cache[0] = createTextVNode("\u63D0\u4EA4\u4EBA\uFF1A", -1)),
-                    createVNode(_component_el_tag, null, {
-                      default: withCtx(() => [
-                        createTextVNode(toDisplayString$1($props.data.submiterName) + "-[" + toDisplayString$1($props.data.submitterCode) + "]", 1)
-                      ]),
-                      _: 1
-                    })
+                createVNode(_component_el_icon, { class: "link-process__icon" }, {
+                  default: withCtx(() => [
+                    createVNode(_component_Connection)
                   ]),
-                  createElementVNode("p", null, "\u63D0\u4EA4\u65F6\u95F4\uFF1A" + toDisplayString$1($props.data.startDate), 1),
-                  createElementVNode("p", null, [
-                    _cache[1] || (_cache[1] = createTextVNode("\u6D41\u7A0B\u540D\u79F0\uFF1A ", -1)),
-                    createElementVNode("span", _hoisted_2$13, [
-                      createVNode(_component_el_link, {
-                        type: "primary",
-                        underline: false,
-                        href: $options.toProcessDetail,
-                        target: "_blank"
-                      }, {
-                        default: withCtx(() => [
-                          createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
-                            default: withCtx(() => [
-                              createVNode(_component_Connection)
-                            ]),
-                            _: 1
-                          }),
-                          createTextVNode(" " + toDisplayString$1($props.data.name), 1)
-                        ]),
-                        _: 1
-                      }, 8, ["href"])
-                    ])
-                  ])
-                ])
+                  _: 1
+                }),
+                createElementVNode("span", _hoisted_10$g, toDisplayString$1($props.data.name), 1)
               ]),
               _: 1
-            })
-          ]),
-          _: 1
-        })
+            }, 8, ["href"])
+          ])
+        ])
       ])), [
         [_directive_loading, $data.loading]
       ])
     ]),
     reference: withCtx(() => [
-      createElementVNode("span", _hoisted_3$Q, [
+      createElementVNode("span", _hoisted_11$b, [
         renderSlot(_ctx.$slots, "default", {}, () => [
-          createElementVNode("span", _hoisted_4$O, [
-            createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
+          createElementVNode("span", _hoisted_12$9, [
+            createVNode(_component_el_icon, { class: "link-process__icon" }, {
               default: withCtx(() => [
                 createVNode(_component_Connection)
               ]),
               _: 1
             }),
-            createTextVNode(" " + toDisplayString$1($props.data.name), 1)
+            createElementVNode("span", _hoisted_13$6, toDisplayString$1($props.data.name), 1)
           ])
         ], true)
       ])
@@ -33725,7 +33509,7 @@ function _sfc_render$1I(_ctx, _cache, $props, $setup, $data, $options) {
     _: 3
   }, 8, ["onShow"]);
 }
-var ProcessInfoPopover = /* @__PURE__ */ _export_sfc(_sfc_main$1P, [["render", _sfc_render$1I], ["__scopeId", "data-v-4a4f1c65"]]);
+var ProcessInfoPopover = /* @__PURE__ */ _export_sfc(_sfc_main$1P, [["render", _sfc_render$1I], ["__scopeId", "data-v-10f3da0a"]]);
 const _sfc_main$1O = {
   name: "TagInput",
   components: {
@@ -33837,13 +33621,13 @@ function _sfc_render$1H(_ctx, _cache, $props, $setup, $data, $options) {
       createVNode(_component_el_icon, {
         onClick: $options.doRemoveAll,
         class: "clear-btn",
-        title: "\u6E05\u9664"
+        title: _ctx.$t("fm.config.widget.selector.clear")
       }, {
         default: withCtx(() => [
           createVNode(_component_CircleClose)
         ]),
         _: 1
-      }, 8, ["onClick"]),
+      }, 8, ["onClick", "title"]),
       $props.showSearch !== "hidden" ? (openBlock(), createBlock(_component_el_icon, {
         key: 0,
         class: "search"
@@ -33932,7 +33716,7 @@ const _sfc_main$1N = {
         params.startDate = query.dateRange[0];
         params.endDate = query.dateRange[1];
       }
-      getBpmModelByPagerModel({ pager: this.pager, searchInfo: { ...query, ...params } }).then((res) => {
+      getBpmModelByPagerModel({ pager: this.pager, searchInfo: __spreadValues(__spreadValues({}, query), params) }).then((res) => {
         this.tableLoading = false;
         this.$nextTick(() => {
           const { rows, total } = res;
@@ -34069,7 +33853,7 @@ const _sfc_main$1N = {
   }
 };
 const _hoisted_1$1g = { class: "wrapper" };
-const _hoisted_2$12 = { class: "main" };
+const _hoisted_2$11 = { class: "main" };
 const _hoisted_3$P = ["innerHTML"];
 const _hoisted_4$N = ["innerHTML"];
 function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
@@ -34094,8 +33878,8 @@ function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
   }, {
     default: withCtx(() => [
       createElementVNode("div", _hoisted_1$1g, [
-        _cache[4] || (_cache[4] = createElementVNode("div", { class: "left" }, null, -1)),
-        createElementVNode("div", _hoisted_2$12, [
+        _cache[3] || (_cache[3] = createElementVNode("div", { class: "left" }, null, -1)),
+        createElementVNode("div", _hoisted_2$11, [
           createVNode(_component_el_form, {
             inline: true,
             model: $data.searchInfo,
@@ -34110,10 +33894,10 @@ function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
                   createVNode(_component_el_input, {
                     modelValue: $data.searchInfo.keyword,
                     "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $data.searchInfo.keyword = $event),
-                    placeholder: "\u5173\u952E\u5B57",
+                    placeholder: _ctx.$t("fm.config.widget.selector.keywordPlaceholder"),
                     style: { "width": "280px" },
                     clearable: ""
-                  }, null, 8, ["modelValue"])
+                  }, null, 8, ["modelValue", "placeholder"])
                 ]),
                 _: 1
               }),
@@ -34124,9 +33908,9 @@ function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
                     "native-type": "submit",
                     onClick: $options.searchDataHandle
                   }, {
-                    default: withCtx(() => [..._cache[3] || (_cache[3] = [
-                      createTextVNode("\u67E5\u8BE2", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.find")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
@@ -34156,7 +33940,7 @@ function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
               }),
               createVNode(_component_el_table_column, {
                 property: "name",
-                label: "\u540D\u79F0"
+                label: _ctx.$t("fm.config.widget.selector.columnModelName")
               }, {
                 default: withCtx((scope) => [
                   createElementVNode("span", {
@@ -34164,10 +33948,10 @@ function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
                   }, null, 8, _hoisted_3$P)
                 ]),
                 _: 1
-              }),
+              }, 8, ["label"]),
               createVNode(_component_el_table_column, {
                 property: "modelKey",
-                label: "\u7F16\u7801"
+                label: _ctx.$t("fm.config.widget.selector.columnModelKey")
               }, {
                 default: withCtx((scope) => [
                   createElementVNode("span", {
@@ -34175,10 +33959,10 @@ function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
                   }, null, 8, _hoisted_4$N)
                 ]),
                 _: 1
-              }),
+              }, 8, ["label"]),
               createVNode(_component_el_table_column, {
                 property: "status",
-                label: "\u72B6\u6001",
+                label: _ctx.$t("fm.config.widget.selector.columnStatus"),
                 align: "center"
               }, {
                 default: withCtx((scope) => [
@@ -34206,12 +33990,12 @@ function _sfc_render$1G(_ctx, _cache, $props, $setup, $data, $options) {
                   }, 1024))
                 ]),
                 _: 1
-              }),
+              }, 8, ["label"]),
               createVNode(_component_el_table_column, {
                 property: "appName",
-                label: "\u6240\u5C5E\u7CFB\u7EDF",
+                label: _ctx.$t("fm.config.widget.selector.columnApplication"),
                 width: "100"
-              })
+              }, null, 8, ["label"])
             ]),
             _: 1
           }, 8, ["data", "onRowClick", "onSelect", "onSelectAll"])), [
@@ -34272,56 +34056,90 @@ const _sfc_main$1M = {
       tableVisible: false,
       customClassArray: this.data && this.data.options && this.data.options.customClass ? this.data.options.customClass.split(" ").filter((item2) => item2) : [],
       kindEditorToolbar: [
-        [{ label: "HTML\u4EE3\u7801", value: "source" }],
-        [{ label: "\u540E\u9000(Ctrl+Z)", value: "undo" }, { label: "\u524D\u8FDB(Ctrl+Y)", value: "redo" }],
-        [{ label: "\u9884\u89C8", value: "preview" }, { label: "\u6253\u5370", value: "print" }, { label: "\u526A\u5207(Ctrl+X)", value: "cut" }, { label: "\u590D\u5236(Ctrl+C)", value: "copy" }, { label: "\u7C98\u8D34", value: "paste" }, { label: "\u7C98\u8D34\u4E3A\u65E0\u683C\u5F0F\u6587\u672C", value: "plainpaste" }, { label: "\u4ECEWord\u7C98\u8D34", value: "wordpaste" }],
+        [{ label: this.$t("fm.config.widget.kindEditor.source"), value: "source" }],
         [
-          { label: "\u5DE6\u5BF9\u9F50", value: "justifyleft" },
-          { label: "\u5C45\u4E2D", value: "justifycenter" },
-          { label: "\u53F3\u5BF9\u9F50", value: "justifyright" },
-          { label: "\u4E24\u7AEF\u5BF9\u9F50", value: "justifyfull" },
-          { label: "\u7F16\u53F7", value: "insertorderedlist" },
-          { label: "\u9879\u76EE\u7B26\u53F7", value: "insertunorderedlist" },
-          { label: "\u589E\u52A0\u7F29\u8FDB", value: "indent" },
-          { label: "\u51CF\u5C11\u7F29\u8FDB", value: "outdent" },
-          { label: "\u4E0B\u6807", value: "subscript" },
-          { label: "\u4E0A\u6807", value: "superscript" },
-          { label: "\u6E05\u7406HTML\u4EE3\u7801", value: "clearhtml" },
-          { label: "\u4E00\u952E\u6392\u7248", value: "quickformat" },
-          { label: "\u5168\u9009(Ctrl+A)", value: "selectall" }
+          { label: this.$t("fm.config.widget.kindEditor.undo"), value: "undo" },
+          { label: this.$t("fm.config.widget.kindEditor.redo"), value: "redo" }
         ],
-        [{ label: "\u5168\u5C4F", value: "fullscreen" }, { label: "\u6BB5\u843D", value: "formatblock" }, { label: "\u5B57\u4F53", value: "fontname" }, { label: "\u6587\u5B57\u5927\u5C0F", value: "fontsize" }],
-        [{ label: "\u6587\u5B57\u989C\u8272", value: "forecolor" }, { label: "\u6587\u5B57\u80CC\u666F", value: "hilitecolor" }, { label: "\u7C97\u4F53(Ctrl+B)", value: "bold" }, { label: "\u659C\u4F53(Ctrl+I)", value: "italic" }, { label: "\u4E0B\u5212\u7EBF(Ctrl+U)", value: "underline" }, { label: "\u5220\u9664\u7EBF", value: "strikethrough" }, { label: "\u884C\u8DDD", value: "lineheight" }, { label: "\u5220\u9664\u683C\u5F0F", value: "removeformat" }],
-        [{ label: "\u56FE\u7247", value: "image" }, { label: "\u63D2\u5165\u6587\u4EF6", value: "insertfile" }, { label: "\u8868\u683C", value: "table" }, { label: "\u63D2\u5165\u6A2A\u7EBF", value: "hr" }, { label: "\u63D2\u5165\u5206\u9875\u7B26", value: "pagebreak" }, { label: "\u951A\u70B9", value: "anchor" }, { label: "\u8D85\u94FE\u63A5", value: "link" }, { label: "\u53D6\u6D88\u8D85\u94FE\u63A5", value: "unlink" }]
+        [
+          { label: this.$t("fm.config.widget.kindEditor.preview"), value: "preview" },
+          { label: this.$t("fm.config.widget.kindEditor.print"), value: "print" },
+          { label: this.$t("fm.config.widget.kindEditor.cut"), value: "cut" },
+          { label: this.$t("fm.config.widget.kindEditor.copy"), value: "copy" },
+          { label: this.$t("fm.config.widget.kindEditor.paste"), value: "paste" },
+          { label: this.$t("fm.config.widget.kindEditor.pastePlain"), value: "plainpaste" },
+          { label: this.$t("fm.config.widget.kindEditor.wordPaste"), value: "wordpaste" }
+        ],
+        [
+          { label: this.$t("fm.config.widget.kindEditor.alignLeft"), value: "justifyleft" },
+          { label: this.$t("fm.config.widget.kindEditor.alignCenter"), value: "justifycenter" },
+          { label: this.$t("fm.config.widget.kindEditor.alignRight"), value: "justifyright" },
+          { label: this.$t("fm.config.widget.kindEditor.alignJustify"), value: "justifyfull" },
+          { label: this.$t("fm.config.widget.kindEditor.orderList"), value: "insertorderedlist" },
+          { label: this.$t("fm.config.widget.kindEditor.unorderList"), value: "insertunorderedlist" },
+          { label: this.$t("fm.config.widget.kindEditor.indent"), value: "indent" },
+          { label: this.$t("fm.config.widget.kindEditor.outdent"), value: "outdent" },
+          { label: this.$t("fm.config.widget.kindEditor.subscript"), value: "subscript" },
+          { label: this.$t("fm.config.widget.kindEditor.superscript"), value: "superscript" },
+          { label: this.$t("fm.config.widget.kindEditor.clearHtml"), value: "clearhtml" },
+          { label: this.$t("fm.config.widget.kindEditor.quickFormat"), value: "quickformat" },
+          { label: this.$t("fm.config.widget.kindEditor.selectAll"), value: "selectall" }
+        ],
+        [
+          { label: this.$t("fm.config.widget.kindEditor.fullscreen"), value: "fullscreen" },
+          { label: this.$t("fm.config.widget.kindEditor.formatBlock"), value: "formatblock" },
+          { label: this.$t("fm.config.widget.kindEditor.fontName"), value: "fontname" },
+          { label: this.$t("fm.config.widget.kindEditor.fontSize"), value: "fontsize" }
+        ],
+        [
+          { label: this.$t("fm.config.widget.kindEditor.textColor"), value: "forecolor" },
+          { label: this.$t("fm.config.widget.kindEditor.backgroundColor"), value: "hilitecolor" },
+          { label: this.$t("fm.config.widget.kindEditor.bold"), value: "bold" },
+          { label: this.$t("fm.config.widget.kindEditor.italic"), value: "italic" },
+          { label: this.$t("fm.config.widget.kindEditor.underline"), value: "underline" },
+          { label: this.$t("fm.config.widget.kindEditor.strikethrough"), value: "strikethrough" },
+          { label: this.$t("fm.config.widget.kindEditor.lineHeight"), value: "lineheight" },
+          { label: this.$t("fm.config.widget.kindEditor.removeFormat"), value: "removeformat" }
+        ],
+        [
+          { label: this.$t("fm.config.widget.kindEditor.image"), value: "image" },
+          { label: this.$t("fm.config.widget.kindEditor.insertFile"), value: "insertfile" },
+          { label: this.$t("fm.config.widget.kindEditor.table"), value: "table" },
+          { label: this.$t("fm.config.widget.kindEditor.hr"), value: "hr" },
+          { label: this.$t("fm.config.widget.kindEditor.pageBreak"), value: "pagebreak" },
+          { label: this.$t("fm.config.widget.kindEditor.anchor"), value: "anchor" },
+          { label: this.$t("fm.config.widget.kindEditor.link"), value: "link" },
+          { label: this.$t("fm.config.widget.kindEditor.unlink"), value: "unlink" }
+        ]
       ],
       fileListColumns: [
-        { label: "\u5E8F\u53F7", value: "index" },
-        { label: "\u6587\u4EF6\u5730\u5740", value: "filePath" },
-        { label: "\u6587\u4EF6\u7C7B\u578B", value: "fileType" },
-        { label: "\u4E1A\u52A1\u7C7B\u578B", value: "dataType" },
-        { label: "\u4E0A\u4F20\u4EBA", value: "uploadName" },
-        { label: "\u4E0A\u4F20\u65F6\u95F4", value: "uploadTime" },
-        { label: "\u6392\u5E8F\u7F16\u53F7", value: "orderNo" }
+        { label: this.$t("fm.upload.index"), value: "index" },
+        { label: this.$t("fm.upload.filePath"), value: "filePath" },
+        { label: this.$t("fm.upload.fileType"), value: "fileType" },
+        { label: this.$t("fm.upload.businessType"), value: "dataType" },
+        { label: this.$t("fm.upload.fileUploader"), value: "uploadName" },
+        { label: this.$t("fm.upload.fileUploadTime"), value: "uploadTime" },
+        { label: this.$t("fm.upload.orderNo"), value: "orderNo" }
       ],
       processSelectorTableColumns: [
-        { label: "\u5E8F\u53F7", value: "index" },
-        { label: "\u6807\u9898", value: "name" },
-        { label: "\u6A21\u677F\u6807\u8BC6", value: "modelKey" },
-        { label: "\u4E1A\u52A1\u5355\u53F7", value: "businessKey" },
-        { label: "\u6D41\u7A0B\u5B9E\u4F8BID", value: "procInstId" },
-        { label: "\u53D1\u8D77\u65F6\u95F4", value: "startDate" },
-        { label: "\u7ED3\u675F\u65F6\u95F4", value: "endDate" },
-        { label: "\u63D0\u4EA4\u4EBA", value: "submiterName" },
-        { label: "\u6240\u5C5E\u5E94\u7528", value: "appName" }
+        { label: this.$t("fm.config.widget.selector.index"), value: "index" },
+        { label: this.$t("fm.config.widget.selector.columnModelName"), value: "name" },
+        { label: this.$t("fm.config.widget.selector.columnModelKey"), value: "modelKey" },
+        { label: this.$t("fm.config.widget.selector.columnBusinessKey"), value: "businessKey" },
+        { label: this.$t("fm.config.widget.selector.columnProcessInstanceId"), value: "procInstId" },
+        { label: this.$t("fm.config.widget.selector.columnProcessStartTime"), value: "startDate" },
+        { label: this.$t("fm.config.widget.selector.columnFinishTime"), value: "endDate" },
+        { label: this.$t("fm.config.widget.selector.columnSubmitter"), value: "submiterName" },
+        { label: this.$t("fm.config.widget.selector.columnApplication"), value: "appName" }
       ],
       customOptions: [
-        { label: "\u5141\u8BB8\u6392\u5E8F", value: "sort" },
-        { label: "\u5141\u8BB8\u9884\u89C8", value: "preview" },
-        { label: "\u5141\u8BB8\u4E0B\u8F7D", value: "download" }
+        { label: this.$t("fm.upload.allowSort"), value: "sort" },
+        { label: this.$t("fm.upload.allowPreview"), value: "preview" },
+        { label: this.$t("fm.upload.allowDownload"), value: "download" }
       ],
       processSelectorCustomOptions: [
-        { label: "\u5141\u8BB8\u6392\u5E8F", value: "sort" },
-        { label: "\u5141\u8BB8\u9884\u89C8", value: "preview" }
+        { label: this.$t("fm.upload.allowSort"), value: "sort" },
+        { label: this.$t("fm.upload.allowPreview"), value: "preview" }
       ],
       dictData: []
     };
@@ -34548,9 +34366,7 @@ const _sfc_main$1M = {
       this.$refs.bpmModelDialog.open(this.data.options.models || []);
     },
     handleRemoveBpmModel(modelKey) {
-      const index2 = this.data.options.models.findIndex(
-        (item2) => item2.modelKey === modelKey
-      );
+      const index2 = this.data.options.models.findIndex((item2) => item2.modelKey === modelKey);
       if (index2 !== -1) {
         this.data.options.models.splice(index2, 1);
       }
@@ -34757,7 +34573,7 @@ const _sfc_main$1M = {
           const treeData = await getDictionaryTree();
           this.dictData = treeData;
         }
-        if (this.data && this.data.options.remoteDataSource) {
+        if (this.data && this.data.options.remote && this.data.options.remoteType === "dict" && this.data.options.remoteDataSource) {
           this.loadDataDictItem();
         }
       }
@@ -34855,7 +34671,7 @@ const _sfc_main$1M = {
   }
 };
 const _hoisted_1$1f = ["title"];
-const _hoisted_2$11 = {
+const _hoisted_2$10 = {
   key: 0,
   style: { "font-size": "13px", "word-break": "break-all", "line-height": "1.2", "color": "#e6a23c", "padding": "0 5px 5px 5px" }
 };
@@ -34867,7 +34683,7 @@ const _hoisted_4$M = { key: 12 };
 const _hoisted_5$K = { style: { "height": "300px", "overflow-y": "auto" } };
 const _hoisted_6$u = { key: 13 };
 const _hoisted_7$p = { key: 14 };
-const _hoisted_8$j = { style: { "display": "flex", "align-items": "center" } };
+const _hoisted_8$j = { style: { "display": "flex", "align-items": "center", "flex-wrap": "wrap" } };
 const _hoisted_9$h = {
   key: 0,
   style: { "max-height": "300px", "overflow-y": "auto" }
@@ -34881,8 +34697,8 @@ const _hoisted_12$8 = ["onClick"];
 const _hoisted_13$5 = { style: { "margin-left": "22px" } };
 const _hoisted_14$4 = ["onClick"];
 const _hoisted_15$4 = { style: { "margin-left": "22px" } };
-const _hoisted_16$1 = { key: 0 };
-const _hoisted_17$1 = {
+const _hoisted_16$2 = { key: 0 };
+const _hoisted_17$2 = {
   key: 1,
   style: { "display": "flex", "align-items": "center", "margin-bottom": "5px" }
 };
@@ -34891,11 +34707,11 @@ const _hoisted_19$1 = { key: 4 };
 const _hoisted_20$1 = { key: 0 };
 const _hoisted_21$1 = ["onClick"];
 const _hoisted_22$1 = ["onClick"];
-const _hoisted_23 = {
+const _hoisted_23$1 = {
   key: 3,
   style: { "margin-left": "22px" }
 };
-const _hoisted_24 = {
+const _hoisted_24$1 = {
   key: 1,
   style: { "display": "flex", "align-items": "center", "margin-bottom": "5px" }
 };
@@ -35043,7 +34859,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                           default: withCtx(() => {
                             var _a3;
                             return [
-                              $options.getModelNode() ? (openBlock(), createElementBlock("div", _hoisted_2$11, toDisplayString$1($options.getModelNode()), 1)) : createCommentVNode("", true),
+                              $options.getModelNode() ? (openBlock(), createElementBlock("div", _hoisted_2$10, toDisplayString$1($options.getModelNode()), 1)) : createCommentVNode("", true),
                               createElementVNode("div", _hoisted_3$O, [
                                 ((_a3 = $props.fieldModels) == null ? void 0 : _a3.length) > 0 ? (openBlock(), createBlock(_component_el_select, {
                                   key: 0,
@@ -35300,7 +35116,9 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                           })
                         ])) : createCommentVNode("", true),
                         $props.data.type === "fileuploadplus" ? (openBlock(), createElementBlock("div", _hoisted_6$u, [
-                          createVNode(_component_el_form_item, { label: "\u6587\u4EF6\u5217\u8868\u6837\u5F0F" }, {
+                          createVNode(_component_el_form_item, {
+                            label: _ctx.$t("fm.config.widget.listFormat")
+                          }, {
                             default: withCtx(() => [
                               createVNode(_component_el_radio_group, {
                                 modelValue: $props.data.options.fileListType,
@@ -35308,15 +35126,15 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, {
                                 default: withCtx(() => [
                                   createVNode(_component_el_radio_button, { value: "list" }, {
-                                    default: withCtx(() => [..._cache[229] || (_cache[229] = [
-                                      createTextVNode("\u5217\u8868", -1)
-                                    ])]),
+                                    default: withCtx(() => [
+                                      createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.list")), 1)
+                                    ]),
                                     _: 1
                                   }),
                                   createVNode(_component_el_radio_button, { value: "table" }, {
-                                    default: withCtx(() => [..._cache[230] || (_cache[230] = [
-                                      createTextVNode("\u8868\u683C", -1)
-                                    ])]),
+                                    default: withCtx(() => [
+                                      createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.grid")), 1)
+                                    ]),
                                     _: 1
                                   })
                                 ]),
@@ -35324,9 +35142,9 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, 8, ["modelValue"])
                             ]),
                             _: 1
-                          }),
+                          }, 8, ["label"]),
                           createVNode(_component_el_form_item, {
-                            label: "\u4E1A\u52A1\u6570\u636E\u7C7B\u578B",
+                            label: _ctx.$t("fm.upload.businessType"),
                             required: true,
                             prop: "options.bizDataType",
                             for: ""
@@ -35339,10 +35157,10 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, null, 8, ["modelValue"])
                             ]),
                             _: 1
-                          }),
+                          }, 8, ["label"]),
                           $props.data.options.fileListType === "table" ? (openBlock(), createBlock(_component_el_form_item, {
                             key: 0,
-                            label: "\u8868\u683C\u914D\u7F6E",
+                            label: _ctx.$t("fm.config.widget.tableConfig"),
                             class: "kind-editor-toolbar-setting"
                           }, {
                             default: withCtx(() => [
@@ -35371,10 +35189,10 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               ])
                             ]),
                             _: 1
-                          })) : createCommentVNode("", true),
+                          }, 8, ["label"])) : createCommentVNode("", true),
                           $props.data.options.fileListType === "table" ? (openBlock(), createBlock(_component_el_form_item, {
                             key: 1,
-                            label: "\u64CD\u4F5C\u914D\u7F6E",
+                            label: _ctx.$t("fm.config.widget.actionConfig"),
                             class: "kind-editor-toolbar-setting"
                           }, {
                             default: withCtx(() => [
@@ -35403,10 +35221,12 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               ])
                             ]),
                             _: 1
-                          })) : createCommentVNode("", true)
+                          }, 8, ["label"])) : createCommentVNode("", true)
                         ])) : createCommentVNode("", true),
                         $props.data.type === "processselector" ? (openBlock(), createElementBlock("div", _hoisted_7$p, [
-                          createVNode(_component_el_form_item, { label: "\u5217\u8868\u6837\u5F0F" }, {
+                          createVNode(_component_el_form_item, {
+                            label: _ctx.$t("fm.config.widget.listFormat")
+                          }, {
                             default: withCtx(() => [
                               createVNode(_component_el_radio_group, {
                                 modelValue: $props.data.options.listType,
@@ -35414,15 +35234,15 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, {
                                 default: withCtx(() => [
                                   createVNode(_component_el_radio_button, { value: "list" }, {
-                                    default: withCtx(() => [..._cache[231] || (_cache[231] = [
-                                      createTextVNode("\u5217\u8868", -1)
-                                    ])]),
+                                    default: withCtx(() => [
+                                      createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.list")), 1)
+                                    ]),
                                     _: 1
                                   }),
                                   createVNode(_component_el_radio_button, { value: "table" }, {
-                                    default: withCtx(() => [..._cache[232] || (_cache[232] = [
-                                      createTextVNode("\u8868\u683C", -1)
-                                    ])]),
+                                    default: withCtx(() => [
+                                      createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.grid")), 1)
+                                    ]),
                                     _: 1
                                   })
                                 ]),
@@ -35430,10 +35250,10 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, 8, ["modelValue"])
                             ]),
                             _: 1
-                          }),
+                          }, 8, ["label"]),
                           $props.data.options.listType === "table" ? (openBlock(), createBlock(_component_el_form_item, {
                             key: 0,
-                            label: "\u8868\u683C\u914D\u7F6E",
+                            label: _ctx.$t("fm.config.widget.tableConfig"),
                             class: "kind-editor-toolbar-setting"
                           }, {
                             default: withCtx(() => [
@@ -35462,10 +35282,10 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               ])
                             ]),
                             _: 1
-                          })) : createCommentVNode("", true),
+                          }, 8, ["label"])) : createCommentVNode("", true),
                           $props.data.options.listType === "table" ? (openBlock(), createBlock(_component_el_form_item, {
                             key: 1,
-                            label: "\u64CD\u4F5C\u914D\u7F6E",
+                            label: _ctx.$t("fm.config.widget.actionConfig"),
                             class: "kind-editor-toolbar-setting"
                           }, {
                             default: withCtx(() => [
@@ -35494,10 +35314,12 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               ])
                             ]),
                             _: 1
-                          })) : createCommentVNode("", true)
+                          }, 8, ["label"])) : createCommentVNode("", true)
                         ])) : createCommentVNode("", true),
                         $props.data.type === "money" ? (openBlock(), createElementBlock(Fragment, { key: 15 }, [
-                          createVNode(_component_el_form_item, { label: "\u5C55\u793A\u5343\u5206\u4F4D" }, {
+                          createVNode(_component_el_form_item, {
+                            label: _ctx.$t("fm.config.widget.showThousandSeparator")
+                          }, {
                             default: withCtx(() => [
                               createVNode(_component_el_switch, {
                                 modelValue: $props.data.options.showThousand,
@@ -35505,8 +35327,11 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, null, 8, ["modelValue"])
                             ]),
                             _: 1
-                          }),
-                          createVNode(_component_el_form_item, { label: "\u5C55\u793A\u5927\u5199\u91D1\u989D" }, {
+                          }, 8, ["label"]),
+                          _ctx.$i18n.locale === "zh-cn" ? (openBlock(), createBlock(_component_el_form_item, {
+                            key: 0,
+                            label: _ctx.$t("fm.config.widget.showAmountInWords")
+                          }, {
                             default: withCtx(() => [
                               createVNode(_component_el_switch, {
                                 modelValue: $props.data.options.showUpper,
@@ -35514,7 +35339,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, null, 8, ["modelValue"])
                             ]),
                             _: 1
-                          })
+                          }, 8, ["label"])) : createCommentVNode("", true)
                         ], 64)) : createCommentVNode("", true),
                         Object.keys($props.data.options).indexOf("placeholder") >= 0 && ($props.data.type != "time" && $props.data.type != "date") ? (openBlock(), createBlock(_component_el_form_item, {
                           key: 16,
@@ -35594,7 +35419,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                   label: "light",
                                   value: "light"
                                 }, {
-                                  default: withCtx(() => [..._cache[233] || (_cache[233] = [
+                                  default: withCtx(() => [..._cache[229] || (_cache[229] = [
                                     createTextVNode("light", -1)
                                   ])]),
                                   _: 1
@@ -35603,7 +35428,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                   label: "dark",
                                   value: "dark"
                                 }, {
-                                  default: withCtx(() => [..._cache[234] || (_cache[234] = [
+                                  default: withCtx(() => [..._cache[230] || (_cache[230] = [
                                     createTextVNode("dark", -1)
                                   ])]),
                                   _: 1
@@ -35755,14 +35580,14 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                         }, {
                           default: withCtx(() => [
                             createElementVNode("p", null, [
-                              _cache[235] || (_cache[235] = createTextVNode(" \u6700\u5C0F\u884C\u6570\uFF1A", -1)),
+                              createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.minRows")) + "\uFF1A", 1),
                               createVNode(_component_el_input_number, {
                                 modelValue: $props.data.options.rows,
                                 "onUpdate:modelValue": _cache[38] || (_cache[38] = ($event) => $props.data.options.rows = $event)
                               }, null, 8, ["modelValue"])
                             ]),
                             createElementVNode("p", null, [
-                              _cache[236] || (_cache[236] = createTextVNode(" \u6700\u5927\u884C\u6570\uFF1A", -1)),
+                              createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.maxRows")) + "\uFF1A", 1),
                               createVNode(_component_el_input_number, {
                                 modelValue: $props.data.options.maxRows,
                                 "onUpdate:modelValue": _cache[39] || (_cache[39] = ($event) => $props.data.options.maxRows = $event)
@@ -35886,27 +35711,27 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                   label: "all",
                                   style: { "margin-right": "10px" }
                                 }, {
-                                  default: withCtx(() => [..._cache[237] || (_cache[237] = [
-                                    createTextVNode("\u516C\u53F8\uFF0C\u90E8\u95E8", -1)
-                                  ])]),
+                                  default: withCtx(() => [
+                                    createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.companyAndDepartment")), 1)
+                                  ]),
                                   _: 1
                                 }),
                                 createVNode(_component_el_radio, {
                                   label: "company",
                                   style: { "margin-right": "10px" }
                                 }, {
-                                  default: withCtx(() => [..._cache[238] || (_cache[238] = [
-                                    createTextVNode("\u9009\u516C\u53F8", -1)
-                                  ])]),
+                                  default: withCtx(() => [
+                                    createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.selectCompany")), 1)
+                                  ]),
                                   _: 1
                                 }),
                                 createVNode(_component_el_radio, {
                                   label: "dept",
                                   style: { "margin-right": "0px" }
                                 }, {
-                                  default: withCtx(() => [..._cache[239] || (_cache[239] = [
-                                    createTextVNode("\u9009\u90E8\u95E8", -1)
-                                  ])]),
+                                  default: withCtx(() => [
+                                    createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.selectDepartment")), 1)
+                                  ]),
                                   _: 1
                                 })
                               ]),
@@ -35931,18 +35756,18 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     label: "all",
                                     style: { "margin-right": "10px" }
                                   }, {
-                                    default: withCtx(() => [..._cache[240] || (_cache[240] = [
-                                      createTextVNode("\u5168\u90E8\u6A21\u677F", -1)
-                                    ])]),
+                                    default: withCtx(() => [
+                                      createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.allFlowModel")), 1)
+                                    ]),
                                     _: 1
                                   }),
                                   createVNode(_component_el_radio, {
                                     label: "custom",
                                     style: { "margin-right": "10px" }
                                   }, {
-                                    default: withCtx(() => [..._cache[241] || (_cache[241] = [
-                                      createTextVNode("\u6307\u5B9A\u6A21\u677F", -1)
-                                    ])]),
+                                    default: withCtx(() => [
+                                      createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.specifiedFlowModel")), 1)
+                                    ]),
                                     _: 1
                                   })
                                 ]),
@@ -35954,14 +35779,14 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 type: "primary",
                                 underline: false
                               }, {
-                                default: withCtx(() => [..._cache[242] || (_cache[242] = [
-                                  createTextVNode("\u9009\u62E9\u6D41\u7A0B\u6A21\u677F", -1)
-                                ])]),
+                                default: withCtx(() => [
+                                  createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.selectFlowModel")), 1)
+                                ]),
                                 _: 1
                               }, 8, ["onClick"])) : createCommentVNode("", true)
                             ]),
                             $props.data.options.selectType === "custom" ? (openBlock(), createElementBlock("div", _hoisted_9$h, [
-                              !$props.data.options.models ? (openBlock(), createElementBlock("div", _hoisted_10$f, "\u8BF7\u9009\u62E9\u6A21\u677F")) : createCommentVNode("", true),
+                              !$props.data.options.models ? (openBlock(), createElementBlock("div", _hoisted_10$f, toDisplayString$1(_ctx.$t("fm.config.widget.selector.selectFlowModelTips")), 1)) : createCommentVNode("", true),
                               (openBlock(true), createElementBlock(Fragment, null, renderList($props.data.options.models, (item2, index2) => {
                                 return openBlock(), createElementBlock("div", _hoisted_11$a, [
                                   createVNode(_component_el_link, {
@@ -35969,7 +35794,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     underline: false,
                                     onClick: ($event) => $options.handleRemoveBpmModel(item2.modelKey)
                                   }, {
-                                    default: withCtx(() => [..._cache[243] || (_cache[243] = [
+                                    default: withCtx(() => [..._cache[231] || (_cache[231] = [
                                       createElementVNode("i", {
                                         class: "fm-iconfont icon-close",
                                         style: { "font-size": "12px", "z-index": "1" }
@@ -36036,37 +35861,37 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 }, {
                                   default: withCtx(() => [
                                     createVNode(_component_el_radio_button, { value: "flex-start" }, {
-                                      default: withCtx(() => [..._cache[244] || (_cache[244] = [
+                                      default: withCtx(() => [..._cache[232] || (_cache[232] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-justify-content-flex-start-icon" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "flex-end" }, {
-                                      default: withCtx(() => [..._cache[245] || (_cache[245] = [
+                                      default: withCtx(() => [..._cache[233] || (_cache[233] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-justify-content-flex-end-icon" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "center" }, {
-                                      default: withCtx(() => [..._cache[246] || (_cache[246] = [
+                                      default: withCtx(() => [..._cache[234] || (_cache[234] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-justify-content-center-icon" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "space-between" }, {
-                                      default: withCtx(() => [..._cache[247] || (_cache[247] = [
+                                      default: withCtx(() => [..._cache[235] || (_cache[235] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-justify-content-space-between-icon" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "space-around" }, {
-                                      default: withCtx(() => [..._cache[248] || (_cache[248] = [
+                                      default: withCtx(() => [..._cache[236] || (_cache[236] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-justify-content-space-around-icon" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "space-evenly" }, {
-                                      default: withCtx(() => [..._cache[249] || (_cache[249] = [
+                                      default: withCtx(() => [..._cache[237] || (_cache[237] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-justify-content-space-evenly-icon" }, null, -1)
                                       ])]),
                                       _: 1
@@ -36090,25 +35915,25 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 }, {
                                   default: withCtx(() => [
                                     createVNode(_component_el_radio_button, { value: "flex-start" }, {
-                                      default: withCtx(() => [..._cache[250] || (_cache[250] = [
+                                      default: withCtx(() => [..._cache[238] || (_cache[238] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-align-items-flex-start" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "flex-end" }, {
-                                      default: withCtx(() => [..._cache[251] || (_cache[251] = [
+                                      default: withCtx(() => [..._cache[239] || (_cache[239] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-align-items-flex-end" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "center" }, {
-                                      default: withCtx(() => [..._cache[252] || (_cache[252] = [
+                                      default: withCtx(() => [..._cache[240] || (_cache[240] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-align-items-center" }, null, -1)
                                       ])]),
                                       _: 1
                                     }),
                                     createVNode(_component_el_radio_button, { value: "stretch" }, {
-                                      default: withCtx(() => [..._cache[253] || (_cache[253] = [
+                                      default: withCtx(() => [..._cache[241] || (_cache[241] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-align-items-stretch" }, null, -1)
                                       ])]),
                                       _: 1
@@ -36133,19 +35958,19 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, {
                                 default: withCtx(() => [
                                   createVNode(_component_el_radio_button, { value: "left" }, {
-                                    default: withCtx(() => [..._cache[254] || (_cache[254] = [
+                                    default: withCtx(() => [..._cache[242] || (_cache[242] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-text-align-left" }, null, -1)
                                     ])]),
                                     _: 1
                                   }),
                                   createVNode(_component_el_radio_button, { value: "center" }, {
-                                    default: withCtx(() => [..._cache[255] || (_cache[255] = [
+                                    default: withCtx(() => [..._cache[243] || (_cache[243] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-text-align-center" }, null, -1)
                                     ])]),
                                     _: 1
                                   }),
                                   createVNode(_component_el_radio_button, { value: "right" }, {
-                                    default: withCtx(() => [..._cache[256] || (_cache[256] = [
+                                    default: withCtx(() => [..._cache[244] || (_cache[244] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-text-align-right" }, null, -1)
                                     ])]),
                                     _: 1
@@ -36167,19 +35992,19 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }, {
                                 default: withCtx(() => [
                                   createVNode(_component_el_radio_button, { value: "top" }, {
-                                    default: withCtx(() => [..._cache[257] || (_cache[257] = [
+                                    default: withCtx(() => [..._cache[245] || (_cache[245] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-ic24-vertical-align-top" }, null, -1)
                                     ])]),
                                     _: 1
                                   }),
                                   createVNode(_component_el_radio_button, { value: "middle" }, {
-                                    default: withCtx(() => [..._cache[258] || (_cache[258] = [
+                                    default: withCtx(() => [..._cache[246] || (_cache[246] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-vertical-align-middle-outlined" }, null, -1)
                                     ])]),
                                     _: 1
                                   }),
                                   createVNode(_component_el_radio_button, { value: "bottom" }, {
-                                    default: withCtx(() => [..._cache[259] || (_cache[259] = [
+                                    default: withCtx(() => [..._cache[247] || (_cache[247] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-ic24-vertical-align-bottom" }, null, -1)
                                     ])]),
                                     _: 1
@@ -36219,7 +36044,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     label: "horizontal",
                                     value: "horizontal"
                                   }, {
-                                    default: withCtx(() => [..._cache[260] || (_cache[260] = [
+                                    default: withCtx(() => [..._cache[248] || (_cache[248] = [
                                       createTextVNode("Horizontal", -1)
                                     ])]),
                                     _: 1
@@ -36228,7 +36053,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     label: "vertical",
                                     value: "vertical"
                                   }, {
-                                    default: withCtx(() => [..._cache[261] || (_cache[261] = [
+                                    default: withCtx(() => [..._cache[249] || (_cache[249] = [
                                       createTextVNode("Vertical", -1)
                                     ])]),
                                     _: 1
@@ -36347,7 +36172,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               "onUpdate:modelValue": _cache[61] || (_cache[61] = ($event) => $props.data.options.titles[0] = $event),
                               style: { "width": "130px" }
                             }, null, 8, ["modelValue"]),
-                            _cache[262] || (_cache[262] = createTextVNode(" - ", -1)),
+                            _cache[250] || (_cache[250] = createTextVNode(" - ", -1)),
                             createVNode(_component_el_input, {
                               placeholder: "List 2",
                               modelValue: $props.data.options.titles[1],
@@ -36484,7 +36309,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                   label: "large",
                                   value: "large"
                                 }, {
-                                  default: withCtx(() => [..._cache[263] || (_cache[263] = [
+                                  default: withCtx(() => [..._cache[251] || (_cache[251] = [
                                     createTextVNode("Large", -1)
                                   ])]),
                                   _: 1
@@ -36493,7 +36318,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                   label: "default",
                                   value: "default"
                                 }, {
-                                  default: withCtx(() => [..._cache[264] || (_cache[264] = [
+                                  default: withCtx(() => [..._cache[252] || (_cache[252] = [
                                     createTextVNode("Default", -1)
                                   ])]),
                                   _: 1
@@ -36502,7 +36327,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                   label: "small",
                                   value: "small"
                                 }, {
-                                  default: withCtx(() => [..._cache[265] || (_cache[265] = [
+                                  default: withCtx(() => [..._cache[253] || (_cache[253] = [
                                     createTextVNode("Small", -1)
                                   ])]),
                                   _: 1
@@ -37312,7 +37137,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }), {
                                 item: withCtx(({ element: item2, index: index2 }) => [
                                   (openBlock(), createElementBlock("li", { key: index2 }, [
-                                    _cache[267] || (_cache[267] = createElementVNode("i", {
+                                    _cache[255] || (_cache[255] = createElementVNode("i", {
                                       class: "drag-item",
                                       style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
                                     }, [
@@ -37328,7 +37153,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     createElementVNode("i", {
                                       onClick: ($event) => $options.handleOptionsRemove(index2),
                                       style: { "font-size": "16px", "margin": "0 5px", "cursor": "pointer" }
-                                    }, [..._cache[266] || (_cache[266] = [
+                                    }, [..._cache[254] || (_cache[254] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
                                     ])], 8, _hoisted_12$8)
                                   ]))
@@ -37365,7 +37190,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               }), {
                                 item: withCtx(({ element: item2, index: index2 }) => [
                                   (openBlock(), createElementBlock("li", { key: index2 }, [
-                                    _cache[269] || (_cache[269] = createElementVNode("i", {
+                                    _cache[257] || (_cache[257] = createElementVNode("i", {
                                       class: "drag-item",
                                       style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
                                     }, [
@@ -37381,7 +37206,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     createElementVNode("i", {
                                       onClick: ($event) => $options.handleOptionsRemove(index2),
                                       style: { "font-size": "16px", "margin": "0 5px", "cursor": "pointer" }
-                                    }, [..._cache[268] || (_cache[268] = [
+                                    }, [..._cache[256] || (_cache[256] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
                                     ])], 8, _hoisted_14$4)
                                   ]))
@@ -37586,7 +37411,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     label: "always",
                                     value: "always"
                                   }, {
-                                    default: withCtx(() => [..._cache[270] || (_cache[270] = [
+                                    default: withCtx(() => [..._cache[258] || (_cache[258] = [
                                       createTextVNode("always", -1)
                                     ])]),
                                     _: 1
@@ -37595,7 +37420,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     label: "hover",
                                     value: "hover"
                                   }, {
-                                    default: withCtx(() => [..._cache[271] || (_cache[271] = [
+                                    default: withCtx(() => [..._cache[259] || (_cache[259] = [
                                       createTextVNode("hover", -1)
                                     ])]),
                                     _: 1
@@ -37604,7 +37429,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     label: "never",
                                     value: "never"
                                   }, {
-                                    default: withCtx(() => [..._cache[272] || (_cache[272] = [
+                                    default: withCtx(() => [..._cache[260] || (_cache[260] = [
                                       createTextVNode("never", -1)
                                     ])]),
                                     _: 1
@@ -37671,7 +37496,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 "onUpdate:modelValue": _cache[135] || (_cache[135] = ($event) => $props.data.options.maxHeight = $event),
                                 modelModifiers: { number: true }
                               }, {
-                                suffix: withCtx(() => [..._cache[273] || (_cache[273] = [
+                                suffix: withCtx(() => [..._cache[261] || (_cache[261] = [
                                   createTextVNode("px", -1)
                                 ])]),
                                 _: 1
@@ -37866,7 +37691,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                               ]),
                               _: 1
                             }, 8, ["modelValue"]),
-                            $props.data.options.remote ? (openBlock(), createElementBlock("div", _hoisted_16$1, [
+                            $props.data.options.remote ? (openBlock(), createElementBlock("div", _hoisted_16$2, [
                               createVNode(_component_el_radio_group, {
                                 modelValue: $props.data.options.remoteType,
                                 "onUpdate:modelValue": _cache[149] || (_cache[149] = ($event) => $props.data.options.remoteType = $event),
@@ -37912,7 +37737,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 "onUpdate:modelValue": _cache[150] || (_cache[150] = ($event) => $props.data.options.remoteFx = $event),
                                 style: { "margin-bottom": "5px" }
                               }, null, 8, ["modelValue"])) : createCommentVNode("", true),
-                              $props.data.options.remoteType == "datasource" ? (openBlock(), createElementBlock("div", _hoisted_17$1, [
+                              $props.data.options.remoteType == "datasource" ? (openBlock(), createElementBlock("div", _hoisted_17$2, [
                                 createVNode(_component_el_select, {
                                   onChange: $options.handleDataSourceChange,
                                   modelValue: $props.data.options.remoteDataSource,
@@ -37939,7 +37764,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                       style: { "margin": "5px" },
                                       onClick: _cache[152] || (_cache[152] = ($event) => $options.handleDatasourceManage($props.data.options.remoteDataSource))
                                     }, {
-                                      default: withCtx(() => [..._cache[274] || (_cache[274] = [
+                                      default: withCtx(() => [..._cache[262] || (_cache[262] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-pm" }, null, -1)
                                       ])]),
                                       _: 1
@@ -38048,7 +37873,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                           ]),
                                           _: 2
                                         }, 1032, ["label", "value"]),
-                                        _cache[276] || (_cache[276] = createElementVNode("i", {
+                                        _cache[264] || (_cache[264] = createElementVNode("i", {
                                           class: "drag-item",
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
                                         }, [
@@ -38057,7 +37882,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                         createElementVNode("i", {
                                           onClick: ($event) => $options.handleOptionsRemove(index2),
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "pointer" }
-                                        }, [..._cache[275] || (_cache[275] = [
+                                        }, [..._cache[263] || (_cache[263] = [
                                           createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
                                         ])], 8, _hoisted_21$1)
                                       ]))
@@ -38104,7 +37929,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                           ]),
                                           _: 2
                                         }, 1032, ["label", "value"]),
-                                        _cache[278] || (_cache[278] = createElementVNode("i", {
+                                        _cache[266] || (_cache[266] = createElementVNode("i", {
                                           class: "drag-item",
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
                                         }, [
@@ -38113,7 +37938,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                         createElementVNode("i", {
                                           onClick: ($event) => $options.handleOptionsRemove(index2),
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "pointer" }
-                                        }, [..._cache[277] || (_cache[277] = [
+                                        }, [..._cache[265] || (_cache[265] = [
                                           createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
                                         ])], 8, _hoisted_22$1)
                                       ]))
@@ -38123,7 +37948,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 ]),
                                 _: 1
                               }, 8, ["modelValue"])) : createCommentVNode("", true),
-                              $props.data.type != "cascader" && $props.data.type != "treeselect" ? (openBlock(), createElementBlock("div", _hoisted_23, [
+                              $props.data.type != "cascader" && $props.data.type != "treeselect" ? (openBlock(), createElementBlock("div", _hoisted_23$1, [
                                 createVNode(_component_el_button, {
                                   link: "",
                                   type: "primary",
@@ -38237,7 +38062,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 "onUpdate:modelValue": _cache[164] || (_cache[164] = ($event) => $props.data.options.remoteFx = $event),
                                 style: { "margin-bottom": "5px" }
                               }, null, 8, ["modelValue"])) : createCommentVNode("", true),
-                              $props.data.options.remoteType == "datasource" ? (openBlock(), createElementBlock("div", _hoisted_24, [
+                              $props.data.options.remoteType == "datasource" ? (openBlock(), createElementBlock("div", _hoisted_24$1, [
                                 createVNode(_component_el_select, {
                                   onChange: $options.handleDataSourceChange,
                                   modelValue: $props.data.options.remoteDataSource,
@@ -38264,7 +38089,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                       style: { "margin": "5px" },
                                       onClick: _cache[166] || (_cache[166] = ($event) => $options.handleDatasourceManage($props.data.options.remoteDataSource))
                                     }, {
-                                      default: withCtx(() => [..._cache[279] || (_cache[279] = [
+                                      default: withCtx(() => [..._cache[267] || (_cache[267] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-pm" }, null, -1)
                                       ])]),
                                       _: 1
@@ -38285,7 +38110,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 modelValue: $props.data.options.props.title,
                                 "onUpdate:modelValue": _cache[168] || (_cache[168] = ($event) => $props.data.options.props.title = $event)
                               }, {
-                                prepend: withCtx(() => [..._cache[280] || (_cache[280] = [
+                                prepend: withCtx(() => [..._cache[268] || (_cache[268] = [
                                   createTextVNode("Title", -1)
                                 ])]),
                                 _: 1
@@ -38296,7 +38121,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 modelValue: $props.data.options.props.description,
                                 "onUpdate:modelValue": _cache[169] || (_cache[169] = ($event) => $props.data.options.props.description = $event)
                               }, {
-                                prepend: withCtx(() => [..._cache[281] || (_cache[281] = [
+                                prepend: withCtx(() => [..._cache[269] || (_cache[269] = [
                                   createTextVNode("Description", -1)
                                 ])]),
                                 _: 1
@@ -38333,8 +38158,8 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                                 modelValue: item2.title,
                                                 "onUpdate:modelValue": ($event) => item2.title = $event
                                               }, null, 8, ["modelValue", "onUpdate:modelValue"]),
-                                              _cache[282] || (_cache[282] = createTextVNode()),
-                                              _cache[283] || (_cache[283] = createElementVNode("br", null, null, -1)),
+                                              _cache[270] || (_cache[270] = createTextVNode()),
+                                              _cache[271] || (_cache[271] = createElementVNode("br", null, null, -1)),
                                               createVNode(_component_el_input, {
                                                 placeholder: "Description",
                                                 clearable: "",
@@ -38345,7 +38170,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                           ]),
                                           _: 2
                                         }, 1032, ["label", "value"]),
-                                        _cache[285] || (_cache[285] = createElementVNode("i", {
+                                        _cache[273] || (_cache[273] = createElementVNode("i", {
                                           class: "drag-item",
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
                                         }, [
@@ -38354,7 +38179,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                         createElementVNode("i", {
                                           onClick: ($event) => $options.handleOptionsRemove(index2),
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "pointer" }
-                                        }, [..._cache[284] || (_cache[284] = [
+                                        }, [..._cache[272] || (_cache[272] = [
                                           createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
                                         ])], 8, _hoisted_26)
                                       ]))
@@ -38475,7 +38300,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                       style: { "margin": "5px" },
                                       onClick: _cache[175] || (_cache[175] = ($event) => $options.handleDatasourceManage($props.data.options.remoteDataSource))
                                     }, {
-                                      default: withCtx(() => [..._cache[286] || (_cache[286] = [
+                                      default: withCtx(() => [..._cache[274] || (_cache[274] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-pm" }, null, -1)
                                       ])]),
                                       _: 1
@@ -38496,7 +38321,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 modelValue: $props.data.options.props.key,
                                 "onUpdate:modelValue": _cache[177] || (_cache[177] = ($event) => $props.data.options.props.key = $event)
                               }, {
-                                prepend: withCtx(() => [..._cache[287] || (_cache[287] = [
+                                prepend: withCtx(() => [..._cache[275] || (_cache[275] = [
                                   createTextVNode("Key", -1)
                                 ])]),
                                 _: 1
@@ -38507,7 +38332,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 modelValue: $props.data.options.props.label,
                                 "onUpdate:modelValue": _cache[178] || (_cache[178] = ($event) => $props.data.options.props.label = $event)
                               }, {
-                                prepend: withCtx(() => [..._cache[288] || (_cache[288] = [
+                                prepend: withCtx(() => [..._cache[276] || (_cache[276] = [
                                   createTextVNode("Label", -1)
                                 ])]),
                                 _: 1
@@ -38518,7 +38343,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 modelValue: $props.data.options.props.disabled,
                                 "onUpdate:modelValue": _cache[179] || (_cache[179] = ($event) => $props.data.options.props.disabled = $event)
                               }, {
-                                prepend: withCtx(() => [..._cache[289] || (_cache[289] = [
+                                prepend: withCtx(() => [..._cache[277] || (_cache[277] = [
                                   createTextVNode("Disabled", -1)
                                 ])]),
                                 _: 1
@@ -38556,8 +38381,8 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                                 "onUpdate:modelValue": ($event) => item2.key = $event,
                                                 style: { "margin-bottom": "3px" }
                                               }, null, 8, ["modelValue", "onUpdate:modelValue"]),
-                                              _cache[290] || (_cache[290] = createTextVNode()),
-                                              _cache[291] || (_cache[291] = createElementVNode("br", null, null, -1)),
+                                              _cache[278] || (_cache[278] = createTextVNode()),
+                                              _cache[279] || (_cache[279] = createElementVNode("br", null, null, -1)),
                                               createVNode(_component_el_input, {
                                                 placeholder: "Label",
                                                 clearable: "",
@@ -38568,7 +38393,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                           ]),
                                           _: 2
                                         }, 1032, ["label", "value"]),
-                                        _cache[293] || (_cache[293] = createElementVNode("i", {
+                                        _cache[281] || (_cache[281] = createElementVNode("i", {
                                           class: "drag-item",
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "move" }
                                         }, [
@@ -38577,7 +38402,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                         createElementVNode("i", {
                                           onClick: ($event) => $options.handleOptionsRemove(index2),
                                           style: { "font-size": "16px", "margin": "0 5px", "cursor": "pointer" }
-                                        }, [..._cache[292] || (_cache[292] = [
+                                        }, [..._cache[280] || (_cache[280] = [
                                           createElementVNode("i", { class: "fm-iconfont icon-delete" }, null, -1)
                                         ])], 8, _hoisted_30)
                                       ]))
@@ -38864,7 +38689,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                       style: { "margin": "5px" },
                                       onClick: _cache[197] || (_cache[197] = ($event) => $options.handleDatasourceManage($props.data.options.dynamicValueDataSource))
                                     }, {
-                                      default: withCtx(() => [..._cache[294] || (_cache[294] = [
+                                      default: withCtx(() => [..._cache[282] || (_cache[282] = [
                                         createElementVNode("i", { class: "fm-iconfont icon-pm" }, null, -1)
                                       ])]),
                                       _: 1
@@ -38887,7 +38712,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                 modelValue: $props.data.options.dynamicValueStruct,
                                 "onUpdate:modelValue": _cache[199] || (_cache[199] = ($event) => $props.data.options.dynamicValueStruct = $event)
                               }, {
-                                prepend: withCtx(() => [..._cache[295] || (_cache[295] = [
+                                prepend: withCtx(() => [..._cache[283] || (_cache[283] = [
                                   createTextVNode("data.", -1)
                                 ])]),
                                 _: 1
@@ -38951,7 +38776,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                     style: { "margin": "5px" },
                                     onClick: $options.handleSetClass
                                   }, {
-                                    default: withCtx(() => [..._cache[296] || (_cache[296] = [
+                                    default: withCtx(() => [..._cache[284] || (_cache[284] = [
                                       createElementVNode("i", { class: "fm-iconfont icon-pm" }, null, -1)
                                     ])]),
                                     _: 1
@@ -39234,7 +39059,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                   ]),
                                   default: withCtx(() => [
                                     createElementVNode("div", null, [
-                                      _cache[297] || (_cache[297] = createElementVNode("div", {
+                                      _cache[285] || (_cache[285] = createElementVNode("div", {
                                         style: { "font-size": "14px", "font-weight": "500" },
                                         class: "code-line"
                                       }, "(rule, value, callback) => {", -1)),
@@ -39245,7 +39070,7 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
                                         "onUpdate:modelValue": _cache[225] || (_cache[225] = ($event) => $props.data.options.validator = $event),
                                         height: "300px"
                                       }, null, 8, ["modelValue"])),
-                                      _cache[298] || (_cache[298] = createElementVNode("div", {
+                                      _cache[286] || (_cache[286] = createElementVNode("div", {
                                         style: { "font-size": "14px", "font-weight": "500" },
                                         class: "code-line"
                                       }, "}", -1))
@@ -39325,9 +39150,9 @@ function _sfc_render$1F(_ctx, _cache, $props, $setup, $data, $options) {
           createVNode(_component_bpm_model_dialog, {
             ref: "bpmModelDialog",
             width: "800px",
-            title: "\u6D41\u7A0B\u6A21\u677F\u9009\u62E9",
+            title: _ctx.$t("fm.config.widget.selector.processModelSelector"),
             onOnConfirm: $options.handleSelectModelConfirm
-          }, null, 8, ["onOnConfirm"]),
+          }, null, 8, ["title", "onOnConfirm"]),
           createVNode(_component_cus_dialog, {
             visible: $data.editorVisible,
             onOnClose: _cache[227] || (_cache[227] = ($event) => $data.editorVisible = false),
@@ -39461,24 +39286,17 @@ const _sfc_main$1L = {
               class: "aaa",
               draggable: true,
               key: new Date().getTime(),
-              message: h(
-                "div",
-                null,
-                [
-                  h(
-                    CodeEditor,
-                    {
-                      modelValue: argsModel,
-                      mode: typeof data == "object" ? "javascript" : "xml",
-                      height: "200px",
-                      key: new Date().getTime(),
-                      "onUpdate:modelValue": (value) => {
-                        argsModel = value;
-                      }
-                    }
-                  )
-                ]
-              ),
+              message: h("div", null, [
+                h(CodeEditor, {
+                  modelValue: argsModel,
+                  mode: typeof data == "object" ? "javascript" : "xml",
+                  height: "200px",
+                  key: new Date().getTime(),
+                  "onUpdate:modelValue": (value) => {
+                    argsModel = value;
+                  }
+                })
+              ]),
               callback: (action) => {
                 if (action == "confirm") {
                   let args = {};
@@ -39556,26 +39374,19 @@ const _sfc_main$1L = {
             class: "aaa",
             draggable: true,
             key: new Date().getTime(),
-            message: h(
-              "div",
-              null,
-              [
-                h("div", { style: this.requestError ? "margin: 10px 0; " : "display: none;" }, [
-                  "The request test does not support ",
-                  h("b", { style: "color: red;" }, "this"),
-                  ", has been ignored."
-                ]),
-                h(
-                  CodeEditor,
-                  {
-                    modelValue: data2,
-                    mode: typeof data2 == "object" ? "javascript" : "xml",
-                    height: "300px",
-                    key: new Date().getTime()
-                  }
-                )
-              ]
-            )
+            message: h("div", null, [
+              h("div", { style: this.requestError ? "margin: 10px 0; " : "display: none;" }, [
+                "The request test does not support ",
+                h("b", { style: "color: red;" }, "this"),
+                ", has been ignored."
+              ]),
+              h(CodeEditor, {
+                modelValue: data2,
+                mode: typeof data2 == "object" ? "javascript" : "xml",
+                height: "300px",
+                key: new Date().getTime()
+              })
+            ])
           });
         } catch (error) {
           this.$msgbox({
@@ -39585,26 +39396,19 @@ const _sfc_main$1L = {
             class: "aaa",
             draggable: true,
             key: new Date().getTime(),
-            message: h(
-              "div",
-              null,
-              [
-                h("div", { style: this.requestError ? "margin: 10px 0; " : "display: none;" }, [
-                  "The request test does not support ",
-                  h("b", { style: "color: red;" }, "this"),
-                  ", has been ignored."
-                ]),
-                h(
-                  CodeEditor,
-                  {
-                    modelValue: res.data,
-                    mode: typeof res.data == "object" ? "javascript" : "xml",
-                    height: "300px",
-                    key: new Date().getTime()
-                  }
-                )
-              ]
-            )
+            message: h("div", null, [
+              h("div", { style: this.requestError ? "margin: 10px 0; " : "display: none;" }, [
+                "The request test does not support ",
+                h("b", { style: "color: red;" }, "this"),
+                ", has been ignored."
+              ]),
+              h(CodeEditor, {
+                modelValue: res.data,
+                mode: typeof res.data == "object" ? "javascript" : "xml",
+                height: "300px",
+                key: new Date().getTime()
+              })
+            ])
           });
         }
       }).catch((err) => {
@@ -39621,8 +39425,7 @@ const _sfc_main$1L = {
               ...this.formData.params.filter((item2) => item2.fx).map((item2) => item2.value),
               ...this.formData.headers.filter((item2) => item2.fx).map((item2) => item2.value)
             ]);
-            let options = {
-              ...this.formData,
+            let options = __spreadProps(__spreadValues({}, this.formData), {
               params: (() => {
                 let paramsObj = {};
                 this.formData.params.forEach((item2) => {
@@ -39642,7 +39445,7 @@ const _sfc_main$1L = {
                 return headersObj;
               })(),
               args: [...argSet]
-            };
+            });
             this.list[this.list.findIndex((item2) => item2.key === this.selectKey)] = options;
             this.historyList = [...this.list];
             this.saved = true;
@@ -39691,8 +39494,7 @@ const _sfc_main$1L = {
     },
     loadForm() {
       let currentData = this.list[this.selectIndex];
-      this.formData = {
-        ...currentData,
+      this.formData = __spreadProps(__spreadValues({}, currentData), {
         params: currentData.params && Object.keys(currentData.params).map((item2) => ({
           key: item2,
           fx: isExpression(currentData.params[item2]),
@@ -39704,7 +39506,7 @@ const _sfc_main$1L = {
           value: isExpression(currentData.headers[item2]) ? extractExpression(currentData.headers[item2]) : currentData.headers[item2]
         })) || [],
         requestFunc: currentData.requestFunc || `return config;`
-      };
+      });
       this.tempFormData = _.cloneDeep(this.formData);
       let append = [];
       this.formData.requestFunc != "return config;" && append.push("1");
@@ -39742,11 +39544,10 @@ const _sfc_main$1L = {
       }
       let currentData = this.list[index2];
       let key = Math.random().toString(36).slice(-8);
-      let cloneData = {
-        ...currentData,
+      let cloneData = __spreadProps(__spreadValues({}, currentData), {
         key,
         name: currentData.name + "_copy"
-      };
+      });
       this.list.push(cloneData);
       this.selectKey = key;
       this.saved = false;
@@ -39770,16 +39571,12 @@ const _sfc_main$1L = {
     },
     beforeClose(done) {
       if (!_.isEqual(this.formData, this.tempFormData) || !this.saved) {
-        this.$msgbox.confirm(
-          this.$t("fm.eventscript.message.saveConfirm"),
-          "Confirm",
-          {
-            distinguishCancelAndClose: true,
-            confirmButtonText: this.$t("fm.eventscript.config.save"),
-            cancelButtonText: this.$t("fm.eventscript.config.notSave"),
-            type: "warning"
-          }
-        ).then(() => {
+        this.$msgbox.confirm(this.$t("fm.eventscript.message.saveConfirm"), "Confirm", {
+          distinguishCancelAndClose: true,
+          confirmButtonText: this.$t("fm.eventscript.config.save"),
+          cancelButtonText: this.$t("fm.eventscript.config.notSave"),
+          type: "warning"
+        }).then(() => {
           this.handleSave().then(() => {
             done();
           });
@@ -39805,7 +39602,7 @@ const _sfc_main$1L = {
   }
 };
 const _hoisted_1$1e = { class: "data-source-menu-label" };
-const _hoisted_2$10 = { class: "data-source-menu-action" };
+const _hoisted_2$$ = { class: "data-source-menu-action" };
 const _hoisted_3$N = ["onClick", "title"];
 const _hoisted_4$L = ["onClick", "title"];
 const _hoisted_5$J = { class: "data-source-action" };
@@ -39904,7 +39701,7 @@ function _sfc_render$1E(_ctx, _cache, $props, $setup, $data, $options) {
                                     class: normalizeClass(["data-source-menu-i", item2.method])
                                   }, toDisplayString$1(item2.method), 3),
                                   createElementVNode("div", _hoisted_1$1e, toDisplayString$1(item2.name), 1),
-                                  createElementVNode("div", _hoisted_2$10, [
+                                  createElementVNode("div", _hoisted_2$$, [
                                     createElementVNode("i", {
                                       class: "fm-iconfont icon-icon_clone",
                                       onClick: withModifiers(($event) => $options.handleClone(index2), ["stop"]),
@@ -40287,7 +40084,7 @@ const _sfc_main$1J = {
   }
 };
 const _hoisted_1$1d = { class: "custom-tree-node-type" };
-const _hoisted_2$$ = {
+const _hoisted_2$_ = {
   key: 0,
   class: "custom-tree-node-model"
 };
@@ -40316,7 +40113,7 @@ function _sfc_render$1C(_ctx, _cache, $props, $setup, $data, $options) {
           class: normalizeClass(["custom-tree-node", { "is-bind": (_a2 = node.data) == null ? void 0 : _a2.dataBind }])
         }, [
           createElementVNode("span", _hoisted_1$1d, toDisplayString$1(node.data.type ? "<" + this.$t("fm.components.fields." + node.data.type) + ">" : node.data.label), 1),
-          node.data.model ? (openBlock(), createElementBlock("span", _hoisted_2$$, toDisplayString$1(node.data.model), 1)) : createCommentVNode("", true)
+          node.data.model ? (openBlock(), createElementBlock("span", _hoisted_2$_, toDisplayString$1(node.data.model), 1)) : createCommentVNode("", true)
         ], 2)
       ];
     }),
@@ -40625,10 +40422,9 @@ const _sfc_main$1G = {
     },
     handleActionCommand(command) {
       let key = Math.random().toString(36).slice(-8);
-      this.ruleList.push({
-        key,
-        ..._.cloneDeep(command)
-      });
+      this.ruleList.push(__spreadValues({
+        key
+      }, _.cloneDeep(command)));
     },
     handleActonRemove(index2) {
       this.ruleList.splice(index2, 1);
@@ -40698,7 +40494,7 @@ const _sfc_main$1G = {
   }
 };
 const _hoisted_1$1b = { class: "fm-rules-config-container" };
-const _hoisted_2$_ = { class: "card-header" };
+const _hoisted_2$Z = { class: "card-header" };
 const _hoisted_3$M = { class: "values-value" };
 const _hoisted_4$K = { class: "values-value" };
 const _hoisted_5$I = { class: "fm-add-rules-button" };
@@ -40738,7 +40534,7 @@ function _sfc_render$1z(_ctx, _cache, $props, $setup, $data, $options) {
             size: "small"
           }, {
             header: withCtx(() => [
-              createElementVNode("div", _hoisted_2$_, [
+              createElementVNode("div", _hoisted_2$Z, [
                 createVNode(_component_el_tag, null, {
                   default: withCtx(() => [
                     createTextVNode(toDisplayString$1(_ctx.$t("fm.rules.actions." + element.action)), 1)
@@ -41486,7 +41282,7 @@ const _sfc_main$1F = {
               this.tmpData = _.cloneDeep(this.formData);
               this.$emit("update:modelValue", this.historyList);
               if (confirm) {
-                this.$emit("on-confirm-event", { ...this.formData, type: this.eventType });
+                this.$emit("on-confirm-event", __spreadProps(__spreadValues({}, this.formData), { type: this.eventType }));
               } else {
                 ElMessage({
                   message: this.$t("fm.eventscript.message.saveSuccess"),
@@ -41540,10 +41336,9 @@ const _sfc_main$1F = {
     },
     loadForm() {
       let currentData = _.cloneDeep(this.list[this.selectIndex]);
-      this.formData = {
-        ...currentData,
+      this.formData = __spreadProps(__spreadValues({}, currentData), {
         type: currentData.type || "js"
-      };
+      });
       this.tmpData = _.cloneDeep(this.formData);
     },
     handleSelect(key) {
@@ -41589,11 +41384,10 @@ const _sfc_main$1F = {
       }
       let currentData = this.list[index2];
       let key = Math.random().toString(36).slice(-8);
-      let cloneData = {
-        ...currentData,
+      let cloneData = __spreadProps(__spreadValues({}, currentData), {
         key,
         name: currentData.name + "_copy"
-      };
+      });
       this.list.push(cloneData);
       this.selectKey = key;
       this.saved = false;
@@ -41620,16 +41414,12 @@ const _sfc_main$1F = {
     },
     beforeClose(done) {
       if (this.isFormChange() || !this.saved) {
-        this.$msgbox.confirm(
-          this.$t("fm.eventscript.message.saveConfirm"),
-          "Confirm",
-          {
-            distinguishCancelAndClose: true,
-            confirmButtonText: this.$t("fm.eventscript.config.save"),
-            cancelButtonText: this.$t("fm.eventscript.config.notSave"),
-            type: "warning"
-          }
-        ).then(() => {
+        this.$msgbox.confirm(this.$t("fm.eventscript.message.saveConfirm"), "Confirm", {
+          distinguishCancelAndClose: true,
+          confirmButtonText: this.$t("fm.eventscript.config.save"),
+          cancelButtonText: this.$t("fm.eventscript.config.notSave"),
+          type: "warning"
+        }).then(() => {
           this.handleSave().then(() => {
             done();
           });
@@ -41657,7 +41447,7 @@ const _sfc_main$1F = {
   }
 };
 const _hoisted_1$1a = { class: "event-script-menu-label" };
-const _hoisted_2$Z = { class: "event-script-menu-action" };
+const _hoisted_2$Y = { class: "event-script-menu-action" };
 const _hoisted_3$L = ["onClick", "title"];
 const _hoisted_4$J = ["onClick", "title"];
 const _hoisted_5$H = { class: "event-script-action" };
@@ -41742,7 +41532,7 @@ function _sfc_render$1y(_ctx, _cache, $props, $setup, $data, $options) {
                                       class: normalizeClass(["event-script-menu-i", { "is-vis": item2.type == "rule" }])
                                     }, toDisplayString$1(item2.type == "rule" ? "VIS" : "JS"), 3),
                                     createElementVNode("div", _hoisted_1$1a, toDisplayString$1(item2.name), 1),
-                                    createElementVNode("div", _hoisted_2$Z, [
+                                    createElementVNode("div", _hoisted_2$Y, [
                                       !$data.readonlyFunctions.includes(item2.name) ? (openBlock(), createElementBlock("i", {
                                         key: 0,
                                         class: "fm-iconfont icon-icon_clone",
@@ -42437,7 +42227,7 @@ function ownKeys(e, r) {
 }
 function _objectSpread2(e) {
   for (var r = 1; r < arguments.length; r++) {
-    var t2 = null != arguments[r] ? arguments[r] : {};
+    var t2 = arguments[r] != null ? arguments[r] : {};
     r % 2 ? ownKeys(Object(t2), true).forEach(function(r2) {
       _defineProperty(e, r2, t2[r2]);
     }) : Object.getOwnPropertyDescriptors ? Object.defineProperties(e, Object.getOwnPropertyDescriptors(t2)) : ownKeys(Object(t2)).forEach(function(r2) {
@@ -42447,27 +42237,27 @@ function _objectSpread2(e) {
   return e;
 }
 function _toPrimitive(t2, r) {
-  if ("object" != typeof t2 || !t2)
+  if (typeof t2 != "object" || !t2)
     return t2;
   var e = t2[Symbol.toPrimitive];
-  if (void 0 !== e) {
+  if (e !== void 0) {
     var i = e.call(t2, r || "default");
-    if ("object" != typeof i)
+    if (typeof i != "object")
       return i;
     throw new TypeError("@@toPrimitive must return a primitive value.");
   }
-  return ("string" === r ? String : Number)(t2);
+  return (r === "string" ? String : Number)(t2);
 }
 function _toPropertyKey(t2) {
   var i = _toPrimitive(t2, "string");
-  return "symbol" == typeof i ? i : i + "";
+  return typeof i == "symbol" ? i : i + "";
 }
 function _typeof(o) {
   "@babel/helpers - typeof";
-  return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+  return _typeof = typeof Symbol == "function" && typeof Symbol.iterator == "symbol" ? function(o2) {
     return typeof o2;
   } : function(o2) {
-    return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
+    return o2 && typeof Symbol == "function" && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
   }, _typeof(o);
 }
 var DEFAULTS = {
@@ -46511,10 +46301,7 @@ var Base = function() {
             }
             if (this.putExtra.customVars) {
               if (!isCustomVarsValid(this.putExtra.customVars)) {
-                this.handleError(new QiniuError(
-                  QiniuErrorName.InvalidCustomVars,
-                  "customVars key should start width x:"
-                ));
+                this.handleError(new QiniuError(QiniuErrorName.InvalidCustomVars, "customVars key should start width x:"));
                 return [2];
               }
             }
@@ -46970,10 +46757,7 @@ var Resume = function(_super) {
   Resume2.prototype.notifyResumeProgress = function() {
     var _this = this;
     this.progress = {
-      total: this.getProgressInfoItem(
-        sum(this.loaded.chunks) + this.loaded.mkFileProgress,
-        this.file.size + 1
-      ),
+      total: this.getProgressInfoItem(sum(this.loaded.chunks) + this.loaded.mkFileProgress, this.file.size + 1),
       chunks: this.chunks.map(function(chunk, index2) {
         var fromCache = _this.usedCacheList[index2];
         return _this.getProgressInfoItem(_this.loaded.chunks[index2], chunk.size, fromCache);
@@ -47323,14 +47107,19 @@ var Direct = function(_super) {
   }
   Direct2.prototype.run = function() {
     return __awaiter$1(this, void 0, void 0, function() {
-      var formData, crcSign, customVars_1, metadata_1, result;
+      var formData, fileBlob, crcSign, customVars_1, metadata_1, result;
       var _this = this;
       return __generator$1(this, function(_a2) {
         switch (_a2.label) {
           case 0:
             this.logger.info("start run Direct.");
             formData = new FormData();
-            formData.append("file", this.file);
+            if (this.putExtra.mimeType) {
+              fileBlob = this.file.slice(0, this.file.size, this.putExtra.mimeType);
+              formData.append("file", fileBlob, this.putExtra.fname || this.file.name);
+            } else {
+              formData.append("file", this.file, this.putExtra.fname || this.file.name);
+            }
             formData.append("token", this.token);
             if (this.key != null) {
               formData.append("key", this.key);
@@ -48076,10 +47865,9 @@ const _sfc_main$1C = {
   data() {
     return {
       fileList: this.modelValue.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           key: item2.key ? item2.key : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       }),
       viewer: null,
       uploadId: "upload_" + new Date().getTime(),
@@ -48162,31 +47950,26 @@ const _sfc_main$1C = {
           console.info("\u4E0A\u4F20\u9644\u4EF6\u8FD4\u56DE\u503C\uFF1A", resData);
           resData.url = resData.url || resData.data;
           if (resData && resData.success && resData.url) {
-            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
               url: resData.url,
               percent: 100
-            };
+            });
             setTimeout(() => {
-              this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-                ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
-                status: "success"
-              };
-              this.$emit("on-upload-success", {
-                ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+              this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
                 status: "success"
               });
+              this.$emit("on-upload-success", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
+                status: "success"
+              }));
               this.$emit("update:modelValue", this.fileList);
             }, 200);
           } else {
-            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
-              status: "error"
-            };
-            this.$emit("on-upload-error", {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
               status: "error"
             });
+            this.$emit("on-upload-error", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
+              status: "error"
+            }));
             this.fileList.splice(this.fileList.findIndex((item2) => item2.key === key), 1);
           }
         }
@@ -48194,11 +47977,10 @@ const _sfc_main$1C = {
       xhr2.upload.onprogress = (res2) => {
         if (res2.total && res2.loaded) {
           this.fileList[this.fileList.findIndex((item2) => item2.key === key)].percent = res2.loaded == res2.total ? 99 : parseInt(res2.loaded / res2.total * 100);
-          this.$emit("on-upload-progress", {
-            ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+          this.$emit("on-upload-progress", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "uploading",
             percent: res2.loaded == res2.total ? 99 : parseInt(res2.loaded / res2.total * 100)
-          });
+          }));
         }
       };
       xhr2.send(formData);
@@ -48214,40 +47996,33 @@ const _sfc_main$1C = {
       observable.subscribe({
         next(res2) {
           _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)].percent = parseInt(res2.total.percent);
-          _this.$emit("on-upload-progress", {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.$emit("on-upload-progress", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "uploading",
             percent: parseInt(res2.total.percent)
-          });
+          }));
         },
         error(err) {
           _this.$message.error(err.message);
-          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
-            status: "error"
-          };
-          _this.$emit("on-upload-error", {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "error"
           });
+          _this.$emit("on-upload-error", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
+            status: "error"
+          }));
           _this.fileList.splice(_this.fileList.findIndex((item2) => item2.key === key), 1);
         },
         complete(res2) {
-          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadValues(__spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             url: _this.domain + res2.key,
-            percent: 100,
-            ...res2
-          };
+            percent: 100
+          }), res2);
           setTimeout(() => {
-            _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-              ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
-              status: "success"
-            };
-            _this.$emit("on-upload-success", {
-              ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+            _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
               status: "success"
             });
+            _this.$emit("on-upload-success", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
+              status: "success"
+            }));
             _this.$emit("update:modelValue", _this.fileList);
           }, 200);
         }
@@ -48285,16 +48060,15 @@ const _sfc_main$1C = {
   watch: {
     modelValue(val) {
       this.fileList = this.modelValue.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           key: item2.key ? item2.key : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       });
     }
   }
 };
 const _hoisted_1$18 = ["id"];
-const _hoisted_2$Y = ["id"];
+const _hoisted_2$X = ["id"];
 const _hoisted_3$K = ["src"];
 const _hoisted_4$I = {
   key: 2,
@@ -48374,7 +48148,7 @@ function _sfc_render$1v(_ctx, _cache, $props, $setup, $data, $options) {
               style: normalizeStyle({ "font-size": $options.miniWidth / 8 + "px" })
             }, null, 12, _hoisted_7$n)) : createCommentVNode("", true)
           ], 4)
-        ], 14, _hoisted_2$Y))
+        ], 14, _hoisted_2$X))
       ]),
       _: 1
     }, 16, ["modelValue"]),
@@ -48534,16 +48308,14 @@ const _sfc_main$1B = {
         return data2;
       return data2.map((item2) => {
         if (item2.children && item2.children.length) {
-          return {
-            ...item2,
+          return __spreadProps(__spreadValues({}, item2), {
             fm_key: Math.random().toString(36).slice(-8),
             children: this._generateDataKey(item2.children)
-          };
+          });
         } else {
-          return {
-            ...item2,
+          return __spreadProps(__spreadValues({}, item2), {
             fm_key: Math.random().toString(36).slice(-8)
-          };
+          });
         }
       });
     },
@@ -49012,7 +48784,7 @@ const _sfc_main$1A = {
     },
     getEmpData(query) {
       this.empLoading = true;
-      ajaxListPerson({ pager: this.pager, searchInfo: { ...query } }).then((res) => {
+      ajaxListPerson({ pager: this.pager, searchInfo: __spreadValues({}, query) }).then((res) => {
         this.$nextTick(() => {
           const { rows = [], total } = res;
           this.pager.total = total;
@@ -49201,7 +48973,7 @@ const _hoisted_1$16 = {
   slot: "header",
   style: { "padding": "0", "height": "40px" }
 };
-const _hoisted_2$X = { style: { "flex": "1", "overflow": "auto" } };
+const _hoisted_2$W = { style: { "flex": "1", "overflow": "auto" } };
 const _hoisted_3$J = { class: "custom-tree-node" };
 const _hoisted_4$H = ["title"];
 const _hoisted_5$F = ["title"];
@@ -49248,14 +49020,14 @@ function _sfc_render$1t(_ctx, _cache, $props, $setup, $data, $options) {
             default: withCtx(() => [
               createVNode(_component_tag_input, {
                 ref: "tagInputRef",
-                placeholder: "\u8BF7\u9009\u62E9",
+                placeholder: _ctx.$t("fm.config.widget.selector.selectorPlaceholder"),
                 "model-value": $data.selectedList,
                 onOnRemove: $options.doRemove,
                 onOnRemoveAll: $options.doRemoveAll,
                 "data-type": "emp",
                 "show-search": "hidden",
                 scrollMaxHeight: "73"
-              }, null, 8, ["model-value", "onOnRemove", "onOnRemoveAll"])
+              }, null, 8, ["placeholder", "model-value", "onOnRemove", "onOnRemoveAll"])
             ]),
             _: 1
           }),
@@ -49273,15 +49045,15 @@ function _sfc_render$1t(_ctx, _cache, $props, $setup, $data, $options) {
                     default: withCtx(() => [
                       createElementVNode("div", _hoisted_1$16, [
                         createVNode(_component_el_input, {
-                          placeholder: "\u8BF7\u8F93\u5165\u5173\u952E\u5B57",
+                          placeholder: _ctx.$t("fm.config.widget.selector.keywordPlaceholder"),
                           size: "default",
                           modelValue: $data.filterText,
                           "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $data.filterText = $event),
                           "suffix-icon": $data.Search,
                           clearable: ""
-                        }, null, 8, ["modelValue", "suffix-icon"])
+                        }, null, 8, ["placeholder", "modelValue", "suffix-icon"])
                       ]),
-                      createElementVNode("div", _hoisted_2$X, [
+                      createElementVNode("div", _hoisted_2$W, [
                         withDirectives((openBlock(), createBlock(_component_el_tree, {
                           style: { "max-width": "500px", "min-width": "100%", "width": "fit-content" },
                           "highlight-current": "",
@@ -49346,7 +49118,7 @@ function _sfc_render$1t(_ctx, _cache, $props, $setup, $data, $options) {
                     default: withCtx(() => [
                       createElementVNode("div", _hoisted_7$m, [
                         createVNode(_component_el_input, {
-                          placeholder: "\u8BF7\u8F93\u5165\u5173\u952E\u5B57",
+                          placeholder: _ctx.$t("fm.config.widget.selector.keywordPlaceholder"),
                           size: "default",
                           onKeyup: withKeys($options.searchEmpHandle, ["enter", "native"]),
                           modelValue: $data.filterEmpText,
@@ -49361,7 +49133,7 @@ function _sfc_render$1t(_ctx, _cache, $props, $setup, $data, $options) {
                             }, null, 8, ["icon", "onClick"])
                           ]),
                           _: 1
-                        }, 8, ["onKeyup", "modelValue", "onClear"])
+                        }, 8, ["placeholder", "onKeyup", "modelValue", "onClear"])
                       ]),
                       createElementVNode("div", null, [
                         withDirectives((openBlock(), createBlock(_component_el_table, {
@@ -49384,7 +49156,7 @@ function _sfc_render$1t(_ctx, _cache, $props, $setup, $data, $options) {
                             }),
                             createVNode(_component_el_table_column, {
                               property: "userName",
-                              label: "\u59D3\u540D",
+                              label: _ctx.$t("fm.config.widget.selector.columnName"),
                               width: "120"
                             }, {
                               default: withCtx((scope) => [
@@ -49424,10 +49196,10 @@ function _sfc_render$1t(_ctx, _cache, $props, $setup, $data, $options) {
                                 }, 1032, ["code", "name"])
                               ]),
                               _: 1
-                            }),
+                            }, 8, ["label"]),
                             createVNode(_component_el_table_column, {
                               property: "companyName",
-                              label: "\u7EC4\u7EC7"
+                              label: _ctx.$t("fm.config.widget.selector.columnOrganization")
                             }, {
                               default: withCtx((scope) => {
                                 var _a2;
@@ -49436,7 +49208,7 @@ function _sfc_render$1t(_ctx, _cache, $props, $setup, $data, $options) {
                                 ];
                               }),
                               _: 1
-                            })
+                            }, 8, ["label"])
                           ]),
                           _: 1
                         }, 8, ["data", "onRowClick", "row-key", "onSelect", "onSelectAll"])), [
@@ -49492,15 +49264,12 @@ function get(object, path) {
   return result;
 }
 function pick(obj, keys, ignoreUndefined) {
-  return keys.reduce(
-    (ret, key) => {
-      if (!ignoreUndefined || obj[key] !== void 0) {
-        ret[key] = obj[key];
-      }
-      return ret;
-    },
-    {}
-  );
+  return keys.reduce((ret, key) => {
+    if (!ignoreUndefined || obj[key] !== void 0) {
+      ret[key] = obj[key];
+    }
+    return ret;
+  }, {});
 }
 const toArray = (item2) => Array.isArray(item2) ? item2 : [item2];
 const unknownProp = null;
@@ -49590,17 +49359,13 @@ function flattenVNodes(children) {
 var findVNodeIndex = (vnodes, vnode) => {
   const index2 = vnodes.indexOf(vnode);
   if (index2 === -1) {
-    return vnodes.findIndex(
-      (item2) => vnode.key !== void 0 && vnode.key !== null && item2.type === vnode.type && item2.key === vnode.key
-    );
+    return vnodes.findIndex((item2) => vnode.key !== void 0 && vnode.key !== null && item2.type === vnode.type && item2.key === vnode.key);
   }
   return index2;
 };
 function sortChildren(parent, publicChildren, internalChildren) {
   const vnodes = flattenVNodes(parent.subTree.children);
-  internalChildren.sort(
-    (a, b) => findVNodeIndex(vnodes, a.vnode) - findVNodeIndex(vnodes, b.vnode)
-  );
+  internalChildren.sort((a, b) => findVNodeIndex(vnodes, a.vnode) - findVNodeIndex(vnodes, b.vnode));
   const orderedPublicChildren = internalChildren.map((item2) => item2.proxy);
   publicChildren.sort((a, b) => {
     const indexA = orderedPublicChildren.indexOf(a);
@@ -49625,18 +49390,12 @@ function useChildren(key) {
       publicChildren.splice(index2, 1);
       internalChildren.splice(index2, 1);
     };
-    provide(
-      key,
-      Object.assign(
-        {
-          link,
-          unlink,
-          children: publicChildren,
-          internalChildren
-        },
-        value
-      )
-    );
+    provide(key, Object.assign({
+      link,
+      unlink,
+      children: publicChildren,
+      internalChildren
+    }, value));
   };
   return {
     children: publicChildren,
@@ -49881,6 +49640,7 @@ var stdin_default$m = {
   tel: "\u7535\u8BDD",
   save: "\u4FDD\u5B58",
   clear: "\u6E05\u7A7A",
+  undo: "\u64A4\u9500",
   cancel: "\u53D6\u6D88",
   confirm: "\u786E\u8BA4",
   delete: "\u5220\u9664",
@@ -49971,15 +49731,9 @@ function genBem(name2, mods) {
     return ` ${name2}--${mods}`;
   }
   if (Array.isArray(mods)) {
-    return mods.reduce(
-      (ret, item2) => ret + genBem(name2, item2),
-      ""
-    );
+    return mods.reduce((ret, item2) => ret + genBem(name2, item2), "");
   }
-  return Object.keys(mods).reduce(
-    (ret, key) => ret + (mods[key] ? genBem(name2, key) : ""),
-    ""
-  );
+  return Object.keys(mods).reduce((ret, key) => ret + (mods[key] ? genBem(name2, key) : ""), "");
 }
 function createBEM(name2) {
   return (el, mods) => {
@@ -50610,10 +50364,7 @@ function useLockScroll(rootRef, shouldLock) {
   const onTouchMove = (event) => {
     touch.move(event);
     const direction = touch.deltaY.value > 0 ? DIRECTION_DOWN : DIRECTION_UP;
-    const el = getScrollParent(
-      event.target,
-      rootRef.value
-    );
+    const el = getScrollParent(event.target, rootRef.value);
     const { scrollHeight, offsetHeight, scrollTop } = el;
     let status = "11";
     if (scrollTop === 0) {
@@ -50654,15 +50405,11 @@ function useLockScroll(rootRef, shouldLock) {
 }
 function useLazyRender(show2) {
   const inited = ref(false);
-  watch(
-    show2,
-    (value) => {
-      if (value) {
-        inited.value = value;
-      }
-    },
-    { immediate: true }
-  );
+  watch(show2, (value) => {
+    if (value) {
+      inited.value = value;
+    }
+  }, { immediate: true });
   return (render3) => () => inited.value ? render3() : null;
 }
 const useScopeId = () => {
@@ -51349,10 +51096,11 @@ var stdin_default$d = defineComponent({
         if (modelValue && getStringLength(modelValue) === +maxlength) {
           return modelValue;
         }
-        const selectionEnd = (_a2 = inputRef.value) == null ? void 0 : _a2.selectionEnd;
+        let selectionEnd = (_a2 = inputRef.value) == null ? void 0 : _a2.selectionEnd;
         if (state.focused && selectionEnd) {
           const valueArr = [...value];
           const exceededLength = valueArr.length - +maxlength;
+          selectionEnd = getStringLength(value.slice(0, selectionEnd));
           valueArr.splice(selectionEnd - exceededLength, exceededLength);
           return valueArr.join("");
         }
@@ -52968,7 +52716,7 @@ const _sfc_main$1z = {
   }
 };
 const _hoisted_1$15 = { style: { "display": "flex" } };
-const _hoisted_2$W = { style: { "width": "40px", "align-items": "center", "display": "flex" } };
+const _hoisted_2$V = { style: { "width": "40px", "align-items": "center", "display": "flex" } };
 const _hoisted_3$I = { class: "user-info" };
 const _hoisted_4$G = { class: "user-name" };
 const _hoisted_5$E = {
@@ -52978,7 +52726,7 @@ const _hoisted_5$E = {
 function _sfc_render$1s(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_van_image = resolveComponent("van-image");
   return openBlock(), createElementBlock("div", _hoisted_1$15, [
-    createElementVNode("div", _hoisted_2$W, [
+    createElementVNode("div", _hoisted_2$V, [
       createVNode(_component_van_image, {
         round: "",
         width: "32px",
@@ -53094,7 +52842,7 @@ const _sfc_main$1x = {
   }
 };
 const _hoisted_1$14 = { style: { "display": "flex" } };
-const _hoisted_2$V = { class: "org-img-box" };
+const _hoisted_2$U = { class: "org-img-box" };
 const _hoisted_3$H = { class: "org-info" };
 const _hoisted_4$F = { key: 0 };
 const _hoisted_5$D = {
@@ -53106,7 +52854,7 @@ function _sfc_render$1q(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_icon = resolveComponent("el-icon");
   const _component_OfficeBuilding = resolveComponent("OfficeBuilding");
   return openBlock(), createElementBlock("div", _hoisted_1$14, [
-    createElementVNode("div", _hoisted_2$V, [
+    createElementVNode("div", _hoisted_2$U, [
       createElementVNode("div", {
         class: normalizeClass(["van-image van-image--round org-img", { dept: $props.item.type == "2" }])
       }, [
@@ -53251,10 +52999,9 @@ const _sfc_main$1v = {
       searchNoData: false,
       searchError: false,
       selectedList: this.value.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           userId: item2.userId ? item2.userId : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       }),
       treeRoot: [],
       selectedItem: "",
@@ -53326,7 +53073,7 @@ const _sfc_main$1v = {
       const query = { keyword: this.filterText };
       ajaxListPerson({
         pager: { pageSize: this.searchPager.pageSize, pageNum: this.searchPager.pageNum },
-        searchInfo: { ...query }
+        searchInfo: __spreadValues({}, query)
       }).then((res) => {
         const { rows, total } = res;
         this.currentSearchEmpList = this.currentSearchEmpList.concat(rows);
@@ -53570,10 +53317,9 @@ const _sfc_main$1v = {
     },
     value(val) {
       this.selectedList = this.value.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           userId: item2.userId ? item2.userId : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       });
       if (this.multiple) {
         this.selectedItems = this.multiple ? this.value.map((item2) => item2.userId) : [];
@@ -53584,7 +53330,7 @@ const _sfc_main$1v = {
   }
 };
 const _hoisted_1$13 = { class: "van-selector-container" };
-const _hoisted_2$U = { class: "van-selector-header" };
+const _hoisted_2$T = { class: "van-selector-header" };
 const _hoisted_3$G = { style: { "width": "100%" } };
 const _hoisted_4$E = { style: { "width": "100%" } };
 const _hoisted_5$C = { action: "/" };
@@ -53635,7 +53381,7 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
   }, {
     default: withCtx(() => [
       createElementVNode("div", _hoisted_1$13, [
-        createElementVNode("div", _hoisted_2$U, [
+        createElementVNode("div", _hoisted_2$T, [
           createElementVNode("div", _hoisted_3$G, [
             createElementVNode("div", _hoisted_4$E, [
               createElementVNode("form", _hoisted_5$C, [
@@ -53643,27 +53389,27 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
                   modelValue: $data.filterText,
                   "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $data.filterText = $event),
                   "show-action": $data.filterText !== "" || $data.showSearchPanel,
-                  placeholder: "\u8BF7\u8F93\u5165\u5173\u952E\u5B57",
+                  placeholder: _ctx.$t("fm.config.widget.selector.keywordPlaceholder"),
                   onSearch: $options.onSearch,
                   onCancel: $options.onCancel,
                   onInput: $options.doFilter
-                }, null, 8, ["modelValue", "show-action", "onSearch", "onCancel", "onInput"])
+                }, null, 8, ["modelValue", "show-action", "placeholder", "onSearch", "onCancel", "onInput"])
               ])
             ]),
             createVNode(_component_tag_input, {
               ref: "tagInputRef",
-              placeholder: "\u8BF7\u9009\u62E9",
+              placeholder: _ctx.$t("fm.config.widget.selector.selectorPlaceholder"),
               "model-value": $data.selectedList,
               onOnRemove: $options.doRemove,
               onOnRemoveAll: $options.doRemoveAll,
               scrollMaxHeight: "73",
               "data-type": "emp"
-            }, null, 8, ["model-value", "onOnRemove", "onOnRemoveAll"]),
+            }, null, 8, ["placeholder", "model-value", "onOnRemove", "onOnRemoveAll"]),
             !$data.showSearchPanel ? (openBlock(), createElementBlock("div", _hoisted_6$q, [
               createElementVNode("span", {
                 style: { "margin-right": "6px" },
                 onClick: _cache[1] || (_cache[1] = (...args) => $options.showRoot && $options.showRoot(...args))
-              }, toDisplayString$1("\u516C\u53F8\u3001\u90E8\u95E8")),
+              }, toDisplayString$1(_ctx.$t("fm.config.widget.selector.companyAndDepartment")), 1),
               (openBlock(true), createElementBlock(Fragment, null, renderList($data.selectedPath, (item2, index2) => {
                 return openBlock(), createElementBlock("span", {
                   key: item2.id
@@ -53692,7 +53438,7 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
                 "current-list": $data.currentList,
                 onShowChildren: $options.showChildren
               }, null, 8, ["current-list", "onShowChildren"]),
-              !$data.loading && $data.currentEmpList.length === 0 && $data.currentDeptId !== "" ? (openBlock(), createElementBlock("div", _hoisted_10$e, " \u6682\u65E0\u4EBA\u5458\u6570\u636E ")) : createCommentVNode("", true),
+              !$data.loading && $data.currentEmpList.length === 0 && $data.currentDeptId !== "" ? (openBlock(), createElementBlock("div", _hoisted_10$e, toDisplayString$1(_ctx.$t("fm.config.widget.selector.noEmpData")), 1)) : createCommentVNode("", true),
               $data.loading ? (openBlock(), createBlock(_component_van_loading, {
                 key: 2,
                 style: { "text-align": "center" }
@@ -53703,7 +53449,7 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
                 loading: $data.loading,
                 "onUpdate:loading": _cache[4] || (_cache[4] = ($event) => $data.loading = $event),
                 finished: $data.finished,
-                "finished-text": "\u6CA1\u6709\u66F4\u591A\u4E86",
+                "finished-text": _ctx.$t("fm.config.widget.selector.noMore"),
                 onLoad: $options.onLoad,
                 offset: 10
               }, {
@@ -53735,18 +53481,18 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
                   }, 8, ["modelValue"]))
                 ]),
                 _: 1
-              }, 8, ["error", "loading", "finished", "onLoad"])) : createCommentVNode("", true)
+              }, 8, ["error", "loading", "finished", "finished-text", "onLoad"])) : createCommentVNode("", true)
             ])
           ])) : createCommentVNode("", true),
           $data.showSearchPanel ? (openBlock(), createElementBlock("div", _hoisted_11$9, [
-            $data.currentSearchEmpList && $data.currentSearchEmpList.length <= 0 ? (openBlock(), createElementBlock("div", _hoisted_12$7, " \u6682\u65E0\u76F8\u5173\u6570\u636E\uFF01 ")) : createCommentVNode("", true),
+            $data.currentSearchEmpList && $data.currentSearchEmpList.length <= 0 ? (openBlock(), createElementBlock("div", _hoisted_12$7, toDisplayString$1(_ctx.$t("fm.config.widget.selector.noData")), 1)) : createCommentVNode("", true),
             $data.currentSearchEmpList.length > 0 ? (openBlock(), createBlock(_component_van_list, {
               key: 1,
               error: $data.error,
               loading: $data.searchLoading,
               "onUpdate:loading": _cache[7] || (_cache[7] = ($event) => $data.searchLoading = $event),
               finished: $data.searchFinished,
-              "finished-text": "\u6CA1\u6709\u66F4\u591A\u4E86",
+              "finished-text": _ctx.$t("fm.config.widget.selector.noMore"),
               onLoad: $options.onSearchLoad,
               offset: 10
             }, {
@@ -53780,7 +53526,7 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
                 }, 8, ["modelValue"]))
               ]),
               _: 1
-            }, 8, ["error", "loading", "finished", "onLoad"])) : createCommentVNode("", true)
+            }, 8, ["error", "loading", "finished", "finished-text", "onLoad"])) : createCommentVNode("", true)
           ])) : createCommentVNode("", true)
         ]),
         createElementVNode("div", _hoisted_13$4, [
@@ -53793,9 +53539,9 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
                     block: "",
                     onClick: $options.close
                   }, {
-                    default: withCtx(() => [..._cache[9] || (_cache[9] = [
-                      createTextVNode("\u53D6\u6D88", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.cancel")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
@@ -53809,9 +53555,9 @@ function _sfc_render$1o(_ctx, _cache, $props, $setup, $data, $options) {
                     block: "",
                     onClick: $options.submit
                   }, {
-                    default: withCtx(() => [..._cache[10] || (_cache[10] = [
-                      createTextVNode("\u786E\u5B9A", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.confirm")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
@@ -53882,8 +53628,7 @@ const _sfc_main$1u = defineComponent({
       if (typeof val === "string") {
         val = JSON.parse(val);
       }
-      empList.value = (val || []).map((item2) => ({
-        ...item2,
+      empList.value = (val || []).map((item2) => __spreadProps(__spreadValues({}, item2), {
         userId: item2.userId ? item2.userId : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
       }));
     };
@@ -54005,7 +53750,7 @@ function _sfc_render$1n(_ctx, _cache, $props, $setup, $data, $options) {
   }, [
     createVNode(_component_tag_input, {
       onClick: _ctx.openSelectorDialog,
-      placeholder: _ctx.placeholder,
+      placeholder: _ctx.placeholder || _ctx.$t("fm.config.widget.selector.employeeSelectorPlaceholder"),
       "model-value": _ctx.empList,
       "print-read": _ctx.printRead,
       disabled: _ctx.disabled,
@@ -54017,18 +53762,18 @@ function _sfc_render$1n(_ctx, _cache, $props, $setup, $data, $options) {
       multiple: _ctx.multiple,
       onDialogConfirm: _ctx.handleSubmit,
       ref: "selectorDialogMobileRef",
-      title: "\u4EBA\u5458\u9009\u62E9"
-    }, null, 8, ["multiple", "onDialogConfirm"]),
+      title: _ctx.$t("fm.config.widget.selector.employeeSelector")
+    }, null, 8, ["multiple", "onDialogConfirm", "title"]),
     createVNode(_component_emp_selector_dialog, {
       multiple: _ctx.multiple,
       onDialogConfirm: _ctx.handleSubmit,
       ref: "selectorDialogRef",
       width: "800px",
-      title: "\u4EBA\u5458\u9009\u62E9"
-    }, null, 8, ["multiple", "onDialogConfirm"])
+      title: _ctx.$t("fm.config.widget.selector.employeeSelector")
+    }, null, 8, ["multiple", "onDialogConfirm", "title"])
   ], 10, _hoisted_1$12);
 }
-var EmpSelector = /* @__PURE__ */ _export_sfc(_sfc_main$1u, [["render", _sfc_render$1n], ["__scopeId", "data-v-bd030a32"]]);
+var EmpSelector = /* @__PURE__ */ _export_sfc(_sfc_main$1u, [["render", _sfc_render$1n], ["__scopeId", "data-v-4549c130"]]);
 const _sfc_main$1t = {
   components: {
     CusDialog,
@@ -54208,7 +53953,7 @@ const _sfc_main$1t = {
   }
 };
 const _hoisted_1$11 = { class: "custom-tree-node" };
-const _hoisted_2$T = {
+const _hoisted_2$S = {
   key: 0,
   style: { "color": "#67c23a" }
 };
@@ -54245,14 +53990,14 @@ function _sfc_render$1m(_ctx, _cache, $props, $setup, $data, $options) {
             default: withCtx(() => [
               createVNode(_component_tag_input, {
                 ref: "tagInputRef",
-                placeholder: "\u8BF7\u9009\u62E9",
+                placeholder: _ctx.$t("fm.config.widget.selector.selectorPlaceholder"),
                 "model-value": $data.selectedList,
                 onOnRemove: $options.doRemove,
                 onOnRemoveAll: $options.doRemoveAll,
                 "data-type": "org",
                 "show-search": "hidden",
                 scrollMaxHeight: "73"
-              }, null, 8, ["model-value", "onOnRemove", "onOnRemoveAll"])
+              }, null, 8, ["placeholder", "model-value", "onOnRemove", "onOnRemoveAll"])
             ]),
             _: 1
           }),
@@ -54261,13 +54006,13 @@ function _sfc_render$1m(_ctx, _cache, $props, $setup, $data, $options) {
               createVNode(_component_el_header, { style: { "padding": "0", "height": "auto" } }, {
                 default: withCtx(() => [
                   createVNode(_component_el_input, {
-                    placeholder: "\u516C\u53F8/\u90E8\u95E8",
+                    placeholder: _ctx.$t("fm.config.widget.selector.companyOrDepartment"),
                     size: "default",
                     modelValue: $data.filterText,
                     "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $data.filterText = $event),
                     "suffix-icon": $data.Search,
                     clearable: ""
-                  }, null, 8, ["modelValue", "suffix-icon"])
+                  }, null, 8, ["placeholder", "modelValue", "suffix-icon"])
                 ]),
                 _: 1
               }),
@@ -54290,7 +54035,7 @@ function _sfc_render$1m(_ctx, _cache, $props, $setup, $data, $options) {
                   }, {
                     default: withCtx(({ node, data: data2 }) => [
                       createElementVNode("span", _hoisted_1$11, [
-                        data2.type == "1" ? (openBlock(), createElementBlock("span", _hoisted_2$T, [
+                        data2.type == "1" ? (openBlock(), createElementBlock("span", _hoisted_2$S, [
                           createVNode(_component_el_icon, { style: { "vertical-align": "middle" } }, {
                             default: withCtx(() => [
                               createVNode(_component_OfficeBuilding)
@@ -54659,7 +54404,7 @@ const _sfc_main$1r = {
   }
 };
 const _hoisted_1$$ = { class: "van-selector-container" };
-const _hoisted_2$S = { class: "van-selector-header" };
+const _hoisted_2$R = { class: "van-selector-header" };
 const _hoisted_3$E = { style: { "width": "100%" } };
 const _hoisted_4$C = { style: { "width": "100%" } };
 const _hoisted_5$B = { action: "/" };
@@ -54703,7 +54448,7 @@ function _sfc_render$1k(_ctx, _cache, $props, $setup, $data, $options) {
   }, {
     default: withCtx(() => [
       createElementVNode("div", _hoisted_1$$, [
-        createElementVNode("div", _hoisted_2$S, [
+        createElementVNode("div", _hoisted_2$R, [
           createElementVNode("div", _hoisted_3$E, [
             createElementVNode("div", _hoisted_4$C, [
               createElementVNode("form", _hoisted_5$B, [
@@ -54711,7 +54456,7 @@ function _sfc_render$1k(_ctx, _cache, $props, $setup, $data, $options) {
                   modelValue: $data.filterText,
                   "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $data.filterText = $event),
                   "show-action": $data.filterText !== "" || $data.showSearchPanel,
-                  placeholder: $props.selectType === "company" ? "\u8BF7\u8F93\u5165\u516C\u53F8" : $props.selectType === "dept" ? "\u8BF7\u8F93\u5165\u90E8\u95E8" : "\u8BF7\u8F93\u5165\u516C\u53F8/\u90E8\u95E8",
+                  placeholder: $props.selectType === "company" ? _ctx.$t("fm.config.widget.selector.pleaseInputCompany") : $props.selectType === "dept" ? _ctx.$t("fm.config.widget.selector.pleaseInputDepartment") : _ctx.$t("fm.config.widget.selector.pleaseInputCompanyAndDepartment"),
                   onSearch: $options.onSearch,
                   onCancel: $options.onCancel,
                   onInput: $options.doFilter
@@ -54720,18 +54465,18 @@ function _sfc_render$1k(_ctx, _cache, $props, $setup, $data, $options) {
             ]),
             createVNode(_component_tag_input, {
               ref: "tagInputRef",
-              placeholder: "\u8BF7\u9009\u62E9",
+              placeholder: _ctx.$t("fm.config.widget.selector.selectorPlaceholder"),
               "model-value": $data.selectedList,
               onOnRemove: $options.doRemove,
               onOnRemoveAll: $options.doRemoveAll,
               scrollMaxHeight: "73",
               "data-type": "org"
-            }, null, 8, ["model-value", "onOnRemove", "onOnRemoveAll"]),
+            }, null, 8, ["placeholder", "model-value", "onOnRemove", "onOnRemoveAll"]),
             !$data.showSearchPanel ? (openBlock(), createElementBlock("div", _hoisted_6$p, [
               createElementVNode("span", {
                 style: { "margin-right": "6px" },
                 onClick: _cache[1] || (_cache[1] = (...args) => $options.showRoot && $options.showRoot(...args))
-              }, toDisplayString$1($props.selectType === "company" ? "\u516C\u53F8" : $props.selectType === "dept" ? "\u90E8\u95E8" : "\u516C\u53F8\u3001\u90E8\u95E8"), 1),
+              }, toDisplayString$1($props.selectType === "company" ? _ctx.$t("fm.config.widget.selector.company") : $props.selectType === "dept" ? _ctx.$t("fm.config.widget.selector.department") : _ctx.$t("fm.config.widget.selector.companyAndDepartment")), 1),
               (openBlock(true), createElementBlock(Fragment, null, renderList($data.selectedPath, (item2, index2) => {
                 return openBlock(), createElementBlock("span", {
                   key: item2.id
@@ -54784,7 +54529,7 @@ function _sfc_render$1k(_ctx, _cache, $props, $setup, $data, $options) {
             ])
           ])) : createCommentVNode("", true),
           $data.showSearchPanel ? (openBlock(), createElementBlock("div", _hoisted_10$d, [
-            $data.filterItems && $data.filterItems.length <= 0 ? (openBlock(), createElementBlock("div", _hoisted_11$8, " \u6682\u65E0\u76F8\u5173\u6570\u636E\uFF01 ")) : createCommentVNode("", true),
+            $data.filterItems && $data.filterItems.length <= 0 ? (openBlock(), createElementBlock("div", _hoisted_11$8, toDisplayString$1(_ctx.$t("fm.config.widget.selector.noData")), 1)) : createCommentVNode("", true),
             !$props.multiple ? (openBlock(), createBlock(_component_van_radio_group, {
               key: 1,
               modelValue: $data.selectedItem,
@@ -54828,9 +54573,9 @@ function _sfc_render$1k(_ctx, _cache, $props, $setup, $data, $options) {
                     block: "",
                     onClick: $options.close
                   }, {
-                    default: withCtx(() => [..._cache[7] || (_cache[7] = [
-                      createTextVNode("\u53D6\u6D88", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.cancel")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
@@ -54844,9 +54589,9 @@ function _sfc_render$1k(_ctx, _cache, $props, $setup, $data, $options) {
                     block: "",
                     onClick: $options.submit
                   }, {
-                    default: withCtx(() => [..._cache[8] || (_cache[8] = [
-                      createTextVNode("\u786E\u5B9A", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.confirm")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
@@ -54914,8 +54659,7 @@ const _sfc_main$1q = defineComponent({
     const orgList = ref([]);
     const selectorId = ref("orgselector_" + new Date().getTime());
     const initOrgList = (val) => {
-      orgList.value = (val || []).map((item2) => ({
-        ...item2,
+      orgList.value = (val || []).map((item2) => __spreadProps(__spreadValues({}, item2), {
         id: item2.id ? item2.id : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
       }));
     };
@@ -54990,7 +54734,7 @@ const _sfc_main$1q = defineComponent({
       this.$emit("blur", this.genOrgData());
     },
     genOrgData() {
-      return this.orgList.map((item2) => ({ ...item2 }));
+      return this.orgList.map((item2) => __spreadValues({}, item2));
     },
     updateModelValue() {
       const orgData = this.genOrgData();
@@ -55081,7 +54825,7 @@ function _sfc_render$1j(_ctx, _cache, $props, $setup, $data, $options) {
   }, [
     createVNode(_component_tag_input, {
       onClick: _ctx.openSelectorDialog,
-      placeholder: _ctx.placeholder,
+      placeholder: _ctx.placeholder || _ctx.$t("fm.config.widget.selector.orgSelectorPlaceholder"),
       "model-value": _ctx.orgList,
       printRead: _ctx.printRead,
       disabled: _ctx.disabled,
@@ -55096,18 +54840,18 @@ function _sfc_render$1j(_ctx, _cache, $props, $setup, $data, $options) {
       ref: "selectorDialogRef",
       width: "800px",
       form: "",
-      title: "\u7EC4\u7EC7\u9009\u62E9"
-    }, null, 8, ["multiple", "select-type", "onDialogConfirm"]),
+      title: _ctx.$t("fm.config.widget.selector.organizationSelector")
+    }, null, 8, ["multiple", "select-type", "onDialogConfirm", "title"]),
     createVNode(_component_mobile_org_selector_dialog, {
       multiple: _ctx.multiple,
       "select-type": _ctx.selectType,
       onDialogConfirm: _ctx.handleSubmit,
       ref: "selectorDialogMobileRef",
-      title: "\u7EC4\u7EC7\u9009\u62E9"
-    }, null, 8, ["multiple", "select-type", "onDialogConfirm"])
+      title: _ctx.$t("fm.config.widget.selector.organizationSelector")
+    }, null, 8, ["multiple", "select-type", "onDialogConfirm", "title"])
   ], 10, _hoisted_1$_);
 }
-var OrgSelector = /* @__PURE__ */ _export_sfc(_sfc_main$1q, [["render", _sfc_render$1j], ["__scopeId", "data-v-22bc10d7"]]);
+var OrgSelector = /* @__PURE__ */ _export_sfc(_sfc_main$1q, [["render", _sfc_render$1j], ["__scopeId", "data-v-50a41a40"]]);
 var ProcessSelectorDialog_vue_vue_type_style_index_0_lang = "";
 const _sfc_main$1p = {
   components: {
@@ -55190,7 +54934,7 @@ const _sfc_main$1p = {
       if (this.selectType === "custom" && this.modelList && this.modelList.length > 0) {
         params.modelKeyList = this.modelList.map((item2) => item2.modelKey);
       }
-      ajaxListProcess({ pager: this.pager, searchInfo: { ...query, ...params } }).then((res) => {
+      ajaxListProcess({ pager: this.pager, searchInfo: __spreadValues(__spreadValues({}, query), params) }).then((res) => {
         this.tableLoading = false;
         this.$nextTick(() => {
           const { rows, total } = res;
@@ -55364,7 +55108,7 @@ const _sfc_main$1p = {
   }
 };
 const _hoisted_1$Z = ["innerHTML"];
-const _hoisted_2$R = ["element-loading-text"];
+const _hoisted_2$Q = ["element-loading-text"];
 function _sfc_render$1i(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_tag_input = resolveComponent("tag-input");
   const _component_el_header = resolveComponent("el-header");
@@ -55398,14 +55142,14 @@ function _sfc_render$1i(_ctx, _cache, $props, $setup, $data, $options) {
             default: withCtx(() => [
               createVNode(_component_tag_input, {
                 ref: "tagInputRef",
-                placeholder: "\u8BF7\u9009\u62E9",
+                placeholder: _ctx.$t("fm.config.widget.selector.selectorPlaceholder"),
                 "model-value": $data.selectedList,
                 onOnRemove: $options.doRemove,
                 onOnRemoveAll: $options.doRemoveAll,
                 "data-type": "process",
                 "show-search": "hidden",
                 scrollMaxHeight: "73"
-              }, null, 8, ["model-value", "onOnRemove", "onOnRemoveAll"])
+              }, null, 8, ["placeholder", "model-value", "onOnRemove", "onOnRemoveAll"])
             ]),
             _: 1
           }),
@@ -55428,29 +55172,31 @@ function _sfc_render$1i(_ctx, _cache, $props, $setup, $data, $options) {
                         size: "default"
                       }, {
                         default: withCtx(() => [
-                          createVNode(_component_el_form_item, { label: "\u63D0\u4EA4\u65F6\u95F4" }, {
+                          createVNode(_component_el_form_item, {
+                            label: _ctx.$t("fm.config.widget.selector.submitTime")
+                          }, {
                             default: withCtx(() => [
                               createVNode(_component_el_date_picker, {
                                 modelValue: $data.searchInfo.dateRange,
                                 "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $data.searchInfo.dateRange = $event),
                                 type: "daterange",
                                 "range-separator": "-",
-                                "start-placeholder": "\u5F00\u59CB\u65F6\u95F4",
-                                "end-placeholder": "\u7ED3\u675F\u65F6\u95F4",
+                                "start-placeholder": _ctx.$t("fm.config.widget.selector.startTime"),
+                                "end-placeholder": _ctx.$t("fm.config.widget.selector.endTime"),
                                 style: { "width": "220px" }
-                              }, null, 8, ["modelValue"])
+                              }, null, 8, ["modelValue", "start-placeholder", "end-placeholder"])
                             ]),
                             _: 1
-                          }),
+                          }, 8, ["label"]),
                           createVNode(_component_el_form_item, null, {
                             default: withCtx(() => [
                               createVNode(_component_el_input, {
                                 modelValue: $data.searchInfo.keyword,
                                 "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => $data.searchInfo.keyword = $event),
-                                placeholder: "\u5173\u952E\u5B57",
-                                style: { "width": "280px" },
+                                placeholder: _ctx.$t("fm.config.widget.selector.keywordPlaceholder"),
+                                style: { "width": "250px" },
                                 clearable: ""
-                              }, null, 8, ["modelValue"])
+                              }, null, 8, ["modelValue", "placeholder"])
                             ]),
                             _: 1
                           }),
@@ -55461,9 +55207,9 @@ function _sfc_render$1i(_ctx, _cache, $props, $setup, $data, $options) {
                                 "native-type": "submit",
                                 onClick: $options.searchDataHandle
                               }, {
-                                default: withCtx(() => [..._cache[3] || (_cache[3] = [
-                                  createTextVNode("\u67E5\u8BE2", -1)
-                                ])]),
+                                default: withCtx(() => [
+                                  createTextVNode(toDisplayString$1(_ctx.$t("fm.config.widget.selector.find")), 1)
+                                ]),
                                 _: 1
                               }, 8, ["onClick"])
                             ]),
@@ -55495,13 +55241,12 @@ function _sfc_render$1i(_ctx, _cache, $props, $setup, $data, $options) {
                         default: withCtx(() => [
                           createVNode(_component_el_table_column, {
                             type: "selection",
-                            property: "operate",
                             align: "center",
                             width: "60"
                           }),
                           createVNode(_component_el_table_column, {
                             property: "name",
-                            label: "\u540D\u79F0"
+                            label: _ctx.$t("fm.config.widget.selector.columnProcessName")
                           }, {
                             default: withCtx((scope) => [
                               createElementVNode("span", {
@@ -55509,22 +55254,22 @@ function _sfc_render$1i(_ctx, _cache, $props, $setup, $data, $options) {
                               }, null, 8, _hoisted_1$Z)
                             ]),
                             _: 1
-                          }),
+                          }, 8, ["label"]),
                           createVNode(_component_el_table_column, {
                             property: "submiterName",
-                            label: "\u53D1\u8D77\u4EBA",
+                            label: _ctx.$t("fm.config.widget.selector.columnProcessInitiator"),
                             width: "100"
-                          }),
+                          }, null, 8, ["label"]),
                           createVNode(_component_el_table_column, {
                             property: "startDate",
-                            label: "\u63D0\u4EA4\u65F6\u95F4",
+                            label: _ctx.$t("fm.config.widget.selector.columnProcessSubmitTime"),
                             width: "155"
-                          }),
+                          }, null, 8, ["label"]),
                           createVNode(_component_el_table_column, {
                             property: "appName",
-                            label: "\u6240\u5C5E\u7CFB\u7EDF",
+                            label: _ctx.$t("fm.config.widget.selector.columnProcessAffiliation"),
                             width: "100"
-                          })
+                          }, null, 8, ["label"])
                         ]),
                         _: 1
                       }, 8, ["data", "onRowClick", "onSelect", "onSelectAll"])), [
@@ -55575,7 +55320,7 @@ function _sfc_render$1i(_ctx, _cache, $props, $setup, $data, $options) {
           ]),
           _: 1
         }, 8, ["onClick"])
-      ], 8, _hoisted_2$R)), [
+      ], 8, _hoisted_2$Q)), [
         [_directive_loading, $data.loading]
       ]) : createCommentVNode("", true)
     ]),
@@ -55607,7 +55352,7 @@ const _sfc_main$1o = {
   }
 };
 const _hoisted_1$Y = { style: { "display": "flex" } };
-const _hoisted_2$Q = { class: "org-img-box" };
+const _hoisted_2$P = { class: "org-img-box" };
 const _hoisted_3$D = { class: "van-image van-image--round org-img" };
 const _hoisted_4$B = { class: "org-info" };
 const _hoisted_5$A = { class: "dept" };
@@ -55615,7 +55360,7 @@ const _hoisted_6$o = { class: "org-detail" };
 function _sfc_render$1h(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_van_icon = resolveComponent("van-icon");
   return openBlock(), createElementBlock("div", _hoisted_1$Y, [
-    createElementVNode("div", _hoisted_2$Q, [
+    createElementVNode("div", _hoisted_2$P, [
       createElementVNode("div", _hoisted_3$D, [
         createVNode(_component_van_icon, {
           style: { "margin": "auto" },
@@ -55776,10 +55521,9 @@ const _sfc_main$1m = {
       searchNoData: false,
       searchError: false,
       selectedList: this.value.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           id: item2.id ? item2.id : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       }),
       treeRoot: [],
       selectedItem: "",
@@ -55881,7 +55625,7 @@ const _sfc_main$1m = {
       }
       ajaxListProcess({
         pager: { pageSize: this.searchPager.pageSize, pageNum: this.searchPager.pageNum },
-        searchInfo: { ...query }
+        searchInfo: __spreadValues({}, query)
       }).then((res) => {
         const { rows, total } = res;
         this.searchLoading = false;
@@ -56051,10 +55795,9 @@ const _sfc_main$1m = {
     },
     value(val) {
       this.selectedList = this.value.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           id: item2.id ? item2.id : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       });
       if (this.multiple) {
         this.selectedItems = this.multiple ? this.value.map((item2) => item2.id) : [];
@@ -56065,7 +55808,7 @@ const _sfc_main$1m = {
   }
 };
 const _hoisted_1$X = { class: "van-selector-container" };
-const _hoisted_2$P = { class: "van-selector-header" };
+const _hoisted_2$O = { class: "van-selector-header" };
 const _hoisted_3$C = { style: { "width": "100%" } };
 const _hoisted_4$A = { style: { "width": "100%" } };
 const _hoisted_5$z = { action: "/" };
@@ -56108,7 +55851,7 @@ function _sfc_render$1f(_ctx, _cache, $props, $setup, $data, $options) {
   }, {
     default: withCtx(() => [
       createElementVNode("div", _hoisted_1$X, [
-        createElementVNode("div", _hoisted_2$P, [
+        createElementVNode("div", _hoisted_2$O, [
           createElementVNode("div", _hoisted_3$C, [
             createElementVNode("div", _hoisted_4$A, [
               createElementVNode("form", _hoisted_5$z, [
@@ -56116,22 +55859,22 @@ function _sfc_render$1f(_ctx, _cache, $props, $setup, $data, $options) {
                   modelValue: $data.filterText,
                   "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => $data.filterText = $event),
                   "show-action": $data.filterText !== "" || $data.showSearchPanel,
-                  placeholder: "\u8BF7\u8F93\u5165\u5173\u952E\u5B57",
+                  placeholder: _ctx.$t("fm.config.widget.selector.keywordPlaceholder"),
                   onSearch: $options.onSearch,
                   onCancel: $options.onCancel,
                   onInput: $options.doFilter
-                }, null, 8, ["modelValue", "show-action", "onSearch", "onCancel", "onInput"])
+                }, null, 8, ["modelValue", "show-action", "placeholder", "onSearch", "onCancel", "onInput"])
               ])
             ]),
             createVNode(_component_tag_input, {
               ref: "tagInputRef",
-              placeholder: "\u8BF7\u9009\u62E9",
+              placeholder: _ctx.$t("fm.config.widget.selector.selectorPlaceholder"),
               "model-value": $data.selectedList,
               onOnRemove: $options.doRemove,
               onOnRemoveAll: $options.doRemoveAll,
               scrollMaxHeight: "73",
               "data-type": "process"
-            }, null, 8, ["model-value", "onOnRemove", "onOnRemoveAll"])
+            }, null, 8, ["placeholder", "model-value", "onOnRemove", "onOnRemoveAll"])
           ])
         ]),
         createElementVNode("div", _hoisted_6$n, [
@@ -56147,7 +55890,7 @@ function _sfc_render$1f(_ctx, _cache, $props, $setup, $data, $options) {
                 modelValue: $data.loading,
                 "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => $data.loading = $event),
                 finished: $data.finished,
-                "finished-text": "\u6CA1\u6709\u66F4\u591A\u4E86",
+                "finished-text": _ctx.$t("fm.config.widget.selector.noMore"),
                 onLoad: $options.onLoad,
                 offset: 10
               }, {
@@ -56179,19 +55922,19 @@ function _sfc_render$1f(_ctx, _cache, $props, $setup, $data, $options) {
                   }, 8, ["modelValue"]))
                 ]),
                 _: 1
-              }, 8, ["error", "modelValue", "finished", "onLoad"])) : createCommentVNode("", true),
-              !$data.loading && $data.currentDataList.length === 0 && $data.currentDeptId !== "" ? (openBlock(), createElementBlock("div", _hoisted_8$f, " \u6682\u65E0\u6570\u636E ")) : createCommentVNode("", true)
+              }, 8, ["error", "modelValue", "finished", "finished-text", "onLoad"])) : createCommentVNode("", true),
+              !$data.loading && $data.currentDataList.length === 0 && $data.currentDeptId !== "" ? (openBlock(), createElementBlock("div", _hoisted_8$f, toDisplayString$1(_ctx.$t("fm.config.widget.selector.noData")), 1)) : createCommentVNode("", true)
             ])
           ])) : createCommentVNode("", true),
           $data.showSearchPanel ? (openBlock(), createElementBlock("div", _hoisted_9$d, [
-            $data.currentSearchDataList && $data.currentSearchDataList.length <= 0 ? (openBlock(), createElementBlock("div", _hoisted_10$c, " \u6682\u65E0\u76F8\u5173\u6570\u636E\uFF01 ")) : createCommentVNode("", true),
+            $data.currentSearchDataList && $data.currentSearchDataList.length <= 0 ? (openBlock(), createElementBlock("div", _hoisted_10$c, toDisplayString$1(_ctx.$t("fm.config.widget.selector.noData")), 1)) : createCommentVNode("", true),
             $data.currentSearchDataList.length > 0 ? (openBlock(), createBlock(_component_van_list, {
               key: 1,
               error: $data.error,
               modelValue: $data.searchLoading,
               "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => $data.searchLoading = $event),
               finished: $data.searchFinished,
-              "finished-text": "\u6CA1\u6709\u66F4\u591A\u4E86",
+              "finished-text": _ctx.$t("fm.config.widget.selector.noMore"),
               onLoad: $options.onSearchLoad,
               offset: 10
             }, {
@@ -56223,7 +55966,7 @@ function _sfc_render$1f(_ctx, _cache, $props, $setup, $data, $options) {
                 }, 8, ["modelValue"]))
               ]),
               _: 1
-            }, 8, ["error", "modelValue", "finished", "onLoad"])) : createCommentVNode("", true)
+            }, 8, ["error", "modelValue", "finished", "finished-text", "onLoad"])) : createCommentVNode("", true)
           ])) : createCommentVNode("", true)
         ]),
         createElementVNode("div", _hoisted_11$7, [
@@ -56236,9 +55979,9 @@ function _sfc_render$1f(_ctx, _cache, $props, $setup, $data, $options) {
                     block: "",
                     onClick: $options.close
                   }, {
-                    default: withCtx(() => [..._cache[8] || (_cache[8] = [
-                      createTextVNode("\u53D6\u6D88", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.cancel")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
@@ -56252,9 +55995,9 @@ function _sfc_render$1f(_ctx, _cache, $props, $setup, $data, $options) {
                     block: "",
                     onClick: $options.submit
                   }, {
-                    default: withCtx(() => [..._cache[9] || (_cache[9] = [
-                      createTextVNode("\u786E\u5B9A", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.confirm")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
@@ -56340,8 +56083,7 @@ const _sfc_main$1l = defineComponent({
     const selectorId = ref("processselector_" + new Date().getTime());
     const processList = ref([]);
     const initData = (val) => {
-      selectedList.value = (val || []).map((item2) => ({
-        ...item2,
+      selectedList.value = (val || []).map((item2) => __spreadProps(__spreadValues({}, item2), {
         id: item2.id ? item2.id : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
       }));
       processList.value = [...selectedList.value];
@@ -56582,7 +56324,7 @@ const _sfc_main$1l = defineComponent({
   }
 });
 const _hoisted_1$W = ["id"];
-const _hoisted_2$O = { key: 0 };
+const _hoisted_2$N = { key: 0 };
 const _hoisted_3$B = { style: { "margin-top": "5px" } };
 const _hoisted_4$z = { key: 1 };
 const _hoisted_5$y = { class: "file-list-options" };
@@ -56603,7 +56345,7 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
     class: normalizeClass(["selector-items", { "is-disabled": _ctx.disabled }]),
     id: _ctx.selectorId
   }, [
-    _ctx.listType === "table" ? (openBlock(), createElementBlock("div", _hoisted_2$O, [
+    _ctx.listType === "table" ? (openBlock(), createElementBlock("div", _hoisted_2$N, [
       !_ctx.disabled ? (openBlock(), createBlock(_component_el_button, {
         key: 0,
         type: "primary",
@@ -56611,7 +56353,7 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
         onClick: _ctx.openSelectorDialog
       }, {
         default: withCtx(() => [
-          createTextVNode(toDisplayString$1(_ctx.placeholder), 1)
+          createTextVNode(toDisplayString$1(_ctx.placeholder || _ctx.$t("fm.config.widget.selector.processSelectorPlaceholder")), 1)
         ]),
         _: 1
       }, 8, ["disabled", "onClick"])) : createCommentVNode("", true),
@@ -56637,7 +56379,7 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
               key: 1,
               fixed: _ctx.platform !== "mobile" ? "left" : null,
               prop: "name",
-              label: "\u6807\u9898",
+              label: _ctx.$t("fm.config.widget.selector.columnTitle"),
               "min-width": "200"
             }, {
               default: withCtx((scope) => [
@@ -56658,11 +56400,11 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
                 ], 2)
               ]),
               _: 1
-            }, 8, ["fixed"])) : createCommentVNode("", true),
+            }, 8, ["fixed", "label"])) : createCommentVNode("", true),
             _ctx.tableColumns.includes("submiterName") ? (openBlock(), createBlock(_component_el_table_column, {
               key: 2,
               prop: "submiterName",
-              label: "\u63D0\u4EA4\u4EBA",
+              label: _ctx.$t("fm.config.widget.selector.columnSubmitter"),
               align: "center",
               width: "100"
             }, {
@@ -56679,55 +56421,55 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
                 }, 1032, ["code", "name"])) : (openBlock(), createElementBlock("span", _hoisted_4$z, " - "))
               ]),
               _: 1
-            })) : createCommentVNode("", true),
+            }, 8, ["label"])) : createCommentVNode("", true),
             _ctx.tableColumns.includes("modelKey") ? (openBlock(), createBlock(_component_el_table_column, {
               key: 3,
               prop: "modelKey",
-              label: "\u6A21\u677F\u7F16\u7801",
+              label: _ctx.$t("fm.config.widget.selector.columnModelKey"),
               align: "left",
               width: "150"
-            })) : createCommentVNode("", true),
+            }, null, 8, ["label"])) : createCommentVNode("", true),
             _ctx.tableColumns.includes("businessKey") ? (openBlock(), createBlock(_component_el_table_column, {
               key: 4,
               prop: "businessKey",
-              label: "\u4E1A\u52A1\u5355\u53F7",
+              label: _ctx.$t("fm.config.widget.selector.columnBusinessKey"),
               align: "left",
               width: "150"
-            })) : createCommentVNode("", true),
-            _ctx.tableColumns.includes("submitterCode") ? (openBlock(), createBlock(_component_el_table_column, {
+            }, null, 8, ["label"])) : createCommentVNode("", true),
+            _ctx.tableColumns.includes("procInstId") ? (openBlock(), createBlock(_component_el_table_column, {
               key: 5,
-              prop: "submitterCode",
-              label: "\u6D41\u7A0B\u5B9E\u4F8BID",
+              prop: "processInstanceId",
+              label: _ctx.$t("fm.config.widget.selector.columnProcessInstanceId"),
               align: "left",
               width: "150"
-            })) : createCommentVNode("", true),
+            }, null, 8, ["label"])) : createCommentVNode("", true),
             _ctx.tableColumns.includes("startDate") ? (openBlock(), createBlock(_component_el_table_column, {
               key: 6,
               prop: "startDate",
-              label: "\u53D1\u8D77\u65F6\u95F4",
+              label: _ctx.$t("fm.config.widget.selector.columnProcessStartTime"),
               sortable: "",
               align: "center",
               width: "150"
-            })) : createCommentVNode("", true),
+            }, null, 8, ["label"])) : createCommentVNode("", true),
             _ctx.tableColumns.includes("endDate") ? (openBlock(), createBlock(_component_el_table_column, {
               key: 7,
               prop: "endDate",
-              label: "\u5B8C\u6210\u65F6\u95F4",
+              label: _ctx.$t("fm.config.widget.selector.columnFinishTime"),
               sortable: "",
               align: "center",
               width: "150"
-            })) : createCommentVNode("", true),
+            }, null, 8, ["label"])) : createCommentVNode("", true),
             _ctx.tableColumns.includes("appName") ? (openBlock(), createBlock(_component_el_table_column, {
               key: 8,
               prop: "appName",
-              label: "\u6240\u5C5E\u5E94\u7528",
+              label: _ctx.$t("fm.config.widget.selector.columnApplication"),
               align: "center",
               width: "150"
-            })) : createCommentVNode("", true),
+            }, null, 8, ["label"])) : createCommentVNode("", true),
             createVNode(_component_el_table_column, {
               fixed: _ctx.platform === "mobile" ? false : "right",
               prop: "option",
-              label: "\u64CD\u4F5C",
+              label: _ctx.$t("fm.config.widget.selector.columnOperation"),
               align: "center",
               width: _ctx.platform === "mobile" ? 130 : 160
             }, {
@@ -56744,7 +56486,7 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
                         class: "fm-iconfont icon-preview",
                         onClick: ($event) => _ctx.handleSortUp(scope.row),
                         style: { "font-size": "12px", "z-index": "1" }
-                      }, "\u4E0A\u79FB", 8, _hoisted_6$m)
+                      }, toDisplayString$1(_ctx.$t("fm.config.widget.selector.columnOperationUp")), 9, _hoisted_6$m)
                     ]),
                     _: 2
                   }, 1032, ["disabled"])) : createCommentVNode("", true),
@@ -56759,7 +56501,7 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
                         class: "fm-iconfont icon-preview",
                         onClick: ($event) => _ctx.handleSortDown(scope.row),
                         style: { "font-size": "12px", "z-index": "1" }
-                      }, "\u4E0B\u79FB", 8, _hoisted_7$i)
+                      }, toDisplayString$1(_ctx.$t("fm.config.widget.selector.columnOperationDown")), 9, _hoisted_7$i)
                     ]),
                     _: 2
                   }, 1032, ["disabled"])) : createCommentVNode("", true),
@@ -56774,13 +56516,13 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
                         class: "fm-iconfont icon-preview",
                         onClick: ($event) => _ctx.handlePreview(scope.row),
                         style: { "font-size": "12px", "z-index": "1" }
-                      }, "\u9884\u89C8", 8, _hoisted_8$e)
+                      }, toDisplayString$1(_ctx.$t("fm.config.widget.selector.preview")), 9, _hoisted_8$e)
                     ]),
                     _: 2
                   }, 1032, ["disabled"])) : createCommentVNode("", true),
                   !_ctx.disabled ? (openBlock(), createBlock(_component_el_popconfirm, {
                     key: 3,
-                    title: "\u786E\u5B9A\u8981\u5220\u9664\u5417?",
+                    title: _ctx.$t("fm.config.widget.selector.deleteConfirmMsg"),
                     onConfirm: ($event) => _ctx.doRemove(scope.row)
                   }, {
                     reference: withCtx(() => [
@@ -56802,9 +56544,9 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
                         size: "small",
                         onClick: cancel
                       }, {
-                        default: withCtx(() => [..._cache[2] || (_cache[2] = [
-                          createTextVNode("\u53D6\u6D88", -1)
-                        ])]),
+                        default: withCtx(() => [
+                          createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.cancel")), 1)
+                        ]),
                         _: 1
                       }, 8, ["onClick"]),
                       createVNode(_component_el_button, {
@@ -56812,18 +56554,18 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
                         size: "small",
                         onClick: confirm
                       }, {
-                        default: withCtx(() => [..._cache[3] || (_cache[3] = [
-                          createTextVNode(" \u786E\u5B9A ", -1)
-                        ])]),
+                        default: withCtx(() => [
+                          createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.confirm")), 1)
+                        ]),
                         _: 1
                       }, 8, ["onClick"])
                     ]),
                     _: 1
-                  }, 8, ["onConfirm"])) : createCommentVNode("", true)
+                  }, 8, ["title", "onConfirm"])) : createCommentVNode("", true)
                 ])
               ]),
               _: 1
-            }, 8, ["fixed", "width"])
+            }, 8, ["fixed", "label", "width"])
           ]),
           _: 1
         }, 8, ["data"])) : createCommentVNode("", true)
@@ -56831,7 +56573,7 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
     ])) : (openBlock(), createBlock(_component_tag_input, {
       key: 1,
       onClick: _ctx.openSelectorDialog,
-      placeholder: _ctx.placeholder,
+      placeholder: _ctx.placeholder || _ctx.$t("fm.config.widget.selector.processSelectorPlaceholder"),
       "model-value": _ctx.selectedList,
       "print-read": _ctx.printRead,
       disabled: _ctx.disabled,
@@ -56848,8 +56590,8 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
       ref: "selectorDialogRef",
       width: "800px",
       form: "",
-      title: "\u5173\u8054\u6D41\u7A0B"
-    }, null, 8, ["multiple", "modelList", "selectType", "onDialogConfirm"]),
+      title: _ctx.$t("fm.config.widget.selector.associatedProcess")
+    }, null, 8, ["multiple", "modelList", "selectType", "onDialogConfirm", "title"]),
     createVNode(_component_mobile_process_selector_dialog, {
       multiple: _ctx.multiple,
       modelList: _ctx.modelList,
@@ -56857,11 +56599,11 @@ function _sfc_render$1e(_ctx, _cache, $props, $setup, $data, $options) {
       onDialogConfirm: _ctx.handleSubmit,
       ref: "selectorDialogMobileRef",
       form: "",
-      title: "\u5173\u8054\u6D41\u7A0B"
-    }, null, 8, ["multiple", "modelList", "selectType", "onDialogConfirm"])
+      title: _ctx.$t("fm.config.widget.selector.associatedProcess")
+    }, null, 8, ["multiple", "modelList", "selectType", "onDialogConfirm", "title"])
   ], 10, _hoisted_1$W);
 }
-var ProcessSelector = /* @__PURE__ */ _export_sfc(_sfc_main$1l, [["render", _sfc_render$1e], ["__scopeId", "data-v-351243ea"]]);
+var ProcessSelector = /* @__PURE__ */ _export_sfc(_sfc_main$1l, [["render", _sfc_render$1e], ["__scopeId", "data-v-7555931c"]]);
 var index_vue_vue_type_style_index_0_lang$3 = "";
 const _sfc_main$1k = {
   name: "KindEditor",
@@ -57205,6 +56947,16 @@ const _sfc_main$1k = {
       type: Number
     }
   },
+  computed: {
+    lang() {
+      const locale = this.$i18n.locale;
+      if (locale === "en-US")
+        return "en";
+      if (locale && locale.toLowerCase() === "zh-cn")
+        return "zh-CN";
+      return locale;
+    }
+  },
   watch: {
     content(val) {
       const _this = this;
@@ -57369,7 +57121,7 @@ const _sfc_main$1k = {
       if (!window.KindEditor) {
         loadCss(`${this.basePath}/themes/default/default.css`);
         loadJs(`${this.basePath}/kindeditor-all-min.js`).then(() => {
-          loadJs(`${this.basePath}/lang/zh-CN.js`).then(() => {
+          loadJs(`${this.basePath}/lang/${this.lang}.js`).then(() => {
             callback();
           });
         });
@@ -57418,7 +57170,7 @@ const _sfc_main$1k = {
           wellFormatMode: _this.wellFormatMode,
           resizeType: _this.resizeType,
           themeType: _this.themeType,
-          langType: _this.langType,
+          langType: _this.lang,
           designMode: _this.designMode,
           fullscreenMode: _this.fullscreenMode,
           basePath: _this.basePath,
@@ -57509,7 +57261,7 @@ function _sfc_render$1d(_ctx, _cache, $props, $setup, $data, $options) {
 var KindEditor = /* @__PURE__ */ _export_sfc(_sfc_main$1k, [["render", _sfc_render$1d]]);
 var FilePreviewContainer_vue_vue_type_style_index_0_lang = "";
 const _hoisted_1$U = { class: "file-preview-container" };
-const _hoisted_2$N = ["src"];
+const _hoisted_2$M = ["src"];
 const _sfc_main$1j = defineComponent({
   __name: "FilePreviewContainer",
   props: {
@@ -57612,7 +57364,7 @@ const _sfc_main$1j = defineComponent({
           src: __props.frameSrc,
           ref_key: "frameRef",
           ref: frameRef
-        }, null, 8, _hoisted_2$N)
+        }, null, 8, _hoisted_2$M)
       ]);
     };
   }
@@ -57740,10 +57492,9 @@ const _sfc_main$1i = {
   data() {
     return {
       fileList: this.modelValue ? this.modelValue.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           key: item2.key ? item2.key : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       }) : [],
       viewer: null,
       uploadId: "upload_" + new Date().getTime(),
@@ -57863,32 +57614,27 @@ const _sfc_main$1i = {
         if (xhr2 && xhr2.readyState === 4) {
           let { data: data2, success, msg } = xhr2.response ? JSON.parse(xhr2.response) : {};
           if (success && data2) {
-            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
-              url: data2.url,
-              ...data2,
+            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues(__spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
+              url: data2.url
+            }), data2), {
               percent: 100
-            };
+            });
             setTimeout(() => {
-              this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-                ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
-                status: "success"
-              };
-              this.$emit("on-upload-success", {
-                ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+              this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
                 status: "success"
               });
+              this.$emit("on-upload-success", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
+                status: "success"
+              }));
               this.$emit("update:modelValue", this.fileList);
             }, 200);
           } else {
-            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
-              status: "error"
-            };
-            this.$emit("on-upload-error", {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
               status: "error"
             });
+            this.$emit("on-upload-error", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
+              status: "error"
+            }));
             this.fileList.splice(this.fileList.findIndex((item2) => item2.key === key), 1);
           }
         }
@@ -57896,11 +57642,10 @@ const _sfc_main$1i = {
       xhr2.upload.onprogress = (res2) => {
         if (res2.total && res2.loaded) {
           this.fileList[this.fileList.findIndex((item2) => item2.key === key)].percent = res2.loaded == res2.total ? 99 : parseInt(res2.loaded / res2.total * 100);
-          this.$emit("on-upload-progress", {
-            ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+          this.$emit("on-upload-progress", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "uploading",
             percent: res2.loaded == res2.total ? 99 : parseInt(res2.loaded / res2.total * 100)
-          });
+          }));
         }
       };
       xhr2.send(formData);
@@ -57936,40 +57681,33 @@ const _sfc_main$1i = {
       observable.subscribe({
         next(res2) {
           _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)].percent = parseInt(res2.total.percent);
-          _this.$emit("on-upload-progress", {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.$emit("on-upload-progress", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "uploading",
             percent: parseInt(res2.total.percent)
-          });
+          }));
         },
         error(err) {
           _this.$message.error(err.message);
-          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
-            status: "error"
-          };
-          _this.$emit("on-upload-error", {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "error"
           });
+          _this.$emit("on-upload-error", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
+            status: "error"
+          }));
           _this.fileList.splice(_this.fileList.findIndex((item2) => item2.key === key), 1);
         },
         complete(res2) {
-          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadValues(__spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             url: _this.domain + res2.key,
-            percent: 100,
-            ...res2
-          };
+            percent: 100
+          }), res2);
           setTimeout(() => {
-            _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-              ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
-              status: "success"
-            };
-            _this.$emit("on-upload-success", {
-              ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+            _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
               status: "success"
             });
+            _this.$emit("on-upload-success", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
+              status: "success"
+            }));
             _this.$emit("update:modelValue", _this.fileList);
           }, 200);
         }
@@ -58150,18 +57888,17 @@ const _sfc_main$1i = {
   watch: {
     modelValue(val) {
       this.fileList = this.modelValue ? this.modelValue.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           url: item2.url || item2.filePath || "",
           name: item2.name || item2.fileName || "",
           key: item2.key ? item2.key : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       }) : [];
     }
   }
 };
 const _hoisted_1$T = ["id"];
-const _hoisted_2$M = {
+const _hoisted_2$L = {
   key: 0,
   class: "file-button"
 };
@@ -58184,17 +57921,19 @@ const _hoisted_13$3 = {
 };
 const _hoisted_14$3 = ["onClick"];
 const _hoisted_15$3 = { class: "list_item-status-label" };
-const _hoisted_16 = {
+const _hoisted_16$1 = {
   key: 0,
   class: "fm-iconfont icon-check",
   style: { "color": "#67c23a" }
 };
-const _hoisted_17 = ["onClick"];
+const _hoisted_17$1 = ["onClick"];
 const _hoisted_18 = ["onClick"];
 const _hoisted_19 = { key: 3 };
 const _hoisted_20 = { class: "file-preview-header" };
-const _hoisted_21 = { class: "options" };
-const _hoisted_22 = ["title"];
+const _hoisted_21 = { class: "title" };
+const _hoisted_22 = { class: "options" };
+const _hoisted_23 = ["title"];
+const _hoisted_24 = ["title"];
 function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_button = resolveComponent("el-button");
   const _component_a_button = resolveComponent("a-button");
@@ -58214,7 +57953,7 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
     class: "fm-upload-file upload-file-plus",
     id: $data.uploadId
   }, [
-    !$props.printRead ? withDirectives((openBlock(), createElementBlock("div", _hoisted_2$M, [
+    !$props.printRead ? withDirectives((openBlock(), createElementBlock("div", _hoisted_2$L, [
       $props.ui === "element" ? (openBlock(), createBlock(_component_el_button, {
         key: 0,
         type: "primary",
@@ -58262,7 +58001,7 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
           type: "primary"
         }, {
           default: withCtx(() => [
-            createTextVNode(toDisplayString$1($data.batchDownloadLoading ? "\u4E0B\u8F7D\u4E2D..." : "\u6253\u5305\u4E0B\u8F7D"), 1)
+            createTextVNode(toDisplayString$1($data.batchDownloadLoading ? _ctx.$t("fm.upload.downloading") : _ctx.$t("fm.upload.packDownload")), 1)
           ]),
           _: 1
         }, 8, ["disabled", "onClick"])
@@ -58292,7 +58031,7 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
           key: 1,
           fixed: $props.platform !== "mobile" ? "left" : null,
           prop: "fileName",
-          label: "\u6587\u4EF6\u540D",
+          label: _ctx.$t("fm.upload.fileName"),
           "min-width": "200"
         }, {
           default: withCtx((scope) => [
@@ -58323,19 +58062,19 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
             ], 2)
           ]),
           _: 1
-        }, 8, ["fixed"])) : createCommentVNode("", true),
+        }, 8, ["fixed", "label"])) : createCommentVNode("", true),
         $props.fileListColumns.includes("filePath") ? (openBlock(), createBlock(_component_el_table_column, {
           key: 2,
           prop: "filePath",
-          label: "\u6587\u4EF6\u5730\u5740",
+          label: _ctx.$t("fm.upload.filePath"),
           align: "center",
           "min-width": "150"
-        })) : createCommentVNode("", true),
+        }, null, 8, ["label"])) : createCommentVNode("", true),
         $props.fileListColumns.includes("fileSize") ? (openBlock(), createBlock(_component_el_table_column, {
           key: 3,
           prop: "fileSize",
           sortable: "",
-          label: "\u5927\u5C0F",
+          label: _ctx.$t("fm.upload.fileSize"),
           width: "100",
           align: "right"
         }, {
@@ -58343,11 +58082,11 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
             createTextVNode(toDisplayString$1($options.formatFileSize(scope.row.fileSize)), 1)
           ]),
           _: 1
-        })) : createCommentVNode("", true),
+        }, 8, ["label"])) : createCommentVNode("", true),
         $props.fileListColumns.includes("uploadName") ? (openBlock(), createBlock(_component_el_table_column, {
           key: 4,
           prop: "uploadName",
-          label: "\u4E0A\u4F20\u4EBA",
+          label: _ctx.$t("fm.upload.fileUploader"),
           align: "center",
           width: "100"
         }, {
@@ -58364,19 +58103,19 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
             }, 1032, ["code", "name"])) : (openBlock(), createElementBlock("span", _hoisted_7$h, " - "))
           ]),
           _: 1
-        })) : createCommentVNode("", true),
+        }, 8, ["label"])) : createCommentVNode("", true),
         $props.fileListColumns.includes("uploadTime") ? (openBlock(), createBlock(_component_el_table_column, {
           key: 5,
           prop: "uploadTime",
-          label: "\u4E0A\u4F20\u65F6\u95F4",
+          label: _ctx.$t("fm.upload.fileUploadTime"),
           sortable: "",
           align: "center",
           width: "150"
-        })) : createCommentVNode("", true),
+        }, null, 8, ["label"])) : createCommentVNode("", true),
         $props.fileListColumns.includes("fileType") ? (openBlock(), createBlock(_component_el_table_column, {
           key: 6,
           prop: "fileType",
-          label: "\u6587\u4EF6\u7C7B\u578B",
+          label: _ctx.$t("fm.upload.fileType"),
           align: "center",
           width: "80"
         }, {
@@ -58384,18 +58123,18 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
             createTextVNode(toDisplayString$1($options.getExtension(scope.row.fileName)), 1)
           ]),
           _: 1
-        })) : createCommentVNode("", true),
+        }, 8, ["label"])) : createCommentVNode("", true),
         $props.fileListColumns.includes("dataType") ? (openBlock(), createBlock(_component_el_table_column, {
           key: 7,
           prop: "dataType",
-          label: "\u4E1A\u52A1\u7C7B\u578B",
+          label: _ctx.$t("fm.upload.businessType"),
           align: "center",
           width: "150"
-        })) : createCommentVNode("", true),
+        }, null, 8, ["label"])) : createCommentVNode("", true),
         $props.fileListColumns.includes("orderNo") ? (openBlock(), createBlock(_component_el_table_column, {
           key: 8,
           prop: "orderNo",
-          label: "\u6392\u5E8F\u7F16\u53F7",
+          label: _ctx.$t("fm.upload.orderNo"),
           sortable: "",
           align: "center",
           "min-width": "150"
@@ -58404,12 +58143,12 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
             createTextVNode(toDisplayString$1(scope.row.orderNo !== void 0 ? scope.row.orderNo : scope.$index), 1)
           ]),
           _: 1
-        })) : createCommentVNode("", true),
+        }, 8, ["label"])) : createCommentVNode("", true),
         createVNode(_component_el_table_column, {
           "show-overflow-tooltip": false,
           fixed: $props.platform === "mobile" ? false : "right",
           prop: "option",
-          label: "\u64CD\u4F5C",
+          label: _ctx.$t("fm.upload.operation"),
           align: "center",
           width: $props.platform === "mobile" ? 130 : 160
         }, {
@@ -58426,7 +58165,7 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     class: "fm-iconfont icon-preview",
                     onClick: ($event) => $options.handleSortUp(scope.row),
                     style: { "font-size": "12px", "z-index": "1" }
-                  }, "\u4E0A\u79FB", 8, _hoisted_9$c)
+                  }, toDisplayString$1(_ctx.$t("fm.upload.moveUp")), 9, _hoisted_9$c)
                 ]),
                 _: 2
               }, 1032, ["disabled"])) : createCommentVNode("", true),
@@ -58441,7 +58180,7 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     class: "fm-iconfont icon-preview",
                     onClick: ($event) => $options.handleSortDown(scope.row),
                     style: { "font-size": "12px", "z-index": "1" }
-                  }, "\u4E0B\u79FB", 8, _hoisted_10$b)
+                  }, toDisplayString$1(_ctx.$t("fm.upload.moveDown")), 9, _hoisted_10$b)
                 ]),
                 _: 2
               }, 1032, ["disabled"])) : createCommentVNode("", true),
@@ -58456,7 +58195,7 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     class: "fm-iconfont icon-preview",
                     onClick: ($event) => $options.handlePreview(scope.row),
                     style: { "font-size": "12px", "z-index": "1" }
-                  }, "\u9884\u89C8", 8, _hoisted_11$6)
+                  }, toDisplayString$1(_ctx.$t("fm.upload.preview")), 9, _hoisted_11$6)
                 ]),
                 _: 2
               }, 1032, ["disabled"])) : createCommentVNode("", true),
@@ -58472,13 +58211,13 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     class: "fm-iconfont icon-download",
                     onClick: ($event) => $options.handleDownload(scope.row),
                     style: { "font-size": "12px", "z-index": "1" }
-                  }, "\u4E0B\u8F7D", 8, _hoisted_12$5)) : createCommentVNode("", true)
+                  }, toDisplayString$1(_ctx.$t("fm.upload.download")), 9, _hoisted_12$5)) : createCommentVNode("", true)
                 ]),
                 _: 2
               }, 1032, ["disabled"])) : createCommentVNode("", true),
               !$props.disabled ? (openBlock(), createBlock(_component_el_popconfirm, {
                 key: 4,
-                title: "\u786E\u5B9A\u8981\u5220\u9664\u5417?",
+                title: _ctx.$t("fm.upload.deleteConfirmMsg"),
                 onConfirm: ($event) => $options.handleRemove(scope.row)
               }, {
                 reference: withCtx(() => [
@@ -58500,9 +58239,9 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     size: "small",
                     onClick: cancel
                   }, {
-                    default: withCtx(() => [..._cache[7] || (_cache[7] = [
-                      createTextVNode("\u53D6\u6D88", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.cancel")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"]),
                   createVNode(_component_el_button, {
@@ -58510,18 +58249,18 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     size: "small",
                     onClick: confirm
                   }, {
-                    default: withCtx(() => [..._cache[8] || (_cache[8] = [
-                      createTextVNode(" \u786E\u5B9A ", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.confirm")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
                 _: 1
-              }, 8, ["onConfirm"])) : createCommentVNode("", true)
+              }, 8, ["title", "onConfirm"])) : createCommentVNode("", true)
             ])
           ]),
           _: 1
-        }, 8, ["fixed", "width"])
+        }, 8, ["fixed", "label", "width"])
       ]),
       _: 1
     }, 8, ["data"])) : $props.fileListType === "list" ? (openBlock(), createElementBlock("ul", _hoisted_13$3, [
@@ -58535,20 +58274,20 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
             href: "javascript:void(0);",
             onClick: ($event) => $options.handlePreview(item2)
           }, [
-            _cache[9] || (_cache[9] = createElementVNode("i", { class: "fm-iconfont icon-file" }, null, -1)),
+            _cache[7] || (_cache[7] = createElementVNode("i", { class: "fm-iconfont icon-file" }, null, -1)),
             createTextVNode(" " + toDisplayString$1(item2.name), 1)
           ], 8, _hoisted_14$3),
           !$props.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
             createElementVNode("label", _hoisted_15$3, [
-              item2.status === "success" ? (openBlock(), createElementBlock("i", _hoisted_16)) : createCommentVNode("", true)
+              item2.status === "success" ? (openBlock(), createElementBlock("i", _hoisted_16$1)) : createCommentVNode("", true)
             ]),
             createElementVNode("div", null, [
               !$props.disabled ? (openBlock(), createBlock(_component_el_popconfirm, {
                 key: 0,
-                title: "\u786E\u5B9A\u8981\u5220\u9664\u5417?",
+                title: _ctx.$t("fm.upload.deleteConfirmMsg"),
                 onConfirm: ($event) => $options.handleRemove(item2)
               }, {
-                reference: withCtx(() => [..._cache[10] || (_cache[10] = [
+                reference: withCtx(() => [..._cache[8] || (_cache[8] = [
                   createElementVNode("i", {
                     class: "fm-iconfont icon-close",
                     style: { "font-size": "12px", "z-index": "1" }
@@ -58559,9 +58298,9 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     size: "small",
                     onClick: cancel
                   }, {
-                    default: withCtx(() => [..._cache[11] || (_cache[11] = [
-                      createTextVNode("\u53D6\u6D88", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.cancel")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"]),
                   createVNode(_component_el_button, {
@@ -58569,25 +58308,25 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                     size: "small",
                     onClick: confirm
                   }, {
-                    default: withCtx(() => [..._cache[12] || (_cache[12] = [
-                      createTextVNode(" \u786E\u5B9A ", -1)
-                    ])]),
+                    default: withCtx(() => [
+                      createTextVNode(toDisplayString$1(_ctx.$t("fm.eventscript.config.confirm")), 1)
+                    ]),
                     _: 1
                   }, 8, ["onClick"])
                 ]),
                 _: 1
-              }, 8, ["onConfirm"])) : createCommentVNode("", true),
+              }, 8, ["title", "onConfirm"])) : createCommentVNode("", true),
               createElementVNode("i", {
                 class: "fm-iconfont icon-preview",
                 onClick: ($event) => $options.handlePreview(item2),
                 style: { "font-size": "12px", "z-index": "1" }
-              }, "\u9884\u89C8", 8, _hoisted_17),
+              }, toDisplayString$1(_ctx.$t("fm.upload.preview")), 9, _hoisted_17$1),
               $data.isPC ? (openBlock(), createElementBlock("i", {
                 key: 1,
                 class: "fm-iconfont icon-download",
                 onClick: ($event) => $options.handleDownload(item2),
                 style: { "font-size": "12px", "z-index": "1" }
-              }, "\u4E0B\u8F7D", 8, _hoisted_18)) : createCommentVNode("", true)
+              }, toDisplayString$1(_ctx.$t("fm.upload.download")), 9, _hoisted_18)) : createCommentVNode("", true)
             ]),
             item2.status === "uploading" && $props.ui === "element" ? (openBlock(), createBlock(_component_el_progress, {
               key: 0,
@@ -58603,8 +58342,9 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
         ], 2);
       }), 128))
     ])) : createCommentVNode("", true),
-    $props.fileListType === "list" && $props.tempView ? (openBlock(), createElementBlock("div", _hoisted_19, " \u6587\u4EF6\u540D.txt ")) : createCommentVNode("", true),
+    $props.fileListType === "list" && $props.tempView ? (openBlock(), createElementBlock("div", _hoisted_19, toDisplayString$1(_ctx.$t("fm.upload.fileName")) + ".txt ", 1)) : createCommentVNode("", true),
     createVNode(_component_el_drawer, {
+      "z-index": 9998,
       class: "file-preview-drawer",
       size: $data.previewFullscreen ? "100%" : "60%",
       "destroy-on-close": "",
@@ -58614,12 +58354,12 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
     }, {
       header: withCtx(({ close: close2, titleId, titleClass }) => [
         createElementVNode("div", _hoisted_20, [
-          _cache[13] || (_cache[13] = createElementVNode("h4", { class: "title" }, "\u9644\u4EF6\u9884\u89C8", -1)),
-          createElementVNode("div", _hoisted_21, [
+          createElementVNode("h4", _hoisted_21, toDisplayString$1(_ctx.$t("fm.upload.filePreview")), 1),
+          createElementVNode("div", _hoisted_22, [
             createElementVNode("a", {
               href: "javascript: void(0)",
               onClick: _cache[2] || (_cache[2] = ($event) => $data.previewFullscreen = !$data.previewFullscreen),
-              title: $data.previewFullscreen ? "\u8FD8\u539F" : "\u6700\u5927\u5316"
+              title: $data.previewFullscreen ? _ctx.$t("fm.upload.restore") : _ctx.$t("fm.upload.maximize")
             }, [
               createVNode(_component_el_icon, { size: "18" }, {
                 default: withCtx(() => [
@@ -58627,11 +58367,11 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                 ]),
                 _: 1
               })
-            ], 8, _hoisted_22),
+            ], 8, _hoisted_23),
             createElementVNode("a", {
               href: "javascript: void(0)",
               onClick: _cache[3] || (_cache[3] = ($event) => $data.previewVisible = false),
-              title: "\u5173\u95ED"
+              title: _ctx.$t("fm.upload.close")
             }, [
               createVNode(_component_el_icon, { size: "18" }, {
                 default: withCtx(() => [
@@ -58639,7 +58379,7 @@ function _sfc_render$1c(_ctx, _cache, $props, $setup, $data, $options) {
                 ]),
                 _: 1
               })
-            ])
+            ], 8, _hoisted_24)
           ])
         ])
       ]),
@@ -58665,6 +58405,11 @@ const _sfc_main$1h = {
     OrgSelector,
     ProcessSelector,
     KindEditor
+  },
+  computed: {
+    langType() {
+      return this.$i18n.locale === "en-US" ? "en" : this.$i18n.locale;
+    }
   },
   mixins: [widgetElementItemMixin]
 };
@@ -58709,10 +58454,12 @@ function _sfc_render$1b(_ctx, _cache, $props, $setup, $data, $options) {
       "list-type": _ctx.element.options.listType,
       "table-columns": _ctx.element.options.tableColumns,
       "custom-options": _ctx.element.options.customOptions,
+      platform: _ctx.platform,
       style: normalizeStyle({ width: _ctx.isTable ? "100%" : _ctx.element.options.width })
-    }, null, 8, ["modelValue", "placeholder", "disabled", "modelList", "selectType", "list-type", "table-columns", "custom-options", "style"])) : _ctx.element.type == "kindeditor" ? (openBlock(), createBlock(_component_KindEditor, {
+    }, null, 8, ["modelValue", "placeholder", "disabled", "modelList", "selectType", "list-type", "table-columns", "custom-options", "platform", "style"])) : _ctx.element.type == "kindeditor" ? (openBlock(), createBlock(_component_KindEditor, {
       key: 3,
       id: _ctx.element.key,
+      "lang-type": $options.langType,
       content: _ctx.element.options.defaultValue,
       width: _ctx.element.options.width,
       height: _ctx.element.options.height,
@@ -58722,7 +58469,7 @@ function _sfc_render$1b(_ctx, _cache, $props, $setup, $data, $options) {
       style: { "width": "100%" },
       modelValue: _ctx.element.options.defaultValue,
       "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => _ctx.element.options.defaultValue = $event)
-    }, null, 8, ["id", "content", "width", "height", "css-data", "toolbar", "modelValue"])) : createCommentVNode("", true),
+    }, null, 8, ["id", "lang-type", "content", "width", "height", "css-data", "toolbar", "modelValue"])) : createCommentVNode("", true),
     _ctx.element.type == "fileuploadplus" ? (openBlock(), createBlock(_component_FileUploadPlus, {
       key: 4,
       "temp-view": true,
@@ -58748,8 +58495,8 @@ function _sfc_render$1b(_ctx, _cache, $props, $setup, $data, $options) {
         placeholder: _ctx.element.options.placeholder,
         maxlength: _ctx.element.options.maxlength,
         "show-word-limit": _ctx.element.options.showWordLimit
-      }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "rows", "formatter", "parser", "style", "disabled", "placeholder", "maxlength", "show-word-limit"])),
-      _ctx.element.options.showUpper ? (openBlock(), createElementBlock("div", _hoisted_1$S, "(\u8FD9\u91CC\u5C55\u793A\u5927\u5199\u91D1\u989D)")) : createCommentVNode("", true)
+      }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "rows", "formatter", "parser", "style", "disabled", "placeholder", "maxlength", "show-word-limit"])),
+      _ctx.element.options.showUpper && _ctx.$i18n.locale === "zh-cn" ? (openBlock(), createElementBlock("div", _hoisted_1$S, "(" + toDisplayString$1(_ctx.$t("fm.config.widget.showAmountInWordsTips")) + ")", 1)) : createCommentVNode("", true)
     ], 64)) : createCommentVNode("", true)
   ], 64);
 }
@@ -58768,7 +58515,7 @@ const _hoisted_1$R = {
   key: 16,
   style: { "height": "50px", "color": "#999", "line-height": "50px", "text-align": "center", "width": "100%" }
 };
-const _hoisted_2$L = ["innerHTML"];
+const _hoisted_2$K = ["innerHTML"];
 function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_input = resolveComponent("el-input");
   const _component_el_input_number = resolveComponent("el-input-number");
@@ -58808,7 +58555,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       "show-password": _ctx.element.options.showPassword,
       maxlength: _ctx.element.options.maxlength,
       "show-word-limit": _ctx.element.options.showWordLimit
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "style", "placeholder", "disabled", "show-password", "maxlength", "show-word-limit"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "style", "placeholder", "disabled", "show-password", "maxlength", "show-word-limit"])) : createCommentVNode("", true),
     _ctx.element.type == "textarea" ? (openBlock(), createBlock(_component_el_input, mergeProps({
       key: 1,
       type: "textarea",
@@ -58820,7 +58567,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       placeholder: _ctx.element.options.placeholder,
       maxlength: _ctx.element.options.maxlength,
       "show-word-limit": _ctx.element.options.showWordLimit
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["rows", "modelValue", "style", "disabled", "placeholder", "maxlength", "show-word-limit"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["rows", "modelValue", "style", "disabled", "placeholder", "maxlength", "show-word-limit"])) : createCommentVNode("", true),
     _ctx.element.type == "number" ? (openBlock(), createBlock(_component_el_input_number, mergeProps({
       key: 2,
       modelValue: _ctx.element.options.defaultValue,
@@ -58830,14 +58577,14 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       precision: _ctx.element.options.precision,
       controls: _ctx.element.options.controls,
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "controls-position", "precision", "controls", "style"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "controls-position", "precision", "controls", "style"])) : createCommentVNode("", true),
     _ctx.element.type == "radio" ? (openBlock(), createBlock(_component_el_radio_group, mergeProps({
       key: 3,
       modelValue: _ctx.element.options.defaultValue,
       "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => _ctx.element.options.defaultValue = $event),
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width, display: "block" },
       disabled: _ctx.elementDisabled
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.options.options, (item2, index2) => {
           return openBlock(), createBlock(_component_el_radio, {
@@ -58861,7 +58608,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => _ctx.element.options.defaultValue = $event),
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width },
       disabled: _ctx.elementDisabled
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.options.options, (item2, index2) => {
           return openBlock(), createBlock(_component_el_checkbox, {
@@ -58893,7 +58640,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       clearable: _ctx.element.options.clearable,
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width },
       "value-format": _ctx.element.options.format
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "is-range", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "editable", "clearable", "style", "value-format"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "is-range", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "editable", "clearable", "style", "value-format"])) : createCommentVNode("", true),
     _ctx.element.type == "date" ? (openBlock(), createBlock(_component_el_date_picker, mergeProps({
       key: _ctx.elementKey,
       modelValue: _ctx.element.options.defaultValue,
@@ -58910,7 +58657,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       "value-format": _ctx.element.options.timestamp ? "x" : _ctx.element.options.format,
       format: _ctx.element.options.format,
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "type", "is-range", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "editable", "clearable", "value-format", "format", "style"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "type", "is-range", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "editable", "clearable", "value-format", "format", "style"])) : createCommentVNode("", true),
     _ctx.element.type == "rate" ? (openBlock(), createBlock(_component_el_rate, mergeProps({
       key: 7,
       modelValue: _ctx.element.options.defaultValue,
@@ -58920,14 +58667,14 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       "allow-half": _ctx.element.options.allowHalf,
       "show-score": _ctx.element.options.showScore,
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width, display: "inline-block" }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "max", "disabled", "allow-half", "show-score", "style"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "max", "disabled", "allow-half", "show-score", "style"])) : createCommentVNode("", true),
     _ctx.element.type == "color" ? (openBlock(), createBlock(_component_el_color_picker, mergeProps({
       key: 8,
       modelValue: _ctx.element.options.defaultValue,
       "onUpdate:modelValue": _cache[8] || (_cache[8] = ($event) => _ctx.element.options.defaultValue = $event),
       disabled: _ctx.elementDisabled,
       "show-alpha": _ctx.element.options.showAlpha
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "show-alpha"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "show-alpha"])) : createCommentVNode("", true),
     _ctx.element.type == "select" ? (openBlock(), createBlock(_component_el_select, mergeProps({
       key: 9,
       modelValue: _ctx.element.options.defaultValue,
@@ -58937,7 +58684,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       clearable: _ctx.element.options.clearable,
       placeholder: _ctx.element.options.placeholder,
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.options.options, (item2) => {
           return openBlock(), createBlock(_component_el_option, {
@@ -58955,7 +58702,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => _ctx.element.options.defaultValue = $event),
       disabled: _ctx.elementDisabled,
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "style"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "style"])) : createCommentVNode("", true),
     _ctx.element.type == "slider" ? (openBlock(), createBlock(_component_el_slider, mergeProps({
       key: 11,
       modelValue: _ctx.element.options.defaultValue,
@@ -58967,7 +58714,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       "show-input": _ctx.element.options.showInput,
       range: _ctx.element.options.range,
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "min", "max", "disabled", "step", "show-input", "range", "style"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "min", "max", "disabled", "step", "show-input", "range", "style"])) : createCommentVNode("", true),
     _ctx.element.type == "imgupload" ? (openBlock(), createBlock(_component_fm_upload, {
       key: 12,
       modelValue: _ctx.element.options.defaultValue,
@@ -58989,7 +58736,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width },
       options: _ctx.element.options.remote ? [] : _ctx.element.options.options,
       props: { multiple: _ctx.element.options.multiple, checkStrictly: _ctx.element.options.checkStrictly }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "options", "props"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "options", "props"])) : createCommentVNode("", true),
     _ctx.element.type == "treeselect" ? (openBlock(), createBlock(_component_el_tree_select, mergeProps({
       key: _ctx.element.options.defaultValue,
       modelValue: _ctx.element.options.defaultValue,
@@ -59000,7 +58747,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       style: { width: _ctx.isTable ? "100%" : _ctx.element.options.width },
       data: _ctx.element.options.remote ? [] : _ctx.element.options.options,
       multiple: _ctx.element.options.multiple
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "data", "multiple"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "data", "multiple"])) : createCommentVNode("", true),
     _ctx.element.type == "editor" ? (openBlock(), createBlock(_component_Editor, {
       modelValue: _ctx.element.options.defaultValue,
       "custom-style": { width: _ctx.isTable ? "100%" : _ctx.element.options.width, cursor: _ctx.elementDisabled ? "no-drop" : "", backgroundColor: _ctx.elementDisabled ? "#F5F7FA" : "" },
@@ -59027,7 +58774,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       disabled: _ctx.elementDisabled,
       editable: _ctx.element.options.editable,
       clearable: _ctx.element.options.clearable
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable"])) : createCommentVNode("", true),
     _ctx.element.type == "text" ? (openBlock(), createElementBlock("span", {
       key: 19,
       style: normalizeStyle({ "width": _ctx.isTable ? "100%" : _ctx.element.options.width || "100%", display: "inline-block" })
@@ -59036,7 +58783,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       key: 20,
       style: normalizeStyle({ "width": _ctx.isTable ? "100%" : _ctx.element.options.width || "100%", display: "inline-block" }),
       innerHTML: _ctx.element.options.defaultValue
-    }, null, 12, _hoisted_2$L)) : createCommentVNode("", true),
+    }, null, 12, _hoisted_2$K)) : createCommentVNode("", true),
     _ctx.element.type == "fileupload" ? (openBlock(), createBlock(_component_el_upload, {
       key: 21,
       action: "https://jsonplaceholder.typicode.com/posts/",
@@ -59068,7 +58815,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       round: _ctx.element.options.buttonRound,
       circle: _ctx.element.options.buttonCircle,
       style: { width: _ctx.element.options.width }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         createTextVNode(toDisplayString$1(_ctx.element.options.buttonName), 1)
       ]),
@@ -59079,7 +58826,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       disabled: _ctx.elementDisabled,
       type: _ctx.element.options.linkType,
       underline: _ctx.element.options.underline
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         createTextVNode(toDisplayString$1(_ctx.element.options.linkName), 1)
       ]),
@@ -59095,7 +58842,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       "align-center": _ctx.element.options.alignCenter,
       simple: _ctx.element.options.simple,
       style: { "line-height": "normal" }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.options.steps, (item2, index2) => {
           return openBlock(), createBlock(_component_el_step, {
@@ -59114,7 +58861,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       filterable: _ctx.element.options.filterable,
       titles: _ctx.element.options.titles,
       style: { "width": _ctx.isTable ? "100%" : _ctx.element.options.width }
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["model-value", "data", "filterable", "titles", "style"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["model-value", "data", "filterable", "titles", "style"])) : createCommentVNode("", true),
     _ctx.element.type == "pagination" ? (openBlock(), createBlock(_component_el_pagination, mergeProps({
       key: 26,
       currentPage: _ctx.element.options.defaultValue,
@@ -59125,7 +58872,7 @@ function _sfc_render$1a(_ctx, _cache, $props, $setup, $data, $options) {
       background: _ctx.element.options.background,
       layout: "total, prev, pager, next",
       total: _ctx.element.options.total
-    }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["currentPage", "page-size", "pager-count", "disabled", "background", "total"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["currentPage", "page-size", "pager-count", "disabled", "background", "total"])) : createCommentVNode("", true),
     _ctx.element.type == "list" ? (openBlock(), createBlock(_component_data_table, {
       key: 27,
       modelValue: _ctx.element.options.defaultValue,
@@ -59186,11 +58933,10 @@ const widgetFormItemMixin = {
     },
     handleWidgetClone(index2) {
       const key = Math.random().toString(36).slice(-8);
-      let cloneData = {
-        ..._.cloneDeep(this.data.list[index2]),
+      let cloneData = __spreadProps(__spreadValues({}, _.cloneDeep(this.data.list[index2])), {
         key,
         model: this.data.list[index2].type + "_" + key
-      };
+      });
       this.data.list.splice(index2 + 1, 0, cloneData);
       this.$nextTick(() => {
         this.$emit("update:select", this.data.list[index2 + 1]);
@@ -59210,7 +58956,7 @@ const _sfc_main$1f = {
   mixins: [widgetFormItemMixin]
 };
 const _hoisted_1$Q = ["innerHTML"];
-const _hoisted_2$K = {
+const _hoisted_2$J = {
   key: 0,
   class: "widget-view-action"
 };
@@ -59272,7 +59018,7 @@ function _sfc_render$19(_ctx, _cache, $props, $setup, $data, $options) {
         ]),
         _: 1
       }, 8, ["class", "label", "label-width"]),
-      _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$K, [
+      _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$J, [
         createElementVNode("i", {
           class: "fm-iconfont icon-icon_clone",
           onClick: _cache[0] || (_cache[0] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
@@ -59396,11 +59142,10 @@ const widgetTableItemMixin = {
     },
     handleWidgetClone(index2) {
       const key = Math.random().toString(36).slice(-8);
-      let cloneData = {
-        ..._.cloneDeep(this.data[index2]),
+      let cloneData = __spreadProps(__spreadValues({}, _.cloneDeep(this.data[index2])), {
         key,
         model: this.data[index2].type + "_" + key
-      };
+      });
       this.data.splice(index2 + 1, 0, cloneData);
       this.$nextTick(() => {
         this.$emit("update:select", this.data[index2 + 1]);
@@ -59429,7 +59174,7 @@ const _hoisted_1$P = {
   key: 2,
   class: "widget-view-action"
 };
-const _hoisted_2$J = ["title"];
+const _hoisted_2$I = ["title"];
 const _hoisted_3$y = ["title"];
 const _hoisted_4$w = {
   key: 3,
@@ -59503,7 +59248,7 @@ function _sfc_render$18(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[0] || (_cache[0] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$J),
+      }, null, 8, _hoisted_2$I),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[1] || (_cache[1] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -59528,133 +59273,118 @@ var WidgetTableItem$1 = /* @__PURE__ */ _export_sfc(_sfc_main$1e, [["render", _s
 const CloneLayout = (data2) => {
   if (data2.type === "grid") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       columns: data2.columns.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           list: item2.list.map((colItem) => {
             return CloneLayout(colItem);
           }),
           key: Math.random().toString(36).slice(-8)
-        };
+        });
       })
-    };
+    });
   } else if (data2.type === "col") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       list: data2.list.map((item2) => {
         return CloneLayout(item2);
       })
-    };
+    });
   } else if (data2.type === "tabs" || data2.type === "collapse") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       tabs: data2.tabs.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           list: item2.list.map((tabItem) => {
             return CloneLayout(tabItem);
           }),
           key: Math.random().toString(36).slice(-8)
-        };
+        });
       })
-    };
+    });
   } else if (data2.type === "table") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       tableColumns: data2.tableColumns.map((item2) => {
         return CloneLayout(item2);
       })
-    };
+    });
   } else if (data2.type === "subform") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       list: data2.list.map((item2) => {
         return CloneLayout(item2);
       })
-    };
+    });
   } else if (data2.type === "report") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       rows: data2.rows.map((r) => {
-        return {
-          ...r,
+        return __spreadProps(__spreadValues({}, r), {
           columns: r.columns.map((c) => {
-            return {
-              ...c,
+            return __spreadProps(__spreadValues({}, c), {
               list: c.list.map((cItem) => {
                 return CloneLayout(cItem);
               }),
               key: Math.random().toString(36).slice(-8)
-            };
+            });
           })
-        };
+        });
       })
-    };
+    });
   } else if (data2.type === "inline") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       list: data2.list.map((item2) => {
         return CloneLayout(item2);
       })
-    };
+    });
   } else if (data2.type === "dialog") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       list: data2.list.map((item2) => {
         return CloneLayout(item2);
       })
-    };
+    });
   } else if (data2.type === "card") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       list: data2.list.map((item2) => {
         return CloneLayout(item2);
       })
-    };
+    });
   } else if (data2.type === "group") {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key,
       list: data2.list.map((item2) => {
         return CloneLayout(item2);
       })
-    };
+    });
   } else {
     let key = Math.random().toString(36).slice(-8);
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       key,
       model: data2.type + "_" + key
-    };
+    });
   }
 };
 const widgetTableMixin = {
@@ -59732,22 +59462,18 @@ const widgetTableMixin = {
       const newIndex2 = $event.newIndex;
       const key = Math.random().toString(36).slice(-8);
       table.tableColumns[newIndex2] = _.cloneDeep(table.tableColumns[newIndex2]);
-      table.tableColumns[newIndex2] = {
-        ...table.tableColumns[newIndex2],
-        options: {
-          ...table.tableColumns[newIndex2].options,
+      table.tableColumns[newIndex2] = __spreadProps(__spreadValues({}, table.tableColumns[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, table.tableColumns[newIndex2].options), {
           remoteFunc: table.tableColumns[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: table.tableColumns[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: true,
           subform: this.subform ? true : false
-        },
-        novalid: {
-          ...table.tableColumns[newIndex2].novalid
-        },
+        }),
+        novalid: __spreadValues({}, table.tableColumns[newIndex2].novalid),
         key: table.tableColumns[newIndex2].key ? table.tableColumns[newIndex2].key : key,
         model: table.tableColumns[newIndex2].model ? table.tableColumns[newIndex2].model : table.tableColumns[newIndex2].type + "_" + key,
         rules: table.tableColumns[newIndex2].rules ? [...table.tableColumns[newIndex2].rules] : []
-      };
+      });
       this.$nextTick(() => {
         this.selectWidget = table.tableColumns[newIndex2];
         EventBus.$emit("on-history-add-" + this.formKey);
@@ -59782,7 +59508,7 @@ const _sfc_main$1d = {
   mixins: [widgetTableMixin]
 };
 const _hoisted_1$O = ["innerHTML"];
-const _hoisted_2$I = {
+const _hoisted_2$H = {
   key: 0,
   class: "widget-table-left"
 };
@@ -59847,7 +59573,7 @@ function _sfc_render$17(_ctx, _cache, $props, $setup, $data, $options) {
         createElementVNode("div", {
           class: normalizeClass(["widget-table-wrapper", { "mobile": _ctx.platform == "mobile" }])
         }, [
-          _ctx.platform != "mobile" && _ctx.element.options.selection ? (openBlock(), createElementBlock("div", _hoisted_2$I, [
+          _ctx.platform != "mobile" && _ctx.element.options.selection ? (openBlock(), createElementBlock("div", _hoisted_2$H, [
             createElementVNode("div", _hoisted_3$x, [
               createVNode(_component_el_checkbox)
             ]),
@@ -59969,19 +59695,17 @@ const widgetInlineMixin = {
       const newIndex2 = $event.newIndex;
       const key = Math.random().toString(36).slice(-8);
       table.list[newIndex2] = _.cloneDeep(table.list[newIndex2]);
-      table.list[newIndex2] = {
-        ...table.list[newIndex2],
-        options: {
-          ...table.list[newIndex2].options,
+      table.list[newIndex2] = __spreadProps(__spreadValues({}, table.list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, table.list[newIndex2].options), {
           remoteFunc: table.list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: table.list[newIndex2].options.remoteOption || "option_" + key,
           subform: this.subform ? true : false,
           tableColumn: false
-        },
+        }),
         key: table.list[newIndex2].key ? table.list[newIndex2].key : key,
         model: table.list[newIndex2].model ? table.list[newIndex2].model : table.list[newIndex2].type + "_" + key,
         rules: table.list[newIndex2].rules ? [...table.list[newIndex2].rules] : []
-      };
+      });
       this.$nextTick(() => {
         this.selectWidget = table.list[newIndex2];
         EventBus.$emit("on-history-add-" + this.formKey);
@@ -60041,7 +59765,7 @@ const _sfc_main$1c = {
   mixins: [widgetInlineMixin]
 };
 const _hoisted_1$N = ["size"];
-const _hoisted_2$H = { class: "widget-inline-content" };
+const _hoisted_2$G = { class: "widget-inline-content" };
 const _hoisted_3$w = {
   key: 0,
   class: "widget-view-action widget-inline-action"
@@ -60067,7 +59791,7 @@ function _sfc_render$16(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseout: _cache[10] || (_cache[10] = (...args) => _ctx.handleMouseout && _ctx.handleMouseout(...args)),
     ref: "widgetInline"
   }, [
-    createElementVNode("div", _hoisted_2$H, [
+    createElementVNode("div", _hoisted_2$G, [
       createVNode(_component_draggable, mergeProps({
         modelValue: _ctx.element.list,
         "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => _ctx.element.list = $event)
@@ -60257,22 +59981,18 @@ const widgetColItemMixin = {
       fixDraggbleList(row.columns[colIndex].list, newIndex2);
       row.columns[colIndex].list[newIndex2] = _.cloneDeep(row.columns[colIndex].list[newIndex2]);
       const key = Math.random().toString(36).slice(-8);
-      row.columns[colIndex].list[newIndex2] = {
-        ...row.columns[colIndex].list[newIndex2],
-        options: {
-          ...row.columns[colIndex].list[newIndex2].options,
+      row.columns[colIndex].list[newIndex2] = __spreadProps(__spreadValues({}, row.columns[colIndex].list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, row.columns[colIndex].list[newIndex2].options), {
           remoteFunc: row.columns[colIndex].list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: row.columns[colIndex].list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: this.subform ? true : false
-        },
-        novalid: {
-          ...row.columns[colIndex].list[newIndex2].novalid
-        },
+        }),
+        novalid: __spreadValues({}, row.columns[colIndex].list[newIndex2].novalid),
         key: row.columns[colIndex].list[newIndex2].key ? row.columns[colIndex].list[newIndex2].key : key,
         model: row.columns[colIndex].list[newIndex2].model ? row.columns[colIndex].list[newIndex2].model : row.columns[colIndex].list[newIndex2].type + "_" + key,
         rules: row.columns[colIndex].list[newIndex2].rules ? [...row.columns[colIndex].list[newIndex2].rules] : []
-      };
+      });
       if (row.columns[colIndex].list[newIndex2].type == "report") {
         row.columns[colIndex].list[newIndex2].rows = generateKeyToTD(row.columns[colIndex].list[newIndex2].rows);
         row.columns[colIndex].list[newIndex2].headerRow = generateKeyToTH(row.columns[colIndex].list[newIndex2].headerRow);
@@ -60335,7 +60055,7 @@ const _hoisted_1$M = {
   key: 0,
   class: "widget-view-action widget-col-action"
 };
-const _hoisted_2$G = ["onClick", "title"];
+const _hoisted_2$F = ["onClick", "title"];
 const _hoisted_3$v = ["onClick", "title"];
 const _hoisted_4$t = { class: "widget-view-type" };
 const _hoisted_5$s = {
@@ -60526,7 +60246,7 @@ function _sfc_render$15(_ctx, _cache, $props, $setup, $data, $options) {
                   class: "fm-iconfont icon-icon_clone",
                   onClick: withModifiers(($event) => _ctx.handleColItemClone(_ctx.index, i), ["stop"]),
                   title: _ctx.$t("fm.tooltip.clone")
-                }, null, 8, _hoisted_2$G),
+                }, null, 8, _hoisted_2$F),
                 _ctx.element.columns.length > 1 ? (openBlock(), createElementBlock("i", {
                   key: 0,
                   class: "fm-iconfont icon-trash",
@@ -60642,19 +60362,17 @@ const widgetTabItemMixin = {
       const key = Math.random().toString(36).slice(-8);
       fixDraggbleList(element.tabs[tabIndex].list, newIndex2);
       element.tabs[tabIndex].list[newIndex2] = _.cloneDeep(element.tabs[tabIndex].list[newIndex2]);
-      element.tabs[tabIndex].list[newIndex2] = {
-        ...element.tabs[tabIndex].list[newIndex2],
-        options: {
-          ...element.tabs[tabIndex].list[newIndex2].options,
+      element.tabs[tabIndex].list[newIndex2] = __spreadProps(__spreadValues({}, element.tabs[tabIndex].list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, element.tabs[tabIndex].list[newIndex2].options), {
           remoteFunc: element.tabs[tabIndex].list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: element.tabs[tabIndex].list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: this.subform ? true : false
-        },
+        }),
         key: element.tabs[tabIndex].list[newIndex2].key ? element.tabs[tabIndex].list[newIndex2].key : key,
         model: element.tabs[tabIndex].list[newIndex2].model ? element.tabs[tabIndex].list[newIndex2].model : element.tabs[tabIndex].list[newIndex2].type + "_" + key,
         rules: element.tabs[tabIndex].list[newIndex2].rules ? [...element.tabs[tabIndex].list[newIndex2].rules] : []
-      };
+      });
       if (element.tabs[tabIndex].list[newIndex2].type == "report") {
         element.tabs[tabIndex].list[newIndex2].rows = generateKeyToTD(element.tabs[tabIndex].list[newIndex2].rows);
         element.tabs[tabIndex].list[newIndex2].headerRow = generateKeyToTH(element.tabs[tabIndex].list[newIndex2].headerRow);
@@ -60714,14 +60432,11 @@ const _sfc_main$1a = {
   mixins: [widgetTabItemMixin],
   setup(props2) {
     const tabsKey = ref(Math.random().toString(36).slice(-8));
-    watch(
-      () => props2.element.tabs.map((item2) => item2.name),
-      (newVal, oldVal) => {
-        if (newVal.join() !== oldVal.join()) {
-          tabsKey.value = Math.random().toString(36).slice(-8);
-        }
+    watch(() => props2.element.tabs.map((item2) => item2.name), (newVal, oldVal) => {
+      if (newVal.join() !== oldVal.join()) {
+        tabsKey.value = Math.random().toString(36).slice(-8);
       }
-    );
+    });
     return {
       tabsKey
     };
@@ -60731,7 +60446,7 @@ const _hoisted_1$L = {
   key: 0,
   class: "widget-view-action widget-col-action"
 };
-const _hoisted_2$F = ["title"];
+const _hoisted_2$E = ["title"];
 const _hoisted_3$u = ["title"];
 const _hoisted_4$s = {
   key: 1,
@@ -60912,7 +60627,7 @@ function _sfc_render$14(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[13] || (_cache[13] = withModifiers(($event) => _ctx.handleTabClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$F),
+      }, null, 8, _hoisted_2$E),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[14] || (_cache[14] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -61104,20 +60819,18 @@ const widgetReportMixin = {
       fixDraggbleList(element.rows[rowIndex].columns[colIndex].list, newIndex2);
       const key = Math.random().toString(36).slice(-8);
       element.rows[rowIndex].columns[colIndex].list[newIndex2] = _.cloneDeep(element.rows[rowIndex].columns[colIndex].list[newIndex2]);
-      element.rows[rowIndex].columns[colIndex].list[newIndex2] = {
-        ...element.rows[rowIndex].columns[colIndex].list[newIndex2],
-        options: {
-          ...element.rows[rowIndex].columns[colIndex].list[newIndex2].options,
+      element.rows[rowIndex].columns[colIndex].list[newIndex2] = __spreadProps(__spreadValues({}, element.rows[rowIndex].columns[colIndex].list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, element.rows[rowIndex].columns[colIndex].list[newIndex2].options), {
           remoteFunc: element.rows[rowIndex].columns[colIndex].list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: element.rows[rowIndex].columns[colIndex].list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           hideLabel: true,
           subform: this.subform ? true : false
-        },
+        }),
         key: element.rows[rowIndex].columns[colIndex].list[newIndex2].key ? element.rows[rowIndex].columns[colIndex].list[newIndex2].key : key,
         model: element.rows[rowIndex].columns[colIndex].list[newIndex2].model ? element.rows[rowIndex].columns[colIndex].list[newIndex2].model : element.rows[rowIndex].columns[colIndex].list[newIndex2].type + "_" + key,
         rules: element.rows[rowIndex].columns[colIndex].list[newIndex2].rules ? [...element.rows[rowIndex].columns[colIndex].list[newIndex2].rules] : []
-      };
+      });
       if (element.rows[rowIndex].columns[colIndex].list[newIndex2].type == "report") {
         element.rows[rowIndex].columns[colIndex].list[newIndex2].rows = generateKeyToTD(element.rows[rowIndex].columns[colIndex].list[newIndex2].rows);
         element.rows[rowIndex].columns[colIndex].list[newIndex2].headerRow = generateKeyToTH(element.rows[rowIndex].columns[colIndex].list[newIndex2].headerRow);
@@ -61531,7 +61244,7 @@ const _sfc_main$19 = {
   mixins: [widgetReportMixin]
 };
 const _hoisted_1$K = { class: "fm-report-table" };
-const _hoisted_2$E = ["onClick", "onMouseover", "onMouseout"];
+const _hoisted_2$D = ["onClick", "onMouseover", "onMouseout"];
 const _hoisted_3$t = { style: { "text-align": "center", "height": "10px", "line-height": "10px", "font-size": "12px" } };
 const _hoisted_4$r = ["colspan", "rowspan", "onClick", "onMouseover", "onMouseout"];
 const _hoisted_5$q = {
@@ -61611,7 +61324,7 @@ function _sfc_render$13(_ctx, _cache, $props, $setup, $data, $options) {
                 ref: `widgetTH_${i}`
               }, [
                 createElementVNode("div", _hoisted_3$t, toDisplayString$1(th.options.width), 1)
-              ], 46, _hoisted_2$E);
+              ], 46, _hoisted_2$D);
             }), 128))
           ]),
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.rows, (row, rowIndex) => {
@@ -62014,19 +61727,17 @@ const widgetSubFormMixin = {
       const key = Math.random().toString(36).slice(-8);
       fixDraggbleList(element.list, newIndex2);
       element.list[newIndex2] = _.cloneDeep(element.list[newIndex2]);
-      element.list[newIndex2] = {
-        ...element.list[newIndex2],
-        options: {
-          ...element.list[newIndex2].options,
+      element.list[newIndex2] = __spreadProps(__spreadValues({}, element.list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, element.list[newIndex2].options), {
           remoteFunc: element.list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: element.list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: true
-        },
+        }),
         key: element.list[newIndex2].key ? element.list[newIndex2].key : key,
         model: element.list[newIndex2].model ? element.list[newIndex2].model : element.list[newIndex2].type + "_" + key,
         rules: element.list[newIndex2].rules ? [...element.list[newIndex2].rules] : []
-      };
+      });
       if (element.list[newIndex2].type == "report") {
         element.list[newIndex2].rows = generateKeyToTD(element.list[newIndex2].rows);
         element.list[newIndex2].headerRow = generateKeyToTH(element.list[newIndex2].headerRow);
@@ -62084,7 +61795,7 @@ const _sfc_main$18 = {
   mixins: [widgetSubFormMixin]
 };
 const _hoisted_1$J = ["innerHTML"];
-const _hoisted_2$D = { class: "widget-subform-wrapper" };
+const _hoisted_2$C = { class: "widget-subform-wrapper" };
 const _hoisted_3$s = {
   key: 0,
   class: "widget-view-action widget-subform-action"
@@ -62133,7 +61844,7 @@ function _sfc_render$12(_ctx, _cache, $props, $setup, $data, $options) {
           class: "fm-item-tooltip",
           innerHTML: _ctx.element.options.tip.replace(/\n/g, "<br/>")
         }, null, 8, _hoisted_1$J)) : createCommentVNode("", true),
-        createElementVNode("div", _hoisted_2$D, [
+        createElementVNode("div", _hoisted_2$C, [
           createVNode(_component_draggable, mergeProps({
             modelValue: _ctx.element.list,
             "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => _ctx.element.list = $event)
@@ -62357,19 +62068,17 @@ const widgetCollapseMixin = {
       const key = Math.random().toString(36).slice(-8);
       fixDraggbleList(element.tabs[tabIndex].list, newIndex2);
       element.tabs[tabIndex].list[newIndex2] = _.cloneDeep(element.tabs[tabIndex].list[newIndex2]);
-      element.tabs[tabIndex].list[newIndex2] = {
-        ...element.tabs[tabIndex].list[newIndex2],
-        options: {
-          ...element.tabs[tabIndex].list[newIndex2].options,
+      element.tabs[tabIndex].list[newIndex2] = __spreadProps(__spreadValues({}, element.tabs[tabIndex].list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, element.tabs[tabIndex].list[newIndex2].options), {
           remoteFunc: element.tabs[tabIndex].list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: element.tabs[tabIndex].list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: this.subform ? true : false
-        },
+        }),
         key: element.tabs[tabIndex].list[newIndex2].key ? element.tabs[tabIndex].list[newIndex2].key : key,
         model: element.tabs[tabIndex].list[newIndex2].model ? element.tabs[tabIndex].list[newIndex2].model : element.tabs[tabIndex].list[newIndex2].type + "_" + key,
         rules: element.tabs[tabIndex].list[newIndex2].rules ? [...element.tabs[tabIndex].list[newIndex2].rules] : []
-      };
+      });
       if (element.tabs[tabIndex].list[newIndex2].type == "report") {
         element.tabs[tabIndex].list[newIndex2].rows = generateKeyToTD(element.tabs[tabIndex].list[newIndex2].rows);
         element.tabs[tabIndex].list[newIndex2].headerRow = generateKeyToTH(element.tabs[tabIndex].list[newIndex2].headerRow);
@@ -62432,7 +62141,7 @@ const _hoisted_1$I = {
   key: 0,
   class: "widget-view-action widget-col-action"
 };
-const _hoisted_2$C = ["title"];
+const _hoisted_2$B = ["title"];
 const _hoisted_3$r = ["title"];
 const _hoisted_4$p = {
   key: 1,
@@ -62611,7 +62320,7 @@ function _sfc_render$11(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[13] || (_cache[13] = withModifiers(($event) => _ctx.handleTabClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$C),
+      }, null, 8, _hoisted_2$B),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[14] || (_cache[14] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -62698,19 +62407,17 @@ const widgetDialogMixin = {
       const key = Math.random().toString(36).slice(-8);
       fixDraggbleList(element.list, newIndex2);
       element.list[newIndex2] = _.cloneDeep(element.list[newIndex2]);
-      element.list[newIndex2] = {
-        ...element.list[newIndex2],
-        options: {
-          ...element.list[newIndex2].options,
+      element.list[newIndex2] = __spreadProps(__spreadValues({}, element.list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, element.list[newIndex2].options), {
           remoteFunc: element.list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: element.list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: false
-        },
+        }),
         key: element.list[newIndex2].key ? element.list[newIndex2].key : key,
         model: element.list[newIndex2].model ? element.list[newIndex2].model : element.list[newIndex2].type + "_" + key,
         rules: element.list[newIndex2].rules ? [...element.list[newIndex2].rules] : []
-      };
+      });
       if (element.list[newIndex2].type == "report") {
         element.list[newIndex2].rows = generateKeyToTD(element.list[newIndex2].rows);
         element.list[newIndex2].headerRow = generateKeyToTH(element.list[newIndex2].headerRow);
@@ -62773,7 +62480,7 @@ const _sfc_main$16 = {
   mixins: [widgetDialogMixin]
 };
 const _hoisted_1$H = { class: "el-dialog__header" };
-const _hoisted_2$B = { class: "el-dialog__title" };
+const _hoisted_2$A = { class: "el-dialog__title" };
 const _hoisted_3$q = {
   key: 0,
   "aria-label": "Close this dialog",
@@ -62827,7 +62534,7 @@ function _sfc_render$10(_ctx, _cache, $props, $setup, $data, $options) {
       })
     }, [
       createElementVNode("div", _hoisted_1$H, [
-        createElementVNode("span", _hoisted_2$B, toDisplayString$1(_ctx.element.options.title), 1),
+        createElementVNode("span", _hoisted_2$A, toDisplayString$1(_ctx.element.options.title), 1),
         _ctx.element.options.showClose ? (openBlock(), createElementBlock("button", _hoisted_3$q, [..._cache[19] || (_cache[19] = [
           createElementVNode("i", { class: "el-icon el-dialog__close" }, [
             createElementVNode("svg", {
@@ -63075,19 +62782,17 @@ const widgetCardMixin = {
       const key = Math.random().toString(36).slice(-8);
       fixDraggbleList(element.list, newIndex2);
       element.list[newIndex2] = _.cloneDeep(element.list[newIndex2]);
-      element.list[newIndex2] = {
-        ...element.list[newIndex2],
-        options: {
-          ...element.list[newIndex2].options,
+      element.list[newIndex2] = __spreadProps(__spreadValues({}, element.list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, element.list[newIndex2].options), {
           remoteFunc: element.list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: element.list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: false
-        },
+        }),
         key: element.list[newIndex2].key ? element.list[newIndex2].key : key,
         model: element.list[newIndex2].model ? element.list[newIndex2].model : element.list[newIndex2].type + "_" + key,
         rules: element.list[newIndex2].rules ? [...element.list[newIndex2].rules] : []
-      };
+      });
       if (element.list[newIndex2].type == "report") {
         element.list[newIndex2].rows = generateKeyToTD(element.list[newIndex2].rows);
         element.list[newIndex2].headerRow = generateKeyToTH(element.list[newIndex2].headerRow);
@@ -63162,7 +62867,7 @@ const _hoisted_1$G = {
   key: 0,
   class: "widget-view-action widget-subform-action"
 };
-const _hoisted_2$A = ["title"];
+const _hoisted_2$z = ["title"];
 const _hoisted_3$p = ["title"];
 const _hoisted_4$n = {
   key: 1,
@@ -63343,7 +63048,7 @@ function _sfc_render$$(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[14] || (_cache[14] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$A),
+      }, null, 8, _hoisted_2$z),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[15] || (_cache[15] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -63429,19 +63134,17 @@ const widgetGroupMixin = {
       const key = Math.random().toString(36).slice(-8);
       fixDraggbleList(element.list, newIndex2);
       element.list[newIndex2] = _.cloneDeep(element.list[newIndex2]);
-      element.list[newIndex2] = {
-        ...element.list[newIndex2],
-        options: {
-          ...element.list[newIndex2].options,
+      element.list[newIndex2] = __spreadProps(__spreadValues({}, element.list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, element.list[newIndex2].options), {
           remoteFunc: element.list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: element.list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: false
-        },
+        }),
         key: element.list[newIndex2].key ? element.list[newIndex2].key : key,
         model: element.list[newIndex2].model ? element.list[newIndex2].model : element.list[newIndex2].type + "_" + key,
         rules: element.list[newIndex2].rules ? [...element.list[newIndex2].rules] : []
-      };
+      });
       if (element.list[newIndex2].type == "report") {
         element.list[newIndex2].rows = generateKeyToTD(element.list[newIndex2].rows);
         element.list[newIndex2].headerRow = generateKeyToTH(element.list[newIndex2].headerRow);
@@ -63501,7 +63204,7 @@ const _sfc_main$14 = {
   mixins: [widgetGroupMixin]
 };
 const _hoisted_1$F = ["innerHTML"];
-const _hoisted_2$z = {
+const _hoisted_2$y = {
   key: 0,
   class: "widget-view-action widget-subform-action"
 };
@@ -63676,7 +63379,7 @@ function _sfc_render$_(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 8, ["label", "label-width", "class"]),
-    _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$z, [
+    _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$y, [
       createElementVNode("i", {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[14] || (_cache[14] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
@@ -63727,17 +63430,15 @@ const widgetFormMixin = {
     EventBus.$on("on-field-add-" + this.formKey, (item2) => {
       var _a2, _b, _c, _d;
       const key = Math.random().toString(36).slice(-8);
-      let widgetItem = _.cloneDeep({
-        ...item2,
-        options: {
-          ...item2.options,
+      let widgetItem = _.cloneDeep(__spreadProps(__spreadValues({}, item2), {
+        options: __spreadProps(__spreadValues({}, item2.options), {
           remoteFunc: "func_" + key,
           remoteOption: "option_" + key
-        },
+        }),
         key,
         model: item2.type + "_" + key,
         rules: []
-      });
+      }));
       if (widgetItem.type == "report") {
         widgetItem.rows = generateKeyToTD(widgetItem.rows);
         widgetItem.headerRow = generateKeyToTH(widgetItem.headerRow);
@@ -63785,12 +63486,12 @@ const widgetFormMixin = {
               });
             }
             if (item2.type === "table") {
-              if ("table" == this._addWidget(item2.tableColumns, widget, true)) {
+              if (this._addWidget(item2.tableColumns, widget, true) == "table") {
                 return "table";
               }
             }
             if (item2.type === "subform") {
-              if ("table" == this._addWidget(item2.list, widget, true)) {
+              if (this._addWidget(item2.list, widget, true) == "table") {
                 return "table";
               }
             }
@@ -63808,29 +63509,29 @@ const widgetFormMixin = {
               for (let i = 0; i < item2.rows.length; i++) {
                 for (let j = 0; j < item2.rows[i].columns.length; j++) {
                   widget.options.hideLabel = true;
-                  if ("table" == this._addWidget(item2.rows[i].columns[j].list, widget, false)) {
+                  if (this._addWidget(item2.rows[i].columns[j].list, widget, false) == "table") {
                     return "table";
                   }
                 }
               }
             }
             if (item2.type === "inline") {
-              if ("table" == this._addWidget(item2.list, widget, true)) {
+              if (this._addWidget(item2.list, widget, true) == "table") {
                 return "table";
               }
             }
             if (item2.type === "dialog") {
-              if ("table" == this._addWidget(item2.list, widget, true)) {
+              if (this._addWidget(item2.list, widget, true) == "table") {
                 return "table";
               }
             }
             if (item2.type === "card") {
-              if ("table" == this._addWidget(item2.list, widget, true)) {
+              if (this._addWidget(item2.list, widget, true) == "table") {
                 return "table";
               }
             }
             if (item2.type === "group") {
-              if ("table" == this._addWidget(item2.list, widget, true)) {
+              if (this._addWidget(item2.list, widget, true) == "table") {
                 return "table";
               }
             }
@@ -63863,19 +63564,17 @@ const widgetFormMixin = {
       evt.to;
       this.data.list[newIndex2] = _.cloneDeep(this.data.list[newIndex2]);
       const key = Math.random().toString(36).slice(-8);
-      this.data.list[newIndex2] = {
-        ...this.data.list[newIndex2],
-        options: {
-          ...this.data.list[newIndex2].options,
+      this.data.list[newIndex2] = __spreadProps(__spreadValues({}, this.data.list[newIndex2]), {
+        options: __spreadProps(__spreadValues({}, this.data.list[newIndex2].options), {
           remoteFunc: this.data.list[newIndex2].options.remoteFunc || "func_" + key,
           remoteOption: this.data.list[newIndex2].options.remoteOption || "option_" + key,
           tableColumn: false,
           subform: false
-        },
+        }),
         key: this.data.list[newIndex2].key ? this.data.list[newIndex2].key : key,
         model: this.data.list[newIndex2].model ? this.data.list[newIndex2].model : this.data.list[newIndex2].type + "_" + key,
         rules: this.data.list[newIndex2].rules ? [...this.data.list[newIndex2].rules] : []
-      };
+      });
       if (this.data.list[newIndex2].type == "report") {
         this.data.list[newIndex2].rows = generateKeyToTD(this.data.list[newIndex2].rows);
         this.data.list[newIndex2].headerRow = generateKeyToTH(this.data.list[newIndex2].headerRow);
@@ -64216,7 +63915,7 @@ const _sfc_main$12 = {
           modelValue: fieldValue.value,
           placeholder: __props.placeholder,
           disabled: __props.disabled
-        }, { ...__props.publicProps }, {
+        }, __spreadValues({}, __props.publicProps), {
           "is-link": !__props.printRead,
           onClick: onShowPicker,
           readonly: "",
@@ -64402,7 +64101,7 @@ const _sfc_main$11 = {
           readonly: "",
           placeholder: __props.placeholder,
           disabled: __props.disabled
-        }, { ...__props.publicProps }, {
+        }, __spreadValues({}, __props.publicProps), {
           onClick: onShowPicker,
           key: __props.printRead
         }), createSlots({ _: 2 }, [
@@ -64430,7 +64129,7 @@ const _sfc_main$11 = {
               title: __props.publicProps.label,
               onClose: _cache[2] || (_cache[2] = ($event) => show2.value = false),
               onFinish
-            }, { ...__props.customProps, ...__props.extendProps }), null, 16, ["modelValue", "options", "title"])
+            }, __spreadValues(__spreadValues({}, __props.customProps), __props.extendProps)), null, 16, ["modelValue", "options", "title"])
           ]),
           _: 1
         }, 8, ["show"])
@@ -64443,7 +64142,7 @@ const _hoisted_1$C = {
   key: 1,
   class: "fm-uploader-wrapper"
 };
-const _hoisted_2$y = {
+const _hoisted_2$x = {
   key: 0,
   style: { "color": "red" }
 };
@@ -64579,38 +64278,32 @@ const _sfc_main$10 = Object.assign({
         if (xhr2.readyState == 4) {
           if (xhr2.status == 200) {
             let resData = JSON.parse(xhr2.response);
-            fileList.value[index2] = {
-              ...fileList.value[index2],
+            fileList.value[index2] = __spreadValues(__spreadProps(__spreadValues({}, fileList.value[index2]), {
               url: resData.url,
               percent: 100,
-              status: "done",
-              ...resData
-            };
-            emit2("on-upload-success", {
-              ...fileList.value[index2],
+              status: "done"
+            }), resData);
+            emit2("on-upload-success", __spreadProps(__spreadValues({}, fileList.value[index2]), {
               stauts: "success"
-            });
+            }));
             updateModelValue();
           } else {
-            fileList.value[index2] = {
-              ...fileList.value[index2],
+            fileList.value[index2] = __spreadProps(__spreadValues({}, fileList.value[index2]), {
               status: "failed",
               message: "\u4E0A\u4F20\u5931\u8D25"
-            };
-            emit2("on-upload-error", {
-              ...fileList.value[index2],
-              status: "error"
             });
+            emit2("on-upload-error", __spreadProps(__spreadValues({}, fileList.value[index2]), {
+              status: "error"
+            }));
           }
         }
       };
       xhr2.upload.onprogress = (res) => {
         if (res.total && res.loaded) {
-          fileList.value[index2] = {
-            ...fileList.value[index2],
+          fileList.value[index2] = __spreadProps(__spreadValues({}, fileList.value[index2]), {
             percent: res.loaded == res.total ? 99 : Math.ceil(res.loaded / res.total * 100),
             status: "uploading"
-          };
+          });
         }
       };
       xhr2.send(formData);
@@ -64627,33 +64320,28 @@ const _sfc_main$10 = Object.assign({
       });
       observable.subscribe({
         next(res) {
-          fileList.value[index2] = {
-            ...fileList.value[index2],
+          fileList.value[index2] = __spreadProps(__spreadValues({}, fileList.value[index2]), {
             percent: parseInt(res.total.percent),
             status: "uploading"
-          };
+          });
         },
         error(err) {
-          fileList.value[index2] = {
-            ...fileList.value[index2],
+          fileList.value[index2] = __spreadProps(__spreadValues({}, fileList.value[index2]), {
             status: "failed",
             message: "\u4E0A\u4F20\u5931\u8D25"
-          };
-          emit2("on-upload-error", {
-            ...fileList.value[index2],
-            status: "error"
           });
+          emit2("on-upload-error", __spreadProps(__spreadValues({}, fileList.value[index2]), {
+            status: "error"
+          }));
         },
         complete(res) {
-          fileList.value[index2] = {
-            ...fileList.value[index2],
+          fileList.value[index2] = __spreadProps(__spreadValues({}, fileList.value[index2]), {
             url: props2.domain + res.key,
             status: "done"
-          };
-          emit2("on-upload-success", {
-            ...fileList.value[index2],
-            status: "success"
           });
+          emit2("on-upload-success", __spreadProps(__spreadValues({}, fileList.value[index2]), {
+            status: "success"
+          }));
           updateModelValue();
         }
       });
@@ -64720,7 +64408,7 @@ const _sfc_main$10 = Object.assign({
         "preview-size": [__props.width, __props.height],
         readonly: __props.readonly,
         "show-upload": (!__props.isQiniu || __props.isQiniu && !!__props.token) && !__props.readonly
-      }, { ...__props.customProps, ...__props.extendProps }, {
+      }, __spreadValues(__spreadValues({}, __props.customProps), __props.extendProps), {
         deletable: __props.isDelete && !__props.readonly,
         "preview-options": {
           closeable: true,
@@ -64742,7 +64430,7 @@ const _sfc_main$10 = Object.assign({
           readonly: __props.readonly,
           deletable: __props.isDelete,
           "show-upload": !__props.isQiniu || __props.isQiniu && !!__props.token
-        }, { ..._ctx.$attrs, ...__props.customProps, ...__props.extendProps }, {
+        }, __spreadValues(__spreadValues(__spreadValues({}, _ctx.$attrs), __props.customProps), __props.extendProps), {
           "preview-image": false,
           "preview-size": ["100%", 10],
           accept: __props.accept
@@ -64774,7 +64462,7 @@ const _sfc_main$10 = Object.assign({
                   name: "file",
                   size: "20"
                 }),
-                item2.status === "failed" ? (openBlock(), createElementBlock("span", _hoisted_2$y, "\u4E0A\u4F20\u5931\u8D25! ")) : createCommentVNode("", true),
+                item2.status === "failed" ? (openBlock(), createElementBlock("span", _hoisted_2$x, "\u4E0A\u4F20\u5931\u8D25! ")) : createCommentVNode("", true),
                 createElementVNode("span", null, toDisplayString$1(item2.name), 1)
               ]),
               _: 2
@@ -64874,7 +64562,7 @@ const _sfc_main$$ = {
   }
 };
 const _hoisted_1$B = ["innerHTML"];
-const _hoisted_2$x = { style: { "color": "#999", "text-align": "center", "width": "100%" } };
+const _hoisted_2$w = { style: { "color": "#999", "text-align": "center", "width": "100%" } };
 function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_van_field = resolveComponent("van-field");
   const _component_van_stepper = resolveComponent("van-stepper");
@@ -64902,7 +64590,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       "show-word-limit": _ctx.element.options.showWordLimit,
       disabled: _ctx.elementDisabled,
       clearable: _ctx.element.options.clearable
-    }, { ...$options.publicProps, ..._ctx.element.options.customProps, ..._ctx.extendProps }, {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.element.options.customProps), _ctx.extendProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       }
@@ -64918,12 +64606,12 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       "show-word-limit": _ctx.element.options.showWordLimit,
       disabled: _ctx.elementDisabled,
       clearable: _ctx.element.options.clearable
-    }, { ...$options.publicProps, ..._ctx.element.options.customProps, ..._ctx.extendProps }, {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.element.options.customProps), _ctx.extendProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       }
     }), null, 16, ["rows", "autosize", "modelValue", "placeholder", "maxlength", "show-word-limit", "disabled", "clearable", "class"])) : createCommentVNode("", true),
-    _ctx.element.type == "number" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 2 }, { ...$options.publicProps }, {
+    _ctx.element.type == "number" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 2 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -64935,7 +64623,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event) => _ctx.element.options.defaultValue = $event),
           modelModifiers: { number: true },
           disabled: _ctx.elementDisabled
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps), {
           min: _ctx.element.options.min,
           max: _ctx.element.options.max,
           step: _ctx.element.options.step,
@@ -64944,7 +64632,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "radio" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 3 }, { ...$options.publicProps }, {
+    _ctx.element.type == "radio" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 3 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -64956,7 +64644,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           "onUpdate:modelValue": _cache[1] || (_cache[1] = ($event) => _ctx.element.options.defaultValue = $event),
           direction: _ctx.element.options.inline ? "horizontal" : "vertical",
           disabled: _ctx.elementDisabled
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
           default: withCtx(() => [
             (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.options.options, (item2, index2) => {
               return openBlock(), createBlock(_component_van_radio, {
@@ -64976,7 +64664,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "checkbox" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 4 }, { ...$options.publicProps }, {
+    _ctx.element.type == "checkbox" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 4 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -64989,7 +64677,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           direction: _ctx.element.options.inline ? "horizontal" : "vertical",
           disabled: _ctx.elementDisabled,
           shape: "square"
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
           default: withCtx(() => [
             (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.options.options, (item2, index2) => {
               return openBlock(), createBlock(_component_van_checkbox, {
@@ -65014,7 +64702,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       modelValue: _ctx.element.options.defaultValue,
       placeholder: _ctx.element.options.placeholder,
       disabled: _ctx.elementDisabled
-    }, { ...$options.publicProps, ..._ctx.element.options.customProps, ..._ctx.extendProps }, {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.element.options.customProps), _ctx.extendProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65025,13 +64713,13 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       modelValue: _ctx.element.options.defaultValue,
       placeholder: _ctx.element.options.placeholder,
       disabled: _ctx.elementDisabled
-    }, { ...$options.publicProps, ..._ctx.element.options.customProps, ..._ctx.extendProps }, {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.element.options.customProps), _ctx.extendProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
       "is-link": ""
     }), null, 16, ["modelValue", "placeholder", "disabled", "class"])) : createCommentVNode("", true),
-    _ctx.element.type == "rate" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 7 }, { ...$options.publicProps }, {
+    _ctx.element.type == "rate" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 7 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65044,11 +64732,11 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           count: _ctx.element.options.max,
           "allow-half": _ctx.element.options.allowHalf,
           disabled: _ctx.elementDisabled
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "count", "allow-half", "disabled"])
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "count", "allow-half", "disabled"])
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "color" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 8 }, { ...$options.publicProps }, {
+    _ctx.element.type == "color" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 8 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65066,7 +64754,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       multiple: _ctx.element.options.multiple,
       columns: $options.selectOptions
     }, null, 8, ["modelValue", "placeholder", "disabled", "publicProps", "customProps", "extendProps", "multiple", "columns"])) : createCommentVNode("", true),
-    _ctx.element.type == "switch" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 10 }, { ...$options.publicProps }, {
+    _ctx.element.type == "switch" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 10 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65077,11 +64765,11 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           modelValue: _ctx.element.options.defaultValue,
           "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => _ctx.element.options.defaultValue = $event),
           disabled: _ctx.elementDisabled
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }, { size: "20" }), null, 16, ["modelValue", "disabled"])
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps), { size: "20" }), null, 16, ["modelValue", "disabled"])
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "slider" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 11 }, { ...$options.publicProps }, {
+    _ctx.element.type == "slider" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 11 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65092,7 +64780,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           modelValue: _ctx.element.options.defaultValue,
           "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => _ctx.element.options.defaultValue = $event),
           disabled: _ctx.elementDisabled
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps), {
           min: _ctx.element.options.min,
           max: _ctx.element.options.max,
           step: _ctx.element.options.step,
@@ -65101,7 +64789,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "text" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 12 }, { ...$options.publicProps }, {
+    _ctx.element.type == "text" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 12 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65112,7 +64800,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "html" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 13 }, { ...$options.publicProps }, {
+    _ctx.element.type == "html" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 13 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65125,7 +64813,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "button" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 14 }, { ...$options.publicProps }, {
+    _ctx.element.type == "button" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 14 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65139,7 +64827,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           plain: _ctx.element.options.buttonPlain,
           round: _ctx.element.options.buttonRound,
           disabled: _ctx.elementDisabled
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }), {
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps)), {
           default: withCtx(() => [
             createTextVNode(toDisplayString$1(_ctx.element.options.buttonName), 1)
           ]),
@@ -65148,7 +64836,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "link" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 15 }, { ...$options.publicProps }, {
+    _ctx.element.type == "link" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 15 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65179,7 +64867,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       options: $options.selectOptions,
       "is-path-value": false
     }, null, 8, ["modelValue", "placeholder", "disabled", "customProps", "extendProps", "publicProps", "options"])) : createCommentVNode("", true),
-    _ctx.element.type == "steps" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 18 }, { ...$options.publicProps }, {
+    _ctx.element.type == "steps" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 18 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65191,7 +64879,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           direction: _ctx.element.options.direction,
           "active-color": _ctx.element.options.activeColor,
           "inactive-color": _ctx.element.options.inactiveColor
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }, { style: { "width": "100%" } }), {
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps), { style: { "width": "100%" } }), {
           default: withCtx(() => [
             (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.options.steps, (item2, index2) => {
               return openBlock(), createBlock(_component_van_step, { key: index2 }, {
@@ -65208,14 +64896,14 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "transfer" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 19 }, { ...$options.publicProps }, {
+    _ctx.element.type == "transfer" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 19 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
       disabled: true,
       "model-value": "Not Found"
     }), null, 16, ["class"])) : createCommentVNode("", true),
-    _ctx.element.type == "pagination" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 20 }, { ...$options.publicProps }, {
+    _ctx.element.type == "pagination" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 20 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65229,7 +64917,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
           "show-page-size": _ctx.element.options.pagerCount,
           disabled: _ctx.elementDisabled,
           "total-items": _ctx.element.options.total
-        }, { ..._ctx.element.options.customProps, ..._ctx.extendProps }, { "force-ellipses": "" }), {
+        }, __spreadValues(__spreadValues({}, _ctx.element.options.customProps), _ctx.extendProps), { "force-ellipses": "" }), {
           "prev-text": withCtx(() => [
             createVNode(_component_van_icon, { name: "arrow-left" })
           ]),
@@ -65241,18 +64929,18 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "blank" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 21 }, { ...$options.publicProps }, {
+    _ctx.element.type == "blank" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 21 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
       disabled: _ctx.elementDisabled
     }), {
       input: withCtx(() => [
-        createElementVNode("div", _hoisted_2$x, toDisplayString$1(_ctx.element.model), 1)
+        createElementVNode("div", _hoisted_2$w, toDisplayString$1(_ctx.element.model), 1)
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "component" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 22 }, { ...$options.publicProps }, {
+    _ctx.element.type == "component" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 22 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65268,7 +64956,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "fileupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 23 }, { ...$options.publicProps }, {
+    _ctx.element.type == "fileupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 23 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65294,7 +64982,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "imgupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 24 }, { ...$options.publicProps }, {
+    _ctx.element.type == "imgupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 24 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65321,14 +65009,14 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["class", "disabled"])) : createCommentVNode("", true),
-    _ctx.element.type == "editor" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 25 }, { ...$options.publicProps }, {
+    _ctx.element.type == "editor" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 25 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
       disabled: true,
       "model-value": "Not Found"
     }), null, 16, ["class"])) : createCommentVNode("", true),
-    _ctx.element.type == "list" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 26 }, { ...$options.publicProps }, {
+    _ctx.element.type == "list" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 26 }, __spreadValues({}, $options.publicProps), {
       class: {
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false
       },
@@ -65346,7 +65034,7 @@ function _sfc_render$Y(_ctx, _cache, $props, $setup, $data, $options) {
       disabled: _ctx.elementDisabled,
       editable: _ctx.element.options.editable,
       clearable: _ctx.element.options.clearable
-    }, { ...$options.publicProps, ..._ctx.element.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable"])) : createCommentVNode("", true)
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.element.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable"])) : createCommentVNode("", true)
   ], 64);
 }
 var WidgetElementItem = /* @__PURE__ */ _export_sfc(_sfc_main$$, [["render", _sfc_render$Y]]);
@@ -65362,7 +65050,7 @@ const _hoisted_1$A = {
   key: 0,
   class: "widget-view-action"
 };
-const _hoisted_2$w = ["title"];
+const _hoisted_2$v = ["title"];
 const _hoisted_3$n = ["title"];
 const _hoisted_4$l = {
   key: 1,
@@ -65409,7 +65097,7 @@ function _sfc_render$X(_ctx, _cache, $props, $setup, $data, $options) {
           class: "fm-iconfont icon-icon_clone",
           onClick: _cache[0] || (_cache[0] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
           title: _ctx.$t("fm.tooltip.clone")
-        }, null, 8, _hoisted_2$w),
+        }, null, 8, _hoisted_2$v),
         createElementVNode("i", {
           class: "fm-iconfont icon-trash",
           onClick: _cache[1] || (_cache[1] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -65524,7 +65212,7 @@ const _hoisted_1$z = {
   key: 0,
   class: "widget-view-action widget-col-action"
 };
-const _hoisted_2$v = ["onClick", "title"];
+const _hoisted_2$u = ["onClick", "title"];
 const _hoisted_3$m = ["onClick", "title"];
 const _hoisted_4$k = { class: "widget-view-type" };
 const _hoisted_5$j = {
@@ -65723,7 +65411,7 @@ function _sfc_render$W(_ctx, _cache, $props, $setup, $data, $options) {
                   class: "fm-iconfont icon-icon_clone",
                   onClick: withModifiers(($event) => _ctx.handleColItemClone(_ctx.index, i), ["stop"]),
                   title: _ctx.$t("fm.tooltip.clone")
-                }, null, 8, _hoisted_2$v),
+                }, null, 8, _hoisted_2$u),
                 _ctx.element.columns.length > 1 ? (openBlock(), createElementBlock("i", {
                   key: 0,
                   class: "fm-iconfont icon-trash",
@@ -65814,7 +65502,7 @@ const _hoisted_1$y = {
   key: 0,
   class: "widget-view-action widget-col-action"
 };
-const _hoisted_2$u = ["title"];
+const _hoisted_2$t = ["title"];
 const _hoisted_3$l = ["title"];
 const _hoisted_4$j = {
   key: 1,
@@ -66003,7 +65691,7 @@ function _sfc_render$V(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[13] || (_cache[13] = withModifiers(($event) => _ctx.handleTabClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$u),
+      }, null, 8, _hoisted_2$t),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[14] || (_cache[14] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -66083,7 +65771,7 @@ const _hoisted_1$x = {
   key: 0,
   class: "widget-view-action widget-col-action"
 };
-const _hoisted_2$t = ["title"];
+const _hoisted_2$s = ["title"];
 const _hoisted_3$k = ["title"];
 const _hoisted_4$i = {
   key: 1,
@@ -66272,7 +65960,7 @@ function _sfc_render$U(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[13] || (_cache[13] = withModifiers(($event) => _ctx.handleTabClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$t),
+      }, null, 8, _hoisted_2$s),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[14] || (_cache[14] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -66308,7 +65996,7 @@ const _sfc_main$W = {
   mixins: [widgetInlineMixin]
 };
 const _hoisted_1$w = ["size"];
-const _hoisted_2$s = { class: "widget-inline-content" };
+const _hoisted_2$r = { class: "widget-inline-content" };
 const _hoisted_3$j = {
   key: 0,
   class: "widget-view-action widget-inline-action"
@@ -66334,7 +66022,7 @@ function _sfc_render$T(_ctx, _cache, $props, $setup, $data, $options) {
     onMouseout: _cache[10] || (_cache[10] = (...args) => _ctx.handleMouseout && _ctx.handleMouseout(...args)),
     ref: "widgetInline"
   }, [
-    createElementVNode("div", _hoisted_2$s, [
+    createElementVNode("div", _hoisted_2$r, [
       createVNode(_component_draggable, mergeProps({
         modelValue: _ctx.element.list,
         "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => _ctx.element.list = $event)
@@ -66441,7 +66129,7 @@ const _hoisted_1$v = {
   key: 0,
   class: "widget-view-action widget-subform-action"
 };
-const _hoisted_2$r = ["title"];
+const _hoisted_2$q = ["title"];
 const _hoisted_3$i = ["title"];
 const _hoisted_4$g = {
   key: 1,
@@ -66612,7 +66300,7 @@ function _sfc_render$S(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[15] || (_cache[15] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$r),
+      }, null, 8, _hoisted_2$q),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[16] || (_cache[16] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -66649,7 +66337,7 @@ const _hoisted_1$u = {
   key: 0,
   class: "widget-view-action"
 };
-const _hoisted_2$q = ["title"];
+const _hoisted_2$p = ["title"];
 const _hoisted_3$h = ["title"];
 const _hoisted_4$f = {
   key: 1,
@@ -66686,7 +66374,7 @@ function _sfc_render$R(_ctx, _cache, $props, $setup, $data, $options) {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[0] || (_cache[0] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
         title: _ctx.$t("fm.tooltip.clone")
-      }, null, 8, _hoisted_2$q),
+      }, null, 8, _hoisted_2$p),
       createElementVNode("i", {
         class: "fm-iconfont icon-trash",
         onClick: _cache[1] || (_cache[1] = withModifiers(($event) => _ctx.handleWidgetDelete(_ctx.index), ["stop"])),
@@ -66720,7 +66408,7 @@ const _hoisted_1$t = {
   class: "widget-table-wrapper mobile",
   style: { "width": "100%" }
 };
-const _hoisted_2$p = {
+const _hoisted_2$o = {
   key: 0,
   class: "widget-table-top",
   style: { "display": "flex", "align-items": "center" }
@@ -66762,7 +66450,7 @@ function _sfc_render$Q(_ctx, _cache, $props, $setup, $data, $options) {
     }, {
       input: withCtx(() => [
         createElementVNode("div", _hoisted_1$t, [
-          _ctx.platform == "mobile" ? (openBlock(), createElementBlock("div", _hoisted_2$p, [
+          _ctx.platform == "mobile" ? (openBlock(), createElementBlock("div", _hoisted_2$o, [
             _ctx.element.options.selection ? (openBlock(), createBlock(_component_van_checkbox, {
               key: 0,
               style: { "margin-right": "10px" },
@@ -66873,7 +66561,7 @@ const _sfc_main$S = {
   mixins: [widgetSubFormMixin]
 };
 const _hoisted_1$s = { class: "widget-subform-wrapper" };
-const _hoisted_2$o = {
+const _hoisted_2$n = {
   key: 0,
   class: "widget-view-action widget-subform-action"
 };
@@ -67043,7 +66731,7 @@ function _sfc_render$P(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 8, ["label", "label-width", "labelAlign"]),
-    _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$o, [
+    _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$n, [
       createElementVNode("i", {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[13] || (_cache[13] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
@@ -67108,7 +66796,7 @@ const _sfc_main$R = {
   mixins: [widgetGroupMixin]
 };
 const _hoisted_1$r = { style: { "width": "100%" } };
-const _hoisted_2$n = {
+const _hoisted_2$m = {
   key: 0,
   class: "widget-view-action widget-subform-action"
 };
@@ -67282,7 +66970,7 @@ function _sfc_render$O(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 8, ["label", "label-width", "labelAlign"]),
-    _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$n, [
+    _ctx.select.key == _ctx.element.key ? (openBlock(), createElementBlock("div", _hoisted_2$m, [
       createElementVNode("i", {
         class: "fm-iconfont icon-icon_clone",
         onClick: _cache[14] || (_cache[14] = withModifiers(($event) => _ctx.handleWidgetClone(_ctx.index), ["stop"])),
@@ -67350,7 +67038,7 @@ const _sfc_main$Q = {
   mixins: [widgetDialogMixin]
 };
 const _hoisted_1$q = { class: "el-dialog__header" };
-const _hoisted_2$m = { class: "el-dialog__title" };
+const _hoisted_2$l = { class: "el-dialog__title" };
 const _hoisted_3$d = {
   key: 0,
   "aria-label": "Close this dialog",
@@ -67404,7 +67092,7 @@ function _sfc_render$N(_ctx, _cache, $props, $setup, $data, $options) {
       })
     }, [
       createElementVNode("div", _hoisted_1$q, [
-        createElementVNode("span", _hoisted_2$m, toDisplayString$1(_ctx.element.options.title), 1),
+        createElementVNode("span", _hoisted_2$l, toDisplayString$1(_ctx.element.options.title), 1),
         _ctx.element.options.showClose ? (openBlock(), createElementBlock("button", _hoisted_3$d, [..._cache[19] || (_cache[19] = [
           createElementVNode("i", { class: "el-icon el-dialog__close" }, [
             createElementVNode("svg", {
@@ -67627,7 +67315,7 @@ const _sfc_main$P = {
   mixins: [widgetReportMixin]
 };
 const _hoisted_1$p = { class: "fm-report-table" };
-const _hoisted_2$l = ["onClick", "onMouseover", "onMouseout"];
+const _hoisted_2$k = ["onClick", "onMouseover", "onMouseout"];
 const _hoisted_3$c = { style: { "text-align": "center", "height": "10px", "line-height": "10px", "font-size": "12px" } };
 const _hoisted_4$a = ["colspan", "rowspan", "onClick", "onMouseover", "onMouseout"];
 const _hoisted_5$9 = {
@@ -67708,7 +67396,7 @@ function _sfc_render$M(_ctx, _cache, $props, $setup, $data, $options) {
                 ref: `widgetTH_${i}`
               }, [
                 createElementVNode("div", _hoisted_3$c, toDisplayString$1(th.options.width), 1)
-              ], 46, _hoisted_2$l);
+              ], 46, _hoisted_2$k);
             }), 128))
           ]),
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.element.rows, (row, rowIndex) => {
@@ -68869,7 +68557,7 @@ const advanceComponentsExt = [
     options: {
       defaultValue: [],
       width: "100%",
-      placeholder: "\u8BF7\u9009\u62E9\u4EBA\u5458\uFF01",
+      placeholder: "",
       disabled: false,
       clearable: false,
       multiple: false,
@@ -68898,7 +68586,7 @@ const advanceComponentsExt = [
     options: {
       defaultValue: [],
       width: "100%",
-      placeholder: "\u8BF7\u9009\u62E9\u7EC4\u7EC7\uFF01",
+      placeholder: "",
       disabled: false,
       clearable: false,
       multiple: false,
@@ -68957,7 +68645,7 @@ const advanceComponentsExt = [
     options: {
       defaultValue: [],
       width: "100%",
-      placeholder: "\u8BF7\u9009\u62E9\u5173\u8054\u6D41\u7A0B\uFF01",
+      placeholder: "",
       disabled: false,
       clearable: false,
       multiple: false,
@@ -69084,7 +68772,8 @@ const advanceComponentsExt = [
       fileListType: "table",
       bizDataType: "form",
       fileListColumns: ["index", "fileName", "fileSize", "uploadName", "uploadTime", "fileType"],
-      customOptions: ["preview", "download", "sort"]
+      customOptions: ["preview", "download", "sort"],
+      customProps: {}
     },
     events: {
       onMounted: "",
@@ -69961,7 +69650,8 @@ const advanceComponents = [
       required: false,
       validatorCheck: false,
       validator: "",
-      withCredentials: false
+      withCredentials: false,
+      customProps: {}
     },
     events: {
       onMounted: "",
@@ -70611,7 +70301,7 @@ function generateCode(data2, type = "html", ui = "element", isVant = false) {
 </head>
 <body>
   <div id="app">
-    <${templateName} 
+    <${templateName}
       :data="jsonData"
     >${blankTemplate}
     </${templateName}>
@@ -70633,7 +70323,7 @@ function generateCode(data2, type = "html", ui = "element", isVant = false) {
 </html>`;
   } else {
     return `<template>
-  <${templateName} 
+  <${templateName}
     :data="jsonData"
   >${blankTemplate}
   </${templateName}>
@@ -70789,14 +70479,12 @@ var historyManager = {
 };
 const UpgradeData = (data2) => {
   if (data2.type == "grid") {
-    return {
-      ...data2,
+    return __spreadProps(__spreadValues({}, data2), {
       columns: data2.columns.map((item2) => {
         if (item2.key) {
           return item2;
         } else {
-          return {
-            ...item2,
+          return __spreadProps(__spreadValues({}, item2), {
             key: Math.random().toString(36).slice(-8),
             type: "col",
             options: {
@@ -70814,10 +70502,10 @@ const UpgradeData = (data2) => {
             list: item2.list.map((colItem) => {
               return UpgradeData(colItem);
             })
-          };
+          });
         }
       })
-    };
+    });
   } else {
     return data2;
   }
@@ -70912,10 +70600,9 @@ const _sfc_main$M = {
   data() {
     return {
       fileList: this.modelValue ? this.modelValue.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           key: item2.key ? item2.key : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       }) : [],
       viewer: null,
       uploadId: "upload_" + new Date().getTime(),
@@ -71023,31 +70710,26 @@ const _sfc_main$M = {
           let resData = xhr2.response ? JSON.parse(xhr2.response) : {};
           resData.url = resData.url || resData.data;
           if (resData && resData.url) {
-            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
               url: resData.url,
               percent: 100
-            };
+            });
             setTimeout(() => {
-              this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-                ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
-                status: "success"
-              };
-              this.$emit("on-upload-success", {
-                ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+              this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
                 status: "success"
               });
+              this.$emit("on-upload-success", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
+                status: "success"
+              }));
               this.$emit("update:modelValue", this.fileList);
             }, 200);
           } else {
-            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
-              status: "error"
-            };
-            this.$emit("on-upload-error", {
-              ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+            this.fileList[this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
               status: "error"
             });
+            this.$emit("on-upload-error", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
+              status: "error"
+            }));
             this.fileList.splice(this.fileList.findIndex((item2) => item2.key === key), 1);
           }
         }
@@ -71055,11 +70737,10 @@ const _sfc_main$M = {
       xhr2.upload.onprogress = (res2) => {
         if (res2.total && res2.loaded) {
           this.fileList[this.fileList.findIndex((item2) => item2.key === key)].percent = res2.loaded == res2.total ? 99 : parseInt(res2.loaded / res2.total * 100);
-          this.$emit("on-upload-progress", {
-            ...this.fileList[this.fileList.findIndex((item2) => item2.key === key)],
+          this.$emit("on-upload-progress", __spreadProps(__spreadValues({}, this.fileList[this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "uploading",
             percent: res2.loaded == res2.total ? 99 : parseInt(res2.loaded / res2.total * 100)
-          });
+          }));
         }
       };
       xhr2.send(formData);
@@ -71075,40 +70756,33 @@ const _sfc_main$M = {
       observable.subscribe({
         next(res2) {
           _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)].percent = parseInt(res2.total.percent);
-          _this.$emit("on-upload-progress", {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.$emit("on-upload-progress", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "uploading",
             percent: parseInt(res2.total.percent)
-          });
+          }));
         },
         error(err) {
           _this.$message.error(err.message);
-          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
-            status: "error"
-          };
-          _this.$emit("on-upload-error", {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             status: "error"
           });
+          _this.$emit("on-upload-error", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
+            status: "error"
+          }));
           _this.fileList.splice(_this.fileList.findIndex((item2) => item2.key === key), 1);
         },
         complete(res2) {
-          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-            ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+          _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadValues(__spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
             url: _this.domain + res2.key,
-            percent: 100,
-            ...res2
-          };
+            percent: 100
+          }), res2);
           setTimeout(() => {
-            _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = {
-              ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
-              status: "success"
-            };
-            _this.$emit("on-upload-success", {
-              ..._this.fileList[_this.fileList.findIndex((item2) => item2.key === key)],
+            _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)] = __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
               status: "success"
             });
+            _this.$emit("on-upload-success", __spreadProps(__spreadValues({}, _this.fileList[_this.fileList.findIndex((item2) => item2.key === key)]), {
+              status: "success"
+            }));
             _this.$emit("update:modelValue", _this.fileList);
           }, 200);
         }
@@ -71127,7 +70801,7 @@ const _sfc_main$M = {
       const file = this.fileList[this.fileList.findIndex((item2) => item2.key === key)];
       const fType = file.name.split(".").pop().toUpperCase();
       if (!COS_PREVIEW_SUPPORTED_FORMATS.includes(fType)) {
-        this.$message.warning(`${fType}\u683C\u5F0F\u6587\u4EF6\u4E0D\u652F\u6301\u9884\u89C8`);
+        this.$message.warning(`${fType}${this.$t("fm.upload.previewNotSupported")}`);
         return;
       }
       this.fileName = file.name;
@@ -71178,16 +70852,15 @@ const _sfc_main$M = {
   watch: {
     modelValue(val) {
       this.fileList = this.modelValue ? this.modelValue.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           key: item2.key ? item2.key : new Date().getTime() + "_" + Math.ceil(Math.random() * 99999)
-        };
+        });
       }) : [];
     }
   }
 };
 const _hoisted_1$n = ["id"];
-const _hoisted_2$k = {
+const _hoisted_2$j = {
   key: 0,
   class: "file-button"
 };
@@ -71206,8 +70879,10 @@ const _hoisted_10$1 = ["onClick"];
 const _hoisted_11$1 = ["onClick"];
 const _hoisted_12$1 = ["onClick"];
 const _hoisted_13 = { class: "file-preview-header" };
-const _hoisted_14 = { class: "options" };
-const _hoisted_15 = ["title"];
+const _hoisted_14 = { class: "title" };
+const _hoisted_15 = { class: "options" };
+const _hoisted_16 = ["title"];
+const _hoisted_17 = ["title"];
 function _sfc_render$J(_ctx, _cache, $props, $setup, $data, $options) {
   const _component_el_button = resolveComponent("el-button");
   const _component_a_button = resolveComponent("a-button");
@@ -71222,7 +70897,7 @@ function _sfc_render$J(_ctx, _cache, $props, $setup, $data, $options) {
     class: "fm-upload-file",
     id: $data.uploadId
   }, [
-    !$props.printRead ? withDirectives((openBlock(), createElementBlock("div", _hoisted_2$k, [
+    !$props.printRead ? withDirectives((openBlock(), createElementBlock("div", _hoisted_2$j, [
       $props.ui == "element" ? (openBlock(), createBlock(_component_el_button, {
         key: 0,
         type: "primary",
@@ -71295,13 +70970,13 @@ function _sfc_render$J(_ctx, _cache, $props, $setup, $data, $options) {
               class: "fm-iconfont icon-preview",
               onClick: ($event) => $options.handlePreview(item2.key),
               style: { "font-size": "12px", "z-index": "1" }
-            }, "\u9884\u89C8", 8, _hoisted_11$1),
+            }, toDisplayString$1(_ctx.$t("fm.upload.preview")), 9, _hoisted_11$1),
             $data.isPC ? (openBlock(), createElementBlock("i", {
               key: 1,
               class: "fm-iconfont icon-download",
               onClick: ($event) => $options.handleDownload(item2.key),
               style: { "font-size": "12px", "z-index": "1" }
-            }, "\u4E0B\u8F7D", 8, _hoisted_12$1)) : createCommentVNode("", true),
+            }, toDisplayString$1(_ctx.$t("fm.upload.download")), 9, _hoisted_12$1)) : createCommentVNode("", true),
             item2.status == "uploading" && $props.ui == "element" ? (openBlock(), createBlock(_component_el_progress, {
               key: 2,
               "stroke-width": 2,
@@ -71326,12 +71001,12 @@ function _sfc_render$J(_ctx, _cache, $props, $setup, $data, $options) {
     }, {
       header: withCtx(({ close: close2, titleId, titleClass }) => [
         createElementVNode("div", _hoisted_13, [
-          _cache[6] || (_cache[6] = createElementVNode("h4", { class: "title" }, "\u9644\u4EF6\u9884\u89C8", -1)),
-          createElementVNode("div", _hoisted_14, [
+          createElementVNode("h4", _hoisted_14, toDisplayString$1(_ctx.$t("fm.upload.filePreview")), 1),
+          createElementVNode("div", _hoisted_15, [
             createElementVNode("a", {
               href: "javascript: void(0)",
               onClick: _cache[2] || (_cache[2] = ($event) => $data.previewFullscreen = !$data.previewFullscreen),
-              title: $data.previewFullscreen ? "\u8FD8\u539F" : "\u6700\u5927\u5316"
+              title: $data.previewFullscreen ? _ctx.$t("fm.upload.restore") : _ctx.$t("fm.upload.maximize")
             }, [
               createVNode(_component_el_icon, { size: "18" }, {
                 default: withCtx(() => [
@@ -71339,11 +71014,11 @@ function _sfc_render$J(_ctx, _cache, $props, $setup, $data, $options) {
                 ]),
                 _: 1
               })
-            ], 8, _hoisted_15),
+            ], 8, _hoisted_16),
             createElementVNode("a", {
               href: "javascript: void(0)",
               onClick: _cache[3] || (_cache[3] = ($event) => $data.previewVisible = false),
-              title: "\u5173\u95ED"
+              title: _ctx.$t("fm.upload.close")
             }, [
               createVNode(_component_el_icon, { size: "18" }, {
                 default: withCtx(() => [
@@ -71351,7 +71026,7 @@ function _sfc_render$J(_ctx, _cache, $props, $setup, $data, $options) {
                 ]),
                 _: 1
               })
-            ])
+            ], 8, _hoisted_17)
           ])
         ])
       ]),
@@ -71413,10 +71088,9 @@ const subFormMixin = {
   },
   created() {
     this.subformData = this.value ? this.value.map((item2) => {
-      return {
-        ...item2,
+      return __spreadProps(__spreadValues({}, item2), {
         fm_key: item2["fm_key"] || Math.random().toString(36).slice(-8)
-      };
+      });
     }) : [];
     this._generateModel(this.list);
     this.loadPagingData();
@@ -71463,13 +71137,9 @@ const subFormMixin = {
       });
     },
     handleAddRow() {
-      this.subformData = [...this.subformData, { ...this.itemModel, fm_key: Math.random().toString(36).slice(-8) }];
-      this.subHideFields.push(
-        Object.fromEntries(Object.keys(this.displayFields).map((field) => [field, !this.displayFields[field]]))
-      );
-      this.subDisabledFields.push(
-        Object.fromEntries(Object.keys(this.itemDisabled).map((field) => [field, !this.itemDisabled[field]]))
-      );
+      this.subformData = [...this.subformData, __spreadProps(__spreadValues({}, this.itemModel), { fm_key: Math.random().toString(36).slice(-8) })];
+      this.subHideFields.push(Object.fromEntries(Object.keys(this.displayFields).map((field) => [field, !this.displayFields[field]])));
+      this.subDisabledFields.push(Object.fromEntries(Object.keys(this.itemDisabled).map((field) => [field, !this.itemDisabled[field]])));
       if (this.widget && this.widget.events && this.widget.events.onRowAdd) {
         let funcKey = this.widget.events.onRowAdd;
         this.eventFunction[funcKey]({
@@ -71490,7 +71160,7 @@ const subFormMixin = {
       }
     },
     handleRemove(index2) {
-      const removeData = { ...this.subformData[index2] };
+      const removeData = __spreadValues({}, this.subformData[index2]);
       const tmpdata = [...this.subformData];
       tmpdata.splice(index2, 1);
       this.subformData = tmpdata;
@@ -71788,7 +71458,7 @@ const _sfc_main$L = {
   mixins: [subFormMixin]
 };
 const _hoisted_1$m = { class: "form-subform" };
-const _hoisted_2$j = ["onMouseover", "onMouseout"];
+const _hoisted_2$i = ["onMouseover", "onMouseout"];
 const _hoisted_3$a = {
   key: 0,
   class: "form-subform-index"
@@ -72131,7 +71801,7 @@ function _sfc_render$I(_ctx, _cache, $props, $setup, $data, $options) {
             ], 64);
           }), 256))
         ])
-      ], 40, _hoisted_2$j);
+      ], 40, _hoisted_2$i);
     }), 128)),
     createVNode(_component_el_row, { class: "form-subform-action" }, {
       default: withCtx(() => [
@@ -72841,10 +72511,9 @@ const generateElementItemMixin$1 = {
             if (_pthis.eventScriptConfig()) {
               let currentEventScript = _pthis.eventScriptConfig().find((item2) => item2.name == eventName);
               if (currentEventScript) {
-                _pthis.eventFunction[currentEventScript.key]({
-                  ..._pthis.currentOptions,
+                _pthis.eventFunction[currentEventScript.key](__spreadProps(__spreadValues({}, _pthis.currentOptions), {
                   $eventArgs: arg
-                });
+                }));
               }
             }
           }
@@ -72853,10 +72522,7 @@ const generateElementItemMixin$1 = {
     }
   },
   mounted() {
-    this.generateComponentInstance && this.generateComponentInstance(
-      this.fieldNode,
-      this.$refs["fm-" + this.widget.model]
-    );
+    this.generateComponentInstance && this.generateComponentInstance(this.fieldNode, this.$refs["fm-" + this.widget.model]);
     this.handleOnMounted();
   },
   beforeUnmount() {
@@ -72876,10 +72542,9 @@ const generateElementItemMixin$1 = {
     },
     callbackDynamicFunc(funcKey) {
       let callback = (...arg) => {
-        this.eventFunction[funcKey]({
-          ...this.currentOptions,
+        this.eventFunction[funcKey](__spreadProps(__spreadValues({}, this.currentOptions), {
           $eventArgs: arg
-        });
+        }));
       };
       return callback;
     },
@@ -72893,14 +72558,14 @@ const generateElementItemMixin$1 = {
           resolve(value);
         }
         if (this.widget.options.remote && this.widget.options.remoteType === "datasource" && this.widget.options.remoteDataSource) {
-          let curArgs = typeof this.widget.options.remoteArgs === "string" ? {} : { ...this.widget.options.remoteArgs };
+          let curArgs = typeof this.widget.options.remoteArgs === "string" ? {} : __spreadValues({}, this.widget.options.remoteArgs);
           for (let key2 in curArgs) {
             if (isExpression(curArgs[key2])) {
               curArgs[key2] = executeExpression(extractExpression(curArgs[key2]), this.currentOptions, this.formContext);
             }
           }
           if (args && typeof args === "object") {
-            curArgs = { ...curArgs, ...args };
+            curArgs = __spreadValues(__spreadValues({}, curArgs), args);
           }
           let key = this.group ? this.group + "." + this.widget.model + "." + this.widget.options.remoteDataSource : this.widget.model + "." + this.widget.options.remoteDataSource;
           let sourceValue = this.dataSourceValue.find((item2) => item2.key === key && _.isEqual(item2.args, curArgs));
@@ -73063,16 +72728,13 @@ const generateElementItemMixin$1 = {
         rowIndex: $index,
         $index,
         column: column2,
-        row: { ...row }
+        row: __spreadValues({}, row)
       });
     },
     execFunction(method, arg) {
       if (this.widget.events && this.widget.events[method]) {
         let funcKey = this.widget.events[method];
-        return this.eventFunction[funcKey]({
-          ...this.currentOptions,
-          ...arg
-        });
+        return this.eventFunction[funcKey](__spreadValues(__spreadValues({}, this.currentOptions), arg));
       }
     },
     getDataSourceOptions(remoteName = "remoteDataSource") {
@@ -73273,10 +72935,9 @@ const generateElementItemMixin = {
             if (_pthis.eventScriptConfig()) {
               let currentEventScript = _pthis.eventScriptConfig().find((item2) => item2.name == eventName);
               if (currentEventScript) {
-                _pthis.eventFunction[currentEventScript.key]({
-                  ..._pthis.currentOptions,
+                _pthis.eventFunction[currentEventScript.key](__spreadProps(__spreadValues({}, _pthis.currentOptions), {
                   $eventArgs: arg
-                });
+                }));
               }
             }
           }
@@ -73285,10 +72946,7 @@ const generateElementItemMixin = {
     }
   },
   mounted() {
-    this.generateComponentInstance && this.generateComponentInstance(
-      this.fieldNode,
-      this.$refs["fm-" + this.widget.model]
-    );
+    this.generateComponentInstance && this.generateComponentInstance(this.fieldNode, this.$refs["fm-" + this.widget.model]);
     this.handleOnMounted();
   },
   beforeUnmount() {
@@ -73308,10 +72966,9 @@ const generateElementItemMixin = {
     },
     callbackDynamicFunc(funcKey) {
       let callback = (...arg) => {
-        this.eventFunction[funcKey]({
-          ...this.currentOptions,
+        this.eventFunction[funcKey](__spreadProps(__spreadValues({}, this.currentOptions), {
           $eventArgs: arg
-        });
+        }));
       };
       return callback;
     },
@@ -73325,14 +72982,14 @@ const generateElementItemMixin = {
           resolve(value);
         }
         if (this.widget.options.remote && this.widget.options.remoteType === "datasource" && this.widget.options.remoteDataSource) {
-          let curArgs = typeof this.widget.options.remoteArgs === "string" ? {} : { ...this.widget.options.remoteArgs };
+          let curArgs = typeof this.widget.options.remoteArgs === "string" ? {} : __spreadValues({}, this.widget.options.remoteArgs);
           for (let key2 in curArgs) {
             if (isExpression(curArgs[key2])) {
               curArgs[key2] = executeExpression(extractExpression(curArgs[key2]), this.currentOptions, this.formContext);
             }
           }
           if (args && typeof args === "object") {
-            curArgs = { ...curArgs, ...args };
+            curArgs = __spreadValues(__spreadValues({}, curArgs), args);
           }
           let key = this.group ? this.group + "." + this.widget.model + "." + this.widget.options.remoteDataSource : this.widget.model + "." + this.widget.options.remoteDataSource;
           let sourceValue = this.dataSourceValue.find((item2) => item2.key === key && _.isEqual(item2.args, curArgs));
@@ -73495,16 +73152,13 @@ const generateElementItemMixin = {
         rowIndex: $index,
         $index,
         column: column2,
-        row: { ...row }
+        row: __spreadValues({}, row)
       });
     },
     execFunction(method, arg) {
       if (this.widget.events && this.widget.events[method]) {
         let funcKey = this.widget.events[method];
-        return this.eventFunction[funcKey]({
-          ...this.currentOptions,
-          ...arg
-        });
+        return this.eventFunction[funcKey](__spreadValues(__spreadValues({}, this.currentOptions), arg));
       }
     },
     getDataSourceOptions(remoteName = "remoteDataSource") {
@@ -73565,10 +73219,17 @@ const _sfc_main$J = {
   mixins: [generateElementItemMixin],
   computed: {
     convertCurrency() {
-      if (this.widget.type == "money") {
-        return convertCurrency(this.dataModel);
+      if (this.widget.type === "money") {
+        const value = this.dataModel;
+        if (value === "" || value === null || value === void 0 || value === "-") {
+          return "";
+        }
+        return convertCurrency(value);
       }
       return "";
+    },
+    langType() {
+      return this.$i18n.locale === "en-US" ? "en" : this.$i18n.locale;
     }
   },
   watch: {
@@ -73599,10 +73260,24 @@ const _sfc_main$J = {
     handleTransferChange(value) {
       this.dataModel = value;
     },
+    normalizeDecimalPoint(value) {
+      return String(value != null ? value : "").replace(/[。．｡]/g, ".");
+    },
+    filterAmountInput(value) {
+      const filtered = this.normalizeDecimalPoint(value).replace(/[^-?\d.]/g, "").replace(/(?!^)-/g, "").replace(/^-\./, "-0.").replace(/^\./, "0.");
+      const [integer, ...decimalParts] = filtered.split(".");
+      if (decimalParts.length > 0) {
+        if (this.decimalPlaces <= 0) {
+          return integer;
+        }
+        return `${integer}.${decimalParts.join("").slice(0, this.decimalPlaces)}`;
+      }
+      return filtered;
+    },
     formatNumber(value) {
       if (value === "" || value === null || value === void 0)
         return "";
-      let numStr = value.toString().replace(/[^\d.-]/g, "");
+      let numStr = this.normalizeDecimalPoint(value).replace(/[^\d.-]/g, "");
       const decimalParts = numStr.split(".");
       if (decimalParts.length > 2) {
         numStr = decimalParts[0] + "." + decimalParts.slice(1).join("");
@@ -73631,31 +73306,38 @@ const _sfc_main$J = {
     parseNumber(value) {
       if (value === "" || value === null || value === void 0)
         return "";
-      return value.replace(/,/g, "");
+      return this.normalizeDecimalPoint(value).replace(/,/g, "");
     },
     handleAmountBlur() {
       if (this.widget.type == "money") {
-        this.dataModel = Number(this.dataModel).toFixed(this.decimalPlaces);
+        const value = this.dataModel;
+        if (value === "" || value === null || value === void 0 || value === "-") {
+          this.dataModel = "";
+        } else {
+          const num = Number(value);
+          if (!Number.isNaN(num)) {
+            this.dataModel = num.toFixed(this.decimalPlaces);
+          }
+        }
         this.handleOnBlur();
       }
     },
     handleOnInput(value) {
       const input = this.$refs[`fm-${this.widget.model}`].$el.querySelector("textarea");
       if (input) {
-        const filtered = value.replace(/[^-?\d.]/g, "").replace(/(?!^)-/g, "").replace(/^-?\./g, "-0.").replace(/^\./g, "0.");
+        const filtered = this.filterAmountInput(value);
         this.dataModel = filtered;
         this.$nextTick(() => {
           const cursorPos = input.value.length;
           input.setSelectionRange(cursorPos, cursorPos);
         });
       } else {
-        this.dataModel = value.replace(/[^-?\d.]/g, "").replace(/(?!^)-/g, "").replace(/^-?\./g, "-0.").replace(/^\./g, "0.");
+        this.dataModel = this.filterAmountInput(value);
       }
     }
   }
 };
-const _hoisted_1$l = { key: 0 };
-const _hoisted_2$i = {
+const _hoisted_1$l = {
   key: 0,
   style: { "margin-top": "2px", "font-size": "12px" }
 };
@@ -73720,6 +73402,7 @@ function _sfc_render$G(_ctx, _cache, $props, $setup, $data, $options) {
       _ctx.printRead ? (openBlock(), createBlock(_component_KindEditor, {
         key: 0,
         id: "fm-" + _ctx.widget.key,
+        "lang-type": $options.langType,
         disabled: true,
         useContextmenu: false,
         placeholder: _ctx.widget.options.placeholder,
@@ -73735,9 +73418,10 @@ function _sfc_render$G(_ctx, _cache, $props, $setup, $data, $options) {
         ref: "fm-" + _ctx.widget.model,
         modelValue: _ctx.dataModel,
         "onUpdate:modelValue": _cache[3] || (_cache[3] = ($event) => _ctx.dataModel = $event)
-      }, null, 8, ["id", "placeholder", "width", "height", "toolbar", "readonly", "auto-height-mode", "content", "css-data", "modelValue"])) : (openBlock(), createBlock(_component_KindEditor, {
+      }, null, 8, ["id", "lang-type", "placeholder", "width", "height", "toolbar", "readonly", "auto-height-mode", "content", "css-data", "modelValue"])) : (openBlock(), createBlock(_component_KindEditor, {
         key: 1,
         id: "fm-" + _ctx.widget.key,
+        "lang-type": $options.langType,
         disabled: !_ctx.edit || _ctx.widget.options.disabled,
         useContextmenu: _ctx.edit || !_ctx.widget.options.disabled || !_ctx.widget.options.readonly,
         placeholder: _ctx.widget.options.placeholder,
@@ -73753,7 +73437,7 @@ function _sfc_render$G(_ctx, _cache, $props, $setup, $data, $options) {
         ref: "fm-" + _ctx.widget.model,
         modelValue: _ctx.dataModel,
         "onUpdate:modelValue": _cache[4] || (_cache[4] = ($event) => _ctx.dataModel = $event)
-      }, null, 8, ["id", "disabled", "useContextmenu", "placeholder", "width", "height", "toolbar", "readonly", "auto-height-mode", "content", "css-data", "modelValue"]))
+      }, null, 8, ["id", "lang-type", "disabled", "useContextmenu", "placeholder", "width", "height", "toolbar", "readonly", "auto-height-mode", "content", "css-data", "modelValue"]))
     ], 64)) : _ctx.widget.type == "fileuploadplus" ? (openBlock(), createBlock(_component_fm_file_upload_plus, {
       key: 4,
       modelValue: _ctx.dataModel,
@@ -73785,7 +73469,9 @@ function _sfc_render$G(_ctx, _cache, $props, $setup, $data, $options) {
       platform: _ctx.platform
     }, null, 8, ["modelValue", "disabled", "style", "token", "domain", "multiple", "limit", "is-qiniu", "min", "action", "headers", "toolbar", "file-list-type", "biz-data-type", "file-list-columns", "custom-options", "withCredentials", "print-read", "accept", "onOnUploadSuccess", "onOnUploadError", "onOnUploadRemove", "onOnUploadProgress", "on-select", "platform"])) : createCommentVNode("", true),
     _ctx.widget.type == "money" ? (openBlock(), createElementBlock(Fragment, { key: 5 }, [
-      _ctx.printRead ? (openBlock(), createElementBlock("pre", _hoisted_1$l, toDisplayString$1(_ctx.dataModel), 1)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
+      _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
+        createTextVNode(toDisplayString$1($options.formatNumber(_ctx.dataModel)), 1)
+      ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
         createVNode(_component_el_input, mergeProps({
           modelValue: _ctx.dataModel,
           "onUpdate:modelValue": _cache[6] || (_cache[6] = ($event) => _ctx.dataModel = $event),
@@ -73801,12 +73487,12 @@ function _sfc_render$G(_ctx, _cache, $props, $setup, $data, $options) {
           maxlength: _ctx.widget.options.maxlength,
           "show-word-limit": _ctx.widget.options.showWordLimit,
           autosize: _ctx.widget.options.autosize ? { minRows: _ctx.widget.options.rows, maxRows: _ctx.widget.options.maxRows } : false
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           onInput: $options.handleOnInput,
           onFocus: _ctx.handleOnFocus,
           onBlur: $options.handleAmountBlur
         }), null, 16, ["modelValue", "rows", "formatter", "parser", "disabled", "placeholder", "style", "clearable", "maxlength", "show-word-limit", "autosize", "onInput", "onFocus", "onBlur"]),
-        _ctx.widget.options.showUpper ? (openBlock(), createElementBlock("div", _hoisted_2$i, toDisplayString$1($options.convertCurrency), 1)) : createCommentVNode("", true)
+        _ctx.widget.options.showUpper && _ctx.$i18n.locale === "zh-cn" && $options.convertCurrency ? (openBlock(), createElementBlock("div", _hoisted_1$l, toDisplayString$1($options.convertCurrency), 1)) : createCommentVNode("", true)
       ], 64))
     ], 64)) : createCommentVNode("", true)
   ], 2);
@@ -73921,7 +73607,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         clearable: _ctx.widget.options.clearable,
         ref: "fm-" + _ctx.widget.model,
         "print-read": _ctx.printRead
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, toHandlers(_ctx.dynamicEvents)), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable", "print-read"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), toHandlers(_ctx.dynamicEvents)), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable", "print-read"]))
     ], 4)) : createCommentVNode("", true),
     _ctx.widget.type == "input" ? (openBlock(), createElementBlock(Fragment, { key: 3 }, [
       _ctx.printRead ? (openBlock(), createElementBlock("span", _hoisted_1$k, toDisplayString$1(_ctx.dataModel), 1)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -73937,7 +73623,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
           "show-password": _ctx.widget.options.showPassword,
           style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
           ref: "fm-" + _ctx.widget.model
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           onFocus: _ctx.handleOnFocus,
           onBlur: _ctx.handleOnBlur
         }), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "show-password", "style", "onFocus", "onBlur"])) : (openBlock(), createBlock(_component_el_input, mergeProps({
@@ -73953,7 +73639,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
           ref: "fm-" + _ctx.widget.model,
           maxlength: _ctx.widget.options.maxlength,
           "show-word-limit": _ctx.widget.options.showWordLimit
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           onFocus: _ctx.handleOnFocus,
           onBlur: _ctx.handleOnBlur
         }), null, 16, ["type", "modelValue", "disabled", "placeholder", "show-password", "style", "clearable", "maxlength", "show-word-limit", "onFocus", "onBlur"]))
@@ -73974,7 +73660,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         maxlength: _ctx.widget.options.maxlength,
         "show-word-limit": _ctx.widget.options.showWordLimit,
         autosize: _ctx.widget.options.autosize ? { minRows: _ctx.widget.options.rows, maxRows: _ctx.widget.options.maxRows } : false
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur
       }), null, 16, ["rows", "modelValue", "disabled", "placeholder", "style", "clearable", "maxlength", "show-word-limit", "autosize", "onFocus", "onBlur"]))
@@ -73993,7 +73679,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         precision: _ctx.widget.options.precision,
         controls: _ctx.widget.options.controls,
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur
       }), null, 16, ["modelValue", "style", "step", "disabled", "min", "max", "controls-position", "precision", "controls", "onFocus", "onBlur"]))
@@ -74012,7 +73698,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width, display: "block" },
         disabled: _ctx.elementDisabled,
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
         default: withCtx(() => [
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.remoteOptions, (item2, index2) => {
             return openBlock(), createBlock(_component_el_radio, {
@@ -74038,9 +73724,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
     _ctx.widget.type == "checkbox" ? (openBlock(), createElementBlock(Fragment, { key: 7 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
         _ctx.widget.options.remote ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-          createTextVNode(toDisplayString$1((_a2 = _ctx.dataModel) == null ? void 0 : _a2.map(
-            (dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label
-          ).join("\u3001")), 1)
+          createTextVNode(toDisplayString$1((_a2 = _ctx.dataModel) == null ? void 0 : _a2.map((dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label).join("\u3001")), 1)
         ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
           createTextVNode(toDisplayString$1(_ctx.widget.options.showLabel ? (_b = _ctx.dataModel) == null ? void 0 : _b.map((dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label).join("\u3001") : (_c = _ctx.dataModel) == null ? void 0 : _c.join("\u3001")), 1)
         ], 64))
@@ -74051,7 +73735,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         disabled: _ctx.elementDisabled,
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
         default: withCtx(() => [
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.remoteOptions, (item2, index2) => {
             return openBlock(), createBlock(_component_el_checkbox, {
@@ -74093,7 +73777,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         "value-format": _ctx.widget.options.format,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur
       }), null, 16, ["modelValue", "is-range", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "editable", "clearable", "arrowControl", "value-format", "style", "onFocus", "onBlur"]))
@@ -74117,7 +73801,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         format: _ctx.widget.options.format,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur
       }), null, 16, ["modelValue", "type", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "editable", "clearable", "value-format", "format", "style", "onFocus", "onBlur"]))
@@ -74135,7 +73819,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         "show-score": _ctx.widget.options.showScore,
         ref: "fm-" + _ctx.widget.model,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width, display: "inline-block" }
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "max", "disabled", "allow-half", "show-score", "style"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "max", "disabled", "allow-half", "show-score", "style"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "color" ? (openBlock(), createElementBlock(Fragment, { key: 11 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -74148,7 +73832,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         "show-alpha": _ctx.widget.options.showAlpha,
         ref: "fm-" + _ctx.widget.model,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width }
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "show-alpha", "style"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "show-alpha", "style"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "select" ? (openBlock(), createElementBlock(Fragment, { key: 12 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -74168,7 +73852,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         filterable: _ctx.widget.options.filterable,
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur
       }), {
@@ -74194,7 +73878,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         disabled: _ctx.elementDisabled,
         ref: "fm-" + _ctx.widget.model,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width }
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "style"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "style"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "slider" ? (openBlock(), createElementBlock(Fragment, { key: 14 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -74211,7 +73895,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         range: _ctx.widget.options.range,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "min", "max", "disabled", "step", "show-input", "range", "style"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "min", "max", "disabled", "step", "show-input", "range", "style"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "imgupload" ? (openBlock(), createBlock(_component_fm_upload, {
       key: 15,
@@ -74279,7 +73963,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         props: $data.propsModel,
         "collapse-tags": "",
         filterable: _ctx.widget.options.filterable
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "options", "onChange", "onFocus", "onBlur", "props", "filterable"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "options", "onChange", "onFocus", "onBlur", "props", "filterable"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "treeselect" ? (openBlock(), createElementBlock(Fragment, { key: 18 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -74303,7 +73987,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         multiple: _ctx.widget.options.multiple,
         "check-strictly": _ctx.widget.options.checkStrictly,
         filterable: _ctx.widget.options.filterable
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "data", "onFocus", "onBlur", "multiple", "check-strictly", "filterable"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "clearable", "placeholder", "style", "data", "onFocus", "onBlur", "multiple", "check-strictly", "filterable"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "text" ? (openBlock(), createElementBlock("span", {
       key: 19,
@@ -74468,7 +74152,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
       circle: _ctx.widget.options.buttonCircle,
       style: { width: _ctx.widget.options.width },
       ref: "fm-" + _ctx.widget.model
-    }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, { onClick: _ctx.handleOnClick }), {
+    }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), { onClick: _ctx.handleOnClick }), {
       default: withCtx(() => [
         createTextVNode(toDisplayString$1(_ctx.widget.options.buttonName), 1)
       ]),
@@ -74484,7 +74168,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
       ref: "fm-" + _ctx.widget.model,
       onClick: _ctx.handleOnClick,
       style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width }
-    }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         createTextVNode(toDisplayString$1(_ctx.widget.options.linkName), 1)
       ]),
@@ -74502,7 +74186,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         "align-center": _ctx.widget.options.alignCenter,
         simple: _ctx.widget.options.simple,
         style: { "line-height": "normal" }
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
         default: withCtx(() => [
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.remoteOptions, (item2, index2) => {
             return openBlock(), createBlock(_component_el_step, {
@@ -74529,7 +74213,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         layout: "total, prev, pager, next",
         total: _ctx.widget.options.total,
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["currentPage", "page-size", "pager-count", "disabled", "background", "total"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["currentPage", "page-size", "pager-count", "disabled", "background", "total"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "transfer" ? (openBlock(), createElementBlock(Fragment, { key: 29 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -74555,7 +74239,7 @@ function _sfc_render$F(_ctx, _cache, $props, $setup, $data, $options) {
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         ref: "fm-" + _ctx.widget.model,
         onChange: $options.handleTransferChange
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["model-value", "disabled", "data", "filterable", "props", "titles", "style", "onChange"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["model-value", "disabled", "data", "filterable", "props", "titles", "style", "onChange"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "list" ? (openBlock(), createBlock(_component_fm_data_table, {
       key: 30,
@@ -74763,14 +74447,14 @@ const generateFormItemMixin = {
       return new Promise((resolve, reject) => {
         if (this.widget.options.isDynamicValue && this.widget.options.dynamicValueType == "datasource" && this.widget.options.dynamicValueDataSource) {
           let key = this.group ? this.group + "." + this.widget.model + "." + this.widget.options.dynamicValueDataSource : this.widget.model + "." + this.widget.options.dynamicValueDataSource;
-          let curArgs = { ...this.widget.options.dynamicValueArgs };
+          let curArgs = __spreadValues({}, this.widget.options.dynamicValueArgs);
           for (let key2 in curArgs) {
             if (isExpression(curArgs[key2])) {
               curArgs[key2] = executeExpression(extractExpression(curArgs[key2]), this.currentOptions, this.formContext);
             }
           }
           if (args && typeof args === "object") {
-            curArgs = { ...curArgs, ...args };
+            curArgs = __spreadValues(__spreadValues({}, curArgs), args);
           }
           let _data = this.dynamicValueData.find((item2) => item2.key === key && _.isEqual(item2.args, curArgs));
           if (_data) {
@@ -77418,10 +77102,9 @@ const generateDialogMixin = {
     dialogModel: {
       deep: true,
       handler(val) {
-        this.$emit("update:models", {
-          ...this.models,
+        this.$emit("update:models", __spreadProps(__spreadValues({}, this.models), {
           [this.element.model]: val
-        });
+        }));
       }
     },
     models: {
@@ -78001,7 +77684,7 @@ const generateFormMixin = {
       } else {
         this.generateModel([]);
       }
-      this.models = { ...this.models };
+      this.models = __spreadValues({}, this.models);
       return new Promise((resolve) => {
         this.$nextTick(() => {
           this.formShow = true;
@@ -78111,7 +77794,7 @@ const generateFormMixin = {
         fields = [fields];
       }
       let refreshItems = [];
-      const curArgs = args && typeof args === "object" ? { ...args } : {};
+      const curArgs = args && typeof args === "object" ? __spreadValues({}, args) : {};
       fields.forEach((field) => {
         if (this.formItemContexts[field]) {
           if (Array.isArray(this.formItemContexts[field])) {
@@ -78147,8 +77830,8 @@ const generateFormMixin = {
         let curRequest = this.dataSourceInterface[i];
         let requestObj = this.formData.config.dataSource.find((item2) => item2.key == curRequest.key);
         if (requestObj && requestObj.auto)
-          requestObj.name && this.sendRequest(requestObj.name, { ...curRequest.args }).then((data2) => {
-            let curArgs = { ...curRequest.args };
+          requestObj.name && this.sendRequest(requestObj.name, __spreadValues({}, curRequest.args)).then((data2) => {
+            let curArgs = __spreadValues({}, curRequest.args);
             for (let key in curArgs) {
               if (isExpression(curArgs[key])) {
                 curArgs[key] = executeExpression(extractExpression(curArgs[key]), {}, this);
@@ -78221,7 +77904,7 @@ const generateFormMixin = {
         fields = [fields];
       }
       let refreshInstances = [];
-      const curArgs = args && typeof args === "object" ? { ...args } : {};
+      const curArgs = args && typeof args === "object" ? __spreadValues({}, args) : {};
       fields.forEach((field) => {
         var _a2, _b;
         if (this.instanceObject[field]) {
@@ -78259,7 +77942,7 @@ const generateFormMixin = {
         var _a2;
         if (curRequest) {
           let requestName = (_a2 = this.formData.config.dataSource.find((item2) => item2.key == curRequest.key)) == null ? void 0 : _a2.name;
-          requestName && this.sendRequest(requestName, { ...curRequest.args, ...args }).then((data2) => {
+          requestName && this.sendRequest(requestName, __spreadValues(__spreadValues({}, curRequest.args), args)).then((data2) => {
             let curKey = field + "." + curRequest.key;
             let sourceValue = this.dataSourceValue.find((item2) => item2.key === curKey);
             if (sourceValue) {
@@ -78650,12 +78333,12 @@ const generateFormMixin = {
           ...this.rules[model],
           ...rules ? rules.map((im) => {
             if (im.pattern) {
-              return { ...im, pattern: eval(im.pattern) };
+              return __spreadProps(__spreadValues({}, im), { pattern: eval(im.pattern) });
             } else if (im.func) {
               const validatorFunc = Function("rule", "value", "callback", im.func).bind(this);
-              return { ...im, validator: validatorFunc };
+              return __spreadProps(__spreadValues({}, im), { validator: validatorFunc });
             } else {
-              return { ...im };
+              return __spreadValues({}, im);
             }
           }) : []
         ];
@@ -78663,12 +78346,12 @@ const generateFormMixin = {
         this.rules[model] = [
           ...rules ? rules.map((im) => {
             if (im.pattern) {
-              return { ...im, pattern: eval(im.pattern) };
+              return __spreadProps(__spreadValues({}, im), { pattern: eval(im.pattern) });
             } else if (im.func) {
               const validatorFunc = Function("rule", "value", "callback", im.func).bind(this);
-              return { ...im, validator: validatorFunc };
+              return __spreadProps(__spreadValues({}, im), { validator: validatorFunc });
             } else {
-              return { ...im };
+              return __spreadValues({}, im);
             }
           }) : []
         ];
@@ -78679,7 +78362,7 @@ const generateFormMixin = {
       if (typeof args == "string") {
         argsObj = new Function('"use strict";return (' + (args || "{}") + ")").bind(this)();
       } else {
-        argsObj = { ...args };
+        argsObj = __spreadValues({}, args);
       }
       for (let key2 in argsObj) {
         if (isExpression(argsObj[key2])) {
@@ -79605,7 +79288,7 @@ const _sfc_main$y = {
   },
   methods: {
     handleRemove(index2) {
-      const removeData = { ...this.tableData[index2] };
+      const removeData = __spreadValues({}, this.tableData[index2]);
       const tmpdata = [...this.tableData];
       tmpdata.splice(index2, 1);
       this.tableData = tmpdata;
@@ -81261,16 +80944,14 @@ const _sfc_main$v = {
         return data2;
       return data2.map((item2) => {
         if (item2.children && item2.children.length) {
-          return {
-            ...item2,
+          return __spreadProps(__spreadValues({}, item2), {
             fm_key: Math.random().toString(36).slice(-8),
             children: this._generateDataKey(item2.children)
-          };
+          });
         } else {
-          return {
-            ...item2,
+          return __spreadProps(__spreadValues({}, item2), {
             fm_key: Math.random().toString(36).slice(-8)
-          };
+          });
         }
       });
     },
@@ -81527,7 +81208,7 @@ const _sfc_main$u = {
   data() {
     var _a2, _b;
     return {
-      dataOnly: (_b = (_a2 = this.widget.options) == null ? void 0 : _a2.data) == null ? void 0 : _b.map((item2) => ({ ...item2, title: item2.label }))
+      dataOnly: (_b = (_a2 = this.widget.options) == null ? void 0 : _a2.data) == null ? void 0 : _b.map((item2) => __spreadProps(__spreadValues({}, item2), { title: item2.label }))
     };
   },
   methods: {
@@ -81569,7 +81250,7 @@ const _sfc_main$u = {
         group: this.group,
         fieldNode: this.fieldNode,
         column: column2,
-        row: { ...row },
+        row: __spreadValues({}, row),
         record
       });
     }
@@ -81660,7 +81341,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         clearable: _ctx.widget.options.clearable,
         ref: "fm-" + _ctx.widget.model,
         "print-read": _ctx.printRead
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, toHandlers(_ctx.dynamicEvents)), null, 16, ["modelValue", "width", "height", "size", "placeholder", "readonly", "disabled", "editable", "clearable", "print-read"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), toHandlers(_ctx.dynamicEvents)), null, 16, ["modelValue", "width", "height", "size", "placeholder", "readonly", "disabled", "editable", "clearable", "print-read"]))
     ], 4)) : createCommentVNode("", true),
     _ctx.widget.type == "input" ? (openBlock(), createElementBlock(Fragment, { key: 3 }, [
       _ctx.printRead ? (openBlock(), createElementBlock("span", _hoisted_1$e, toDisplayString$1(_ctx.dataModel), 1)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
@@ -81675,7 +81356,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
           ref: "fm-" + _ctx.widget.model,
           size: _ctx.config.size,
           "allow-clear": _ctx.widget.options.clearable
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           onFocus: _ctx.handleOnFocus,
           onBlur: _ctx.handleOnBlur,
           autocomplete: "off"
@@ -81692,7 +81373,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
           "allow-clear": _ctx.widget.options.clearable,
           maxlength: Number(_ctx.widget.options.maxlength || Infinity),
           "show-count": _ctx.widget.options.showWordLimit
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           onFocus: _ctx.handleOnFocus,
           onBlur: _ctx.handleOnBlur,
           autocomplete: "off"
@@ -81715,7 +81396,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         maxlength: Number(_ctx.widget.options.maxlength),
         "show-count": _ctx.widget.options.showWordLimit,
         autoSize: _ctx.widget.options.autosize
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur
       }), null, 16, ["rows", "value", "disabled", "placeholder", "style", "allow-clear", "size", "maxlength", "show-count", "autoSize", "onFocus", "onBlur"]))
@@ -81735,7 +81416,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         controls: _ctx.widget.options.controls,
         ref: "fm-" + _ctx.widget.model,
         size: _ctx.config.size
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur
       }), null, 16, ["value", "style", "step", "disabled", "min", "max", "controls-position", "precision", "controls", "size", "onFocus", "onBlur"]))
@@ -81755,7 +81436,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         disabled: _ctx.elementDisabled,
         size: _ctx.config.size,
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
         default: withCtx(() => [
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.remoteOptions, (item2, index2) => {
             return openBlock(), createBlock(_component_a_radio, {
@@ -81780,9 +81461,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
     _ctx.widget.type == "checkbox" ? (openBlock(), createElementBlock(Fragment, { key: 7 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
         _ctx.widget.options.remote ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-          createTextVNode(toDisplayString$1((_a2 = _ctx.dataModel) == null ? void 0 : _a2.map(
-            (dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label
-          ).join("\u3001")), 1)
+          createTextVNode(toDisplayString$1((_a2 = _ctx.dataModel) == null ? void 0 : _a2.map((dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label).join("\u3001")), 1)
         ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
           createTextVNode(toDisplayString$1(_ctx.widget.options.showLabel ? (_b = _ctx.dataModel) == null ? void 0 : _b.map((dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label).join("\u3001") : (_c = _ctx.dataModel) == null ? void 0 : _c.join("\u3001")), 1)
         ], 64))
@@ -81799,7 +81478,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         disabled: _ctx.elementDisabled,
         size: _ctx.config.size,
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
         default: withCtx(() => [
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.remoteOptions, (item2, index2) => {
             return openBlock(), createBlock(_component_a_checkbox, {
@@ -81847,7 +81526,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
           onFocus: _ctx.handleOnFocus,
           onBlur: _ctx.handleOnBlur,
           popupClassName: "fm-popup-index"
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "arrowControl", "value-format", "format", "style", "size", "onFocus", "onBlur"])) : (openBlock(), createBlock(_component_a_time_range_picker, mergeProps({
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "arrowControl", "value-format", "format", "style", "size", "onFocus", "onBlur"])) : (openBlock(), createBlock(_component_a_time_range_picker, mergeProps({
           key: 1,
           value: _ctx.dataModel,
           "onUpdate:value": _cache[9] || (_cache[9] = ($event) => _ctx.dataModel = $event),
@@ -81865,7 +81544,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
           onFocus: _ctx.handleOnFocus,
           onBlur: _ctx.handleOnBlur,
           popupClassName: "fm-popup-index"
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "arrowControl", "value-format", "format", "style", "size", "onFocus", "onBlur"]))
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "arrowControl", "value-format", "format", "style", "size", "onFocus", "onBlur"]))
       ], 64))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "date" ? (openBlock(), createElementBlock(Fragment, { key: 9 }, [
@@ -81893,7 +81572,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
           onBlur: _ctx.handleOnBlur,
           "show-time": _ctx.widget.options.type == "datetime",
           popupClassName: "fm-popup-index"
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "picker", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "value-format", "format", "style", "size", "onFocus", "onBlur", "show-time"])) : createCommentVNode("", true),
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "picker", "placeholder", "start-placeholder", "end-placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "value-format", "format", "style", "size", "onFocus", "onBlur", "show-time"])) : createCommentVNode("", true),
         _ctx.widget.options.type == "daterange" || _ctx.widget.options.type == "datetimerange" || _ctx.widget.options.type == "monthrange" ? (openBlock(), createBlock(_component_a_range_picker, mergeProps({
           key: 1,
           value: _ctx.dataModel,
@@ -81913,7 +81592,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
           "show-time": _ctx.widget.options.type == "datetimerange",
           picker: _ctx.widget.options.type == "monthrange" ? "month" : "date",
           popupClassName: "fm-popup-index"
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "value-format", "format", "style", "size", "onFocus", "onBlur", "show-time", "picker"])) : createCommentVNode("", true)
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "placeholder", "readonly", "disabled", "inputReadOnly", "clearable", "value-format", "format", "style", "size", "onFocus", "onBlur", "show-time", "picker"])) : createCommentVNode("", true)
       ], 64))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "rate" ? (openBlock(), createElementBlock(Fragment, { key: 10 }, [
@@ -81931,7 +81610,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         ref: "fm-" + _ctx.widget.model,
         size: _ctx.config.size,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width }
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "max", "count", "disabled", "allow-half", "show-score", "size", "style"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "max", "count", "disabled", "allow-half", "show-score", "size", "style"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "color" ? (openBlock(), createElementBlock("div", {
       key: 11,
@@ -81960,7 +81639,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         onFocus: _ctx.handleOnFocus,
         onBlur: _ctx.handleOnBlur,
         popupClassName: "fm-select-dropdown"
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
         default: withCtx(() => [
           (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.remoteOptions, (item2) => {
             return openBlock(), createBlock(_component_a_select_option, {
@@ -82006,7 +81685,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         ref: "fm-" + _ctx.widget.model,
         size: _ctx.config.size
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "min", "max", "disabled", "step", "show-input", "range", "style", "size"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "min", "max", "disabled", "step", "show-input", "range", "style", "size"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "imgupload" ? (openBlock(), createBlock(_component_fm_upload, {
       key: 15,
@@ -82077,7 +81756,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         popupClassName: "fm-popup-index",
         multiple: _ctx.widget.options.multiple,
         size: _ctx.config.size
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "disabled", "allow-clear", "placeholder", "style", "options", "onFocus", "onBlur", "showSearch", "change-on-select", "multiple", "size"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "disabled", "allow-clear", "placeholder", "style", "options", "onFocus", "onBlur", "showSearch", "change-on-select", "multiple", "size"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "treeselect" ? (openBlock(), createElementBlock(Fragment, { key: 18 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -82102,7 +81781,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         showSearch: _ctx.widget.options.filterable,
         popupClassName: "fm-popup-index",
         size: _ctx.config.size
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["value", "disabled", "allow-clear", "placeholder", "style", "tree-data", "onFocus", "onBlur", "multiple", "showSearch", "size"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["value", "disabled", "allow-clear", "placeholder", "style", "tree-data", "onFocus", "onBlur", "multiple", "showSearch", "size"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "text" ? (openBlock(), createElementBlock("span", {
       key: 19,
@@ -82270,7 +81949,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
       style: { width: _ctx.widget.options.width },
       ref: "fm-" + _ctx.widget.model,
       onClick: _ctx.handleOnClick
-    }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         createTextVNode(toDisplayString$1(_ctx.widget.options.buttonName), 1)
       ]),
@@ -82289,7 +81968,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         ref: "fm-" + _ctx.widget.model,
         onClick: _ctx.handleOnClick,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width }
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
         default: withCtx(() => [
           createTextVNode(toDisplayString$1(_ctx.widget.options.linkName), 1)
         ]),
@@ -82304,7 +81983,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
       direction: _ctx.widget.options.direction,
       status: _ctx.widget.options.processStatus,
       style: { "line-height": "normal" }
-    }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
       default: withCtx(() => [
         (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.remoteOptions, (item2, index2) => {
           return openBlock(), createBlock(_component_a_step, {
@@ -82333,7 +82012,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         "show-size-changer": false,
         size: _ctx.widget.options.background ? "" : "small",
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["current", "page-size", "pager-count", "disabled", "background", "total", "show-total", "size"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["current", "page-size", "pager-count", "disabled", "background", "total", "show-total", "size"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "transfer" ? (openBlock(), createElementBlock(Fragment, { key: 29 }, [
       _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
@@ -82359,7 +82038,7 @@ function _sfc_render$r(_ctx, _cache, $props, $setup, $data, $options) {
         titles: _ctx.widget.options.titles,
         style: { width: _ctx.isTable ? "100%" : _ctx.widget.options.width },
         ref: "fm-" + _ctx.widget.model
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["target-keys", "disabled", "data-source", "render", "showSearch", "titles", "style"]))
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["target-keys", "disabled", "data-source", "render", "showSearch", "titles", "style"]))
     ], 64)) : createCommentVNode("", true),
     _ctx.widget.type == "list" ? (openBlock(), createBlock(_component_fm_data_table, {
       key: 30,
@@ -86003,7 +85682,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       clearable: _ctx.widget.options.clearable,
       ref: "fm-" + _ctx.widget.model,
       "print-read": _ctx.printRead
-    }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }, toHandlers(_ctx.dynamicEvents)), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable", "print-read"])) : createCommentVNode("", true),
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps), toHandlers(_ctx.dynamicEvents)), null, 16, ["modelValue", "width", "height", "placeholder", "readonly", "disabled", "editable", "clearable", "print-read"])) : createCommentVNode("", true),
     _ctx.widget.type == "input" ? (openBlock(), createBlock(_component_van_field, mergeProps({
       key: 3,
       modelValue: _ctx.dataModel,
@@ -86014,7 +85693,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       disabled: _ctx.elementDisabled,
       clearable: _ctx.widget.options.clearable,
       type: _ctx.widget.options.showPassword ? "password" : "text"
-    }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps), {
       readonly: _ctx.printRead,
       key: _ctx.printRead,
       ref: "fm-" + _ctx.widget.model
@@ -86039,7 +85718,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       type: "textarea",
       clearable: _ctx.widget.options.clearable,
       disabled: _ctx.elementDisabled
-    }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps), {
       readonly: _ctx.printRead,
       key: _ctx.printRead,
       ref: "fm-" + _ctx.widget.model
@@ -86052,7 +85731,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
         key: "0"
       } : void 0
     ]), 1040, ["modelValue", "placeholder", "maxlength", "show-word-limit", "autosize", "rows", "clearable", "disabled", "readonly"])) : createCommentVNode("", true),
-    _ctx.widget.type == "number" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 5 }, { ...$options.publicProps }, {
+    _ctx.widget.type == "number" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 5 }, __spreadValues({}, $options.publicProps), {
       disabled: _ctx.elementDisabled,
       readonly: _ctx.printRead
     }), {
@@ -86068,11 +85747,11 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
           step: _ctx.widget.options.step,
           "decimal-length": _ctx.widget.options.precision,
           ref: "fm-" + _ctx.widget.model
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled", "min", "max", "step", "decimal-length"]))
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled", "min", "max", "step", "decimal-length"]))
       ]),
       _: 1
     }, 16, ["disabled", "readonly"])) : createCommentVNode("", true),
-    _ctx.widget.type == "radio" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 6 }, { ...$options.publicProps }, {
+    _ctx.widget.type == "radio" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 6 }, __spreadValues({}, $options.publicProps), {
       disabled: _ctx.elementDisabled,
       readonly: _ctx.printRead
     }), {
@@ -86090,7 +85769,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
           direction: _ctx.widget.options.inline ? "horizontal" : "vertical",
           disabled: _ctx.elementDisabled,
           ref: "fm-" + _ctx.widget.model
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
           default: withCtx(() => [
             (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.widget.options.options, (item2, index2) => {
               return openBlock(), createBlock(_component_van_radio, {
@@ -86110,7 +85789,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["disabled", "readonly"])) : createCommentVNode("", true),
-    _ctx.widget.type == "checkbox" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 7 }, { ...$options.publicProps }, {
+    _ctx.widget.type == "checkbox" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 7 }, __spreadValues({}, $options.publicProps), {
       disabled: _ctx.elementDisabled,
       readonly: _ctx.printRead
     }), {
@@ -86119,9 +85798,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
         return [
           _ctx.printRead ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
             _ctx.widget.options.remote ? (openBlock(), createElementBlock(Fragment, { key: 0 }, [
-              createTextVNode(toDisplayString$1((_a2 = _ctx.dataModel) == null ? void 0 : _a2.map(
-                (dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label
-              ).join("\u3001")), 1)
+              createTextVNode(toDisplayString$1((_a2 = _ctx.dataModel) == null ? void 0 : _a2.map((dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label).join("\u3001")), 1)
             ], 64)) : (openBlock(), createElementBlock(Fragment, { key: 1 }, [
               createTextVNode(toDisplayString$1(_ctx.widget.options.showLabel ? (_b = _ctx.dataModel) == null ? void 0 : _b.map((dm) => _ctx.remoteOptions.find((item2) => item2.value == dm) && _ctx.remoteOptions.find((item2) => item2.value == dm).label).join("\u3001") : (_c = _ctx.dataModel) == null ? void 0 : _c.join("\u3001")), 1)
             ], 64))
@@ -86133,7 +85810,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
             disabled: _ctx.elementDisabled,
             shape: "square",
             ref: "fm-" + _ctx.widget.model
-          }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+          }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), {
             default: withCtx(() => [
               (openBlock(true), createElementBlock(Fragment, null, renderList(_ctx.widget.options.options, (item2, index2) => {
                 return openBlock(), createBlock(_component_van_checkbox, {
@@ -86160,7 +85837,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:modelValue": _cache[7] || (_cache[7] = ($event) => _ctx.dataModel = $event),
         placeholder: _ctx.widget.options.placeholder,
         disabled: _ctx.elementDisabled
-      }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps), {
         "is-link": !_ctx.printRead,
         onClick: _cache[8] || (_cache[8] = ($event) => $options.onShowPicker("time")),
         ref: "fm-" + _ctx.widget.model,
@@ -86178,7 +85855,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
           createVNode(_component_van_time_picker, mergeProps({
             "model-value": $data.pickerValue,
             "columns-type": $options.timeColumnsType
-          }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+          }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
             onConfirm: $options.onPickerConfirm,
             onCancel: _cache[9] || (_cache[9] = ($event) => $data.showPicker = false)
           }), null, 16, ["model-value", "columns-type", "onConfirm"])
@@ -86191,7 +85868,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
         modelValue: $options.dateLocalString,
         placeholder: _ctx.widget.options.placeholder,
         disabled: _ctx.elementDisabled
-      }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps), {
         "is-link": !_ctx.printRead,
         ref: "fm-" + _ctx.widget.model,
         onClick: _cache[11] || (_cache[11] = ($event) => $options.onShowPicker("date")),
@@ -86203,13 +85880,13 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
         "onUpdate:show": _cache[12] || (_cache[12] = ($event) => $data.showPicker = $event),
         "switch-mode": "year-month",
         type: $options.calendarType
-      }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+      }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
         onConfirm: $options.onCalendarConfirm,
         teleport: "body",
         "z-index": "5000"
       }), null, 16, ["default-date", "show", "type", "onConfirm"])
     ], 64)) : createCommentVNode("", true),
-    _ctx.widget.type == "rate" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 10 }, { ...$options.publicProps }, {
+    _ctx.widget.type == "rate" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 10 }, __spreadValues({}, $options.publicProps), {
       disabled: _ctx.elementDisabled,
       readonly: _ctx.printRead
     }), {
@@ -86222,7 +85899,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
           "allow-half": _ctx.widget.options.allowHalf,
           disabled: _ctx.elementDisabled,
           ref: "fm-" + _ctx.widget.model
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["readonly", "modelValue", "count", "allow-half", "disabled"])
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["readonly", "modelValue", "count", "allow-half", "disabled"])
       ]),
       _: 1
     }, 16, ["disabled", "readonly"])) : createCommentVNode("", true),
@@ -86240,7 +85917,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       "print-read": _ctx.printRead,
       ref: "fm-" + _ctx.widget.model
     }, null, 8, ["modelValue", "placeholder", "disabled", "customProps", "extendProps", "publicProps", "columns", "multiple", "print-read"])) : createCommentVNode("", true),
-    _ctx.widget.type == "switch" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 12 }, { ...$options.publicProps }, {
+    _ctx.widget.type == "switch" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 12 }, __spreadValues({}, $options.publicProps), {
       disabled: _ctx.elementDisabled,
       readonly: _ctx.printRead
     }), {
@@ -86251,11 +85928,11 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
           disabled: _ctx.elementDisabled || _ctx.printRead,
           size: "20",
           ref: "fm-" + _ctx.widget.model
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }), null, 16, ["modelValue", "disabled"])
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps)), null, 16, ["modelValue", "disabled"])
       ]),
       _: 1
     }, 16, ["disabled", "readonly"])) : createCommentVNode("", true),
-    _ctx.widget.type == "slider" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 13 }, { ...$options.publicProps }, {
+    _ctx.widget.type == "slider" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 13 }, __spreadValues({}, $options.publicProps), {
       disabled: _ctx.elementDisabled,
       readonly: _ctx.printRead
     }), {
@@ -86271,13 +85948,13 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
           max: _ctx.widget.options.max,
           step: _ctx.widget.options.step,
           range: _ctx.widget.options.range
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           ref: "fm-" + _ctx.widget.model
         }), null, 16, ["modelValue", "disabled", "min", "max", "step", "range"]))
       ]),
       _: 1
     }, 16, ["disabled", "readonly"])) : createCommentVNode("", true),
-    _ctx.widget.type == "text" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 14 }, { ...$options.publicProps }, { disabled: _ctx.elementDisabled }), {
+    _ctx.widget.type == "text" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 14 }, __spreadValues({}, $options.publicProps), { disabled: _ctx.elementDisabled }), {
       input: withCtx(() => [
         createElementVNode("span", {
           ref: "fm-" + _ctx.widget.model
@@ -86285,7 +85962,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["disabled"])) : createCommentVNode("", true),
-    _ctx.widget.type == "html" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 15 }, { ...$options.publicProps }, { disabled: _ctx.elementDisabled }), {
+    _ctx.widget.type == "html" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 15 }, __spreadValues({}, $options.publicProps), { disabled: _ctx.elementDisabled }), {
       input: withCtx(() => [
         createElementVNode("span", {
           innerHTML: _ctx.dataModel,
@@ -86295,7 +85972,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       _: 1
     }, 16, ["disabled"])) : createCommentVNode("", true),
     _ctx.widget.type == "button" ? (openBlock(), createElementBlock(Fragment, { key: 16 }, [
-      !_ctx.printRead ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 0 }, { ...$options.publicProps }, { disabled: _ctx.elementDisabled }), {
+      !_ctx.printRead ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 0 }, __spreadValues({}, $options.publicProps), { disabled: _ctx.elementDisabled }), {
         input: withCtx(() => [
           createVNode(_component_van_button, mergeProps({
             block: "",
@@ -86304,7 +85981,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
             plain: _ctx.widget.options.buttonPlain,
             round: _ctx.widget.options.buttonRound,
             disabled: _ctx.elementDisabled
-          }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+          }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
             onClick: _ctx.handleOnClick,
             ref: "fm-" + _ctx.widget.model
           }), {
@@ -86347,14 +86024,14 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       "print-read": _ctx.printRead,
       ref: "fm-" + _ctx.widget.model
     }, null, 8, ["modelValue", "placeholder", "disabled", "customProps", "extendProps", "publicProps", "options", "title", "print-read"])) : createCommentVNode("", true),
-    _ctx.widget.type == "steps" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 19 }, { ...$options.publicProps }, { disabled: _ctx.elementDisabled }), {
+    _ctx.widget.type == "steps" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 19 }, __spreadValues({}, $options.publicProps), { disabled: _ctx.elementDisabled }), {
       input: withCtx(() => [
         createVNode(_component_van_steps, mergeProps({
           active: _ctx.dataModel,
           direction: _ctx.widget.options.direction,
           "active-color": _ctx.widget.options.activeColor,
           "inactive-color": _ctx.widget.options.inactiveColor
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           style: { "width": "100%" },
           ref: "fm-" + _ctx.widget.model
         }), {
@@ -86374,7 +86051,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["disabled"])) : createCommentVNode("", true),
-    _ctx.widget.type == "pagination" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 20 }, { ...$options.publicProps }, { disabled: _ctx.elementDisabled }), {
+    _ctx.widget.type == "pagination" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 20 }, __spreadValues({}, $options.publicProps), { disabled: _ctx.elementDisabled }), {
       input: withCtx(() => [
         createVNode(_component_van_pagination, mergeProps({
           modelValue: _ctx.dataModel,
@@ -86383,7 +86060,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
           "show-page-size": _ctx.widget.options.pagerCount,
           disabled: _ctx.elementDisabled,
           "total-items": _ctx.widget.options.total
-        }, { ..._ctx.widget.options.customProps, ..._ctx.extendProps }, {
+        }, __spreadValues(__spreadValues({}, _ctx.widget.options.customProps), _ctx.extendProps), {
           "force-ellipses": "",
           ref: "fm-" + _ctx.widget.model
         }), {
@@ -86398,7 +86075,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["disabled"])) : createCommentVNode("", true),
-    _ctx.widget.type == "imgupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 21 }, { ...$options.publicProps }, { disabled: _ctx.elementDisabled }), {
+    _ctx.widget.type == "imgupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 21 }, __spreadValues({}, $options.publicProps), { disabled: _ctx.elementDisabled }), {
       input: withCtx(() => [
         createVNode(_component_fm_vant_uploader, {
           modelValue: _ctx.dataModel,
@@ -86427,7 +86104,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
       ]),
       _: 1
     }, 16, ["disabled"])) : createCommentVNode("", true),
-    _ctx.widget.type == "fileupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 22 }, { ...$options.publicProps }, { disabled: _ctx.elementDisabled }), {
+    _ctx.widget.type == "fileupload" ? (openBlock(), createBlock(_component_van_field, mergeProps({ key: 22 }, __spreadValues({}, $options.publicProps), { disabled: _ctx.elementDisabled }), {
       input: withCtx(() => [
         createVNode(_component_fm_vant_uploader, {
           modelValue: _ctx.dataModel,
@@ -86457,7 +86134,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
     _ctx.widget.type == "table" ? (openBlock(), createBlock(_component_van_field, mergeProps({
       key: 23,
       disabled: _ctx.elementDisabled
-    }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps)), {
       input: withCtx(() => {
         var _a2, _b, _c;
         return [
@@ -86510,7 +86187,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
     _ctx.widget.type == "subform" ? (openBlock(), createBlock(_component_van_field, mergeProps({
       key: 24,
       disabled: _ctx.elementDisabled
-    }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps)), {
       input: withCtx(() => {
         var _a2, _b;
         return [
@@ -86563,7 +86240,7 @@ function _sfc_render$f(_ctx, _cache, $props, $setup, $data, $options) {
     _ctx.widget.type == "group" ? (openBlock(), createBlock(_component_van_field, mergeProps({
       key: 25,
       disabled: _ctx.elementDisabled
-    }, { ...$options.publicProps, ..._ctx.widget.options.customProps, ..._ctx.extendProps }), {
+    }, __spreadValues(__spreadValues(__spreadValues({}, $options.publicProps), _ctx.widget.options.customProps), _ctx.extendProps)), {
       input: withCtx(() => [
         createVNode(_component_fm_vant_group, {
           value: _ctx.dataModel,
@@ -88878,12 +88555,12 @@ const _sfc_main$8 = {
           ...this.rules[model],
           ...rules ? rules.map((im) => {
             if (im.pattern) {
-              return { ...im, pattern: eval(im.pattern) };
+              return __spreadProps(__spreadValues({}, im), { pattern: eval(im.pattern) });
             } else if (im.func) {
               const validatorFunc = Function("rule", "value", "callback", im.func).bind(this);
-              return { ...im, validator: this._convertValidator(validatorFunc) };
+              return __spreadProps(__spreadValues({}, im), { validator: this._convertValidator(validatorFunc) });
             } else {
-              return { ...im };
+              return __spreadValues({}, im);
             }
           }) : []
         ];
@@ -88891,12 +88568,12 @@ const _sfc_main$8 = {
         this.rules[model] = [
           ...rules ? rules.map((im) => {
             if (im.pattern) {
-              return { ...im, pattern: eval(im.pattern) };
+              return __spreadProps(__spreadValues({}, im), { pattern: eval(im.pattern) });
             } else if (im.func) {
               const validatorFunc = Function("rule", "value", "callback", im.func).bind(this);
-              return { ...im, validator: this._convertValidator(validatorFunc) };
+              return __spreadProps(__spreadValues({}, im), { validator: this._convertValidator(validatorFunc) });
             } else {
-              return { ...im };
+              return __spreadValues({}, im);
             }
           }) : []
         ];
@@ -90137,7 +89814,7 @@ const _sfc_main$3 = {
       event.target.classList.remove("is-dragging");
     },
     handleDrop(draggingNode, dropNode, dropType, event) {
-      this.$emit("sortChange", { ...draggingNode.data.source }, { ...dropNode.data.source }, dropType);
+      this.$emit("sortChange", __spreadValues({}, draggingNode.data.source), __spreadValues({}, dropNode.data.source), dropType);
     }
   },
   watch: {
@@ -90577,10 +90254,7 @@ const _sfc_main$2 = {
       { key: "refresh", name: "refresh", func: "" },
       { key: "onFormChange", name: "onFormChange", type: "rule" }
     ];
-    this.widgetForm.config = {
-      ...this.widgetForm.config,
-      ...this.globalConfig
-    };
+    this.widgetForm.config = __spreadValues(__spreadValues({}, this.widgetForm.config), this.globalConfig);
     this.platform = this.widgetForm.config.platform || "pc";
     this.initConfig();
     this.cache && this.setJSON((_a2 = localStorage.getItem("fmjson" + this.name)) != null ? _a2 : this.widgetForm);
@@ -90730,10 +90404,9 @@ const _sfc_main$2 = {
       }
     },
     handleClear() {
-      this.widgetForm = {
-        ...this.widgetForm,
+      this.widgetForm = __spreadProps(__spreadValues({}, this.widgetForm), {
         list: []
-      };
+      });
       this.widgetFormSelect = {};
       this.$nextTick(() => {
         EventBus.$emit("on-history-add-" + this.formKey);
@@ -90753,10 +90426,9 @@ const _sfc_main$2 = {
       if (typeof json === "string") {
         json = JSON.parse(json);
       }
-      this.widgetForm = _.cloneDeep({
-        ...json,
+      this.widgetForm = _.cloneDeep(__spreadProps(__spreadValues({}, json), {
         list: (_a2 = json.list) != null ? _a2 : json.list.map((item2) => UpgradeData(item2))
-      });
+      }));
       if ((_b = this.widgetForm.config) == null ? void 0 : _b.eventScript) {
         this.widgetForm.config.eventScript.findIndex((item2) => item2.key === "onFormChange") < 0 && this.widgetForm.config.eventScript.unshift({ key: "onFormChange", name: "onFormChange", type: "rule" });
         this.widgetForm.config.eventScript.findIndex((item2) => item2.key === "refresh") < 0 && this.widgetForm.config.eventScript.unshift({ key: "refresh", name: "refresh", func: "" });
@@ -90782,7 +90454,7 @@ const _sfc_main$2 = {
       if (this.undo) {
         historyManager.updateLatest(this.widgetForm, this.widgetFormSelect && this.widgetFormSelect.key ? this.widgetFormSelect.key : "").then(() => {
           historyManager.undo().then((data2) => {
-            this.widgetForm = { ...data2.data };
+            this.widgetForm = __spreadValues({}, data2.data);
             this.widgetFormSelect = this._findWidgetItem(this.widgetForm.list, data2.key);
             this.undo = data2.undo;
             this.redo = data2.redo;
@@ -90794,7 +90466,7 @@ const _sfc_main$2 = {
     handleRedo() {
       if (this.redo) {
         historyManager.redo().then((data2) => {
-          this.widgetForm = { ...data2.data };
+          this.widgetForm = __spreadValues({}, data2.data);
           this.widgetFormSelect = this._findWidgetItem(this.widgetForm.list, data2.key);
           this.undo = data2.undo;
           this.redo = data2.redo;
@@ -91197,74 +90869,69 @@ const _sfc_main$2 = {
     },
     _loadComponents() {
       this.basicComponents = this.basicComponents.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           name: this.$t(`fm.components.fields.${item2.type}`),
           options: (() => {
             let newField = this.fieldConfig.find((o) => o.type == item2.type);
             if (newField) {
-              return { ...item2.options, ...newField.options };
+              return __spreadValues(__spreadValues({}, item2.options), newField.options);
             } else {
-              return { ...item2.options };
+              return __spreadValues({}, item2.options);
             }
           })()
-        };
+        });
       });
       this.advanceComponents = this.advanceComponents.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           name: this.$t(`fm.components.fields.${item2.type}`),
           options: (() => {
             let newField = this.fieldConfig.find((o) => o.type == item2.type);
             if (newField) {
-              return { ...item2.options, ...newField.options };
+              return __spreadValues(__spreadValues({}, item2.options), newField.options);
             } else {
-              return { ...item2.options };
+              return __spreadValues({}, item2.options);
             }
           })()
-        };
+        });
       });
       this.layoutComponents = this.layoutComponents.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           name: this.$t(`fm.components.fields.${item2.type}`),
           options: (() => {
             let newField = this.fieldConfig.find((o) => o.type == item2.type);
             if (newField) {
-              return { ...item2.options, ...newField.options };
+              return __spreadValues(__spreadValues({}, item2.options), newField.options);
             } else {
-              return { ...item2.options };
+              return __spreadValues({}, item2.options);
             }
           })()
-        };
+        });
       });
       this.collectionComponents = this.collectionComponents.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           name: this.$t(`fm.components.fields.${item2.type}`),
           options: (() => {
             let newField = this.fieldConfig.find((o) => o.type == item2.type);
             if (newField) {
-              return { ...item2.options, ...newField.options };
+              return __spreadValues(__spreadValues({}, item2.options), newField.options);
             } else {
-              return { ...item2.options };
+              return __spreadValues({}, item2.options);
             }
           })()
-        };
+        });
       });
       this.customComponents = this.customFields.map((item2) => {
-        return {
-          ...item2,
+        return __spreadProps(__spreadValues({}, item2), {
           type: "custom",
           options: (() => {
             let newField = this.fieldConfig.find((o) => o.type == item2.type);
             if (newField) {
-              return { ...item2.options, ...newField.options };
+              return __spreadValues(__spreadValues({}, item2.options), newField.options);
             } else {
-              return { ...item2.options };
+              return __spreadValues({}, item2.options);
             }
           })()
-        };
+        });
       });
     },
     onStyleUpdate(sheets) {
@@ -92310,6 +91977,7 @@ var enUS = {
         input: "Input",
         textarea: "Textarea",
         number: "Number",
+        money: "Money",
         radio: "Radio",
         checkbox: "Checkbox",
         time: "Time",
@@ -92322,6 +91990,7 @@ var enUS = {
         text: "Text",
         blank: "Custom",
         fileupload: "File Upload",
+        fileuploadplus: "File Upload +",
         imgupload: "Image Upload",
         editor: "Editor",
         cascader: "Cascader",
@@ -92350,12 +92019,12 @@ var enUS = {
         group: "Group",
         th: "TH",
         list: "DataTable",
-        empselector: "\u4EBA\u5458\u9009\u62E9",
-        orgselector: "\u7EC4\u7EC7\u9009\u62E9",
-        orgempselector: "\u7EC4\u7EC7\u4EBA\u5458\u9009\u62E9",
-        processselector: "\u6D41\u7A0B\u9009\u62E9",
-        areaselector: "\u533A\u57DF",
-        kindeditor: "\u5BCC\u6587\u672C"
+        empselector: "Employee Selector",
+        orgselector: "Org Selector",
+        orgempselector: "Org&Employee Selector",
+        processselector: "Process Selector",
+        areaselector: "Area Selector",
+        kindeditor: "Rich Text Editor"
       },
       basic: {
         title: "Basic Field"
@@ -92474,6 +92143,7 @@ var enUS = {
         option: "Option",
         staticData: "Static Data",
         remoteData: "Dynamic Data",
+        dictData: "Dictionary",
         remoteFunc: "Function",
         remoteAssigned: "Assigned Variable",
         value: "Value",
@@ -92485,6 +92155,7 @@ var enUS = {
         isTimestamp: "Get timestamp",
         startPlaceholder: "Placeholder of start time",
         endPlaceholder: "Placeholder of end time",
+        linkProcessPlaceholder: "Please select the associated process",
         format: "Format",
         limit: "Maximum Upload Count",
         isQiniu: "Upload with Qiniu Cloud",
@@ -92505,9 +92176,9 @@ var enUS = {
         email: "E-mail",
         hex: "Hexadecimal",
         gutter: "Grid Spacing",
-        columnOption: "Column Configuration",
-        flex: "Flex Layout",
         responsive: "Responsive Layout",
+        flex: "Flex Layout",
+        columnOption: "Column Configuration",
         span: "Grid spans",
         responsiveSpan: "Responsive columns",
         offset: "Offset",
@@ -92614,11 +92285,13 @@ var enUS = {
         showWordLimit: "Show word count",
         rows: "Rows",
         autosize: "Autosize",
+        autosizeProps: "Autosize attribute",
         padding: "Padding",
         showHeader: "Show Header",
         bordered: "Bordered",
         shadow: "Shadow",
         virtualTable: "Virtual Table",
+        selectType: "Select Data Type",
         basicSetting: "Basic",
         optionsSetting: "Options",
         expandSetting: "Advanced",
@@ -92661,13 +92334,156 @@ var enUS = {
         state: "State",
         settings: "Go to settings",
         accept: "Accept",
-        acceptPlaceholder: "Input accept"
+        acceptPlaceholder: "Input accept",
+        allowModel: "Optional process templates",
+        "listFormat": "List Format",
+        "list": "List",
+        "grid": "Grid",
+        "tableConfig": "Table Configuration",
+        "actionConfig": "Action Configuration",
+        "showThousandSeparator": "Show Thousand Separator",
+        "showAmountInWords": "Show Amount in Words",
+        "showAmountInWordsTips": "Amount in words will be displayed here",
+        "minRows": "Minimum Rows",
+        "maxRows": "Maximum Rows",
+        selector: {
+          "index": "Index",
+          "processModelSelector": "Process Template Selector",
+          "employeeSelector": "Employee Selector",
+          "employeeSelectorPlaceholder": "Please select employee",
+          "orgSelectorPlaceholder": "Please select organization",
+          "associatedProcess": "Associated Process",
+          "processSelectorPlaceholder": "Please select associated process",
+          "organizationSelector": "Organization Selector",
+          "selectorPlaceholder": "Please select",
+          "keywordPlaceholder": "Please enter keyword",
+          "columnName": "Name",
+          "columnProcessName": "Name",
+          "columnModelName": "Template Name",
+          "columnProcessInitiator": "Initiator",
+          "columnProcessSubmitTime": "Submit Time",
+          "columnProcessAffiliation": "Affiliated System",
+          "columnOrganization": "Organization",
+          "columnTitle": "Title",
+          "columnSubmitter": "Submitter",
+          "columnModelKey": "Model Key",
+          "columnStatus": "Status",
+          "columnBusinessKey": "Business No.",
+          "columnProcessInstanceId": "Process Instance ID",
+          "columnProcessStartTime": "Start Time",
+          "columnFinishTime": "Finish Time",
+          "columnApplication": "Affiliated Application",
+          "columnOperation": "Operation",
+          "columnOperationUp": "Move Up",
+          "columnOperationDown": "Move Down",
+          "preview": "Preview",
+          "deleteConfirmMsg": "Are you sure you want to delete?",
+          "submitTime": "Submit Time",
+          "startTime": "Start Time",
+          "endTime": "End Time",
+          "processName": "Process Name",
+          "allFlowModel": "All Templates",
+          "specifiedFlowModel": "Specified Template",
+          "selectFlowModelTips": "Please select a template",
+          "selectFlowModel": "Select Process Template",
+          "noMore": "No more",
+          "find": "Search",
+          "noData": "No data!",
+          "noEmpData": "No employee data!",
+          "company": "Company",
+          "department": "Department",
+          "selectCompany": "Select Company",
+          "selectDepartment": "Select Department",
+          "companyAndDepartment": "Company and Department",
+          "companyOrDepartment": "Company/Department",
+          "pleaseInputCompany": "Please enter company",
+          "pleaseInputDepartment": "Please enter department",
+          "pleaseInputCompanyAndDepartment": "Please enter company/department",
+          "empInfoTitle": "Employee Information",
+          "empInfoEmployee": "Employee ID: ",
+          "empInfoName": "Name: ",
+          "empInfoMobile": "Mobile: ",
+          "empInfoEmail": "Email: ",
+          "empInfoOrganization": "Organization: ",
+          "empInfoCompany": "Company: ",
+          "empInfoDepartment": "Department: ",
+          "clear": "Clear"
+        },
+        kindEditor: {
+          "source": "HTML Code",
+          "undo": "Undo(Ctrl+Z)",
+          "redo": "Redo(Ctrl+Y)",
+          "preview": "Preview",
+          "print": "Print",
+          "cut": "Cut(Ctrl+X)",
+          "copy": "Copy(Ctrl+C)",
+          "paste": "Paste",
+          "pastePlain": "Paste as plain text",
+          "wordPaste": "Paste from Word",
+          "alignLeft": "Align Left",
+          "alignCenter": "Align Center",
+          "alignRight": "Align Right",
+          "alignJustify": "Justify",
+          "orderList": "Ordered List",
+          "unorderList": "Unordered List",
+          "indent": "Increase Indent",
+          "outdent": "Decrease Indent",
+          "subscript": "Subscript",
+          "superscript": "Superscript",
+          "clearHtml": "Clean HTML Code",
+          "quickFormat": "Quick Format",
+          "selectAll": "Select All(Ctrl+A)",
+          "fullscreen": "Fullscreen",
+          "formatBlock": "Paragraph",
+          "fontName": "Font Name",
+          "fontSize": "Font Size",
+          "textColor": "Text Color",
+          "backgroundColor": "Background Color",
+          "bold": "Bold(Ctrl+B)",
+          "italic": "Italic(Ctrl+I)",
+          "underline": "Underline(Ctrl+U)",
+          "strikethrough": "Strikethrough",
+          "lineHeight": "Line Height",
+          "removeFormat": "Remove Format",
+          "image": "Image",
+          "insertFile": "Insert File",
+          "table": "Table",
+          "hr": "Horizontal Rule",
+          "pageBreak": "Page Break",
+          "anchor": "Anchor",
+          "link": "Link",
+          "unlink": "Unlink"
+        }
       }
     },
     upload: {
       preview: "preview",
       edit: "replace",
-      delete: "delete"
+      delete: "delete",
+      "index": "Index",
+      "filePreview": "File Preview",
+      "previewNotSupported": "File format not supported for preview",
+      "close": "Close",
+      "restore": "Restore",
+      "maximize": "Maximize",
+      "downloading": "Downloading...",
+      "packDownload": "Batch Download",
+      "fileName": "File Name",
+      "filePath": "File Path",
+      "fileSize": "Size",
+      "fileUploader": "Uploader",
+      "fileUploadTime": "Upload Time",
+      "fileType": "File Type",
+      "businessType": "Business Type",
+      "orderNo": "Sort No",
+      "operation": "Operation",
+      "moveUp": "Move Up",
+      "moveDown": "Move Down",
+      "download": "Download",
+      "deleteConfirmMsg": "Are you sure you want to delete?",
+      "allowSort": "Allow Sorting",
+      "allowPreview": "Allow Preview",
+      "allowDownload": "Allow Download"
     },
     tooltip: {
       trash: "trash",
@@ -92811,6 +92627,7 @@ var enUS = {
         value: "static",
         value2: "static",
         fx: "fx",
+        dict: "Dictionary",
         fxPlaceholder: "Click to edit expression",
         valuePlaceholder: "Please enter",
         variable: "variable"
@@ -93007,6 +92824,7 @@ var zhCN = {
         isTimestamp: "\u662F\u5426\u83B7\u53D6\u65F6\u95F4\u6233",
         startPlaceholder: "\u5F00\u59CB\u65F6\u95F4\u5360\u4F4D\u5185\u5BB9",
         endPlaceholder: "\u7ED3\u675F\u65F6\u95F4\u5360\u4F4D\u5185\u5BB9",
+        linkProcessPlaceholder: "\u8BF7\u9009\u62E9\u5173\u8054\u6D41\u7A0B",
         format: "\u683C\u5F0F",
         limit: "\u6700\u5927\u4E0A\u4F20\u6570",
         isQiniu: "\u4F7F\u7528\u4E03\u725B\u4E0A\u4F20",
@@ -93026,9 +92844,9 @@ var zhCN = {
         url: "URL\u5730\u5740",
         email: "\u90AE\u7BB1\u5730\u5740",
         hex: "\u5341\u516D\u8FDB\u5236",
-        flex: "Flex\u5E03\u5C40",
-        responsive: "\u54CD\u5E94\u5F0F\u5E03\u5C40",
         gutter: "\u6805\u683C\u95F4\u9694",
+        responsive: "\u54CD\u5E94\u5F0F\u5E03\u5C40",
+        flex: "Flex\u5E03\u5C40",
         columnOption: "\u5217\u914D\u7F6E\u9879",
         span: "\u6805\u683C\u5360\u636E\u7684\u5217\u6570",
         responsiveSpan: "\u54CD\u5E94\u5F0F\u6805\u683C\u6570",
@@ -93186,13 +93004,155 @@ var zhCN = {
         settings: "\u524D\u5F80\u8BBE\u7F6E",
         accept: "\u5141\u8BB8\u7684\u6587\u4EF6\u7C7B\u578B",
         acceptPlaceholder: "\u4E3A\u7A7A\u8868\u793A\u4E0D\u9650\u5236\uFF1B\u591A\u79CD\u683C\u5F0F\u4EE5\u9017\u53F7\u5206\u9694",
-        allowModel: "\u53EF\u9009\u7684\u6D41\u7A0B\u6A21\u677F"
+        allowModel: "\u53EF\u9009\u7684\u6D41\u7A0B\u6A21\u677F",
+        "listFormat": "\u5217\u8868\u683C\u5F0F",
+        "list": "\u5217\u8868",
+        "grid": "\u8868\u683C",
+        "tableConfig": "\u8868\u683C\u914D\u7F6E",
+        "actionConfig": "\u64CD\u4F5C\u914D\u7F6E",
+        "showThousandSeparator": "\u663E\u793A\u5343\u5206\u4F4D",
+        "showAmountInWords": "\u663E\u793A\u5927\u5199\u91D1\u989D",
+        "showAmountInWordsTips": "Amount in words will be displayed here",
+        "minRows": "\u6700\u5C0F\u884C\u6570",
+        "maxRows": "\u6700\u5927\u884C\u6570",
+        selector: {
+          index: "\u5E8F\u53F7",
+          processModelSelector: "\u6D41\u7A0B\u6A21\u677F\u9009\u62E9",
+          employeeSelector: "\u4EBA\u5458\u9009\u62E9",
+          employeeSelectorPlaceholder: "\u8BF7\u9009\u62E9\u4EBA\u5458\uFF01",
+          orgSelectorPlaceholder: "\u8BF7\u9009\u62E9\u7EC4\u7EC7\uFF01",
+          associatedProcess: "\u5173\u8054\u6D41\u7A0B",
+          processSelectorPlaceholder: "\u8BF7\u9009\u62E9\u5173\u8054\u6D41\u7A0B\uFF01",
+          organizationSelector: "\u7EC4\u7EC7\u9009\u62E9",
+          selectorPlaceholder: "\u8BF7\u9009\u62E9",
+          keywordPlaceholder: "\u8BF7\u8F93\u5165\u5173\u952E\u5B57",
+          columnName: "\u59D3\u540D",
+          columnProcessName: "\u540D\u79F0",
+          columnModelName: "\u6A21\u677F\u540D\u79F0",
+          columnProcessInitiator: "\u53D1\u8D77\u4EBA",
+          columnProcessSubmitTime: "\u63D0\u4EA4\u65F6\u95F4",
+          columnProcessAffiliation: "\u6240\u5C5E\u7CFB\u7EDF",
+          columnOrganization: "\u7EC4\u7EC7",
+          columnTitle: "\u6807\u9898",
+          columnSubmitter: "\u63D0\u4EA4\u4EBA",
+          columnModelKey: "\u6A21\u677F\u7F16\u7801",
+          columnStatus: "\u72B6\u6001",
+          columnBusinessKey: "\u4E1A\u52A1\u5355\u53F7",
+          columnProcessInstanceId: "\u6D41\u7A0B\u5B9E\u4F8BID",
+          columnProcessStartTime: "\u53D1\u8D77\u65F6\u95F4",
+          columnFinishTime: "\u5B8C\u6210\u65F6\u95F4",
+          columnApplication: "\u6240\u5C5E\u5E94\u7528",
+          columnOperation: "\u64CD\u4F5C",
+          columnOperationUp: "\u4E0A\u79FB",
+          columnOperationDown: "\u4E0B\u79FB",
+          preview: "\u9884\u89C8",
+          deleteConfirmMsg: "\u786E\u5B9A\u8981\u5220\u9664\u5417?",
+          submitTime: "\u53D1\u8D77\u65F6\u95F4",
+          startTime: "\u5F00\u59CB\u65F6\u95F4",
+          endTime: "\u7ED3\u675F\u65F6\u95F4",
+          processName: "\u6D41\u7A0B\u540D\u79F0",
+          allFlowModel: "\u5168\u90E8\u6A21\u677F",
+          specifiedFlowModel: "\u6307\u5B9A\u6A21\u677F",
+          selectFlowModelTips: "\u8BF7\u9009\u62E9\u6A21\u677F",
+          selectFlowModel: "\u9009\u62E9\u6D41\u7A0B\u6A21\u677F",
+          noMore: "\u6CA1\u6709\u66F4\u591A\u4E86",
+          find: "\u67E5\u8BE2",
+          noData: "\u6682\u65E0\u6570\u636E\uFF01",
+          noEmpData: "\u6682\u65E0\u4EBA\u5458\u6570\u636E\uFF01",
+          company: "\u516C\u53F8",
+          department: "\u90E8\u95E8",
+          selectCompany: "\u9009\u516C\u53F8",
+          selectDepartment: "\u9009\u90E8\u95E8",
+          companyAndDepartment: "\u516C\u53F8\u3001\u90E8\u95E8",
+          companyOrDepartment: "\u516C\u53F8/\u90E8\u95E8",
+          pleaseInputCompany: "\u8BF7\u8F93\u5165\u516C\u53F8",
+          pleaseInputDepartment: "\u8BF7\u8F93\u5165\u90E8\u95E8",
+          pleaseInputCompanyAndDepartment: "\u8BF7\u8F93\u5165\u516C\u53F8/\u90E8\u95E8",
+          empInfoTitle: "\u4EBA\u5458\u4FE1\u606F",
+          empInfoEmployee: "\u5DE5\u53F7\uFF1A",
+          empInfoName: "\u59D3\u540D\uFF1A",
+          empInfoMobile: "\u624B\u673A\u53F7\uFF1A",
+          empInfoEmail: "\u90AE\u7BB1\uFF1A",
+          empInfoOrganization: "\u6240\u5C5E\u7EC4\u7EC7\uFF1A",
+          empInfoCompany: "\u516C\u53F8\uFF1A",
+          empInfoDepartment: "\u90E8\u95E8\uFF1A",
+          clear: "\u6E05\u9664"
+        },
+        kindEditor: {
+          "source": "HTML\u4EE3\u7801",
+          "undo": "\u540E\u9000(Ctrl+Z)",
+          "redo": "\u524D\u8FDB(Ctrl+Y)",
+          "preview": "\u9884\u89C8",
+          "print": "\u6253\u5370",
+          "cut": "\u526A\u5207(Ctrl+X)",
+          "copy": "\u590D\u5236(Ctrl+C)",
+          "paste": "\u7C98\u8D34",
+          "pastePlain": "\u7C98\u8D34\u4E3A\u65E0\u683C\u5F0F\u6587\u672C",
+          "wordPaste": "\u4ECEWord\u7C98\u8D34",
+          "alignLeft": "\u5DE6\u5BF9\u9F50",
+          "alignCenter": "\u5C45\u4E2D",
+          "alignRight": "\u53F3\u5BF9\u9F50",
+          "alignJustify": "\u4E24\u7AEF\u5BF9\u9F50",
+          "orderList": "\u7F16\u53F7",
+          "unorderList": "\u9879\u76EE\u7B26\u53F7",
+          "indent": "\u589E\u52A0\u7F29\u8FDB",
+          "outdent": "\u51CF\u5C11\u7F29\u8FDB",
+          "subscript": "\u4E0B\u6807",
+          "superscript": "\u4E0A\u6807",
+          "clearHtml": "\u6E05\u7406HTML\u4EE3\u7801",
+          "quickFormat": "\u4E00\u952E\u6392\u7248",
+          "selectAll": "\u5168\u9009(Ctrl+A)",
+          "fullscreen": "\u5168\u5C4F",
+          "formatBlock": "\u6BB5\u843D",
+          "fontName": "\u5B57\u4F53",
+          "fontSize": "\u6587\u5B57\u5927\u5C0F",
+          "textColor": "\u6587\u5B57\u989C\u8272",
+          "backgroundColor": "\u6587\u5B57\u80CC\u666F",
+          "bold": "\u7C97\u4F53(Ctrl+B)",
+          "italic": "\u659C\u4F53(Ctrl+I)",
+          "underline": "\u4E0B\u5212\u7EBF(Ctrl+U)",
+          "strikethrough": "\u5220\u9664\u7EBF",
+          "lineHeight": "\u884C\u8DDD",
+          "removeFormat": "\u5220\u9664\u683C\u5F0F",
+          "image": "\u56FE\u7247",
+          "insertFile": "\u63D2\u5165\u6587\u4EF6",
+          "table": "\u8868\u683C",
+          "hr": "\u63D2\u5165\u6A2A\u7EBF",
+          "pageBreak": "\u63D2\u5165\u5206\u9875\u7B26",
+          "anchor": "\u951A\u70B9",
+          "link": "\u8D85\u94FE\u63A5",
+          "unlink": "\u53D6\u6D88\u8D85\u94FE\u63A5"
+        }
       }
     },
     upload: {
       preview: "\u9884\u89C8",
       edit: "\u66FF\u6362",
-      delete: "\u5220\u9664"
+      delete: "\u5220\u9664",
+      index: "\u5E8F\u53F7",
+      filePreview: "\u9644\u4EF6\u9884\u89C8",
+      previewNotSupported: "\u683C\u5F0F\u6587\u4EF6\u4E0D\u652F\u6301\u9884\u89C8",
+      close: "\u5173\u95ED",
+      restore: "\u8FD8\u539F",
+      maximize: "\u6700\u5927\u5316",
+      downloading: "\u4E0B\u8F7D\u4E2D...",
+      packDownload: "\u6253\u5305\u4E0B\u8F7D",
+      fileName: "\u6587\u4EF6\u540D",
+      filePath: "\u6587\u4EF6\u5730\u5740",
+      fileSize: "\u5927\u5C0F",
+      fileUploader: "\u4E0A\u4F20\u4EBA",
+      fileUploadTime: "\u4E0A\u4F20\u65F6\u95F4",
+      fileType: "\u6587\u4EF6\u7C7B\u578B",
+      businessType: "\u4E1A\u52A1\u7C7B\u578B",
+      orderNo: "\u6392\u5E8F\u7F16\u53F7",
+      operation: "\u64CD\u4F5C",
+      moveUp: "\u4E0A\u79FB",
+      moveDown: "\u4E0B\u79FB",
+      download: "\u4E0B\u8F7D",
+      deleteConfirmMsg: "\u786E\u5B9A\u8981\u5220\u9664\u5417?",
+      "allowSort": "\u5141\u8BB8\u6392\u5E8F",
+      "allowPreview": "\u5141\u8BB8\u9884\u89C8",
+      "allowDownload": "\u5141\u8BB8\u4E0B\u8F7D"
     },
     tooltip: {
       trash: "\u5220\u9664",
@@ -93365,8 +93325,8 @@ const displayVersion = () => {
 };
 const loadLang = function(app, locale, i18n) {
   if (i18n) {
-    i18n.global.setLocaleMessage("zh-cn", { ...i18n.global.getLocaleMessage("zh-cn"), ...zhCN });
-    i18n.global.setLocaleMessage("en", { ...i18n.global.getLocaleMessage("en"), ...enUS });
+    i18n.global.setLocaleMessage("zh-cn", __spreadValues(__spreadValues({}, i18n.global.getLocaleMessage("zh-cn")), zhCN));
+    i18n.global.setLocaleMessage("en", __spreadValues(__spreadValues({}, i18n.global.getLocaleMessage("en")), enUS));
     if (i18n.mode === "legacy") {
       i18n.global.locale = locale;
     } else {
@@ -93385,13 +93345,12 @@ const loadLang = function(app, locale, i18n) {
   }
 };
 const loadOptions = (opts) => {
-  window.FormMaking_OPTIONS = {
-    ...opts,
+  window.FormMaking_OPTIONS = __spreadProps(__spreadValues({}, opts), {
     aceurl: opts.aceurl || "/lib/ace",
     kindEditorUrl: opts.kindEditorUrl || "",
     key: "0420210305008",
     version
-  };
+  });
 };
 MakingForm.install = function(app, opts = {
   locale: "zh-cn"
@@ -93445,13 +93404,12 @@ const install = function(app, opts = {
   i18n: null,
   components: []
 }) {
-  opts = {
+  opts = __spreadValues({
     key: "0420210305008",
     locale: "zh",
     i18n: null,
-    components: [],
-    ...opts
-  };
+    components: []
+  }, opts);
   loadLang(app, opts.locale, opts.i18n);
   if (expire >= new Date().getTime()) {
     components.forEach((component) => {
@@ -93587,7 +93545,7 @@ function _sfc_render$1(_ctx, _cache, $props, $setup, $data, $options) {
       name: "default",
       fn: withCtx((scope) => [
         (openBlock(), createBlock(resolveDynamicComponent(`component-column-${$data.columnKey}`), {
-          scope: { ...scope, record: scope.row, text: scope.row[$props.data.prop] },
+          scope: __spreadProps(__spreadValues({}, scope), { record: scope.row, text: scope.row[$props.data.prop] }),
           key: $data.columnKey
         }, null, 8, ["scope"]))
       ]),
@@ -93629,7 +93587,7 @@ const _sfc_main = {
   },
   methods: {
     handleRemove(index2) {
-      const removeData = { ...this.tableData[index2] };
+      const removeData = __spreadValues({}, this.tableData[index2]);
       const tmpdata = [...this.tableData];
       tmpdata.splice(index2, 1);
       this.tableData = tmpdata;

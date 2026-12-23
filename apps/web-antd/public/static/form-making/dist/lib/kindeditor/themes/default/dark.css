@@ -1,0 +1,179 @@
+
+/* ========== 暗黑主题（需外层容器 .dark） ========== */
+.dark .ke-container,
+.dark .ke-toolbar,
+.dark .ke-contextmenu,
+.dark .ke-menu,
+.dark .ke-dialog-content,
+.dark .ke-dialog-header,
+.dark .ke-dialog-footer,
+.dark .ke-colorpicker,
+.dark .ke-statusbar,
+.dark .ke-upload-area,
+.dark .ke-plugin-emoticons .ke-preview,
+.dark .ke-plugin-filemanager-body .ke-photo {
+  background-color: #1e1e1e !important;
+  border-color: #3e3e3e !important;
+  color: #d4d4d4 !important;
+}
+
+/* 编辑区背景（针对 textarea 模式） */
+.dark .ke-edit-textarea {
+  background-color: #0d1117 !important;
+  color: #c9d1d9 !important;
+}
+
+/* 针对 iframe 编辑区：只能设置 iframe 本身的背景，内部需单独注入样式（见后文） */
+.dark .ke-edit-iframe {
+  background-color: #0d1117 !important;
+}
+
+/* 工具栏按钮容器 */
+.dark .ke-toolbar .ke-outline {
+  border-color: #3e3e3e !important;
+  background-color: #2d2d2d !important;
+}
+
+/* 悬停/选中状态 */
+.dark .ke-toolbar .ke-on,
+.dark .ke-toolbar .ke-selected,
+.dark .ke-menu-item-on,
+.dark .ke-colorpicker-cell-on,
+.dark .ke-plugin-emoticons .ke-on,
+.dark .ke-plugin-filemanager-body .ke-on {
+  background-color: #3e3e3e !important;
+  border-color: #5690d2 !important;
+}
+
+/* 分隔线 */
+.dark .ke-toolbar .ke-separator {
+  border-left-color: #4a4a4a;
+  border-right-color: #2a2a2a;
+}
+
+/* 状态栏 */
+.dark .ke-statusbar {
+  background-color: #2d2d2d !important;
+  border-top-color: #3e3e3e;
+}
+
+/* 状态栏图标反色 */
+.dark .ke-statusbar-center-icon,
+.dark .ke-statusbar-right-icon {
+  filter: invert(1);
+}
+
+/* 菜单项 */
+.dark .ke-menu-item,
+.dark .ke-colorpicker-cell,
+.dark .ke-plugin-emoticons .ke-cell,
+.dark .ke-plugin-filemanager-body .ke-item {
+  background-color: #2d2d2d !important;
+  border-color: #3e3e3e !important;
+}
+
+.dark .ke-menu-item-left,
+.dark .ke-menu-item-right,
+.dark .ke-dialog-body,
+.dark .ke-dialog-row,
+.dark .ke-colorpicker-table {
+  color: #d4d4d4 !important;
+}
+
+/* 输入框、文本域 */
+.dark .ke-input-text,
+.dark .ke-input-number,
+.dark .ke-input-color,
+.dark .ke-textarea,
+.dark .ke-plugin-plainpaste-textarea,
+.dark .ke-plugin-wordpaste-iframe {
+  background-color: #0d1117 !important;
+  border-color: #3e3e3e !important;
+  color: #c9d1d9 !important;
+}
+
+/* 按钮 */
+.dark .ke-button-common,
+.dark .ke-button {
+  background-image: none !important;
+  background-color: #2d2d2d;
+  color: #d4d4d4;
+  border: 1px solid #3e3e3e;
+}
+.dark .ke-button:hover {
+  background-color: #3e3e3e;
+}
+
+/* 对话框关闭按钮 */
+.dark .ke-dialog-icon-close {
+  filter: invert(1);
+}
+
+/* 选项卡 */
+.dark .ke-tabs-li {
+  background-color: #2d2d2d;
+  border-color: #3e3e3e;
+  color: #aaa;
+}
+.dark .ke-tabs-li-selected,
+.dark .ke-tabs-li-on {
+  background-color: #1e1e1e;
+  border-bottom-color: #1e1e1e;
+  color: #fff;
+}
+
+/* 进度条 */
+.dark .ke-progressbar-bar {
+  border-color: #5690d2;
+}
+.dark .ke-progressbar-bar-inner {
+  background-color: #5690d2;
+}
+
+/* SWFUpload 相关 */
+.dark .ke-swfupload-body {
+  background-color: #1e1e1e;
+  border-color: #3e3e3e;
+}
+.dark .ke-swfupload-body .ke-photo {
+  background-color: #2d2d2d;
+  border-color: #3e3e3e;
+}
+.dark .ke-swfupload-body .ke-delete {
+  filter: invert(1);
+}
+
+/* 文件管理器头部 */
+.dark .ke-plugin-filemanager-header {
+  color: #d4d4d4;
+}
+
+/* 遮罩层 */
+.dark .ke-dialog-mask {
+  background-color: #000 !important;
+  opacity: 0.7;
+}
+
+/* ========== 关键：图标反色（修正版） ========== */
+/* 匹配所有 ke-icon-xxx 类和工具栏图标容器 */
+.dark [class*="ke-icon-"],
+.dark .ke-toolbar-icon {
+  filter: invert(1) brightness(0.9);
+  /* 避免背景图错位 */
+  background-color: transparent !important;
+}
+
+/* 如果图标仍然不亮，可尝试强制所有背景图片反色 */
+.dark .ke-toolbar-icon-url {
+  filter: invert(1) brightness(0.9);
+}
+
+/* 修正对话框头部背景图 */
+.dark .ke-dialog-header {
+  background: #2d2d2d !important;
+}
+
+.dark .ke-edit-iframe html {
+  background-color: #0d1117 !important;
+  color: #c9d1d9 !important;
+}

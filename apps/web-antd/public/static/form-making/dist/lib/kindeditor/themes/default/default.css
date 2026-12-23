@@ -1,3 +1,5 @@
+@import "dark.css";
+
 /* common */
 .ke-inline-block {
 	display: -moz-inline-stack;
