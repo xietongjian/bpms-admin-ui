@@ -22,15 +22,11 @@ enum Api {
 }
 
 export const getPersonalPageList = (params: any) => {
-  const entity = params || {};
-  const showRoles = params.showRoles;
-  if (entity) {
-    delete entity.showRoles;
-  }
+  const { showRoles, ...entity } = params || {};
   const url = showRoles
     ? `${Api.PersonalPageListShowRows}?showRoles=${showRoles}`
     : Api.PersonalPageList;
-  return requestClient.post<any>(url, params);
+  return requestClient.post(url, entity);
 };
 
 export const saveOrUpdate = (params?: any) =>
@@ -40,11 +36,10 @@ export const importPersonalExcelByData = (params: any) =>
   requestClient.post(Api.ImportPersonalExcelByData, params);
 
 // 下载Excel - 人员导入模板
-export const downloadPersonalExcelTemplate = (params: any) => {
+export const downloadPersonalExcelTemplate = (_params: any) => {
   // FIXME
-  const comValue = {}; // qs.stringify(params);
-
-  const downUrl = `${import.meta.env.VITE_GLOB_API_URL + Api.DownSystemDataImportTemplate}?${comValue}`;
+  const downUrl =
+    import.meta.env.VITE_GLOB_API_URL + Api.DownSystemDataImportTemplate;
 
   doDownload(downUrl);
 
@@ -99,7 +94,7 @@ export const syncPersonalsByDeptId = (params: { deptId: string }) =>
  * 重置人员密码，返回新密码
  */
 export const resetPassword = (code: string) =>
-  requestClient.post<any>(
+  requestClient.post(
     `${Api.ResetPassword}/${code}`,
     {},
     { responseReturn: 'body' },

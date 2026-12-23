@@ -1393,3 +1393,10 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 4. 系统变量（`views/base/systemConfig/index.vue`、`systemConfig.data.ts`）：按旧项目补序号列与列宽、`border:true`、图片列改用 `configValue`（接口返回 `imageBase64` 为空导致图片不显示）、修改弹窗标题由「添加」改「修改」、上传改用 `file.arrayBuffer()`、清理 `placement`/空函数。
 5. 操作日志（`views/privilege/loginLog`）：`loginLog.data.ts` 列按旧项目重排（独立 checkbox 列、工号/姓名/IP/类型彩色 Tag/内容/参数+复制/时间格式化），`index.vue` 补 slots；`LoginLogDetailModal.vue` 参考旧项目 `Description` 重写为 1000px `Descriptions`（8 项、类型 Tag、参数 `JsonPreview`、取消文案「关闭」）。
 6. Playwright 严格实测（控制台无报错）：人员管理操作列 180px/4 按钮位、下拉「设置领导/同步」、850px 弹窗与 `setLeaderCode` 链路（请求拦截避免脏数据）；系统配置 35 面板/2 设置图标/搜索过滤/工作台布局全屏弹窗/1200px 代码编辑器、颜色块·图片·Switch·文本·备注展示；应用管理两弹窗均 700px 且标题/Alert/按钮/表单字段正确；系统变量序号列与 3 张图片 URL 正常、修改标题「修改」；操作日志列与类型 Tag、1000px 详情弹窗 8 项。
+
+## 第五十三轮（2026-12-23）：人员管理上级领导列与设置领导回显/保存
+
+1. 根因：旧项目 `useTable` 的 `searchInfo: { showRoles: true }` 使列表请求走 `/flow/org/prodPersonal/getPagerModelShowRoles?showRoles=true`，后端才会返回 `leaderName` 与 `roles`；新项目 `gridOptions.proxyConfig.ajax.query` 未传 `showRoles`，走 `/flow/org/personal/getPagerModel`，`leaderCode` 有值但 `leaderName` 恒为 `null`，导致「上级领导」列显示 `-`；又因 `handleSettingLeader` 仅在 `record.leaderCode && record.leaderName` 时构造 `selectedList`，已有领导无法带入弹窗回显，且保存后列表仍看不到领导变化。
+2. `api/org/personal.ts`：`getPersonalPageList` 用解构 `{ showRoles, ...entity }` 分离 `showRoles` 与请求体，避免污染调用方入参；顺带清理 `downloadPersonalExcelTemplate` 历史 lint 债务（`comValue` 字符串化报错、未用参数）与 `resetPassword` 冗余泛型。
+3. `views/org/personal/index.vue`：列表请求补 `showRoles: true`，对齐旧项目 `getPagerModelShowRoles` 接口，使领导列与角色列正常加载、已选领导按 `leaderCode + leaderName` 回显 850px 单选弹窗，`setLeaderCode` 保存后刷新列表即时生效。
+4. Playwright 真实端到端实测（`fc_tmp/qa/verify-leader-fix.mjs`，控制台无报错）：首行「诸葛亮(200000014)」上级领导列显示「xr财务部」，弹窗回显 Tag「xr财务部」且单选选中；改为「xr总裁」后列表与二次打开弹窗均更新为「xr总裁」；恢复原领导「xr财务部」后列表与回显还原，测试数据已清理。

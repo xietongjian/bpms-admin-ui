@@ -151,6 +151,7 @@ const gridOptions: VxeGridProps<any> = {
             pageSize: page.pageSize,
           },
           entity: formValues || {},
+          showRoles: true,
         });
       },
     },
