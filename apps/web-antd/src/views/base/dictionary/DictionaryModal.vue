@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-
 import { useVbenModal } from '@vben/common-ui';
 
 import { message } from 'ant-design-vue';
@@ -16,13 +15,12 @@ const [BasicModal, modalApi] = useVbenModal({
   onCancel() {
     modalApi.close();
   },
-  onOpenChange(isOpen: boolean) {
+  onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
       const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        formApi.setValues(values);
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
+      await formApi.reset();
+      await formApi.setValues(values || {});
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   },
   onConfirm() {
@@ -35,7 +33,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,

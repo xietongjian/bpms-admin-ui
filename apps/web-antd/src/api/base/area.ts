@@ -1,5 +1,5 @@
 import { requestClient } from '#/api/request';
-import { listToTree, forEach } from '#/utils/helper/treeHelper';
+import { forEach, listToTree } from '#/utils/helper/treeHelper';
 
 enum Api {
   GetAreas = '/flow/base/area/getAreas',
@@ -10,18 +10,21 @@ enum Api {
 }
 
 export const getAreasListData = (params?: any) => {
-  return requestClient.post<any>(Api.GetAreas, params);
+  return requestClient.post(Api.GetAreas, params);
 };
 
-
 export const getAreas = (params?: any) => {
-  const result = requestClient.post<any>(Api.GetAreas, params);
+  const result = requestClient.post(Api.GetAreas, params);
   return Promise.resolve(result).then((res: any) => {
     res.forEach((item) => {
       item.key = item.code;
       item.title = item.name;
     });
-    const treeData = listToTree(res, { id: 'code', children: 'children', pid: 'pcode' });
+    const treeData = listToTree(res, {
+      id: 'code',
+      children: 'children',
+      pid: 'pcode',
+    });
     forEach(
       treeData,
       (node) => {
@@ -36,16 +39,17 @@ export const getAreas = (params?: any) => {
 };
 
 export const getAreasByPcode = (params?: any) => {
-  return requestClient.get<any>(Api.GetAreasByPcode, params);
+  return requestClient.get(Api.GetAreasByPcode, params);
 };
 
-export const saveOrUpdate = (params: any) => requestClient.post<any>(Api.SaveOrUpdate, params, {responseReturn: 'body'});
+export const saveOrUpdate = (params: any) =>
+  requestClient.post(Api.SaveOrUpdate, params, { responseReturn: 'body' });
 
 export const deleteByIds = (params: Array<string>) =>
-  requestClient.post<any>(Api.Delete + '/', params);
+  requestClient.post(`${Api.Delete}/`, params, { responseReturn: 'body' });
 
 export const deleteById = (id: string) =>
-  requestClient.post<any>(Api.Delete + '/' + id, {}, {responseReturn: 'body'});
+  requestClient.post(`${Api.Delete}/${id}`, {}, { responseReturn: 'body' });
 
 export const checkEntityExist = (params: any) =>
   requestClient.post<boolean>(Api.CheckEntityExist, params);

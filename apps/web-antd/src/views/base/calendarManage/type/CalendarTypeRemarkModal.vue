@@ -9,7 +9,7 @@ import { updateCalendarTypeRemark } from '#/api/base/calendarManage/calendarType
 import { remarkFormSchema } from './calendarType.data';
 
 const emit = defineEmits<{
-  onSuccess: [void];
+  onSuccess: [];
 }>();
 
 const [BasicModal, modalApi] = useVbenModal({
@@ -17,13 +17,12 @@ const [BasicModal, modalApi] = useVbenModal({
   onCancel() {
     modalApi.close();
   },
-  onOpenChange(isOpen: boolean) {
+  onOpenChange: async (isOpen: boolean) => {
     if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        formApi.setValues(values);
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
+      const values = (modalApi.getData() || {}) as Record<string, any>;
+      await formApi.reset();
+      await formApi.setValues({ id: values.id, remark: values.remark });
+      modalApi.setState({ loading: false, confirmLoading: false });
     }
   },
   onConfirm() {

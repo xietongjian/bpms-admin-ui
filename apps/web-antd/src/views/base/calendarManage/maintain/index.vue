@@ -3,148 +3,42 @@ import type { VbenFormProps } from '@vben/common-ui';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import { nextTick, onMounted, ref } from 'vue';
+import { onMounted, ref } from 'vue';
 
-import { ColPage, useVbenForm, useVbenModal } from '@vben/common-ui';
+import { ColPage } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { Button, message, Tag } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deleteCalendarYear,
   getCalendarTypePage,
   getCalendarYearPage,
-  updateYearCalendar,
 } from '#/api/base/calendarManage/calendarMaintain.api';
-import { VbenTableAction } from '#/adapter/vxe-table';
+
+import { calendarColumns, searchFormSchema } from './calendarMaintain.data';
+import CalendarModal from './CalendarModal.vue';
+import CalendarYearModal from './CalendarYearModal.vue';
 
 const typeLoading = ref(false);
 const calendarTypes = ref<any[]>([]);
 const selectedType = ref<any>();
-
-const [YearForm, yearFormApi] = useVbenForm({
-  commonConfig: { labelWidth: 80 },
-  schema: [
-    { component: 'Input', fieldName: 'id', componentProps: { hidden: true } },
-    {
-      component: 'Input',
-      fieldName: 'typeCode',
-      componentProps: { hidden: true },
-    },
-    {
-      component: 'Input',
-      fieldName: 'year',
-      label: '年份',
-      rules: 'required',
-      componentProps: { placeholder: '请输入年份' },
-    },
-    {
-      component: 'Input',
-      fieldName: 'name',
-      label: '名称',
-      componentProps: { placeholder: '请输入名称' },
-    },
-  ],
-});
-
-const [YearModal, yearModalApi] = useVbenModal({
-  showCancelButton: false,
-  showConfirmButton: true,
-  confirmText: '确定',
-  onOpenChange: async (isOpen) => {
-    if (isOpen) {
-      const data = yearModalApi.getData() as
-        | undefined
-        | { currentType: any; isUpdate: boolean; record: any; };
-      await yearFormApi.resetForm();
-      if (data?.record) yearFormApi.setValues(data.record);
-      if (data?.currentType)
-        yearFormApi.setValues({ typeCode: data.currentType.type });
-    }
-  },
-  onConfirm: async () => {
-    const { valid } = await yearFormApi.validate();
-    if (!valid) return;
-    const values = yearFormApi.getValues();
-    yearModalApi.setState({ confirmLoading: true });
-    try {
-      await updateYearCalendar(values);
-      message.success('保存成功');
-      yearModalApi.close();
-      reload();
-    } catch {
-    } finally {
-      yearModalApi.setState({ confirmLoading: false });
-    }
-  },
-});
-
-const [RuleForm, ruleFormApi] = useVbenForm({
-  commonConfig: { labelWidth: 80 },
-  schema: [
-    { component: 'Input', fieldName: 'id', componentProps: { hidden: true } },
-    {
-      component: 'DatePicker',
-      fieldName: 'date',
-      label: '日期',
-      componentProps: { style: { width: '100%' } },
-    },
-    {
-      component: 'Select',
-      fieldName: 'type',
-      label: '类型',
-      componentProps: {
-        options: [
-          { label: '工作日', value: 'WORKDAY' },
-          { label: '休息日', value: 'RESTDAY' },
-          { label: '节假日', value: 'HOLIDAY' },
-        ],
-      },
-    },
-    { component: 'Input', fieldName: 'remark', label: '备注' },
-  ],
-});
-
-const [RuleModal, ruleModalApi] = useVbenModal({
-  showCancelButton: false,
-  showConfirmButton: true,
-  confirmText: '确定',
-  onConfirm: async () => {
-    ruleModalApi.close();
-  },
-});
+const calendarYearModalRef = ref();
+const calendarModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
   submitOnEnter: true,
-  commonConfig: { labelWidth: 60 },
+  commonConfig: { labelWidth: 80 },
+  schema: searchFormSchema,
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2',
-  actionWrapperClass: 'pl-2',
-  schema: [
-    {
-      component: 'Input',
-      fieldName: 'keyword',
-      label: '关键字',
-      componentProps: { placeholder: '请输入关键字', allowClear: true },
-    },
-  ],
+  actionWrapperClass: 'pl-2 !justify-end md:!justify-start',
+  actionPosition: 'left',
+  actionLayout: 'inline',
 };
 
 const gridOptions: VxeGridProps = {
-  columns: [
-    { type: 'seq', width: 60, align: 'center' },
-    { field: 'year', title: '年份', align: 'left', width: 120 },
-    { field: 'name', title: '名称', align: 'left', minWidth: 150 },
-    { field: 'typeName', title: '类型', align: 'left', width: 150 },
-    { field: 'createTime', title: '创建时间', width: 180, align: 'center' },
-    {
-      cellRender: { name: 'VbenTableAction' },
-      field: 'action',
-      fixed: 'right',
-      title: '操作',
-      width: 200,
-    },
-  ],
+  columns: calendarColumns,
   columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
@@ -155,41 +49,25 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getCalendarYearPage({
-          ...formValues,
-          typeCode: selectedType.value?.type,
           pageNum: page.currentPage,
           pageSize: page.pageSize,
+          typeCode: selectedType.value?.type,
+          ...formValues,
         });
       },
     },
   },
 };
 
-const [BasicTable, gridApi] = useVbenVxeGrid({ formOptions, gridOptions });
-
-/** 等表格代理初始化完成后再刷新，避免 mount 阶段调用 reload 报 commitProxy 错误 */
-async function reload() {
-  for (let i = 0; i < 20; i++) {
-    await nextTick();
-    const grid: any = (gridApi as any)?.grid;
-    if (grid && typeof grid.commitProxy === 'function') {
-      await (gridApi as any).reload();
-      return;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 50));
-  }
-}
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 async function fetchCalendarTypes() {
   typeLoading.value = true;
   try {
     const res = await getCalendarTypePage({ pageNum: 1, pageSize: 999 });
-    calendarTypes.value = res?.rows || res?.result?.items || [];
-    if (calendarTypes.value.length > 0) {
-      selectedType.value = calendarTypes.value[0];
-      await nextTick();
-      await reload();
-    }
+    calendarTypes.value = res?.rows || [];
+    selectedType.value = calendarTypes.value[0];
+    await tableApi.reload();
   } finally {
     typeLoading.value = false;
   }
@@ -197,47 +75,89 @@ async function fetchCalendarTypes() {
 
 async function handleTypeSelect(item: any) {
   selectedType.value = item;
-  await reload();
+  await tableApi.reload();
 }
+
 function handleCreate() {
-  yearModalApi.setData({ isUpdate: false, currentType: selectedType.value });
-  yearModalApi.open();
+  calendarYearModalRef.value.setData({
+    isUpdate: false,
+    currentType: selectedType.value,
+  });
+  calendarYearModalRef.value.open();
 }
+
 function handleEdit(record: any) {
-  yearModalApi.setData({
+  calendarYearModalRef.value.setData({
     isUpdate: true,
     record,
     currentType: selectedType.value,
   });
-  yearModalApi.open();
+  calendarYearModalRef.value.open();
 }
+
 function handleRule(record: any) {
-  ruleModalApi.setData({ record });
-  ruleModalApi.open();
+  calendarModalRef.value.setData({ record });
+  calendarModalRef.value.open();
 }
+
+function getDeleteConfirmTitle(record: any) {
+  const names = Array.isArray(record.orgNames)
+    ? record.orgNames.filter(Boolean)
+    : [];
+  return names.length > 0
+    ? `该日历已被【${names.join('、')}】使用，确认删除吗？`
+    : '是否确认删除该日历？';
+}
+
 async function handleDelete(record: any) {
   await deleteCalendarYear(record.id);
   message.success('删除成功');
-  await reload();
+  await tableApi.reload();
 }
 
-onMounted(() => {
-  fetchCalendarTypes();
-});
+function createActions(row: any) {
+  return [
+    {
+      tooltip: '编辑',
+      icon: 'clarity:note-edit-line',
+      onClick: handleEdit.bind(null, row),
+    },
+    {
+      tooltip: '设置规则',
+      icon: 'ant-design:calendar-outlined',
+      onClick: handleRule.bind(null, row),
+    },
+    {
+      tooltip: '删除',
+      icon: 'ant-design:delete-outlined',
+      danger: true,
+      popConfirm: {
+        title: getDeleteConfirmTitle(row),
+        confirm: handleDelete.bind(null, row),
+      },
+    },
+  ];
+}
+
+function handleSuccess() {
+  tableApi.reload();
+}
+
+onMounted(fetchCalendarTypes);
 </script>
 
 <template>
-  <ColPage :left-width="20">
+  <ColPage :left-width="20" auto-content-height content-class="h-full">
     <template #left>
-      <div class="p-3">
-        <div class="font-semibold h-8 leading-8 mb-2">日历类型</div>
-        <div v-if="typeLoading" class="text-center py-4 text-gray-400">
+      <div class="h-full bg-card p-3">
+        <div class="mb-2 h-8 font-semibold leading-8">日历类型</div>
+        <div v-if="typeLoading" class="py-4 text-center text-gray-400">
           加载中...
         </div>
         <div
           v-for="item in calendarTypes"
           :key="item.id"
-          class="flex items-center justify-between min-h-[40px] mb-2 px-3 cursor-pointer border border-transparent rounded transition-all"
+          class="mb-2 flex min-h-[40px] cursor-pointer items-center justify-between rounded border border-transparent px-3 transition-all"
           :class="{
             'border-blue-300 bg-blue-50 text-blue-500':
               selectedType?.id === item.id,
@@ -245,40 +165,39 @@ onMounted(() => {
           @click="handleTypeSelect(item)"
         >
           <span>{{ item.name }}</span>
-          <span class="text-gray-400 text-xs">{{ item.type }}</span>
+          <span class="text-xs text-gray-400">{{ item.type }}</span>
         </div>
       </div>
     </template>
-    <template #right>
-      <BasicTable table-title="日历维护" @create="handleCreate">
+    <div class="h-full bg-card">
+      <BasicTable table-title="日历维护">
+        <template #toolbar-tools>
+          <Button
+            type="primary"
+            :disabled="!selectedType"
+            @click="handleCreate"
+          >
+            新增日历
+          </Button>
+        </template>
+        <template #status="{ row }">
+          <Tag :color="Number(row.status) === 1 ? 'green' : 'red'">
+            {{ Number(row.status) === 1 ? '启用' : '停用' }}
+          </Tag>
+        </template>
+        <template #orgNames="{ row }">
+          {{
+            Array.isArray(row.orgNames) && row.orgNames.length > 0
+              ? row.orgNames.join('、')
+              : '-'
+          }}
+        </template>
         <template #action="{ row }">
-          <VbenTableAction
-            :actions="[
-              {
-                label: '编辑',
-                icon: 'clarity:note-edit-line',
-                onClick: () => handleEdit(row),
-              },
-              {
-                label: '规则',
-                icon: 'ant-design:calendar-outlined',
-                onClick: () => handleRule(row),
-              },
-              {
-                label: '删除',
-                icon: 'ant-design:delete-outlined',
-                color: 'error',
-                popConfirm: {
-                  title: '是否确认删除',
-                  confirm: () => handleDelete(row),
-                },
-              },
-            ]"
-          />
+          <VbenTableAction align="center" :actions="createActions(row)" />
         </template>
       </BasicTable>
-    </template>
+    </div>
   </ColPage>
-  <YearModal><YearForm /></YearModal>
-  <RuleModal><RuleForm /></RuleModal>
+  <CalendarYearModal ref="calendarYearModalRef" @success="handleSuccess" />
+  <CalendarModal ref="calendarModalRef" @success="handleSuccess" />
 </template>

@@ -10,7 +10,6 @@ import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { deleteByIds, dictionaryPageList } from '#/api/base/dictionary';
-
 import { PerEnum } from '#/enums/perEnum';
 
 import { columns, searchFormSchema } from './dictionary.data';
@@ -93,7 +92,6 @@ function createActions(row: Recordable<any>) {
       tooltip: '删除',
       icon: 'ant-design:delete-outlined',
       danger: true,
-      onClick: handleDeleteStop.bind(null, row),
       popConfirm: {
         title: '是否确认删除',
         confirm: handleDelete.bind(null, row),
@@ -124,18 +122,12 @@ function cleanTableData() {
   tableApi.reload();
 }
 
-function handleEdit(record: Recordable<any>, e) {
-  e.stopPropagation();
-
+function handleEdit(record: Recordable<any>) {
   dictionaryModalRef.value.setData(record);
   dictionaryModalRef.value.open();
   dictionaryModalRef.value.setState({
     title: '修改字典',
   });
-}
-
-function handleDeleteStop(record: Recordable<any>, e) {
-  e.stopPropagation();
 }
 
 async function handleDelete(record: Recordable<any>) {
@@ -168,12 +160,14 @@ defineExpose({
           :disabled="dictTypeId === ''"
           type="primary"
           @click="handleCreate"
-          >
-新增
-</Button>
+        >
+          新增
+        </Button>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
+        <div @click.stop>
+          <VbenTableAction :actions="createActions(row)" />
+        </div>
       </template>
     </BasicTable>
     <DictionaryModal ref="dictionaryModalRef" @success="handleSuccess" />

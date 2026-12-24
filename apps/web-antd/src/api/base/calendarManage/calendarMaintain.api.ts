@@ -19,7 +19,7 @@ function buildPageParams(params: any, extraEntity: Record<string, any> = {}) {
     pageNum: params?.pageNum || 1,
     pageSize: params?.pageSize || 10,
   };
-  const entity = { ...(params || {}), ...extraEntity };
+  const entity = { ...params, ...extraEntity };
   delete entity.pageNum;
   delete entity.pageSize;
   return { entity, query };
@@ -30,7 +30,7 @@ function buildPageParams(params: any, extraEntity: Record<string, any> = {}) {
  * @param params
  */
 export async function getCalendarTypePage(params: any) {
-  return requestClient.post<any>(Api.CalendarTypePage, buildPageParams(params));
+  return requestClient.post(Api.CalendarTypePage, buildPageParams(params));
 }
 
 /**
@@ -38,15 +38,17 @@ export async function getCalendarTypePage(params: any) {
  * @param params
  */
 export async function getCalendarYearPage(params: any) {
-  return requestClient.post<any>(Api.CalendarYearPage, buildPageParams(params));
+  return requestClient.post(Api.CalendarYearPage, buildPageParams(params));
 }
 
 /**
  * 初始化年日
  * @param params
  */
-export async function initYearDays(params: { year: number }) {
-  return requestClient.post<any>(Api.InitYearDays, params, { responseReturn: 'body' });
+export async function initYearDays(params: any) {
+  return requestClient.post(Api.InitYearDays, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -54,15 +56,20 @@ export async function initYearDays(params: { year: number }) {
  * @param params
  */
 export async function updateYearCalendar(params: any) {
-  return requestClient.post<any>(Api.UpdateYearCalendar, params, { responseReturn: 'body' });
+  return requestClient.post(Api.UpdateYearCalendar, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
  * 获取某年某月的日
  * @param params
  */
-export async function getDaysByYearMonth(params: { year: number; month: number }) {
-  return requestClient.post<any>(Api.GetDaysByYearMonth, params);
+export async function getDaysByYearMonth(params: {
+  month: string;
+  yearId: string;
+}) {
+  return requestClient.post(Api.GetDaysByYearMonth, params);
 }
 
 /**
@@ -70,7 +77,9 @@ export async function getDaysByYearMonth(params: { year: number; month: number }
  * @param params
  */
 export async function updateDayType(params: any) {
-  return requestClient.post<any>(Api.UpdateDayType, params, { responseReturn: 'body' });
+  return requestClient.post(Api.UpdateDayType, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -78,7 +87,9 @@ export async function updateDayType(params: any) {
  * @param params
  */
 export async function updateDayRemark(params: any) {
-  return requestClient.post<any>(Api.UpdateDayRemark, params, { responseReturn: 'body' });
+  return requestClient.post(Api.UpdateDayRemark, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -86,5 +97,5 @@ export async function updateDayRemark(params: any) {
  * @param id
  */
 export async function deleteCalendarYear(id: string) {
-  return requestClient.post<any>(`${Api.DeleteYear}${id}`, {}, { responseReturn: 'body' });
+  return requestClient.get(`${Api.DeleteYear}${id}`);
 }

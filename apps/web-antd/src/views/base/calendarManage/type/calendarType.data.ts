@@ -1,19 +1,24 @@
+import type { VbenFormProps, VbenFormSchema } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { VbenFormProps } from '@vben/common-ui';
+
 import { z } from '#/adapter/form';
 
 export const calendarTypeColumns: VxeGridProps['columns'] = [
+  { type: 'checkbox', width: 50, align: 'center' },
   { type: 'seq', title: '序号', width: 60, align: 'center' },
-  { field: 'code', title: '编码', width: 160, align: 'left' },
   { field: 'name', title: '名称', minWidth: 160, align: 'left' },
-  { field: 'sortNo', title: '排序', width: 100, align: 'center' },
+  { field: 'type', title: '编码', width: 160, align: 'left' },
+  { field: 'sort', title: '排序', width: 100, align: 'center' },
   { field: 'remark', title: '备注', minWidth: 200, align: 'left' },
+  { field: 'createTime', title: '创建时间', width: 180, align: 'center' },
+  { field: 'updateTime', title: '更新时间', width: 180, align: 'center' },
   {
     slots: { default: 'action' },
     field: 'action',
     fixed: 'right',
     title: '操作',
-    width: 'auto',
+    width: 220,
   },
 ];
 
@@ -27,44 +32,47 @@ export const searchFormSchema: VbenFormProps['schema'] = [
       allowClear: true,
     },
   },
+  {
+    component: 'Input',
+    fieldName: 'type',
+    label: '编码',
+    componentProps: {
+      placeholder: '请输入编码',
+      allowClear: true,
+    },
+  },
 ];
 
-export const calendarTypeFormSchema = [
+export const calendarTypeFormSchema: VbenFormSchema[] = [
   {
     component: 'Input',
     fieldName: 'id',
-    label: 'id',
-    componentProps: {
-      hidden: true,
-    },
+    label: 'ID',
+    hide: true,
   },
   {
     component: 'Input',
-    fieldName: 'code',
+    fieldName: 'type',
     label: '编码',
     rules: z.string().min(1, '请输入编码').max(50, '编码长度不超过50个字符'),
-    componentProps: {
-      placeholder: '请输入编码',
-    },
+    componentProps: { placeholder: '请输入编码' },
   },
   {
     component: 'Input',
     fieldName: 'name',
     label: '名称',
     rules: z.string().min(1, '请输入名称').max(50, '名称长度不超过50个字符'),
-    componentProps: {
-      placeholder: '请输入名称',
-    },
+    componentProps: { placeholder: '请输入名称' },
   },
   {
     component: 'InputNumber',
-    fieldName: 'sortNo',
+    fieldName: 'sort',
     label: '排序',
-    defaultValue: 100,
+    defaultValue: 1,
     componentProps: {
       placeholder: '请输入排序号',
-      min: 0,
-      max: 999999999,
+      min: 1,
+      max: 9999,
       style: { width: '100%' },
     },
   },
@@ -72,30 +80,22 @@ export const calendarTypeFormSchema = [
     component: 'Textarea',
     fieldName: 'remark',
     label: '备注',
-    componentProps: {
-      placeholder: '请输入备注',
-      rows: 3,
-    },
+    componentProps: { placeholder: '请输入备注', rows: 4 },
   },
 ];
 
-export const remarkFormSchema = [
+export const remarkFormSchema: VbenFormSchema[] = [
   {
     component: 'Input',
     fieldName: 'id',
-    label: 'id',
-    componentProps: {
-      hidden: true,
-    },
+    label: 'ID',
+    hide: true,
   },
   {
     component: 'Textarea',
     fieldName: 'remark',
     label: '备注',
     rules: z.string().min(1, '请输入备注'),
-    componentProps: {
-      placeholder: '请输入备注',
-      rows: 3,
-    },
+    componentProps: { placeholder: '请输入备注', rows: 5 },
   },
 ];

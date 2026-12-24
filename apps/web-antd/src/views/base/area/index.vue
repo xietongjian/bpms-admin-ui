@@ -1,16 +1,21 @@
 <script lang="ts" setup>
-import { VbenTableAction } from '#/adapter/vxe-table';
-import {ref} from 'vue';
-import {message, Button} from 'ant-design-vue';
-import {PerEnum} from '#/enums/perEnum';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {Recordable} from '@vben/types';
-import {getAreasListData, deleteById} from '#/api/base/area';
-import {columns, searchFormSchema} from './area.data';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { Button, message } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import { deleteByIds, getAreasListData } from '#/api/base/area';
+import { PerEnum } from '#/enums/perEnum';
+
+import { columns, searchFormSchema } from './area.data';
 import AreaModal from './AreaModal.vue';
-import {Page} from "@vben/common-ui";
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
 
 const areaModalRef = ref();
 const PerPrefix = 'Area:';
@@ -34,7 +39,7 @@ const formOptions: VbenFormProps = {
 const gridOptions: VxeGridProps = {
   columns,
   showOverflow: true,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   pagerConfig: {
     enabled: false,
   },
@@ -53,14 +58,14 @@ const gridOptions: VxeGridProps = {
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         return await getAreasListData(formValues);
       },
     },
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function createActions(row: Recordable<any>) {
   return [
@@ -80,9 +85,6 @@ function createActions(row: Recordable<any>) {
       auth: [PerPrefix + PerEnum.DELETE],
       tooltip: '删除',
       icon: 'ant-design:delete-outlined',
-      onClick: (e) => {
-        e.stopPropagation();
-      },
       danger: true,
       popConfirm: {
         title: '是否确认删除',
@@ -97,35 +99,32 @@ function handleCreate() {
   areaModalRef.value.setData({});
   areaModalRef.value.open();
   areaModalRef.value.setState({
-    title: '新增区域'
+    title: '新增区域',
   });
 }
 
-function handleEdit(record: Recordable<any>, e) {
-  e.stopPropagation();
+function handleEdit(record: Recordable<any>) {
   areaModalRef.value.setData(record);
   areaModalRef.value.open();
   areaModalRef.value.setState({
-    title: '修改区域'
+    title: '修改区域',
   });
 }
 
-function handleCreateChild(record: Recordable<any>, e) {
-  e.stopPropagation();
-  areaModalRef.value.setData({pcode: record.code});
+function handleCreateChild(record: Recordable<any>) {
+  areaModalRef.value.setData({ pcode: record.code });
   areaModalRef.value.open();
   areaModalRef.value.setState({
-    title: '新增【' + record.name + '】的子区域'
+    title: `新增【${record.name}】的子区域`,
   });
 }
 
-async function handleDelete(record: Recordable<any>, e) {
-  e.stopPropagation();
+async function handleDelete(record: Recordable<any>) {
   if (record.children && record.children.length > 0) {
     message.warning('有子节点，不能删除！');
     return;
   }
-  const {success, msg} = await deleteById(record.code);
+  const { success, msg } = await deleteByIds([record.code]);
   if (success) {
     message.success(msg);
     tableApi.reload();
@@ -143,12 +142,20 @@ function handleSuccess() {
   <Page auto-content-height>
     <BasicTable table-title="区域列表">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+        >
+          新增
+        </Button>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)"/>
+        <div @click.stop>
+          <VbenTableAction :actions="createActions(row)" />
+        </div>
       </template>
     </BasicTable>
-    <AreaModal ref="areaModalRef" @success="handleSuccess"/>
+    <AreaModal ref="areaModalRef" @success="handleSuccess" />
   </Page>
 </template>

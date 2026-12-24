@@ -12,12 +12,12 @@ enum Api {
 /**
  * 组装分页参数：后端要求 { query, entity }
  */
-function buildPageParams(params: any) {
+function buildPageParams(params: any, extraEntity: Record<string, any> = {}) {
   const query = {
     pageNum: params?.pageNum || 1,
     pageSize: params?.pageSize || 10,
   };
-  const entity = { ...(params || {}) };
+  const entity = { ...params, ...extraEntity };
   delete entity.pageNum;
   delete entity.pageSize;
   return { entity, query };
@@ -28,7 +28,11 @@ function buildPageParams(params: any) {
  * @param params
  */
 export async function getCalendarYearOrgPage(params: any) {
-  return requestClient.post<any>(Api.CalendarYearOrgPage, buildPageParams(params));
+  const { orgId, ...rest } = params || {};
+  return requestClient.post(
+    Api.CalendarYearOrgPage,
+    buildPageParams(rest, { orgId }),
+  );
 }
 
 /**
@@ -36,7 +40,9 @@ export async function getCalendarYearOrgPage(params: any) {
  * @param params
  */
 export async function saveCalendarYearOrg(params: any) {
-  return requestClient.post<any>(Api.CalendarYearOrgSaveOrUpdate, params, { responseReturn: 'body' });
+  return requestClient.post(Api.CalendarYearOrgSaveOrUpdate, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -44,7 +50,9 @@ export async function saveCalendarYearOrg(params: any) {
  * @param params
  */
 export async function updateCalendarYearOrgRemark(params: any) {
-  return requestClient.post<any>(Api.CalendarYearOrgUpdateRemark, params, { responseReturn: 'body' });
+  return requestClient.post(Api.CalendarYearOrgUpdateRemark, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -52,19 +60,27 @@ export async function updateCalendarYearOrgRemark(params: any) {
  * @param id
  */
 export async function deleteCalendarYearOrgById(id: string) {
-  return requestClient.post<any>(`${Api.CalendarYearOrgDeleteById}${id}`, {}, { responseReturn: 'body' });
+  return requestClient.post(
+    `${Api.CalendarYearOrgDeleteById}${id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }
 
 /**
  * 获取日历类型列表
  */
-export async function getCalendarTypeList() {
-  return requestClient.post<any>(Api.CalendarTypeList, {});
+export async function getCalendarTypeList(keyword = '') {
+  return requestClient.post(Api.CalendarTypeList, { keyword });
 }
 
 /**
  * 获取可用日历列表
  */
-export async function getAvailableCalendarList() {
-  return requestClient.post<any>(Api.CalendarYearList, {});
+export async function getAvailableCalendarList(params: {
+  keyword?: string;
+  typeCode?: string;
+  year?: string;
+}) {
+  return requestClient.post(Api.CalendarYearList, params);
 }

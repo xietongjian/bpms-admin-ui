@@ -1,20 +1,26 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
 import { Page } from '@vben/common-ui';
-import { Button, message } from 'ant-design-vue';
-import { PerEnum } from '#/enums/perEnum';
+
+import { Button, message, Modal } from 'ant-design-vue';
+
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { calendarTypeColumns, searchFormSchema } from './calendarType.data';
-import CalendarTypeModal from './CalendarTypeModal.vue';
-import CalendarTypeRemarkModal from './CalendarTypeRemarkModal.vue';
 import {
   deleteCalendarTypeBatch,
   deleteCalendarTypeById,
   getCalendarTypePage,
 } from '#/api/base/calendarManage/calendarType.api';
+import { PerEnum } from '#/enums/perEnum';
+
+import { calendarTypeColumns, searchFormSchema } from './calendarType.data';
+import CalendarTypeModal from './CalendarTypeModal.vue';
+import CalendarTypeRemarkModal from './CalendarTypeRemarkModal.vue';
 
 const PerPrefix = 'CalendarType:';
 
@@ -56,20 +62,29 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getCalendarTypePage({
-          pageIndex: page.currentPage - 1,
+          pageNum: page.currentPage,
           pageSize: page.pageSize,
-          entity: formValues || {},
+          ...formValues,
         });
       },
     },
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
+const gridEvents: VxeGridListeners = {
+  checkboxChange: ({ records }) => {
+    selectedRowKeys.value = records.map((item: any) => item.id);
+  },
+  checkboxAll: ({ records }) => {
+    selectedRowKeys.value = records.map((item: any) => item.id);
+  },
+};
 
-function handleSelectionChange(params: { records: Recordable[]; reserves: Recordable[] }) {
-  selectedRowKeys.value = params.records.map((item: any) => item.id);
-}
+const [BasicTable, tableApi] = useVbenVxeGrid({
+  formOptions,
+  gridEvents,
+  gridOptions,
+});
 
 function handleAdd() {
   calendarTypeModalRef.value.setData({});
@@ -105,30 +120,38 @@ async function handleDelete(record: Recordable<any>) {
     } else {
       message.error(msg);
     }
-  } catch (e: any) {
-    message.error(e?.message || '删除失败');
+  } catch (error: any) {
+    message.error(error?.message || '删除失败');
   }
 }
 
-async function handleBatchDelete() {
+function handleBatchDelete() {
   const ids = selectedRowKeys.value;
   if (ids.length === 0) {
     message.warning('请选择删除项');
     return;
   }
-  try {
-    const result = await deleteCalendarTypeBatch(ids);
-    const { success, msg } = result;
-    if (success) {
-      message.success(msg || '批量删除成功！');
-      selectedRowKeys.value = [];
-      await tableApi.reload();
-    } else {
-      message.error(msg);
-    }
-  } catch (e: any) {
-    message.error(e?.message || '批量删除失败');
-  }
+  Modal.confirm({
+    title: '批量删除',
+    content: `确定要删除选中的 ${ids.length} 个日历类型吗？`,
+    okText: '删除',
+    okType: 'danger',
+    async onOk() {
+      try {
+        const result = await deleteCalendarTypeBatch(ids);
+        const { success, msg } = result;
+        if (success) {
+          message.success(msg || '批量删除成功！');
+          selectedRowKeys.value = [];
+          await tableApi.reload();
+        } else {
+          message.error(msg);
+        }
+      } catch (error: any) {
+        message.error(error?.message || '批量删除失败');
+      }
+    },
+  });
 }
 
 function createActions(row: Recordable<any>) {
@@ -166,7 +189,7 @@ function handleSuccess() {
 
 <template>
   <Page auto-content-height>
-    <BasicTable table-title="日历类型管理" @checkbox-change="handleSelectionChange" @checkbox-all="handleSelectionChange">
+    <BasicTable table-title="日历类型管理">
       <template #toolbar-tools>
         <Button
           v-access:code="PerPrefix + PerEnum.ADD"
@@ -188,7 +211,10 @@ function handleSuccess() {
         <VbenTableAction align="center" :actions="createActions(row)" />
       </template>
     </BasicTable>
-    <CalendarTypeModal ref="calendarTypeModalRef" @onSuccess="handleSuccess" />
-    <CalendarTypeRemarkModal ref="calendarTypeRemarkModalRef" @onSuccess="handleSuccess" />
+    <CalendarTypeModal ref="calendarTypeModalRef" @on-success="handleSuccess" />
+    <CalendarTypeRemarkModal
+      ref="calendarTypeRemarkModalRef"
+      @on-success="handleSuccess"
+    />
   </Page>
 </template>

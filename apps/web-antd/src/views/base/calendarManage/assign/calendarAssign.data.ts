@@ -1,5 +1,7 @@
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { z } from '#/adapter/form';
 
 export const assignmentColumns: VxeGridProps['columns'] = [
@@ -45,17 +47,13 @@ export const assignmentFormSchema = [
     component: 'Input',
     fieldName: 'id',
     label: 'ID',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Input',
     fieldName: 'orgId',
     label: '组织ID',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Input',
@@ -66,7 +64,7 @@ export const assignmentFormSchema = [
     },
   },
   {
-    component: 'RadioGroup',
+    component: 'RadioButtonGroup',
     fieldName: 'year',
     label: '年份',
     rules: z.string().min(1, '请选择年份'),
@@ -76,7 +74,7 @@ export const assignmentFormSchema = [
     },
   },
   {
-    component: 'RadioGroup',
+    component: 'RadioButtonGroup',
     fieldName: 'typeCode',
     label: '日历类型',
     rules: z.string().min(1, '请选择日历类型'),
@@ -102,9 +100,7 @@ export const assignmentFormSchema = [
     component: 'Input',
     fieldName: 'yearName',
     label: '日历名称',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Textarea',

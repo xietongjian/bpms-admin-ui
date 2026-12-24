@@ -1448,3 +1448,22 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 9. **流程运营-报表配置**：按旧项目重写 `index.vue`（分类树 + 列表 + 新增/编辑/预览/启停/删除）、`formReport.data.ts`、新增 `FormReportPreviewDrawer.vue`（70% 抽屉 + 标题「报表预览 - xx」）、重写 `components/ReportDataPreviewContainer.vue`（动态列、格式化、查询条件表单、排序、导出/打印工具栏）：
    - 修复预览抽屉 500：`proxyConfig.autoLoad: false` 避免挂载时空 `formInfoSql: {}` 请求；`queryWithFormValues` 在无查询条件时不调用未挂载表单的 `getValues()`（否则 Promise 挂起导致数据请求不发出）；Vben5 下查询条件由独立 `useVbenForm` 承载，值通过 `gridApi.query(values)` 传入。
 10. Playwright 严格实测（所有页面无 console error、无 4xx/5xx）：应用管理四项正确；励志短语/文件管理删除均走 REST 路径（拦截避免真删）、批量删除请求体 2 个 id、上传时间 RangePicker 双输入；任务管理列表走 `getPagerModelRunTasks`，`updateAssignee`/`completeBackStage`/`stopProcess` 参数与旧项目一致；模板管理激活/挂起 URL 正确，字段权限弹窗节点点击 `/flow/form/formInfoDef/getActivityFormItemDefsByProcDefIdAndActivityId` 返回 200；表单管理高度、调度管理名称回显、错误日志详情/重新执行、报表设计器 1100px 与预览抽屉 1120px/列/数据请求 200 全部通过。所有写操作通过响应拦截或还原处理，未留脏数据。
+
+## 第五十七轮（2026-12-24）：常用系统管理/数据字典/日历管理/区域管理对照旧项目排查修复
+
+1. **常用系统管理**：编辑图标不回显根因有两层——Vben5 `Upload` 的模型属性是 `fileList`（`adapter/form.ts` 的 `modelPropNameMap`），而适配组件内部 `fileList` 只在 setup 初始化一次、`watch` 监听的却是不存在的 `modelValue`，故弹窗打开后再 `setValues` 无法触发缩略图渲染。改为在 `SystemInfoModal.vue` 用 Vben5 字段插槽直接渲染 antdv `Upload`，把表单值作为 `:file-list` 传入，并用 `formApi.reset()` + `await setValues()` 避免新增态残留；`imgUpload` 项补 `uid/name/status/thumbUrl`。实测编辑「合同管理系统」显示 1 个图片项与正确 OSS 地址。
+2. **字典分类/字典定义/区域管理**：三处「编辑/添加子节点无反应」共同根因是 `VbenTableAction.onClick?.()` 不传事件参数，而 `handleEdit(record, e)` 等仍调用 `e.stopPropagation()` 抛 `Cannot read properties of undefined`。移除事件参数与 `onClick` 里的 `stopPropagation`，操作列模板外层统一包 `<div @click.stop>`；弹窗 `onOpenChange` 统一 `reset()` 后再 `setValues()`，避免新增子分类带入上一次编辑的数据。实测字典分类「添加子分类/修改」、字典定义「修改」（回显 是否判断/SF）、区域「新增子区域/修改」弹窗均正常。
+3. **区域管理删除**：二次确认后无删除成功的根因除上述 `e.stopPropagation()` 外，还有 `handleDelete` 用了 `deleteById(code)`（`POST /delete/{code}`），与旧项目 `deleteByIds([code])`（`POST /delete/` + id 数组）不一致；且 `api/base/area.ts` 的 `deleteByIds` 默认 `responseReturn: 'data'` 返回 null，被 `const { success, msg } = ...` 解构报错。改回旧项目请求体并补 `responseReturn: 'body'`。实测搜索「东城区」后删除，请求 `POST /flow/base/area/delete/ BODY=["110101"]` 并提示「删除成功」。
+4. **日历类型管理**：
+   - 后端字段为 `type`/`sort`，原列与表单误用 `code`/`sortNo`，导致列空白且保存提交错字段。按旧项目重写 `calendarType.data.ts`（列含 名称/编码/排序/备注/创建时间/更新时间，表单 `type/name/sort/remark`），弹窗 `id` 与备注弹窗 `id` 由 `componentProps.hidden` 改为 Vben5 的 `hide: true`。
+   - 旧项目确有「批量删除」按钮，保留并补齐复选框列 `{ type:'checkbox', width:50 }`、`gridEvents.checkboxChange/checkboxAll` 响应式选择、`Modal.confirm` 二次确认（okType danger）。分页参数由错误的 `pageIndex/entity` 嵌套改回 `{ pageNum, pageSize, ...query }`。
+   - 实测修改弹窗回显 `common/国家日历/1/国家通用日历`、保存 payload `{"type":"common","name":"国家日历","sort":1,"id":"...","remark":"..."}`；修改备注 payload 仅 `remark/id`；勾选批量删除弹「删除」红色确认按钮。
+5. **日历维护**：原页面是半成品（规则弹窗只关闭不做事、年份弹窗字段/接口错、操作列用 `cellRender` 导致按钮不渲染）。按旧项目整页重写：
+   - 新增 `calendarMaintain.data.ts`（列/搜索/日历表单）、`CalendarYearModal.vue`（新增走 `initYearDays`、编辑走 `updateYearCalendar`，年份编辑态禁用、提交补 `typeCode` 并去掉 `typeId/typeName`）、`CalendarModal.vue`（antdv `Calendar` 自定义头部年月切换 + `dateFullCellRender` 日类型 Popover + 备注，加载 `getDaysByYearMonth`、调用 `updateDayType`/`updateDayRemark`）。
+   - `index.vue` 改 `ColPage` + 左侧类型列表 + 右侧表格，删除确认按 `orgNames` 提示使用部门，状态/使用部门列用 Tag 与拼接展示。
+   - API 修正 `deleteCalendarYear` 为 GET（旧项目语义）、`getDaysByYearMonth` 参数改 `{yearId, month}`；实测切换类型发送 `entity.typeCode=company`、规则弹窗请求 `{"yearId":"...","month":"01"}` 并渲染 42 个日期格、新增/编辑保存 payload 与旧项目一致。
+6. **日历分配**：
+   - `AssignCalendarModal.vue` 原用表单字段插槽读取不存在的 `model` 对象，且 `bindDynamicProps`/`updateSchemaSync` 是空函数。按旧项目改为 `formApi.updateSchema` 动态下发 `options/disabled/onChange/onSearch`，`RadioButtonGroup` 年份/日历类型、可选日历 Select 的联动补齐；`calendarAssign.data.ts` 隐藏字段改 `hide: true`。
+   - API 修正 `getCalendarTypeList(keyword)`、`getAvailableCalendarList(params)` 真正传参，`getCalendarYearOrgPage` 分离 `orgId` 到 entity；`index.vue` 分页参数改 `pageNum`，删除二次确认用 `danger: true` + `okText: '删除'`（实测确认按钮为 `bg-destructive` 红色）。
+   - 实测选择「集团总部」后弹窗 600px，年份 2026/2027/2028、类型 国家/公司/部门日历、可选日历「通用日历（2026）」均可加载，保存 payload 含 `yearId/year/yearName/orgId/orgName`。
+7. Playwright 端到端验证脚本：`fc_tmp/qa/diag-round57.mjs`、`diag-round57b.mjs`、`diag-systeminfo*.mjs`、`diag-dictionary*.mjs`、`diag-area*.mjs`、`diag-caltype-api.mjs`、`diag-assign-*.mjs`、`verify-edit-round57.mjs`、`verify-dictionary-edit.mjs`、`verify-area-leaf-delete.mjs`、`verify-calendar-round57*.mjs`、`verify-calendar-save*.mjs`。所有页面无 console error、无 4xx/5xx；写操作通过 `page.route` 拦截，未留脏数据。
