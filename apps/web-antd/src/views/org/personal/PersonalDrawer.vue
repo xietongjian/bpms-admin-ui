@@ -318,16 +318,18 @@ async function handleSubmit() {
       }
     }
 
-    const { deptArr, deptIdSelector, ...values } = await formApi.getValues();
+    // 与旧项目 handleSubmit 的组装结果一致：只剔除 deptArr，
+    // 保留 deptIdSelector，并补 deptIds / headImg / deptId
+    const { deptArr, ...values } = await formApi.getValues();
+    values.deptIds = (deptArr || []).map((item: any) => item.id);
+    values.headImg = imageUrl.value;
+    values.deptId = values.deptIdSelector || '';
     const payload = {
       ...values,
       ...(await personalInfoFormApi.getValues()),
       ...(await identityInfoFormApi.getValues()),
       ...(await educationInfoFormApi.getValues()),
       ...(await emergencyContactFormApi.getValues()),
-      deptIds: (deptArr || []).map((item: any) => item.id),
-      headImg: imageUrl.value,
-      deptId: deptIdSelector || '',
     };
     const { success, msg } = await saveOrUpdate(payload);
     if (success) {
@@ -350,7 +352,7 @@ defineExpose(drawerApi);
 <template>
   <BasicDrawer class="w-[70%]" destroy-on-close>
     <BasicForm class="personalForm relative">
-      <template #headImgSlot>
+      <template #headImg>
         <Upload
           name="avatar"
           list-type="picture-card"

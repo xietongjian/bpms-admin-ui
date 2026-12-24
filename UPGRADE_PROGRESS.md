@@ -1448,3 +1448,11 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 9. **流程运营-报表配置**：按旧项目重写 `index.vue`（分类树 + 列表 + 新增/编辑/预览/启停/删除）、`formReport.data.ts`、新增 `FormReportPreviewDrawer.vue`（70% 抽屉 + 标题「报表预览 - xx」）、重写 `components/ReportDataPreviewContainer.vue`（动态列、格式化、查询条件表单、排序、导出/打印工具栏）：
    - 修复预览抽屉 500：`proxyConfig.autoLoad: false` 避免挂载时空 `formInfoSql: {}` 请求；`queryWithFormValues` 在无查询条件时不调用未挂载表单的 `getValues()`（否则 Promise 挂起导致数据请求不发出）；Vben5 下查询条件由独立 `useVbenForm` 承载，值通过 `gridApi.query(values)` 传入。
 10. Playwright 严格实测（所有页面无 console error、无 4xx/5xx）：应用管理四项正确；励志短语/文件管理删除均走 REST 路径（拦截避免真删）、批量删除请求体 2 个 id、上传时间 RangePicker 双输入；任务管理列表走 `getPagerModelRunTasks`，`updateAssignee`/`completeBackStage`/`stopProcess` 参数与旧项目一致；模板管理激活/挂起 URL 正确，字段权限弹窗节点点击 `/flow/form/formInfoDef/getActivityFormItemDefsByProcDefIdAndActivityId` 返回 200；表单管理高度、调度管理名称回显、错误日志详情/重新执行、报表设计器 1100px 与预览抽屉 1120px/列/数据请求 200 全部通过。所有写操作通过响应拦截或还原处理，未留脏数据。
+
+## 第五十八轮（2026-12-24）：人员管理-修改人员弹窗头像与组装数据修复
+
+1. **头像漏掉**：旧项目 `BasicForm` 用 schema 的 `slot` 属性指定字段插槽（`#headImg`），Vben5 `useVbenForm` 的字段插槽名固定为 schema 的 `fieldName`（`form-render/form.vue` 中 `:name="cSchema.fieldName"`），`slot` 属性不生效。新项目 `personalFormSchema.headImg` 仍写 `slot: 'headImgSlot'`、模板也用 `<template #headImgSlot>`，导致 antdv `Upload` 从未渲染，已有头像也不回显。改为模板 `<template #headImg>` 并移除无效 `slot` 属性。
+2. **按旧项目组装数据结果对齐确认提交**：抓取旧项目线上「修改人员 → 确定」的 `saveOrUpdate` 请求体，共 37 个字段；旧项目 `handleSubmit` 只从主表单值剔除 `deptArr`，保留 `deptIdSelector`，并补 `deptIds`（`deptArr.map(item => item.id)`）、`headImg`（`imageUrl`）、`deptId`（`deptIdSelector[0].id`），再合并 4 个 Tab 表单。新项目原实现把 `deptIdSelector` 一起剔除，payload 少了该字段。改为与旧项目一致的组装顺序后，37 个字段完全对齐（Vben5 下 `deptIdSelector` 为部门 id 字符串、`deptIds` 为有效部门 id 数组，语义等价）。
+3. Playwright 验证（`fc_tmp/qa/old-personal-payload.mjs`、`diag-personal-headimg.mjs`、`diag-personal-multi.mjs`、`diag-personal-confirm-real.mjs`、`verify-personal-headimg.mjs`）：
+   - 修复前 `avatar-uploader` 数量为 0、头像 `img` 为空；修复后正常渲染，有头像人员正确回显原 OSS 地址，上传头像（拦截 `/flow/api/public/uploadFile` 返回桩 URL）后显示新地址并提示「上传成功」。
+   - 确认提交 payload 含新 `headImg` 与全部 37 字段；真实 `saveOrUpdate` 返回 `200 {"success":true,"msg":"操作成功!"}`，无 console error、无 4xx/5xx；5 个不同人员（含有/无头像、不同部门）逐一确认均正常。写操作通过 `page.route` 拦截或幂等保存，未留脏数据。

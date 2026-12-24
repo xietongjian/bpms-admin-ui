@@ -171,7 +171,6 @@ export const personalFormSchema: FormSchema[] = [
     label: '',
     component: 'Input',
     hideLabel: true,
-    slot: 'headImgSlot',
     wrapperClass:
       'absolute [&_.ant-upload-wrapper]:flex [&_.ant-upload-wrapper]:justify-center',
     formItemClass: 'col-span-1 [&_>div]:relative [&_>div]:overflow-visible ',
