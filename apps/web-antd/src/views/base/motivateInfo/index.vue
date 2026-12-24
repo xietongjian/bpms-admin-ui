@@ -1,15 +1,24 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
 import { Page } from '@vben/common-ui';
+
 import { Button, message } from 'ant-design-vue';
-import { PerEnum } from '#/enums/perEnum';
+
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import {
+  deleteMotivateInfo,
+  getMotivateInfoPage,
+} from '#/api/base/motivateInfo';
+import { PerEnum } from '#/enums/perEnum';
+
 import { columns, searchFormSchema } from './motivate.data';
 import MotivateModal from './MotivateModal.vue';
-import { deleteMotivateInfo, getMotivateInfoPage } from '#/api/base/motivateInfo';
 
 const PerPrefix = 'MotivateInfo:';
 
@@ -42,17 +51,13 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        // 处理 department 字段转换
-        const params: any = {
-          pageIndex: page.currentPage - 1,
-          pageSize: page.pageSize,
+        return await getMotivateInfoPage({
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
           entity: { ...formValues },
-        };
-        if (formValues?.department?.[0]?.name) {
-          params.entity.deptName = formValues.department[0].name;
-          delete params.entity.department;
-        }
-        return await getMotivateInfoPage(params);
+        });
       },
     },
   },
@@ -61,7 +66,7 @@ const gridOptions: VxeGridProps = {
 const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function handleAdd() {
-  motivateModalRef.value.setData({});
+  motivateModalRef.value.setData({ isUpdate: false });
   motivateModalRef.value.open();
   motivateModalRef.value.setState({
     title: '新增',
@@ -69,7 +74,7 @@ function handleAdd() {
 }
 
 function handleEdit(record: any) {
-  motivateModalRef.value.setData(record);
+  motivateModalRef.value.setData({ record, isUpdate: true });
   motivateModalRef.value.open();
   motivateModalRef.value.setState({
     title: '修改',
@@ -79,15 +84,15 @@ function handleEdit(record: any) {
 async function handleDelete(record: Recordable<any>) {
   try {
     const result = await deleteMotivateInfo({ id: record.id });
-    const { success, msg } = result;
-    if (success) {
+    const { success, msg } = result || {};
+    if (success === false) {
+      message.error(msg || '删除失败');
+    } else {
       message.success(msg || '删除成功！');
       await tableApi.reload();
-    } else {
-      message.error(msg);
     }
-  } catch (e: any) {
-    message.error(e?.message || '删除失败');
+  } catch (error: any) {
+    message.error(error?.message || '删除失败');
   }
 }
 
@@ -95,19 +100,20 @@ function createActions(row: Recordable<any>) {
   return [
     {
       auth: [PerPrefix + PerEnum.UPDATE],
-      text: '修改',
+      tooltip: '修改',
       icon: 'clarity:note-edit-line',
       onClick: handleEdit.bind(null, row),
     },
     {
       auth: [PerPrefix + PerEnum.DELETE],
-      text: '删除',
+      tooltip: '删除',
       icon: 'ant-design:delete-outlined',
       danger: true,
       popConfirm: {
         title: '是否确认删除',
         confirm: handleDelete.bind(null, row),
         placement: 'left',
+        okButtonProps: { danger: true },
       },
     },
   ];
@@ -135,6 +141,6 @@ function handleSuccess() {
         <VbenTableAction align="center" :actions="createActions(row)" />
       </template>
     </BasicTable>
-    <MotivateModal ref="motivateModalRef" @onSuccess="handleSuccess" />
+    <MotivateModal ref="motivateModalRef" @on-success="handleSuccess" />
   </Page>
 </template>

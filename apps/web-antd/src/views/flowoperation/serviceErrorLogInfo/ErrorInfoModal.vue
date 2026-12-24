@@ -1,23 +1,29 @@
 <script lang="ts" setup>
+import { ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
+
 import { Descriptions } from 'ant-design-vue';
-import {
-  errorLogSchema /*, renderPopoverCell */,
-} from './serviceErrorLog.data';
+
 import { JsonPreview } from '#/components/CodeEditor';
 
+import { errorLogSchema } from './serviceErrorLog.data';
+
+const record = ref<Record<string, any>>({});
+
 const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  title: '查看详情',
+  cancelText: '关闭',
+  showConfirmButton: false,
   onCancel() {
     modalApi.close();
   },
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      modalApi.setState({ loading: false });
+      record.value = (modalApi.getData() as Record<string, any>) || {};
     }
   },
-  showCancelButton: false,
-  showConfirmButton: false,
-  title: '查看详情',
 });
 
 defineExpose(modalApi);
@@ -25,12 +31,7 @@ defineExpose(modalApi);
 
 <template>
   <BasicModal class="w-[900px]">
-    <Descriptions
-      v-if="modalApi.getData()"
-      size="middle"
-      :bordered="true"
-      :column="1"
-    >
+    <Descriptions size="middle" :bordered="true" :column="1">
       <Descriptions.Item
         v-for="item in errorLogSchema"
         :key="item.key"
@@ -40,13 +41,13 @@ defineExpose(modalApi);
         <template
           v-if="
             (item.key === 'requestInfo' || item.key === 'errorInfo') &&
-            modalApi.getData()?.[item.key + 'Json']
+            record[`${item.key}Json`]
           "
         >
-          <JsonPreview :data="modalApi.getData()?.[item.key + 'Json']" />
+          <JsonPreview :data="record[`${item.key}Json`]" />
         </template>
         <template v-else>
-          {{ modalApi.getData()?.[item.key] }}
+          {{ record[item.key] }}
         </template>
       </Descriptions.Item>
     </Descriptions>

@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, shallowRef } from 'vue';
-import { useVbenModal } from '@vben/common-ui';
-import { usePreferences } from '@vben/preferences';
-import { BpmnViewer } from '@dragon-x/bpmn-viewer';
-import { RadioGroup, message } from 'ant-design-vue';
-import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { computed, nextTick, ref, shallowRef } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import { usePreferences } from '@vben/preferences';
+
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
+import { message, RadioGroup } from 'ant-design-vue';
+import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import {
   addActivityFormItemDef,
   deleteActivityFormItemDef,
@@ -37,7 +40,13 @@ const operationItems = [
 const gridOptions: VxeGridProps = {
   columns: [
     { title: '字段名称', field: 'labelName', align: 'left' },
-    { title: '操作', field: 'operation', width: 250, align: 'center', slots: { default: 'operation' } },
+    {
+      title: '操作',
+      field: 'operation',
+      width: 250,
+      align: 'center',
+      slots: { default: 'operation' },
+    },
   ],
   height: 400,
   border: false,
@@ -48,18 +57,24 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async () => {
         const activityId = selectedActivityIds.value[0];
-        if (!activityId || !procDefId.value) return { items: [], total: 0 };
+        if (!activityId || !procDefId.value) return { rows: [], total: 0 };
         const res = await getActivityFormItemDefsByProcDefIdAndActivityId({
           procDefId: procDefId.value,
           activityId,
         });
-        return { items: res || [], total: (res || []).length };
+        const rows = res || [];
+        return { rows, total: rows.length };
       },
     },
   },
 };
 
 const [BasicGrid, gridApi] = useVbenVxeGrid({ gridOptions });
+
+async function clearGridData() {
+  await nextTick();
+  gridApi.grid?.loadData?.([]);
+}
 
 function handleViewerInit(v: any) {
   navigatedViewer.value = v;
@@ -70,22 +85,22 @@ function handleViewerInit(v: any) {
 }
 
 function handleSelectElement(element: any) {
-  const selection = navigatedViewer.value!.get('selection') as any;
+  const selection = navigatedViewer.value?.get('selection') as any;
   if (selectedActivityIds.value.includes(element.id)) {
-    selection.deselect(element);
+    selection?.deselect(element);
     selectedActivityIds.value = [];
     selectedActivityName.value = '';
-    gridApi.grid.loadData([]);
+    void clearGridData();
     return;
   }
-  selection.select([element]);
+  selection?.select([element]);
   selectedActivityIds.value = [element.id];
 
   if (element.type === 'bpmn:UserTask') {
     selectedActivityName.value = element.businessObject?.name || '';
     gridApi.query();
   } else {
-    gridApi.grid.loadData([]);
+    void clearGridData();
   }
 }
 
@@ -104,13 +119,15 @@ const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({
     procDefKey.value = record.key || '';
     selectedActivityIds.value = [];
     selectedActivityName.value = '';
-    gridApi.grid.loadData([]);
+    await clearGridData();
     try {
       modalApi.setState({ loading: true });
-      const modelXml = await loadXmlByProcessDefinitionId({ processDefinitionId: record.id });
+      const modelXml = await loadXmlByProcessDefinitionId({
+        processDefinitionId: record.id,
+      });
       await bpmnViewer.value?.createNewProcess(modelXml);
-    } catch (e) {
-      console.error(e);
+    } catch (error) {
+      console.error(error);
     } finally {
       modalApi.setState({ loading: false });
     }

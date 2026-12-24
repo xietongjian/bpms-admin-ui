@@ -11,15 +11,16 @@ enum Api {
  * 页面传入的是 vben 的 { pageIndex, pageSize, entity } 结构
  */
 function buildPageParams(params: any) {
-  const query = {
+  const query = params?.query || {
     pageNum: (params?.pageIndex ?? params?.pageNum ?? 0) + 1,
     pageSize: params?.pageSize || 10,
   };
-  const entity = { ...(params?.entity || params || {}) };
+  const entity = { ...(params?.entity || params) };
   delete entity.pageIndex;
   delete entity.pageNum;
   delete entity.pageSize;
   delete entity.entity;
+  delete entity.query;
   return { entity, query };
 }
 
@@ -28,7 +29,7 @@ function buildPageParams(params: any) {
  * @param params
  */
 export async function getMotivateInfoPage(params: any) {
-  return requestClient.post<any>(Api.PageList, buildPageParams(params));
+  return requestClient.post(Api.PageList, buildPageParams(params));
 }
 
 /**
@@ -36,7 +37,9 @@ export async function getMotivateInfoPage(params: any) {
  * @param params
  */
 export async function saveOrUpdateMotivateInfo(params: any) {
-  return requestClient.post<any>(Api.SaveOrUpdate, params, { responseReturn: 'body' });
+  return requestClient.post(Api.SaveOrUpdate, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -44,5 +47,9 @@ export async function saveOrUpdateMotivateInfo(params: any) {
  * @param params
  */
 export async function deleteMotivateInfo(params: { id: string }) {
-  return requestClient.post<any>(Api.Delete, params, { responseReturn: 'body' });
+  return requestClient.post(
+    `${Api.Delete}/${params.id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }

@@ -1429,3 +1429,22 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 5. Playwright 严格端到端实测（`fc_tmp/qa/verify-group-users.mjs`、`verify-group-tree.mjs`、`verify-group-tree-check.mjs`，控制台无报错）：
    - 第一层 900px、复选框列+操作列、未勾选时「批量移除」禁用；第二层 1200px、标题「给组【报表管理员(report_admin)】添加用户」、已入组行禁用、组织树点击带 `companyId` 过滤、搜索重查清空勾选。
    - 勾选 2 名用户「批量保存」后请求体含 2 个 `{id, userNo}`，第二层两行转为禁用，第一层即时显示 2 人；勾选后「批量移除」二次确认后 2 人消失；单行添加 1 人 + 行内「移除」二次确认后均生效。测试成员已全部清理恢复初始 8 人。
+
+## 第五十六轮（2026-12-23）：系统管理-基础管理/流程运维/流程运营批量对照旧项目排查修复
+
+1. **应用管理**：
+   - `CallbackConfigModal.vue`：表单补 `showDefaultActions: false`，去掉弹窗内多出的「重置/提交」按钮；「查看成功回调示例」改由 `Popover` + `CodeEditor`（readonly、关闭自动格式化）承载，hover 正常显示回调报文示例。
+   - 「更新密钥」出现 `[object Object]` 的根因：`api/base/app.ts` 的 `refreshCallbackSecretKey` 误用 `responseReturn: 'body'` 拿到整个 Result 对象；按旧项目 `defHttp.post<string>` 语义改回默认 `data` 解包，直接回填字符串密钥。
+   - `app-secret-key-modal.vue`：`#sn` 插槽参数由不存在的 `value` 改为 Vben5 表单插槽字段 `modelValue`，标识（appKey）正确显示 `businessFlow`。
+2. **基础数据-励志短语**：按旧项目重构 `motivate.data.ts`/`MotivateModal.vue`/`index.vue`，隐藏 `id`（表单 hide 字段，弹窗不可见），列表查询统一 `{ query, entity }`；删除 404 根因是接口需 REST 路径 `${Api.Delete}/${id}`，`api/base/motivateInfo.ts` 已修正。
+3. **基础数据-文件管理**：删除接口同样改为 `/deleteFileById/{id}` 修复 404；`fileManager.data.ts` 补 `{ type: 'checkbox', width: 40 }` 复选框列并用 `gridEvents.checkboxChange` 维护响应式选择，批量删除请求体为 id 数组；搜索栏「上传时间」改用已注册的 `RangePicker`（`YYYY-MM-DD HH:mm:ss`、showTime、双占位符），与旧项目一致。
+4. **流程运维-任务管理**：三项报错共同根因是 `api/flowoperation/processTask.ts` 的 `getPagerModelTasks` 从 `params.entity` 取 `procTaskDataType`，而页面把它放在顶层，导致「运行中实例」实际走了历史任务接口、拿到 Mongo 历史快照 `taskId`，后端执行/终止/变更审批人均找不到运行任务。改为 `params?.procTaskDataType ?? params?.entity?.procTaskDataType`，列表回到 `/getPagerModelRunTasks`；`index.vue` 变更审批人成功后改 `tableApi.reload()` 刷新。
+5. **流程运维-模板管理**：
+   - `api/flowoperation/processDefinition.ts` 把表单项权限三个接口路径改为旧项目的 `/flow/form/formInfoDef/*`（GET + params、POST /{procDefId}），修复节点点击 404；激活/挂起接口与旧项目一致 `/{id}`。
+   - `EditActivityFormPermissionModal.vue`：修复弹窗打开时报 `gridApi.grid.loadData is not a function`（弹窗未挂载时空调用）与 VXE4 proxy 结果字段应为 `rows`（原 `items`）；清空改用 `nextTick` 后可选调用 `gridApi.grid?.loadData?.([])`。
+6. **表单管理**：`formDefinition/index.vue` 移除多余外层 `div`，`ColPage` 补 `auto-content-height` + `content-class="h-full"`，表格高度正常撑满（830px/40 行）。
+7. **调度管理**：`TimerJobEditModal.vue` 的 `#processName`/`#elementName` 插槽参数改为 `modelValue`，修改执行时间弹窗正常回显流程名称、节点名称与执行时间。
+8. **流程运维-错误日志**：按旧项目重写 `serviceErrorLog.ts` API（`getPagerModel`/`getById`/`execute/{id}`/`getHighLightedNodeVoByProcessInstanceId`）、`serviceErrorLog.data.ts` 列与搜索表单、`index.vue`（请求/错误信息 hover JsonPreview、重新执行、详情、流程图预览）与 `ErrorInfoModal.vue`（900px 详情 8 项）。
+9. **流程运营-报表配置**：按旧项目重写 `index.vue`（分类树 + 列表 + 新增/编辑/预览/启停/删除）、`formReport.data.ts`、新增 `FormReportPreviewDrawer.vue`（70% 抽屉 + 标题「报表预览 - xx」）、重写 `components/ReportDataPreviewContainer.vue`（动态列、格式化、查询条件表单、排序、导出/打印工具栏）：
+   - 修复预览抽屉 500：`proxyConfig.autoLoad: false` 避免挂载时空 `formInfoSql: {}` 请求；`queryWithFormValues` 在无查询条件时不调用未挂载表单的 `getValues()`（否则 Promise 挂起导致数据请求不发出）；Vben5 下查询条件由独立 `useVbenForm` 承载，值通过 `gridApi.query(values)` 传入。
+10. Playwright 严格实测（所有页面无 console error、无 4xx/5xx）：应用管理四项正确；励志短语/文件管理删除均走 REST 路径（拦截避免真删）、批量删除请求体 2 个 id、上传时间 RangePicker 双输入；任务管理列表走 `getPagerModelRunTasks`，`updateAssignee`/`completeBackStage`/`stopProcess` 参数与旧项目一致；模板管理激活/挂起 URL 正确，字段权限弹窗节点点击 `/flow/form/formInfoDef/getActivityFormItemDefsByProcDefIdAndActivityId` 返回 200；表单管理高度、调度管理名称回显、错误日志详情/重新执行、报表设计器 1100px 与预览抽屉 1120px/列/数据请求 200 全部通过。所有写操作通过响应拦截或还原处理，未留脏数据。
