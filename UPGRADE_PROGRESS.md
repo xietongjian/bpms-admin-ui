@@ -1456,3 +1456,16 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 3. Playwright 验证（`fc_tmp/qa/old-personal-payload.mjs`、`diag-personal-headimg.mjs`、`diag-personal-multi.mjs`、`diag-personal-confirm-real.mjs`、`verify-personal-headimg.mjs`）：
    - 修复前 `avatar-uploader` 数量为 0、头像 `img` 为空；修复后正常渲染，有头像人员正确回显原 OSS 地址，上传头像（拦截 `/flow/api/public/uploadFile` 返回桩 URL）后显示新地址并提示「上传成功」。
    - 确认提交 payload 含新 `headImg` 与全部 37 字段；真实 `saveOrUpdate` 返回 `200 {"success":true,"msg":"操作成功!"}`，无 console error、无 4xx/5xx；5 个不同人员（含有/无头像、不同部门）逐一确认均正常。写操作通过 `page.route` 拦截或幂等保存，未留脏数据。
+
+## 第五十九轮（2026-12-25）：基础管理-系统管理-文档管理对照旧项目同步完善
+
+1. **API 对齐旧项目**（`api/base/docManage.ts`）：补齐 `getApiInfoListData`、`getApiInfoTreeData`；删除接口统一 `${Api.DeleteXxx}/${id}` 模板字符串并保留 `responseReturn: 'body'` 以解构 `{ success, msg }`；`getDocCateListData` 补 `any[]` 返回类型。
+2. **分类树操作缺失**：新项目 `BasicTree` 组件未实现旧项目 `actionList`/`#headerTitle` 插槽（原页面传入的 `:action-list`、`#headerTitle` 全部无效），导致「新建子分类 / 编辑分类 / 删除分类」图标完全不显示。改为在 `index.vue` 用 antdv `Tree` + `Input.Search` 自渲染，按旧项目 `treeActionList` 提供三个图标并用 `useAccess().hasAccessByCodes` 对齐权限码；删除分类使用受控 `Popconfirm`（`ok-button-props.danger`，避免 `@click.stop` 阻止弹层触发），并保留节点搜索过滤（命中节点及父节点）。
+3. **预览链接**：旧项目 `/#/helper/docs?docId=` 在 Vben5 dev 的 history 模式下会跳错；改用 `router.resolve({ path: '/helper/docs', query: { docId } }).href` 自动兼容 history/hash 两种路由模式。
+4. **分类弹窗**（`DocCateModal.vue`）：打开时先 `formApi.reset()`，动态 `getDocCateTreeData()` 并 `updateSchema` 下发 `pid` 的 `treeData` 与 `fieldNames`；`dependencies.show` 增加 `values?.` 可选链避免 Vben5 初始化时 `Cannot read properties of undefined (reading 'pid')`。
+5. **文档编辑抽屉**（`DocManageDrawer.vue` + 新增 `components/MarkdownEditor.vue`）：
+   - 宽度按旧项目 70%（`w-[70%]`，Vben5 Drawer 宽度由 `class` 而非 `width` 控制），增加最大化/还原切换（70% ↔ 100%）；标题动态「编辑文档 - {title}」/「新建文档」。
+   - `docCateId` 由 `ApiTreeSelect` 改为 `TreeSelect` + 打开时动态下发 `getDocCateTreeData()`，保证分类选项与回显；打开时 `reset()` 后 `setValues(record)`。
+   - 文档内容按旧项目集成 Vditor Markdown 编辑器（sv 模式、高度 500、zh_CN、图片上传走 `requestClient.upload` 并 `insertValue` 插入 Markdown 图片），通过字段插槽 `#content` 渲染；只绑定 `modelValue` 与 `update:modelValue`，避免 `v-bind="componentField"` 把原生 DOM `input/change` Event 写入表单导致编辑器出现 `[object Event]`。
+6. **列宽/文案/危险色**：列宽按旧项目（标题 300、排序号 120、时间 180、操作 150）；搜索 placeholder「请输入关键字」；操作列外层 `<div @click.stop>`；列表删除、启停与分类删除的二次确认按钮均为危险色（`rgb(255, 56, 96)`）。
+7. Playwright 严格实测（`fc_tmp/qa/verify-docmanage.mjs`、`verify-docmanage-extra.mjs`）：树 25 节点且三类操作图标带权限；新增分类 payload `{"cateName":"QA测试分类","orderNo":100}`；编辑分类回显「产品入门与导览 / 1」；新建子分类回显父级分类；点击树节点过滤 `entity.docCateId` 正确；抽屉 1120px（70%）/最大化 1600px，Vditor 渲染并回显已有 Markdown 内容；编辑保存 payload 6 字段含 2121 字符 `content`；预览打开 `/helper/docs?docId=...`；启停 `{"id":...,"status":0}`、文档删除 `POST /deleteById/{id}`、分类删除 `POST /docCate/deleteById/{id}`、Markdown 图片上传插入 `![qa-md.png](url)` 均正常；无 console error、无 4xx/5xx。写操作全部通过 `page.route` 拦截，未留脏数据。

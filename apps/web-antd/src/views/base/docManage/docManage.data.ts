@@ -1,16 +1,17 @@
-import { OrderNoDefaultEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
-import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
-import { z } from '#/adapter/form';
+import type { VbenFormSchema } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import { getDocCateListData } from '#/api/base/docManage';
+
+import { z } from '#/adapter/form';
+import { OrderNoDefaultEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
 
 export const columns: VxeGridProps['columns'] = [
   {
     title: '标题',
     field: 'title',
     align: 'left',
+    minWidth: 300,
     resizable: true,
-    minWidth: 200,
     showHeaderOverflow: true,
   },
   {
@@ -24,45 +25,46 @@ export const columns: VxeGridProps['columns'] = [
     title: '排序号',
     field: 'orderNo',
     align: 'right',
-    width: 80,
+    width: 120,
     showHeaderOverflow: true,
   },
   {
     title: '状态',
     field: 'status',
-    width: 70,
+    width: 60,
     showHeaderOverflow: true,
     slots: { default: 'status' },
   },
   {
     title: '创建人',
     field: 'creator',
-    width: 140,
+    width: 180,
     showHeaderOverflow: true,
   },
   {
     title: '创建时间',
     field: 'createTime',
-    width: 160,
+    width: 180,
     showHeaderOverflow: true,
   },
   {
     title: '修改人',
     field: 'updator',
-    width: 140,
+    width: 180,
     showHeaderOverflow: true,
   },
   {
     title: '修改时间',
     field: 'updateTime',
-    width: 160,
+    width: 180,
     showHeaderOverflow: true,
   },
   {
     title: '备注',
     field: 'remark',
     align: 'left',
-    minWidth: 120,
+    width: 180,
+    resizable: true,
     showHeaderOverflow: true,
   },
   {
@@ -70,11 +72,11 @@ export const columns: VxeGridProps['columns'] = [
     fixed: 'right',
     slots: { default: 'action' },
     title: '操作',
-    width: 160,
+    width: 150,
   },
 ];
 
-export const searchFormSchema: FormSchema[] = [
+export const searchFormSchema: VbenFormSchema[] = [
   {
     fieldName: 'keyword',
     label: '关键字',
@@ -87,7 +89,7 @@ export const searchFormSchema: FormSchema[] = [
   },
 ];
 
-export const docCateFormSchema: FormSchema[] = [
+export const docCateFormSchema: VbenFormSchema[] = [
   {
     fieldName: 'id',
     label: 'ID',
@@ -99,14 +101,13 @@ export const docCateFormSchema: FormSchema[] = [
     label: '父级分类',
     component: 'TreeSelect',
     dependencies: {
-      show: ({ values }) => {
-        return !!values.pid && !values.id;
-      },
+      show: ({ values }) => !!values?.pid && !values?.id,
       triggerFields: ['pid', 'id'],
     },
     componentProps: {
+      treeData: [],
       fieldNames: {
-        label: 'name',
+        label: 'cateName',
         value: 'id',
       },
       getPopupContainer: () => document.body,
@@ -135,7 +136,7 @@ export const docCateFormSchema: FormSchema[] = [
   },
 ];
 
-export const docManageFormSchema: FormSchema[] = [
+export const docManageFormSchema: VbenFormSchema[] = [
   {
     fieldName: 'id',
     label: 'ID',
@@ -145,10 +146,9 @@ export const docManageFormSchema: FormSchema[] = [
   {
     fieldName: 'docCateId',
     label: '分类',
-    component: 'ApiTreeSelect',
+    component: 'TreeSelect',
     componentProps: {
-      api: getDocCateListData,
-      treeDataSimpleMode: { id: 'value', pId: 'pid', rootPid: null },
+      treeData: [],
       fieldNames: {
         label: 'cateName',
         value: 'id',
@@ -165,9 +165,9 @@ export const docManageFormSchema: FormSchema[] = [
     label: '标题',
     component: 'Input',
     rules: z
-      .string({ required_error: '标题不能为空' })
+      .string({ required_error: '标题不能为空！' })
       .trim()
-      .min(1, '标题不能为空')
+      .min(1, '标题不能为空！')
       .max(255, '标题长度不能大于255！'),
   },
   {
@@ -195,12 +195,10 @@ export const docManageFormSchema: FormSchema[] = [
   {
     fieldName: 'content',
     label: '文档内容',
-    component: 'Textarea',
-    componentProps: {
-      autoSize: {
-        minRows: 10,
-        maxRows: 30,
-      },
-    },
+    component: 'Input',
+    defaultValue: '',
+    rules: 'required',
+    formItemClass: 'w-full',
+    wrapperClass: 'w-full',
   },
 ];

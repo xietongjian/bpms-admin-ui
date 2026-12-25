@@ -3,6 +3,7 @@ import { listToTree } from '#/utils/helper/treeHelper';
 
 enum Api {
   GetDocCateListData = '/flow/common/docCate/getAll',
+  GetApiInfoListData = '/flow/common/docManage/getAll',
   DocManagePageList = '/flow/common/docManage/pagerModel',
   SaveOrUpdateDocManage = '/flow/common/docManage/saveOrUpdateDocManage',
   SaveOrUpdateDocCate = '/flow/common/docCate/saveOrUpdateDocCate',
@@ -15,29 +16,67 @@ export const getDocManagePageList = (params: any) => {
   return requestClient.post(Api.DocManagePageList, params);
 };
 
+/** 修改状态 */
 export function updateDocManageStatus(params: any) {
-  return requestClient.post(Api.UpdateDocManageStatus, params, { responseReturn: 'body' });
+  return requestClient.post(Api.UpdateDocManageStatus, params, {
+    responseReturn: 'body',
+  });
 }
 
 export const getDocCateListData = () => {
-  return requestClient.get(Api.GetDocCateListData);
+  return requestClient.get<any[]>(Api.GetDocCateListData);
+};
+
+export const getApiInfoListData = () => {
+  return requestClient.post<any[]>(Api.GetApiInfoListData, {});
+};
+
+export const getApiInfoTreeData = async () => {
+  const [apiCategoryList, apiInfoList] = await Promise.all([
+    getDocCateListData(),
+    getApiInfoListData(),
+  ]);
+
+  apiCategoryList.forEach((item) => {
+    item.title = item.name;
+    item.type = 'category';
+  });
+  apiInfoList.forEach((item) => {
+    item.pid = item.categoryId;
+    item.title = item.name;
+    item.type = 'api';
+  });
+  return [...apiCategoryList, ...apiInfoList];
 };
 
 export const getDocCateTreeData = () => {
-  return getDocCateListData().then(res => {
-    const treeData = listToTree(res);
-    return Promise.resolve(treeData);
-  });
+  return getDocCateListData().then((res) => listToTree(res));
 };
 
 export const saveOrUpdateDocManage = (params: any) =>
-  requestClient.post(Api.SaveOrUpdateDocManage, params, { responseReturn: 'body' });
+  requestClient.post(Api.SaveOrUpdateDocManage, params, {
+    responseReturn: 'body',
+  });
 
 export const saveOrUpdateDocCate = (params: any) =>
-  requestClient.post(Api.SaveOrUpdateDocCate, params, { responseReturn: 'body' });
+  requestClient.post(Api.SaveOrUpdateDocCate, params, {
+    responseReturn: 'body',
+  });
 
 export const deleteDocCateById = (params: any) =>
-  requestClient.post(Api.DeleteDocCateById + '/' + params.id, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.DeleteDocCateById}/${params.id}`,
+    {},
+    {
+      responseReturn: 'body',
+    },
+  );
 
 export const deleteDocManageById = (params: any) =>
-  requestClient.post(Api.DeleteDocManageById + '/' + params.id, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.DeleteDocManageById}/${params.id}`,
+    {},
+    {
+      responseReturn: 'body',
+    },
+  );

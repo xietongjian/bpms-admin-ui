@@ -1,41 +1,49 @@
 <script lang="ts" setup>
-import { h, ref, unref, computed } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
-import { ColPage } from '@vben/common-ui';
-import { PerEnum } from '#/enums/perEnum';
+import type { Recordable } from '@vben/types';
 
-import {
-  getDocManagePageList,
-  getDocCateListData,
-  deleteDocManageById,
-  deleteDocCateById,
-  updateDocManageStatus,
-} from '#/api/base/docManage';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { computed, ref, unref } from 'vue';
+import { useRouter } from 'vue-router';
+
+import { useAccess } from '@vben/access';
+import { ColPage } from '@vben/common-ui';
+
 import {
   DeleteOutlined,
   EditOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
-import { Button, Row, Col, Tag, message, Popconfirm, Tooltip } from 'ant-design-vue';
+import {
+  Button,
+  Input,
+  message,
+  Popconfirm,
+  Tag,
+  Tooltip,
+  Tree,
+} from 'ant-design-vue';
 
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import {
+  deleteDocCateById,
+  deleteDocManageById,
+  getDocCateListData,
+  getDocManagePageList,
+  updateDocManageStatus,
+} from '#/api/base/docManage';
+import { PerEnum } from '#/enums/perEnum';
 import { listToTree } from '#/utils/helper/treeHelper';
-import { BasicTree } from '#/components/tree';
-import { useElementSize } from '@vueuse/core';
 
-import DocManageDrawer from './DocManageDrawer.vue';
 import DocCateModal from './DocCateModal.vue';
 import { columns, searchFormSchema } from './docManage.data';
+import DocManageDrawer from './DocManageDrawer.vue';
 
-const basicTreeRef = ref(null);
-const treeLoading = ref(true);
-const { height } = useElementSize(basicTreeRef);
+defineOptions({ name: 'DocManage' });
 
-const treeHeight = computed(() => {
-  return height.value - 70;
-});
+const router = useRouter();
+const { hasAccessByCodes } = useAccess();
 
 const PerPrefix = 'DocManage:';
 
@@ -75,13 +83,15 @@ const gridOptions: VxeGridProps<any> = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        formValues.docCateId = currentNode.value?.id;
         return await getDocManagePageList({
           query: {
             pageNum: page.currentPage,
             pageSize: page.pageSize,
           },
-          entity: formValues || {},
+          entity: {
+            ...formValues,
+            docCateId: currentNode.value?.id,
+          },
         });
       },
     },
@@ -90,86 +100,59 @@ const gridOptions: VxeGridProps<any> = {
 
 const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
-const docCateDataMap = ref<any>({});
+const treeLoading = ref(true);
+const searchValue = ref('');
+const docCateDataMap = ref<Record<string, any>>({});
 const cateTreeData = ref<any[]>([]);
+const currentNode = ref<any>(undefined);
+const deleteConfirmKey = ref<string | undefined>(undefined);
 const docManageDrawerRef = ref();
 const docCateModalRef = ref();
 
-const treeActionList: any[] = [
-  {
-    render: (node: any) => {
-      return h(Tooltip, { placement: 'top', title: '新建子分类' }, [
-        h(PlusOutlined, {
-          class: 'ml-2',
-          onClick: (e) => {
-            e.stopPropagation();
-            handleCreateCategory(node);
-          },
-        }),
-      ]);
-    },
-  },
-  {
-    render: (node: any) => {
-      return h(Tooltip, { placement: 'top', title: '编辑分类' }, [
-        h(EditOutlined, {
-          class: 'ml-2',
-          onClick: (e) => {
-            e.stopPropagation();
-            handleUpdateCategory({
-              id: node.id,
-              pid: node.pid,
-              cateName: node.title,
-              orderNo: node.orderNo,
-            });
-          },
-        }),
-      ]);
-    },
-  },
-  {
-    render: (node: any) => {
-      return h(
-        Popconfirm,
-        {
-          title: '确定要删除该分类吗？',
-          onConfirm: () => {
-            handleDeleteCategory(node);
-          },
-          okButtonProps: {
-            danger: true,
-          },
-        },
-        [
-          h(Tooltip, { placement: 'top', title: '删除分类' }, [
-            h(DeleteOutlined, {
-              onClick: (e) => {
-                e.stopPropagation();
-              },
-              class: 'ml-2',
-              style: { color: 'red' },
-            }),
-          ]),
-        ],
-      );
-    },
-  },
-];
+/** 搜索时保留命中的节点及父节点 */
+const displayTreeData = computed(() => {
+  const keyword = searchValue.value.trim();
+  if (!keyword) return cateTreeData.value;
+  const filter = (nodes: any[]): any[] => {
+    const result: any[] = [];
+    for (const node of nodes) {
+      const children = node.children ? filter(node.children) : [];
+      if (node.cateName?.includes(keyword) || children.length > 0) {
+        result.push({ ...node, children });
+      }
+    }
+    return result;
+  };
+  return filter(cateTreeData.value);
+});
 
-const currentNode = ref<any>(undefined);
-initDocCateTree();
-
-function handleCreateCategory(node: any) {
-  unref(docCateModalRef).setData({ isUpdate: false, record: { pid: node?.id } });
+function handleCreateCategory(node?: any) {
+  unref(docCateModalRef).setData({
+    isUpdate: false,
+    record: { pid: node?.id },
+  });
   unref(docCateModalRef).open();
 }
 
 function handleUpdateCategory(node: any) {
-  unref(docCateModalRef).setData({ isUpdate: true, record: node });
+  unref(docCateModalRef).setData({
+    isUpdate: true,
+    record: {
+      id: node.id,
+      pid: node.pid,
+      cateName: node.cateName,
+      orderNo: node.orderNo,
+    },
+  });
   unref(docCateModalRef).open();
 }
 
+function handleDeleteConfirmOpenChange(open: boolean) {
+  if (!open) deleteConfirmKey.value = undefined;
+}
+
 async function handleDeleteCategory(node: any) {
+  deleteConfirmKey.value = undefined;
   try {
     const { success, msg } = await deleteDocCateById({ id: node.id });
     if (success) {
@@ -213,8 +196,11 @@ async function handleUpdateDocManageStatus(record: Recordable<any>) {
 }
 
 function handleDoPreview(record: Recordable<any>) {
-  const url = `/#/helper/docs?docId=${record.id}`;
-  window.open(url);
+  const href = router.resolve({
+    path: '/helper/docs',
+    query: { docId: record.id },
+  }).href;
+  window.open(href);
 }
 
 async function handleDeleteDocManage(record: Recordable<any>) {
@@ -229,17 +215,19 @@ async function handleDeleteDocManage(record: Recordable<any>) {
 
 async function initDocCateTree() {
   treeLoading.value = true;
-  const res = await getDocCateListData();
-  const tempCategoryMap: Record<string, any> = {};
-  res.forEach((item: any) => {
-    tempCategoryMap[item.id] = item;
-    item.title = item.cateName;
-  });
-  docCateDataMap.value = tempCategoryMap;
-
-  const treeData = listToTree(res);
-  cateTreeData.value = treeData;
-  treeLoading.value = false;
+  try {
+    const res = await getDocCateListData();
+    const tempCategoryMap: Record<string, any> = {};
+    res.forEach((item: any) => {
+      tempCategoryMap[item.id] = item;
+      item.title = item.cateName;
+      item.key = item.id;
+    });
+    docCateDataMap.value = tempCategoryMap;
+    cateTreeData.value = listToTree(res);
+  } finally {
+    treeLoading.value = false;
+  }
 }
 
 function handleSuccess() {
@@ -247,16 +235,13 @@ function handleSuccess() {
 }
 
 function handleCategorySuccess() {
-  initDocCateTree();
+  void initDocCateTree();
 }
 
-async function handleSelect(node: any) {
-  if (node) {
-    currentNode.value = node;
-  } else {
-    currentNode.value = undefined;
-  }
-  await tableApi.reload();
+function handleSelect(keys: any[]) {
+  const key = keys?.[0];
+  currentNode.value = key ? docCateDataMap.value[key] : undefined;
+  void tableApi.reload();
 }
 
 function createActions(record: Recordable<any>): any[] {
@@ -278,11 +263,11 @@ function createActions(record: Recordable<any>): any[] {
         record.status === 1
           ? 'ant-design:stop-outline'
           : 'ant-design:play-circle-outline',
-      danger: record.status === 1 ? true : false,
+      danger: record.status === 1,
       popConfirm: {
         placement: 'left',
-        title:
-          record.status === 1 ? '确定要禁用吗？' : '确定要启用吗？',
+        title: record.status === 1 ? '确定要禁用吗？' : '确定要启用吗？',
+        okText: record.status === 1 ? '禁用' : '启用',
         confirm: handleUpdateDocManageStatus.bind(null, record),
       },
     },
@@ -294,11 +279,14 @@ function createActions(record: Recordable<any>): any[] {
       popConfirm: {
         placement: 'left',
         title: '是否确认删除',
+        okText: '删除',
         confirm: handleDeleteDocManage.bind(null, record),
       },
     },
   ];
 }
+
+void initDocCateTree();
 </script>
 
 <template>
@@ -314,31 +302,83 @@ function createActions(record: Recordable<any>): any[] {
     content-class="h-full"
   >
     <template #left>
-      <div class="h-full bg-card">
-        <BasicTree
-          ref="basicTreeRef"
-          :loading="treeLoading"
-          title="文档分类"
-          :show-search="true"
-          class="h-full flex flex-col"
-          size="small"
-          @select="handleSelect"
-          :height="treeHeight"
-          :field-names="{ children: 'children', title: 'cateName', key: 'id' }"
-          :tree-data="cateTreeData"
-          :action-list="treeActionList"
-        >
-          <template #headerTitle>
-            <Row align="middle" class="w-full">
-              <Col span="12"> 文档分类 </Col>
-              <Col span="12" class="text-right">
-                <Button size="small" @click="handleCreateCategory" type="primary"
-                  >新增分类</Button
+      <div class="flex h-full flex-col bg-card">
+        <div class="flex items-center justify-between border-b px-3 py-2">
+          <span class="font-semibold">文档分类</span>
+          <Button
+            v-access:code="PerPrefix + PerEnum.ADD"
+            size="small"
+            type="primary"
+            @click="handleCreateCategory()"
+          >
+            新增分类
+          </Button>
+        </div>
+        <div class="px-2 pt-2">
+          <Input.Search
+            v-model:value="searchValue"
+            size="small"
+            allow-clear
+            placeholder="输入节点名称搜索"
+          />
+        </div>
+        <div class="min-h-0 flex-1 overflow-y-auto p-2">
+          <Tree
+            v-if="displayTreeData.length > 0"
+            :block-node="true"
+            :tree-data="displayTreeData"
+            :field-names="{
+              children: 'children',
+              title: 'cateName',
+              key: 'id',
+            }"
+            :expanded-keys="cateTreeData.map((x) => x.id)"
+            :loading="treeLoading"
+            @select="handleSelect"
+          >
+            <template #title="{ title, dataRef }">
+              <span class="inline-flex items-center">
+                <span>{{ title }}</span>
+                <Tooltip
+                  v-if="hasAccessByCodes([PerPrefix + PerEnum.ADD])"
+                  placement="top"
+                  title="新建子分类"
                 >
-              </Col>
-            </Row>
-          </template>
-        </BasicTree>
+                  <PlusOutlined
+                    class="ml-2"
+                    @click.stop="handleCreateCategory(dataRef)"
+                  />
+                </Tooltip>
+                <Tooltip
+                  v-if="hasAccessByCodes([PerPrefix + PerEnum.UPDATE])"
+                  placement="top"
+                  title="编辑分类"
+                >
+                  <EditOutlined
+                    class="ml-2"
+                    @click.stop="handleUpdateCategory(dataRef)"
+                  />
+                </Tooltip>
+                <Popconfirm
+                  v-if="hasAccessByCodes([PerPrefix + PerEnum.DELETE])"
+                  :open="deleteConfirmKey === dataRef.id"
+                  title="确定要删除该分类吗？"
+                  ok-text="删除"
+                  :ok-button-props="{ danger: true }"
+                  @open-change="handleDeleteConfirmOpenChange"
+                  @confirm="handleDeleteCategory(dataRef)"
+                >
+                  <Tooltip placement="top" title="删除分类">
+                    <DeleteOutlined
+                      class="ml-2 text-red-500"
+                      @click.stop="deleteConfirmKey = dataRef.id"
+                    />
+                  </Tooltip>
+                </Popconfirm>
+              </span>
+            </template>
+          </Tree>
+        </div>
       </div>
     </template>
     <BasicTable table-title="文档列表">
@@ -355,10 +395,14 @@ function createActions(record: Recordable<any>): any[] {
         {{ docCateDataMap[row.docCateId]?.cateName || '-' }}
       </template>
       <template #status="{ row }">
-        <Tag :color="row.status === 1 ? 'green' : 'red'">{{ row.status === 1 ? '启用' : '禁用' }}</Tag>
+        <Tag :color="row.status === 1 ? 'green' : 'red'">
+          {{ row.status === 1 ? '启用' : '禁用' }}
+        </Tag>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
+        <div @click.stop>
+          <VbenTableAction :actions="createActions(row)" />
+        </div>
       </template>
     </BasicTable>
     <DocManageDrawer ref="docManageDrawerRef" @success="handleSuccess" />

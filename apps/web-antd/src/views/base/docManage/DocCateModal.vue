@@ -1,10 +1,12 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
-import { message } from 'ant-design-vue';
-import { useVbenModal } from '@vben/common-ui';
-import { useVbenForm } from '#/adapter/form';
 
-import { saveOrUpdateDocCate } from '#/api/base/docManage';
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { getDocCateTreeData, saveOrUpdateDocCate } from '#/api/base/docManage';
 
 import { docCateFormSchema } from './docManage.data';
 
@@ -17,25 +19,31 @@ const [BasicModal, modalApi] = useVbenModal({
   onCancel() {
     modalApi.close();
   },
-  onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        isUpdate.value = !!values.isUpdate;
-        formApi.setValues(values.record || {});
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
-    }
+  async onOpenChange(isOpen: boolean) {
+    if (!isOpen) return;
+    const values = modalApi.getData<Record<string, any>>();
+    if (!values) return;
+    isUpdate.value = !!values.isUpdate;
+    await formApi.reset();
+    const categoryTreeData = await getDocCateTreeData();
+    await formApi.updateSchema([
+      {
+        fieldName: 'pid',
+        componentProps: {
+          treeData: categoryTreeData,
+          fieldNames: { label: 'cateName', value: 'id' },
+        },
+      },
+    ]);
+    await formApi.setValues(values.record || {});
+    modalApi.setState({ loading: false, confirmLoading: false });
   },
   onConfirm() {
-    handleSubmit();
+    void handleSubmit();
   },
 });
 
 const [BasicForm, formApi] = useVbenForm({
-  commonConfig: {
-    componentProps: {},
-  },
   showDefaultActions: false,
   layout: 'horizontal',
   schema: docCateFormSchema,
@@ -46,9 +54,8 @@ async function handleSubmit() {
   try {
     modalApi.setState({ loading: true, confirmLoading: true });
     const { valid } = await formApi.validate();
-    if (!valid) {
-      return;
-    }
+    if (!valid) return;
+
     const values = await formApi.getValues();
     const { success, msg } = await saveOrUpdateDocCate(values);
     if (success) {
