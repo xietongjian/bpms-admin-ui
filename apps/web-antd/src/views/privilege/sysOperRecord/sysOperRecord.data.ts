@@ -10,6 +10,9 @@ import { CodeEditor } from '#/components/CodeEditor';
 export const columns: VxeGridProps['columns'] = [
   {
     type: 'checkbox',
+    width: 40,
+  },
+  {
     title: '访问IP',
     field: 'ip',
     width: 100,

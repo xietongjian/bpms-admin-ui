@@ -120,24 +120,29 @@ async function handleDelete(record: any) {
 function createActions(row: Recordable<any>) {
   return [
     {
+      key: 'preview',
+      // text: '查看密钥',
       auth: [PerPrefix + PerEnum.QUERY],
       tooltip: '查看密钥',
       icon: 'ant-design:key-outlined',
       onClick: handleViewSecretKey.bind(null, row),
     },
     {
+      key: 'callback',
       auth: [PerPrefix + PerEnum.QUERY],
       tooltip: '配置回调',
       icon: 'ant-design:api-outlined',
       onClick: handleEditCallbackConfig.bind(null, row),
     },
     {
+      key: 'edit',
       tooltip: '编辑',
       icon: 'clarity:note-edit-line',
       auth: [PerPrefix + PerEnum.UPDATE],
       onClick: handleEdit.bind(null, row),
     },
     {
+      key: 'delete',
       icon: 'ant-design:delete-outlined',
       danger: true,
       auth: [PerPrefix + PerEnum.DELETE],

@@ -4,10 +4,22 @@ import { z } from '#/adapter/form';
 
 export const calendarTypeColumns: VxeGridProps['columns'] = [
   { type: 'seq', title: '序号', width: 60, align: 'center' },
-  { field: 'code', title: '编码', width: 160, align: 'left' },
   { field: 'name', title: '名称', minWidth: 160, align: 'left' },
-  { field: 'sortNo', title: '排序', width: 100, align: 'center' },
+  { field: 'type', title: '编码', width: 160, align: 'left' },
+  { field: 'sort', title: '排序', width: 100, align: 'center' },
   { field: 'remark', title: '备注', minWidth: 200, align: 'left' },
+  {
+    field: 'createTime',
+    title: '创建时间',
+    width: 180,
+    align: 'center',
+  },
+  {
+    field: 'updateTime',
+    title: '更新时间',
+    width: 180,
+    align: 'center',
+  },
   {
     slots: { default: 'action' },
     field: 'action',
@@ -27,6 +39,15 @@ export const searchFormSchema: VbenFormProps['schema'] = [
       allowClear: true,
     },
   },
+  {
+    component: 'Input',
+    fieldName: 'type',
+    label: '编码',
+    componentProps: {
+      placeholder: '请输入编码',
+      allowClear: true,
+    },
+  },
 ];
 
 export const calendarTypeFormSchema = [
@@ -34,13 +55,11 @@ export const calendarTypeFormSchema = [
     component: 'Input',
     fieldName: 'id',
     label: 'id',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Input',
-    fieldName: 'code',
+    fieldName: 'type',
     label: '编码',
     rules: z.string().min(1, '请输入编码').max(50, '编码长度不超过50个字符'),
     componentProps: {
@@ -58,13 +77,14 @@ export const calendarTypeFormSchema = [
   },
   {
     component: 'InputNumber',
-    fieldName: 'sortNo',
+    fieldName: 'sort',
     label: '排序',
-    defaultValue: 100,
+    defaultValue: 1,
+    rules: z.number().min(1, '排序最小为1').max(9999, '排序最大为9999'),
     componentProps: {
       placeholder: '请输入排序号',
-      min: 0,
-      max: 999999999,
+      min: 1,
+      max: 9999,
       style: { width: '100%' },
     },
   },
@@ -74,7 +94,7 @@ export const calendarTypeFormSchema = [
     label: '备注',
     componentProps: {
       placeholder: '请输入备注',
-      rows: 3,
+      rows: 4,
     },
   },
 ];
@@ -84,9 +104,7 @@ export const remarkFormSchema = [
     component: 'Input',
     fieldName: 'id',
     label: 'id',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Textarea',
@@ -95,7 +113,7 @@ export const remarkFormSchema = [
     rules: z.string().min(1, '请输入备注'),
     componentProps: {
       placeholder: '请输入备注',
-      rows: 3,
+      rows: 5,
     },
   },
 ];

@@ -7,30 +7,27 @@ import { nextTick, onMounted, ref } from 'vue';
 
 import { ColPage, useVbenForm, useVbenModal } from '@vben/common-ui';
 
-import { message } from 'ant-design-vue';
+import { Button, message } from 'ant-design-vue';
 
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deleteCalendarYear,
   getCalendarTypePage,
   getCalendarYearPage,
+  initYearDays,
   updateYearCalendar,
 } from '#/api/base/calendarManage/calendarMaintain.api';
-import { VbenTableAction } from '#/adapter/vxe-table';
 
 const typeLoading = ref(false);
 const calendarTypes = ref<any[]>([]);
 const selectedType = ref<any>();
+let isYearUpdate = false;
 
 const [YearForm, yearFormApi] = useVbenForm({
   commonConfig: { labelWidth: 80 },
   schema: [
-    { component: 'Input', fieldName: 'id', componentProps: { hidden: true } },
-    {
-      component: 'Input',
-      fieldName: 'typeCode',
-      componentProps: { hidden: true },
-    },
+    { component: 'Input', fieldName: 'id', hide: true },
+    { component: 'Input', fieldName: 'typeCode', hide: true },
     {
       component: 'Input',
       fieldName: 'year',
@@ -57,22 +54,32 @@ const [YearModal, yearModalApi] = useVbenModal({
         | undefined
         | { currentType: any; isUpdate: boolean; record: any; };
       await yearFormApi.resetForm();
-      if (data?.record) yearFormApi.setValues(data.record);
+      if (data?.record) {
+        await yearFormApi.setValues(data.record);
+        await yearFormApi.updateSchema([
+          { fieldName: 'year', componentProps: { disabled: true } },
+        ]);
+      } else {
+        await yearFormApi.setValues({
+          year: String(new Date().getFullYear()),
+        });
+      }
       if (data?.currentType)
-        yearFormApi.setValues({ typeCode: data.currentType.type });
+        await yearFormApi.setValues({ typeCode: data.currentType.type });
     }
   },
   onConfirm: async () => {
     const { valid } = await yearFormApi.validate();
     if (!valid) return;
-    const values = yearFormApi.getValues();
+    const values = await yearFormApi.getValues();
     yearModalApi.setState({ confirmLoading: true });
     try {
-      await updateYearCalendar(values);
+      await (isYearUpdate ? updateYearCalendar(values) : initYearDays(values));
       message.success('保存成功');
       yearModalApi.close();
       reload();
-    } catch {
+    } catch (error: any) {
+      message.error(error?.message || '保存失败');
     } finally {
       yearModalApi.setState({ confirmLoading: false });
     }
@@ -82,7 +89,7 @@ const [YearModal, yearModalApi] = useVbenModal({
 const [RuleForm, ruleFormApi] = useVbenForm({
   commonConfig: { labelWidth: 80 },
   schema: [
-    { component: 'Input', fieldName: 'id', componentProps: { hidden: true } },
+    { component: 'Input', fieldName: 'id', hide: true },
     {
       component: 'DatePicker',
       fieldName: 'date',
@@ -200,10 +207,12 @@ async function handleTypeSelect(item: any) {
   await reload();
 }
 function handleCreate() {
+  isYearUpdate = false;
   yearModalApi.setData({ isUpdate: false, currentType: selectedType.value });
   yearModalApi.open();
 }
 function handleEdit(record: any) {
+  isYearUpdate = true;
   yearModalApi.setData({
     isUpdate: true,
     record,
@@ -227,7 +236,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <ColPage :left-width="20">
+  <ColPage :left-width="20" :auto-content-height="true" content-class="h-full">
     <template #left>
       <div class="p-3">
         <div class="font-semibold h-8 leading-8 mb-2">日历类型</div>
@@ -249,23 +258,28 @@ onMounted(() => {
         </div>
       </div>
     </template>
-    <template #right>
-      <BasicTable table-title="日历维护" @create="handleCreate">
+    <div class="h-full bg-card">
+      <BasicTable table-title="日历维护">
+        <template #toolbar-tools>
+          <Button type="primary" :disabled="!selectedType" @click="handleCreate">
+            新建日历
+          </Button>
+        </template>
         <template #action="{ row }">
           <VbenTableAction
             :actions="[
               {
-                label: '编辑',
+                text: '编辑',
                 icon: 'clarity:note-edit-line',
                 onClick: () => handleEdit(row),
               },
               {
-                label: '规则',
+                text: '规则',
                 icon: 'ant-design:calendar-outlined',
                 onClick: () => handleRule(row),
               },
               {
-                label: '删除',
+                text: '删除',
                 icon: 'ant-design:delete-outlined',
                 color: 'error',
                 popConfirm: {
@@ -277,7 +291,7 @@ onMounted(() => {
           />
         </template>
       </BasicTable>
-    </template>
+    </div>
   </ColPage>
   <YearModal><YearForm /></YearModal>
   <RuleModal><RuleForm /></RuleModal>

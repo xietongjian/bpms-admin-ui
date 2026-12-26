@@ -72,7 +72,7 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
 
   import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {Page} from '@vben/common-ui';
-  
+
   import type { ActionItem } from '#/adapter/vxe-table';
 
   import {
@@ -423,6 +423,7 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
         tooltip: '查看表单',
         icon: 'ant-design:pic-right-outlined',
         onClick: () => handleViewForm(record),
+        'class': 'h-8'
       },
       {
         icon: 'ant-design:partition-outlined',

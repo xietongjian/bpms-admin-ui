@@ -39,7 +39,6 @@ const formOptions: VbenFormProps = {
 const gridOptions: VxeGridProps = {
   checkboxConfig: {
     highlight: true,
-    labelField: 'name',
   },
   columns,
   columnConfig: {resizable: true},

@@ -98,9 +98,6 @@
         tooltip: '删除',
         icon: 'ant-design:delete-outlined',
         danger: true,
-        onClick: (e) => {
-          e.stopPropagation();
-        },
         popConfirm: {
           title: '是否确认删除',
           confirm: handleDelete.bind(null, record),
@@ -116,15 +113,13 @@
     dicTypeModalRef.value.setState({ title: '新增字典分类' });
   }
 
-  function handleEdit(record: Recordable<any>, e) {
-    e.stopPropagation();
+  function handleEdit(record: Recordable<any>) {
     dicTypeModalRef.value.setData(record);
     dicTypeModalRef.value.open();
     dicTypeModalRef.value.setState({ title: '修改字典分类' });
   }
 
-  function handleCreateChild(record: Recordable<any>, e) {
-    e.stopPropagation();
+  function handleCreateChild(record: Recordable<any>) {
     dicTypeModalRef.value.setData({ pid: record.id });
     dicTypeModalRef.value.open();
     dicTypeModalRef.value.setState({ title: `新增【${record.name}】的子分类` });

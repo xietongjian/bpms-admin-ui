@@ -56,7 +56,6 @@ const gridOptions: VxeGridProps = {
   showOverflow: false,
   checkboxConfig: {
     highlight: true,
-    labelField: 'fileName',
   },
   proxyConfig: {
     ajax: {

@@ -1,7 +1,5 @@
 <script lang="ts" setup>
-import type { VbenFormSchema } from '#/adapter/form';
-
-import { computed, ref, unref } from 'vue';
+import { computed, nextTick, ref, unref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -18,7 +16,7 @@ import {
 import { assignmentFormSchema } from './calendarAssign.data';
 
 const emit = defineEmits<{
-  success: [void];
+  success: [];
 }>();
 
 const isUpdate = ref(false);
@@ -43,7 +41,6 @@ const getTitle = computed(() =>
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
-  title: getTitle.value,
   onCancel() {
     modalApi.close();
   },
@@ -94,7 +91,11 @@ async function initModal() {
       typeCode: data.record?.typeCode,
     });
     await loadCalendarOptions();
-    modalApi.setState({ title: '编辑分配备注' });
+    await formApi.updateSchema([
+      { fieldName: 'year', componentProps: { disabled: true } },
+      { fieldName: 'typeCode', componentProps: { disabled: true } },
+      { fieldName: 'yearId', componentProps: { disabled: true } },
+    ]);
     return;
   }
 
@@ -110,17 +111,69 @@ async function initModal() {
     await formApi.setValues({ typeCode: calendarTypeOptions.value[0].value });
     await loadCalendarOptions();
   }
-  modalApi.setState({ title: '分配日历' });
-}
-
-function updateSchemaSync(schema: VbenFormSchema[]) {
-  // In vben5, updateSchema might be different
-  // The form updates its schema through the formApi
 }
 
 async function bindDynamicProps() {
-  // In vben5, we handle dynamic options differently
-  // The year options are fixed from computed
+  await formApi.updateSchema([
+    {
+      fieldName: 'year',
+      componentProps: {
+        disabled: false,
+        options: yearOptions.value,
+        onChange: () => {
+          if (unref(isSyncingCalendarYear)) {
+            return;
+          }
+          selectedCalendar.value = undefined;
+          formApi.setFieldValue('yearId', undefined);
+          loadCalendarOptions();
+        },
+      },
+    },
+    {
+      fieldName: 'typeCode',
+      componentProps: {
+        disabled: false,
+        options: [],
+        onChange: (e: any) => {
+          const value = typeof e === 'string' ? e : e?.target?.value;
+          selectedType.value = findCalendarTypeByCode(value);
+          selectedCalendar.value = undefined;
+          formApi.setFieldValue('yearId', undefined);
+          loadCalendarOptions();
+        },
+      },
+    },
+    {
+      fieldName: 'yearId',
+      componentProps: {
+        disabled: false,
+        showSearch: true,
+        filterOption: false,
+        placeholder: '请选择可分配日历',
+        options: [],
+        onSearch: (keyword: string) => loadCalendarOptions(keyword),
+        onChange: async (value: string, option: any) => {
+          const calendar =
+            option?.raw ||
+            calendarOptions.value.find((item: any) => item.id === value);
+          selectedCalendar.value = calendar;
+          if (calendar?.year) {
+            const values = await formApi.getValues();
+            if (values.year !== String(calendar.year)) {
+              isSyncingCalendarYear.value = true;
+              try {
+                await formApi.setValues({ year: String(calendar.year) });
+                await nextTick();
+              } finally {
+                isSyncingCalendarYear.value = false;
+              }
+            }
+          }
+        },
+      },
+    },
+  ]);
 }
 
 async function loadTypeOptions() {
@@ -130,6 +183,14 @@ async function loadTypeOptions() {
     value: item.type || item.code,
     raw: item,
   }));
+  await formApi.updateSchema([
+    {
+      fieldName: 'typeCode',
+      componentProps: {
+        options: calendarTypeOptions.value,
+      },
+    },
+  ]);
 }
 
 function findCalendarTypeByCode(typeCode?: string) {
@@ -137,11 +198,22 @@ function findCalendarTypeByCode(typeCode?: string) {
     ?.raw;
 }
 
+function getYearIdOptions() {
+  return calendarOptions.value.map((item: any) => ({
+    label: `${item.name || item.yearName || '-'}（${item.year || '-'}）`,
+    value: item.id,
+    raw: item,
+  }));
+}
+
 async function loadCalendarOptions(keyword = '') {
   const values = await formApi.getValues();
   const typeCode = selectedType.value?.type || values.typeCode;
   if (!typeCode) {
     calendarOptions.value = [];
+    await formApi.updateSchema([
+      { fieldName: 'yearId', componentProps: { options: [] } },
+    ]);
     return;
   }
   const res = await getAvailableCalendarList({
@@ -151,14 +223,14 @@ async function loadCalendarOptions(keyword = '') {
   });
   const list = Array.isArray(res) ? res : res?.rows || [];
   calendarOptions.value = list;
-}
-
-function getYearIdOptions() {
-  return calendarOptions.value.map((item: any) => ({
-    label: `${item.name || item.yearName || '-'}（${item.year || '-'}）`,
-    value: item.id,
-    raw: item,
-  }));
+  await formApi.updateSchema([
+    {
+      fieldName: 'yearId',
+      componentProps: {
+        options: getYearIdOptions(),
+      },
+    },
+  ]);
 }
 
 async function handleSubmit() {
@@ -202,58 +274,6 @@ defineExpose(modalApi);
 </script>
 <template>
   <BasicModal class="w-[600px]" :title="getTitle">
-    <BasicForm>
-      <template #typeCode="{ fieldSchema, model }">
-        <a-radio-group
-          v-model:value="model.typeCode"
-          :disabled="isUpdate"
-          :options="calendarTypeOptions"
-          @change="
-            (e: any) => {
-              selectedType = findCalendarTypeByCode(e.target.value);
-              selectedCalendar = undefined;
-              model.yearId = undefined;
-              loadCalendarOptions();
-            }
-          "
-        />
-      </template>
-      <template #year="{ fieldSchema, model }">
-        <a-radio-group
-          v-model:value="model.year"
-          :disabled="isUpdate"
-          :options="yearOptions"
-          @change="
-            () => {
-              selectedCalendar = undefined;
-              model.yearId = undefined;
-              loadCalendarOptions();
-            }
-          "
-        />
-      </template>
-      <template #yearId="{ fieldSchema, model }">
-        <a-select
-          v-model:value="model.yearId"
-          :disabled="isUpdate"
-          show-search
-          :filter-option="false"
-          placeholder="请选择可分配日历"
-          :options="getYearIdOptions()"
-          @search="loadCalendarOptions"
-          @change="
-            (val: string, option: any) => {
-              const cal =
-                option?.raw ||
-                calendarOptions.find((item: any) => item.id === val);
-              selectedCalendar = cal;
-              if (cal?.year && model.year !== String(cal.year)) {
-                model.year = String(cal.year);
-              }
-            }
-          "
-        />
-      </template>
-    </BasicForm>
+    <BasicForm />
   </BasicModal>
 </template>

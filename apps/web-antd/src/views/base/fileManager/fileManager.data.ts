@@ -28,7 +28,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'action',
     fixed: 'right',
     title: '操作',
-    width: 150,
+    width: 180,
   },
 ];
 

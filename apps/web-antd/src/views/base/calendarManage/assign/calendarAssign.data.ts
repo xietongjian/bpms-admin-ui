@@ -45,17 +45,13 @@ export const assignmentFormSchema = [
     component: 'Input',
     fieldName: 'id',
     label: 'ID',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Input',
     fieldName: 'orgId',
     label: '组织ID',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Input',
@@ -102,9 +98,7 @@ export const assignmentFormSchema = [
     component: 'Input',
     fieldName: 'yearName',
     label: '日历名称',
-    componentProps: {
-      hidden: true,
-    },
+    hide: true,
   },
   {
     component: 'Textarea',
