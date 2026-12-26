@@ -5,14 +5,14 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
+        <VbenTableAction align="center" :actions="createActions(row)" />
       </template>
     </BasicTable>
     <FormFieldTypeModal ref="formFieldTypeModalRef" @success="handleSuccess" />
   </Page>
 </template>
 <script lang="ts" setup>
-import { VbenTableAction } from '#/adapter/vxe-table';
+import { VbenTableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {PerEnum} from '#/enums/perEnum';
 import {ref, unref} from 'vue';
 import type {VbenFormProps} from '@vben/common-ui';
@@ -25,7 +25,6 @@ import { Page} from '@vben/common-ui';
   import { getListByPage } from '#/api/base/formFieldType';
   import { columns, searchFormSchema } from './formFieldType.data';
   import FormFieldTypeModal from './FormFieldTypeModal.vue';
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
 
 const formFieldTypeModalRef = ref();
 const PerPrefix = 'FormFieldType:';

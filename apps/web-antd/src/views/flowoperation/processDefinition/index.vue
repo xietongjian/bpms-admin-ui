@@ -44,7 +44,7 @@ const formOptions: VbenFormProps = {
   showCollapseButton: false,
   submitOnEnter: true,
   commonConfig: {
-    labelWidth: 60,
+    labelWidth: 90,
   },
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3',
   actionWrapperClass: 'pl-2 !justify-end md:!justify-start',
@@ -135,9 +135,16 @@ const loadSubData = async (row, currentPage, pageSize) => {
 
 // 子表分页切换
 const handlePageChange = (row, currentPage, pageSize) => {
-  debugger;
   loadSubData(row, currentPage, pageSize);
 };
+
+function createSubGridEvents(row: Recordable<any>): VxeGridListeners {
+  return {
+    pageChange: ({ currentPage, pageSize }) => {
+      handlePageChange(row, currentPage, pageSize);
+    },
+  };
+}
 const subGridOptions: VxeGridProps = {
   columns: hisDefinitionColumns,
   columnConfig: { resizable: true },
@@ -173,6 +180,7 @@ const createSubGridOptions = (row: Recordable<any>) => {
   return {
     columns: hisDefinitionColumns,
     columnConfig: { resizable: true },
+    maxHeight: 350,
     loading: loading[row.id],
     data: expandData[row.id]?.list || [],
     toolbarConfig: { enabled: false },
@@ -337,14 +345,16 @@ function handleSelect(node: any) {
     content-class="h-full"
   >
     <template #left>
-      <div class="h-full bg-card mr-2">
+      <div class="h-full bg-card">
         <FlowCategoryTree class="h-full" @select="handleSelect" />
       </div>
     </template>
     <div class="bg-card h-full">
       <BasicTable table-title="流程模板管理">
         <template #action="{ row }">
-          <VbenTableAction :actions="createMainActions(row)" />
+          <div @click.stop>
+            <VbenTableAction align="center" :actions="createMainActions(row)" />
+          </div>
         </template>
         <template #name="{ row }">
           {{ row.name }}
@@ -370,10 +380,7 @@ function handleSelect(node: any) {
         <template #expandContent="{ row }">
           <SubBasicTable
             :grid-options="createSubGridOptions(row)"
-            @page-change="
-              ({ currentPage, pageSize }) =>
-                handlePageChange(row, currentPage, pageSize)
-            "
+            :grid-events="createSubGridEvents(row)"
           >
             <template #statusName="{ row }">
               <Tag v-if="row.suspensionState === 2" color="red">挂起</Tag>

@@ -2,7 +2,7 @@
 import type { ActionItem, VbenFormProps } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
-import type { VxeGridProps } from '#/adapter/vxe-table';
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
 import { reactive, ref, watch } from 'vue';
 
@@ -49,7 +49,7 @@ const loading = reactive<Recordable<any>>({});
 function buildMainActions(row: Record<string, any>): ActionItem[] {
   return [
     {
-      label: '流程图预览',
+      tooltip: '流程图预览',
       icon: 'ant-design:partition-outlined',
       onClick: () => handleBpmnPreview(row),
     },
@@ -63,12 +63,12 @@ function buildSubActions(
 ): ActionItem[] {
   return [
     {
-      label: '编辑表单',
+      tooltip: '编辑表单',
       icon: 'ant-design:edit-outlined',
       onClick: () => handleEditForm(subRecord),
     },
     {
-      label: '表单预览',
+      tooltip: '表单预览',
       icon: 'ant-design:eye-outlined',
       onClick: () => handleSubFormPreview(subRecord),
     },
@@ -78,7 +78,7 @@ function buildSubActions(
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
   submitOnEnter: true,
-  commonConfig: { labelWidth: 120 },
+  commonConfig: { labelWidth: 80 },
   schema: searchFormSchema,
 };
 
@@ -120,6 +120,14 @@ const handlePageChange = (
 ) => {
   loadSubData(row, currentPage, pageSize);
 };
+
+function createSubGridEvents(row: Recordable<any>): VxeGridListeners {
+  return {
+    pageChange: ({ currentPage, pageSize }) => {
+      handlePageChange(row, currentPage, pageSize);
+    },
+  };
+}
 
 const gridOptions: VxeGridProps = {
   columns: mainColumns,
@@ -177,6 +185,7 @@ const createSubGridOptions = (row: Recordable<any>) => {
   return {
     columns: subColumns,
     columnConfig: { resizable: true },
+    maxHeight: 350,
     loading: loading[row.id],
     data: expandData[row.id]?.list || [],
     toolbarConfig: { enabled: false },
@@ -225,7 +234,7 @@ function handleBpmnPreview(record: Record<string, any>) {
 function handleEditForm(subRecord: Record<string, any>) {
   formInfoDefDesignerModalRef.value.setData({
     id: subRecord.id,
-    modelKey: subRecord.modelKey,
+    modelKey: subRecord.modelKey || subRecord.code,
     name: subRecord.name,
     version: subRecord.version,
     formStatus: subRecord.formStatus,
@@ -274,15 +283,14 @@ function handleSubFormPreview(subRecord: Record<string, any>) {
         {{ row.name }}
       </template>
       <template #action="{ row }">
-        <VbenTableAction align="center" :actions="buildMainActions(row)" />
+        <div @click.stop>
+          <VbenTableAction align="center" :actions="buildMainActions(row)" />
+        </div>
       </template>
       <template #expandContent="{ row }">
         <SubBasicTable
           :grid-options="createSubGridOptions(row)"
-          @page-change="
-            ({ currentPage, pageSize }) =>
-              handlePageChange(row, currentPage, pageSize)
-          "
+          :grid-events="createSubGridEvents(row)"
         >
           <template #statusName="{ row: subRow }">
             <Tag :color="getStatusColor(subRow.formStatus)">

@@ -61,7 +61,7 @@ export const searchFormSchema: FormSchema[] = [
     componentProps: {
       placeholder: '请输入流程标题',
     },
-    labelWidth: 60,
+    labelWidth: 80,
   },
   {
     fieldName: 'appSn',
@@ -84,7 +84,7 @@ export const hisDefinitionColumns: VxeGridProps['columns'] = [
   {
     title: '操作',
     field: 'action',
-    width: 120,
+    width: 150,
     slots: {default: 'action'},
     align: 'center',
   },

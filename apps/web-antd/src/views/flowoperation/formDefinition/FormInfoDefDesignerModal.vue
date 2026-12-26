@@ -76,11 +76,12 @@
 
   const loadFormDef = async (data: Record<string, any>) => {
     loaded.value = false;
+    let formJson: any = null;
     try {
       const defId = data.id;
       formInfoDefId.value = defId;
       formName.value = data.name || '';
-      modelKey.value = data.modelKey || '';
+      modelKey.value = data.modelKey || data.code || '';
       version.value = data.version || '';
       formStatus.value = data.formStatus || 0;
       categoryCode.value = data.categoryCode || '';
@@ -92,24 +93,22 @@
         res = await getBizFormInfoDefByDefId({ defId });
       }
 
-      await nextTick();
       if (res?.formJson) {
-        let formJson = res.formJson;
-        if (typeof formJson === 'string') {
-          formJson = JSON.parse(formJson);
-        }
-        setTimeout(() => {
-          makingFormRef.value?.setJSON(formJson);
-          loaded.value = true;
-        }, 300);
-      } else {
-        makingFormRef.value?.setJSON([]);
-        loaded.value = true;
+        formJson =
+          typeof res.formJson === 'string' ? JSON.parse(res.formJson) : res.formJson;
       }
-    } catch {
-      loaded.value = true;
-      makingFormRef.value?.setJSON([]);
+    } catch (error) {
+      console.error(error);
+      formJson = null;
     }
+
+    // 先渲染设计器再回填 JSON，否则 makingFormRef 尚未挂载导致数据丢失
+    loaded.value = true;
+    await nextTick();
+    // 设计器内部初始化需要时间，延迟回填避免 setJSON 时编辑器尚未就绪
+    setTimeout(() => {
+      makingFormRef.value?.setJSON(formJson ?? []);
+    }, 300);
   };
 
   const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({

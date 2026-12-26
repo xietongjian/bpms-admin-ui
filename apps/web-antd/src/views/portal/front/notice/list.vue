@@ -111,6 +111,9 @@ onMounted(async () => {
 function openPreview(record: any) {
   noticePreviewModalRef.value?.setData({ id: record.id });
   noticePreviewModalRef.value?.open();
+  noticePreviewModalRef.value?.setState({
+    title: `预览 - ${record.title || '无标题'}`,
+  });
 }
 </script>
 

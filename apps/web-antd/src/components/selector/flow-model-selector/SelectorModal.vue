@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { computed, nextTick, ref, unref, watch } from 'vue';
+import { computed, nextTick, ref, shallowRef, unref, watch } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
@@ -23,6 +23,13 @@ const tableHeight = ref(250);
 const selectedRowsList = ref([]);
 
 const selectorContainerRef = ref();
+
+// 流程图预览相关
+const presetViewer = ref();
+const bpmnViewer = shallowRef();
+const container = ref();
+const popoverLoading = ref(false);
+const defaultScale = ref(1);
 
 const { width, height } = useElementSize(selectorContainerRef);
 watch(height, () => {
@@ -292,6 +299,32 @@ function handleSubmit() {
 
 function genSelectedData(record: any) {
   return { modelKey: record.modelKey, modelName: record.name };
+}
+
+// 流程图预览：viewer 初始化完成即表示流程图已渲染，隐藏加载态
+function handleViewerInit(v: any) {
+  bpmnViewer.value = v;
+  popoverLoading.value = false;
+}
+
+// 预览流程图时 - 鼠标滚动缩放
+function changeScale(e: WheelEvent) {
+  const scal = e.deltaY > 0 ? -0.1 : 0.1;
+  if (defaultScale.value < 0.2) {
+    defaultScale.value = 0.2;
+  }
+  if (defaultScale.value > 2.0) {
+    defaultScale.value = 2.0;
+  }
+  defaultScale.value = defaultScale.value + scal;
+  bpmnViewer.value?.get('canvas').zoom(defaultScale.value);
+}
+
+// 打开预览时展示加载态；viewer 尚未初始化时才显示 loading
+function showPopover(showStatus: boolean, _modelKey: string) {
+  if (showStatus) {
+    popoverLoading.value = !bpmnViewer.value;
+  }
 }
 
 // 选择树

@@ -246,3 +246,7 @@ pnpm test:unit       # vitest unit tests (happy-dom)
 - `基础数据` 与 `数据字典` 的 `url` 同为 `/baseData`；`新闻公告` 下 `内容管理` 的 `url` 为 `/cms`。
 - `流程迁移` 的 `url` 为 `copyModel`（无前导 `/`），组件为 `/flowoperation/copyModel/index`。
 - 已删除数据（`del_flag=0`）仍存在于 SQL 导出中，前端生成菜单时应过滤。
+
+
+### 经验
+

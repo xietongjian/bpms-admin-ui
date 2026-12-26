@@ -63,7 +63,7 @@ const formOptions: VbenFormProps = {
   collapsed: true,
   submitOnEnter: true,
   commonConfig: {
-    labelWidth: 80,
+    labelWidth: 90,
   },
   // fieldMappingTime: [['pickerVal', ['startTime', 'endTime'], 'YYYY-MM-DD']],
   fieldMappingTime: [['dateRange', ['startTime', 'endTime'], 'YYYY-MM-DD']],

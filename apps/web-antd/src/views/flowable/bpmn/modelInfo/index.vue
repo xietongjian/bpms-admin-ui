@@ -240,7 +240,7 @@ function handleSelect(node: any) {
     content-class="h-full"
   >
     <template #left>
-      <div class="h-full bg-card mr-2">
+      <div class="h-full bg-card">
         <FlowCategoryTree class="h-full" @select="handleSelect" />
       </div>
     </template>

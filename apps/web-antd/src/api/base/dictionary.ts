@@ -9,6 +9,7 @@ enum Api {
   CheckEntityExist = '/flow/base/dictionary/checkEntityExist',
   CheckDictItemEntityExist = '/flow/base/dicItem/checkEntityExist',
   GetDictMapWithCodes = '/flow/base/dicItem/getDicItemsByDictionaryCodeList',
+  GetDicItemsByDictionaryCode = '/flow/base/dicItem/getDicItemsByDictionaryCode',
 }
 
 export const dictionaryPageList = (params: any) => {
@@ -39,3 +40,6 @@ export const checkDictItemEntityExist = (params: any) =>
 
 export const getDictMapWithCodes = (params: string[]) =>
   requestClient.post(Api.GetDictMapWithCodes, params);
+
+export const getDicItemsByDictionaryCode = (code: string) =>
+  requestClient.get(`${Api.GetDicItemsByDictionaryCode}/${code}`);

@@ -177,7 +177,7 @@ function createActions(row: Recordable<any>) {
       </template>
 
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
+        <VbenTableAction align="center" :actions="createActions(row)" />
       </template>
     </BasicTable>
     <ErrorInfoModal ref="errorInfoModalRef" />

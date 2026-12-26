@@ -609,6 +609,7 @@ export type ComponentType =
   | 'Cascader'
   | 'Checkbox'
   | 'CheckboxGroup'
+  | 'ColorPicker'
   | 'DatePicker'
   | 'DefaultButton'
   | 'Divider'
@@ -643,6 +644,7 @@ export interface ComponentPropsMap {
   Cascader: CascaderProps;
   Checkbox: CheckboxProps;
   CheckboxGroup: CheckboxGroupProps;
+  ColorPicker: Record<string, any>;
   DatePicker: DatePickerProps;
   DefaultButton: ButtonProps;
   Divider: DividerProps;
@@ -837,6 +839,29 @@ async function initComponentAdapter() {
     RadioGroup,
     RangePicker,
     Rate,
+    // 颜色选择器：使用原生 <input type="color">，表单默认绑定 value / onUpdate:value
+    ColorPicker: (_props, { attrs }) => {
+      const { value, 'onUpdate:value': onUpdateValue, style, ...rest } =
+        (attrs || {}) as any;
+      return h('input', {
+        type: 'color',
+        ...rest,
+        value: value ?? '#000000',
+        style: {
+          width: '100%',
+          height: '32px',
+          padding: '2px',
+          border: '1px solid var(--border)',
+          borderRadius: 'var(--radius)',
+          background: 'transparent',
+          cursor: 'pointer',
+          ...style,
+        },
+        onInput: (e: any) => {
+          onUpdateValue?.(e.target.value);
+        },
+      });
+    },
     Select: withDefaultPlaceholder(Select, 'select'),
     Space,
     Switch,

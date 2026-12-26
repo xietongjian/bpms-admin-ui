@@ -1,9 +1,10 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {z} from '#/adapter/form';
-import {h, markRaw} from "vue";
-import Upload from "#/views/components/common/widgets/upload/index.vue";
-import Esign from "#/views/components/common/widgets/esign/index.vue";
-import QuickReply from "#/views/components/common/widgets/quickReply/index.vue";
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+import { z } from '#/adapter/form';
+import { markRaw } from 'vue';
+import Upload from '#/views/components/common/widgets/upload/index.vue';
+import Esign from '#/views/components/common/widgets/esign/index.vue';
+import ApproveMsgInput from '#/views/components/process/ApproveMsgInput.vue';
+import CommonApproveMsgList from '#/views/components/process/CommonApproveMsgList.vue';
 
 /**
  * 审批意见
@@ -16,7 +17,7 @@ export const approveMsgSchemas: FormSchema[] = [
     disabledOnChangeListener: false,
     component: markRaw(Upload),
     wrapperClass: 'approve-attachment-wrapper',
-    formItemClass: 'approve-attachment-form-item'
+    formItemClass: 'approve-attachment-form-item',
   },
   {
     fieldName: 'signImg',
@@ -26,27 +27,38 @@ export const approveMsgSchemas: FormSchema[] = [
     disabledOnChangeListener: false,
     component: markRaw(Esign),
     wrapperClass: 'approve-sign-wrapper',
-    formItemClass: 'absolute bottom-[35px] right-[50px] z-10'
+    formItemClass: 'absolute bottom-[35px] right-[50px] z-10',
+  },
+  {
+    fieldName: 'showPopoverFlag',
+    label: '',
+    component: 'Input',
+    defaultValue: false,
+    hide: true,
   },
   {
     fieldName: 'approveMsg',
     label: '',
-    component: 'Textarea',
-    componentProps: {
-      allowClear: true,
-      placeholder: '请输入审批意见！',
-      autoSize: {
-        minRows: 3,
-        maxRows: 5,
+    component: markRaw(ApproveMsgInput),
+    modelPropName: 'value',
+    dependencies: {
+      componentProps(values, form) {
+        return {
+          autoSize: { minRows: 3, maxRows: 8 },
+          popoverVisible: values.showPopoverFlag,
+          'onUpdate:popoverVisible': (value: boolean) => {
+            void form.setFieldValue('showPopoverFlag', value);
+          },
+        };
       },
-      resizable: false,
+      triggerFields: ['showPopoverFlag'],
     },
     rules: z
       .string({
-        required_error: '审批意见不能为空！'
+        required_error: '审批意见不能为空！',
       })
-      .min(1, "审批意见不能为空！")
-      .max(4000, "字符长度不能大于4000！"),
+      .min(1, '审批意见不能为空！')
+      .max(4000, '字符长度不能大于4000！'),
     labelWidth: 0,
   },
   {
@@ -55,22 +67,27 @@ export const approveMsgSchemas: FormSchema[] = [
     label: '',
     defaultValue: '',
     disabledOnChangeListener: false,
-    component: markRaw(QuickReply),
+    component: markRaw(CommonApproveMsgList),
     dependencies: {
-      componentProps(values) {
+      componentProps(_values, form) {
         return {
-          onSelect(val: string){
-            values.approveMsg = val;
-          }
+          onChange(item: any) {
+            if (item.msg === '自定义意见') {
+              void form.setFieldValue('showPopoverFlag', true);
+            } else {
+              const current = form.getFieldValue('approveMsg') || '';
+              void form.setFieldValue('approveMsg', current + item.msg);
+            }
+          },
         };
       },
       triggerFields: ['commonApproveMsg'],
     },
     wrapperClass: '',
-    formItemClass: 'approve-common-approve-msg-wrapper absolute bottom-[35px] left-[10px] z-10',
+    formItemClass:
+      'approve-common-approve-msg-wrapper absolute bottom-[35px] left-[10px] z-10',
   },
 ];
-
 
 export const backToStepTableColumns = [
   {
@@ -131,9 +148,9 @@ export const approveActionFormSchema: FormSchema[] = [
     component: 'PersonalSelector',
     componentProps: {
       multiple: true,
-      class: 'w-full'
+      class: 'w-full',
     },
-    rules: "selectRequired"
+    rules: 'selectRequired',
   },
   {
     fieldName: 'signType',
@@ -147,7 +164,7 @@ export const approveActionFormSchema: FormSchema[] = [
     },
     dependencies: {
       if: (values) => values.actionType === 'addsign',
-      triggerFields: ['actionType']
+      triggerFields: ['actionType'],
     },
   },
   {
@@ -156,8 +173,10 @@ export const approveActionFormSchema: FormSchema[] = [
     defaultValue: [],
     disabledOnChangeListener: false,
     component: markRaw(Upload),
-    wrapperClass: 'approve-attachment-wrapper ![&_.ant-upload-select]:bottom-10',
-    formItemClass: 'approve-attachment-form-item pb-2 [&_.ant-upload-select]:!bottom-[25px]'
+    wrapperClass:
+      'approve-attachment-wrapper ![&_.ant-upload-select]:bottom-10',
+    formItemClass:
+      'approve-attachment-form-item pb-2 [&_.ant-upload-select]:!bottom-[25px]',
   },
   {
     fieldName: 'signImg',
@@ -167,7 +186,7 @@ export const approveActionFormSchema: FormSchema[] = [
     disabledOnChangeListener: false,
     component: markRaw(Esign),
     wrapperClass: 'approve-sign-wrapper',
-    formItemClass: 'absolute bottom-[3px] right-[50px] z-10'
+    formItemClass: 'absolute bottom-[3px] right-[50px] z-10',
   },
   {
     fieldName: 'approveMsg',
@@ -184,10 +203,10 @@ export const approveActionFormSchema: FormSchema[] = [
     },
     rules: z
       .string({
-        required_error: '审批意见不能为空！'
+        required_error: '审批意见不能为空！',
       })
-      .min(1, "审批意见不能为空！")
-      .max(4000, "字符长度不能大于4000！"),
+      .min(1, '审批意见不能为空！')
+      .max(4000, '字符长度不能大于4000！'),
   },
 ];
 export const fetchBackMessageFormSchema: FormSchema[] = [
@@ -208,8 +227,8 @@ export const fetchBackMessageFormSchema: FormSchema[] = [
     label: '审批意见',
     component: 'Textarea',
     rules: z
-      .string({required_error: '审批意见不能为空！'})
-      .min(1, {message: '审批意见不能为空！'})
+      .string({ required_error: '审批意见不能为空！' })
+      .min(1, { message: '审批意见不能为空！' })
       .max(4000, '字符长度不能大于4000！'),
     componentProps: {
       autoSize: {
@@ -239,51 +258,52 @@ export const approveBackToStepFormSchema: FormSchema[] = [
     component: 'Input',
     hide: true,
   },
-    {
-        fieldName: 'backToStepNodeList',
-        label: '选择驳回节点',
-        component: 'Input',
-        defaultValue: '0',
-        formItemClass: '!items-start',
-    },
   {
-      fieldName: 'attachmentList',
-      modelPropName: 'value',
-      defaultValue: [],
-      disabledOnChangeListener: false,
-      component: markRaw(Upload),
-      wrapperClass: 'approve-attachment-wrapper ![&_.ant-upload-select]:bottom-10',
-      formItemClass: 'approve-attachment-form-item pb-2 [&_.ant-upload-select]:!bottom-[25px]'
+    fieldName: 'backToStepNodeList',
+    label: '选择驳回节点',
+    component: 'Input',
+    defaultValue: '0',
+    formItemClass: '!items-start',
   },
   {
-      fieldName: 'signImg',
-      modelPropName: 'value',
-      label: '',
-      defaultValue: '',
-      disabledOnChangeListener: false,
-      component: markRaw(Esign),
-      wrapperClass: 'approve-sign-wrapper',
-      formItemClass: 'absolute bottom-[3px] right-[50px] z-10'
+    fieldName: 'attachmentList',
+    modelPropName: 'value',
+    defaultValue: [],
+    disabledOnChangeListener: false,
+    component: markRaw(Upload),
+    wrapperClass:
+      'approve-attachment-wrapper ![&_.ant-upload-select]:bottom-10',
+    formItemClass:
+      'approve-attachment-form-item pb-2 [&_.ant-upload-select]:!bottom-[25px]',
   },
   {
-      fieldName: 'approveMsg',
-      label: '审批意见',
-      formItemClass: 'items-start',
-      component: 'Textarea',
-      componentProps: {
-          placeholder: '请输入审批意见！',
-          autoSize: {
-              minRows: 3,
-              maxRows: 5,
-          },
-          resizable: false,
+    fieldName: 'signImg',
+    modelPropName: 'value',
+    label: '',
+    defaultValue: '',
+    disabledOnChangeListener: false,
+    component: markRaw(Esign),
+    wrapperClass: 'approve-sign-wrapper',
+    formItemClass: 'absolute bottom-[3px] right-[50px] z-10',
+  },
+  {
+    fieldName: 'approveMsg',
+    label: '审批意见',
+    formItemClass: 'items-start',
+    component: 'Textarea',
+    componentProps: {
+      placeholder: '请输入审批意见！',
+      autoSize: {
+        minRows: 3,
+        maxRows: 5,
       },
-      rules: z
-          .string({
-              required_error: '审批意见不能为空！'
-          })
-          .min(1, "审批意见不能为空！")
-          .max(4000, "字符长度不能大于4000！"),
+      resizable: false,
+    },
+    rules: z
+      .string({
+        required_error: '审批意见不能为空！',
+      })
+      .min(1, '审批意见不能为空！')
+      .max(4000, '字符长度不能大于4000！'),
   },
-
 ];

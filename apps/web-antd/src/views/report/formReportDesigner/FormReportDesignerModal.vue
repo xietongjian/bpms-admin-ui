@@ -213,6 +213,7 @@ const [BasicForm, formApi] = useVbenForm({
 const [BasicModal, modalApi] = useVbenModal({
   closeOnClickModal: false,
   closeOnPressEscape: false,
+  fullscreenButton: false,
   closable: false,
   draggable: false,
   footer: false,

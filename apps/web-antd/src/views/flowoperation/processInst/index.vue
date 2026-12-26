@@ -165,7 +165,7 @@ import type {VxeGridProps} from '#/adapter/vxe-table';
     collapsed: true,
     submitOnEnter: true,
     commonConfig: {
-      labelWidth: 80,
+      labelWidth: 90,
     },
     collapsedRows: 1,
     resetButtonOptions: {

@@ -91,7 +91,7 @@ const gridOptions: VxeGridProps = {
   },
   columnConfig: { resizable: true },
   showOverflow: false,
-  height: 'auto',
+  height: 450,
   keepSource: true,
   border: false,
   stripe: true,
@@ -175,6 +175,7 @@ defineExpose(modalApi);
       <template v-if="isUpdate" #toolbar>
         <Space>
           <Popconfirm
+            :disabled="batchDeleteBtnDisabled"
             title="确定要批量移除已选用户吗？"
             @confirm="handleBatchDeleteUser"
           >

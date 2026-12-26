@@ -15,14 +15,16 @@
           </Tag>
           <Popover v-if="(row.persons || []).length > 3" placement="left">
             <template #content>
-              <Space wrap>
-                <Tag
-                  v-for="person in row.persons"
-                  :key="person.id || person.code"
-                >
-                  {{ person.name }}
-                </Tag>
-              </Space>
+              <div class="max-h-[300px] w-[500px] overflow-y-auto">
+                <Space wrap>
+                  <Tag
+                    v-for="person in row.persons"
+                    :key="person.id || person.code"
+                  >
+                    {{ person.name }}
+                  </Tag>
+                </Space>
+              </div>
             </template>
             <Tag color="warning">+{{ row.persons.length - 3 }}</Tag>
           </Popover>
@@ -37,11 +39,13 @@
           </Tag>
           <Popover v-if="(row.groups || []).length > 3" placement="left">
             <template #content>
-              <Space wrap>
-                <Tag v-for="group in row.groups" :key="group.id">
-                  {{ group.name }}
-                </Tag>
-              </Space>
+              <div class="max-h-[300px] w-[500px] overflow-y-auto">
+                <Space wrap>
+                  <Tag v-for="group in row.groups" :key="group.id">
+                    {{ group.name }}
+                  </Tag>
+                </Space>
+              </div>
             </template>
             <Tag color="warning">+{{ row.groups.length - 3 }}</Tag>
           </Popover>

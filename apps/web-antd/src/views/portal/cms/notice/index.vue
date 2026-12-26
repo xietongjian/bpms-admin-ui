@@ -52,7 +52,7 @@ const formOptions: VbenFormProps = {
   showCollapseButton: false,
   submitOnEnter: true,
   commonConfig: {
-    labelWidth: 60,
+    labelWidth: 90,
   },
   wrapperClass: 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4',
   actionWrapperClass: 'pl-2 !justify-end md:!justify-start',

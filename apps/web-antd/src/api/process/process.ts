@@ -1,3 +1,4 @@
+import { getDicItemsByDictionaryCode } from '#/api/base/dictionary';
 import { requestClient } from '#/api/request';
 
 enum Api {
@@ -372,9 +373,10 @@ export function updateCommentInfo(params: any) {
 
 /**
  * 获取常用审批意见，如【同意，好的，确认，通过，OK，已核实，情况属实，可以，已审核】
+ * 优先从字典 SYS_FLOW_DEFAULT_APPROVE_MSGS 读取，未配置时回退到默认列表
  */
-export const getCommonApproveMsgList = () => {
-  const commonApproveMsgList = [
+export const getCommonApproveMsgList = async () => {
+  const commonApproveMsgListDefault = [
     { id: '1', msg: '同意' },
     { id: '2', msg: '好的' },
     { id: '3', msg: '确认' },
@@ -385,7 +387,13 @@ export const getCommonApproveMsgList = () => {
     { id: '8', msg: '可以' },
     { id: '9', msg: '已审核' },
   ];
-  return Promise.resolve(commonApproveMsgList);
+  const dicItems = await getDicItemsByDictionaryCode(
+    'SYS_FLOW_DEFAULT_APPROVE_MSGS',
+  );
+
+  return dicItems?.length > 0
+    ? dicItems.map((item) => ({ ...item, msg: item.cname }))
+    : commonApproveMsgListDefault;
 };
 export const getInitBpmnXml = (params: any) => {
   const initBpmnXml = `
@@ -455,12 +463,20 @@ export function getApprovalMessageListByLoginUser(_params: any) {
 
 // 添加或修改常用意见
 export function saveOrUpdateApprovalMessage(params: any) {
-  return requestClient.post(Api.SaveOrUpdateApprovalMessage, params);
+  return requestClient.post(Api.SaveOrUpdateApprovalMessage, params, {
+    responseReturn: 'body',
+  });
 }
 
 // 删除常用意见
 export function deleteApprovalMessageById(params: any) {
-  return requestClient.post(`${Api.DeleteApprovalMessageById}/${params.id}`);
+  return requestClient.post(
+    `${Api.DeleteApprovalMessageById}/${params.id}`,
+    {},
+    {
+      responseReturn: 'body',
+    },
+  );
 }
 
 // 查询我的已办模板列表

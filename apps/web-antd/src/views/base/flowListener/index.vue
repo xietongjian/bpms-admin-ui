@@ -5,7 +5,9 @@
         <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增 </Button>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
+        <div @click.stop>
+          <VbenTableAction :actions="createActions(row)" />
+        </div>
       </template>
       <template #listenerType="{ row }">
         <Tag v-if="row.listenerType === 'taskListener'" color="default">
@@ -49,7 +51,7 @@
   </Page>
 </template>
 <script lang="ts" setup>
-import { VbenTableAction } from '#/adapter/vxe-table';
+import { VbenTableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
 import {ref, unref, onMounted} from 'vue';
 import {PerEnum} from '#/enums/perEnum';
 import type {Recordable} from '@vben/types';
@@ -69,7 +71,6 @@ import {columns, searchFormSchema, propertiesColumns} from './listener.data';
 import {Page} from '@vben/common-ui';
 import ListenerModal from './ListenerModal.vue';
 import ListenerPropertiesModal from './ListenerPropertiesModal.vue';
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
 
 const PerPrefix = 'FlowListener:';
 const expressionTypeObj = ref({});
@@ -117,14 +118,14 @@ const gridOptions: VxeGridProps = {
   expandConfig: {
     trigger: 'row',
     lazy: true,
-    loadMethod: ({row}) => {
-      return getListenerParamList({listenerId: row.id}).then(res => {
-        row.listenerProperties = res;
-        return Promise.resolve(row);
-      }).catch(e => {
-        console.error(e);
-        return Promise.reject("加载人员失败！");
-      });
+    loadMethod: async ({row}) => {
+      try {
+        row.listenerProperties = await getListenerParamList({listenerId: row.id});
+        return row;
+      } catch (error) {
+        console.error(error);
+        throw new Error("加载人员失败！", { cause: error });
+      }
     },
     toggleMethod: ({row, expanded}) => {
       if (expanded) {
@@ -181,8 +182,7 @@ onMounted(async () => {
   });
 });
 
-function handleAddProperties(record: Recordable<any>, e) {
-  e.stopPropagation();
+function handleAddProperties(record: Recordable<any>) {
   currentListener.value = record;
   listenerPropertiesModalRef.value.setData({listenerId: record.id, type: 'string'});
   listenerPropertiesModalRef.value.open();
@@ -241,9 +241,6 @@ function createActions(record: Recordable<any>) {
       tooltip: '删除',
       icon: 'ant-design:delete-outlined',
       danger: true,
-      onClick: (e) => {
-        e.stopPropagation();
-      },
       popConfirm: {
         title: '是否确认删除',
         confirm: handleDelete.bind(null, record),
@@ -253,8 +250,7 @@ function createActions(record: Recordable<any>) {
   ];
 }
 
-function handleEdit(record: Recordable<any>, e) {
-  e.stopPropagation();
+function handleEdit(record: Recordable<any>) {
   listenerModalRef.value.setData(record);
   listenerModalRef.value.open();
   listenerModalRef.value.setState({
@@ -262,8 +258,7 @@ function handleEdit(record: Recordable<any>, e) {
   });
 }
 
-async function handleDelete(record: Recordable<any>, e) {
-  e.stopPropagation();
+async function handleDelete(record: Recordable<any>) {
   try {
     const {success, msg} = await deleteById(record.id);
     if (success) {
@@ -271,10 +266,8 @@ async function handleDelete(record: Recordable<any>, e) {
     } else {
       message.error(msg);
     }
-  } catch (e) {
-    console.error(e);
-  } finally {
-
+  } catch (error) {
+    console.error(error);
   }
 }
 
@@ -294,10 +287,8 @@ async function handleDeleteProperty(mainRecord: Recordable<any>, record: Recorda
       await tableApi.grid.reloadRowExpand(mainRecord);
       message.success(msg);
     }
-  } catch (e) {
-    console.error(e);
-  } finally {
-
+  } catch (error) {
+    console.error(error);
   }
 }
 

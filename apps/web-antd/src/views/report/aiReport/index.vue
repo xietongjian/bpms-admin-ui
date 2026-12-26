@@ -23,7 +23,7 @@
       </div>
     </template>
 
-    <div class="flex h-full min-w-0 flex-col gap-2 pl-2">
+    <div class="flex h-full min-w-0 flex-col gap-2">
       <!-- 新建 / 编辑面板 -->
       <div v-if="isCreating" class="rounded bg-card p-3">
         <div class="mb-1 text-sm font-medium">向 AI 描述你要的报表</div>

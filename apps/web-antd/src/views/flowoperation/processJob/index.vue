@@ -74,7 +74,7 @@ import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
 
   import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
   import {Page} from '@vben/common-ui';
-  
+
 
   import {
     getJobsCount,
@@ -112,7 +112,7 @@ import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
     collapsed: true,
     submitOnEnter: true,
     commonConfig: {
-      labelWidth: 80,
+      labelWidth: 90,
     },
     collapsedRows: 1,
     resetButtonOptions: {
