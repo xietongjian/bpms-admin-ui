@@ -1,13 +1,14 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Button, Input, InputNumber, Select, message } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
+import type { TableMeta } from './commonConfig.data';
 
 import {
   buildFieldCascaderOptions,
   columnConfigColumns,
-  getFieldComment,
-  type TableMeta,
+  getColumnComment,
 } from './commonConfig.data';
 
 defineOptions({ name: 'ColumnConfig' });
@@ -45,19 +46,27 @@ function handleDataChange() {
   emit('change');
 }
 
-function loadBaseData(data: Record<string, TableMeta>) {
+function applyTableMap(data: Record<string, TableMeta>) {
   tableColumnsMap.value = data || {};
   fieldOptions.value = buildFieldCascaderOptions(tableColumnsMap.value);
 }
+
+function loadBaseData(data: Record<string, TableMeta>) {
+  applyTableMap(data);
+}
+
+watch(
+  () => props.tableMap,
+  (data) => applyTableMap(data || {}),
+  { immediate: true, deep: true },
+);
 
 function handleFieldChange(row: any) {
   const field = row.dataIndexField?.[1];
   if (field) {
     row.dataIndex = String(field).split('.')[1] || field;
     row.tableNameAlias = String(field).split('.')[0];
-    if (!row.title) {
-      row.title = getFieldComment(field, tableColumnsMap.value) || row.dataIndex;
-    }
+    row.title = getColumnComment(field, tableColumnsMap.value) || row.dataIndex;
   }
   handleDataChange();
 }
@@ -78,13 +87,13 @@ function loadData(record: any) {
         title: col.title,
         width: col.width || 151,
         align: col.align || 'left',
-        formatterType: col.dataFormatterSetting?.type || '',
+        dataFormatterSetting: col.dataFormatterSetting,
         orderNo: index + 1,
       };
     });
     gridApi.grid.loadData(rows);
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
 }
 
@@ -117,7 +126,7 @@ async function genViewColumnsJson() {
     tableNameAlias: item.tableNameAlias,
     title: item.title || item.dataIndex,
     width: Number(item.width) || 151,
-    dataFormatterSetting: item.formatterType ? { type: item.formatterType } : undefined,
+    dataFormatterSetting: item.dataFormatterSetting,
   }));
   return JSON.stringify(result);
 }

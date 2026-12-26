@@ -1,14 +1,15 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Button, Cascader, Select, message } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
+import type { TableMeta } from './commonConfig.data';
 
 import {
   buildFieldCascaderOptions,
   getTableNameByAlias,
   orderConfigColumns,
   orderTypeList,
-  type TableMeta,
 } from './commonConfig.data';
 
 defineOptions({ name: 'OrderConfig' });
@@ -44,10 +45,20 @@ function handleDataChange() {
   emit('change');
 }
 
-function loadBaseData(data: Record<string, TableMeta>) {
+function applyTableMap(data: Record<string, TableMeta>) {
   tableColumnsMap.value = data || {};
   fieldOptions.value = buildFieldCascaderOptions(tableColumnsMap.value);
 }
+
+function loadBaseData(data: Record<string, TableMeta>) {
+  applyTableMap(data);
+}
+
+watch(
+  () => props.tableMap,
+  (data) => applyTableMap(data || {}),
+  { immediate: true, deep: true },
+);
 
 function loadData(record: any) {
   gridApi.grid.loadData([]);
@@ -63,8 +74,8 @@ function loadData(record: any) {
       };
     });
     gridApi.grid.loadData(rows);
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
 }
 

@@ -1,15 +1,16 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, watch } from 'vue';
 import { Button, Cascader, Input, Select, message } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
+import type { TableMeta } from './commonConfig.data';
+
 import {
   buildFieldCascaderOptions,
-  getFieldComment,
+  getColumnComment,
   getTableNameByAlias,
   matchTypeList,
   staticWhereConfigColumns,
-  type TableMeta,
 } from './commonConfig.data';
 
 defineOptions({ name: 'StaticWhereConfig' });
@@ -41,15 +42,25 @@ function handleDataChange() {
   emit('change');
 }
 
-function loadBaseData(data: Record<string, TableMeta>) {
+function applyTableMap(data: Record<string, TableMeta>) {
   tableColumnsMap.value = data || {};
   fieldOptions.value = buildFieldCascaderOptions(tableColumnsMap.value);
 }
 
+function loadBaseData(data: Record<string, TableMeta>) {
+  applyTableMap(data);
+}
+
+watch(
+  () => props.tableMap,
+  (data) => applyTableMap(data || {}),
+  { immediate: true, deep: true },
+);
+
 function handleFieldChange(row: any) {
   const field = row.matchColumn?.[1];
   if (field) {
-    row.matchColumnLabel = getFieldComment(field, tableColumnsMap.value) || field;
+    row.matchColumnLabel = getColumnComment(field, tableColumnsMap.value) || field;
   }
   handleDataChange();
 }
@@ -64,17 +75,16 @@ function loadData(record: any) {
       return {
         ...item,
         matchColumn: [tableName, `${item.tableNameAlias}.${item.dataIndex}`],
-        matchColumnLabel: getFieldComment(
-          `${item.tableNameAlias}.${item.dataIndex}`,
-          tableColumnsMap.value,
-        ),
+        matchColumnLabel:
+          item.label ||
+          getColumnComment(`${item.tableNameAlias}.${item.dataIndex}`, tableColumnsMap.value),
         matchType: item.operator,
         value: item.value,
       };
     });
     gridApi.grid.loadData(rows);
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
 }
 
@@ -83,7 +93,7 @@ function resetJoinConfig(joinConfig: any[]) {
 }
 
 function handleAddRow() {
-  gridApi.grid.insertAt({ matchType: '=', type: 'hidden' }, -1);
+  gridApi.grid.insertAt({ matchColumn: undefined, matchType: '=', type: 'hidden' }, -1);
   handleDataChange();
 }
 

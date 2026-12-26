@@ -144,7 +144,13 @@ function handleCreate({ key }) {
 }
 
 async function handleViewXml(record: Recordable<any>) {
+  if (!record?.modelId) {
+    return;
+  }
   const res = await getByModelId({ modelId: record.modelId });
+  if (!res) {
+    return;
+  }
   codePreviewModalRef.value.setData({ code: res.modelXml, type: 'xml' });
   codePreviewModalRef.value.open();
   codePreviewModalRef.value.setState({

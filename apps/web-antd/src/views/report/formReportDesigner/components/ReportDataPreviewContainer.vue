@@ -155,7 +155,9 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page, sorts }, formValues) => {
         const reportInfo = reportData.value;
-        if (!reportInfo?.id) return { rows: [], total: 0 };
+        if (!reportInfo || Object.keys(reportInfo).length === 0) {
+          return { rows: [], total: 0 };
+        }
         const formEntityList: any[] = [];
         const whereJsonArr = reportInfo.whereJson
           ? JSON.parse(reportInfo.whereJson)

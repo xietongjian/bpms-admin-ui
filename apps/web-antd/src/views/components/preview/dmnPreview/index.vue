@@ -139,6 +139,9 @@ function importXml(modelInfo) {
 }
 
 async function init(modelId) {
+  if (!modelId) {
+    return;
+  }
   // changeLoading(true);
 
   dmnViewer && dmnViewer.destroy();
@@ -153,6 +156,9 @@ async function init(modelId) {
   });
 
   getByModelId({ modelId }).then((res) => {
+    if (!res) {
+      return;
+    }
     controllerBtnVisibility.value = res.status == 3;
     importXml(res);
     // changeLoading(false);

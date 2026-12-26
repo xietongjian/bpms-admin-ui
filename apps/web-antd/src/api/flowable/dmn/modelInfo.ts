@@ -36,8 +36,12 @@ export const saveOrUpdate = (params: any) => {
 export const saveDmnModel = (params: any) =>
   requestClient.post(Api.SaveDmnModel, params, { responseReturn: 'body' });
 
-export const getByModelId = (params: any) =>
-  requestClient.get(Api.GetByModelId + '/' + params.modelId);
+export const getByModelId = (params: any) => {
+  if (!params?.modelId) {
+    return Promise.resolve(null);
+  }
+  return requestClient.get(Api.GetByModelId + '/' + params.modelId);
+};
 
 export const getDmnSimulatorInputParamsByModelKey = (params: any) => {
   return requestClient

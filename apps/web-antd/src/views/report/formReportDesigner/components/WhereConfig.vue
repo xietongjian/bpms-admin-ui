@@ -1,17 +1,18 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-import { Button, Cascader, Select, message } from 'ant-design-vue';
+import { ref, watch } from 'vue';
+import { Button, Cascader, Input, Select, message } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
+import type { TableMeta } from './commonConfig.data';
 
 import {
   buildFieldCascaderOptions,
   componentTypeList,
   fieldTypeList,
-  getFieldComment,
+  getColumnComment,
   getTableNameByAlias,
   matchTypeList,
   whereConfigColumns,
-  type TableMeta,
 } from './commonConfig.data';
 
 defineOptions({ name: 'WhereConfig' });
@@ -43,15 +44,25 @@ function handleDataChange() {
   emit('change');
 }
 
-function loadBaseData(data: Record<string, TableMeta>) {
+function applyTableMap(data: Record<string, TableMeta>) {
   tableColumnsMap.value = data || {};
   fieldOptions.value = buildFieldCascaderOptions(tableColumnsMap.value);
 }
 
+function loadBaseData(data: Record<string, TableMeta>) {
+  applyTableMap(data);
+}
+
+watch(
+  () => props.tableMap,
+  (data) => applyTableMap(data || {}),
+  { immediate: true, deep: true },
+);
+
 function handleFieldChange(row: any) {
   const field = row.matchColumn?.[1];
   if (!field) return;
-  row.matchColumnLabel = getFieldComment(field, tableColumnsMap.value) || field;
+  row.matchColumnLabel = getColumnComment(field, tableColumnsMap.value) || field;
   row.component = /time|date|datetime/i.test(field) ? 'ADatePicker' : 'AInput';
   handleDataChange();
 }
@@ -71,13 +82,15 @@ function loadData(record: any) {
       return {
         ...item,
         matchColumn: [tableName, `${item.tableNameAlias}.${item.dataIndex}`],
-        matchColumnLabel: item.label,
+        matchColumnLabel:
+          item.label ||
+          getColumnComment(`${item.tableNameAlias}.${item.dataIndex}`, tableColumnsMap.value),
         matchType: item.operator,
       };
     });
     gridApi.grid.loadData(rows);
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   }
 }
 
@@ -104,14 +117,15 @@ async function genViewWhereJson() {
   }
   const result = rows.map((item: any) => {
     const fields = String(item.matchColumn[1]).split('.');
+    const label = item.matchColumnLabel || fields[1];
     return {
       field: fields[1],
-      label: item.matchColumnLabel,
+      label,
       operator: item.matchType,
       type: item.type,
       component: item.component || 'AInput',
       labelWidth: 80,
-      placeholder: `请输入${item.matchColumnLabel}`,
+      placeholder: `请输入${label}`,
       dataIndex: fields[1],
       tableNameAlias: fields[0],
     };
@@ -133,6 +147,14 @@ defineExpose({ genViewWhereJson, loadBaseData, loadData, resetJoinConfig });
           :show-search="{ filter: (input, path: any[]) => path.some((p) => String(p.label).includes(input)) }"
           placeholder="请选择字段"
           @change="handleFieldChange(row)"
+        />
+      </template>
+      <template #matchColumnLabel="{ row }">
+        <Input
+          v-model:value="row.matchColumnLabel"
+          placeholder="显示名称"
+          size="small"
+          @change="handleDataChange"
         />
       </template>
       <template #type="{ row }">

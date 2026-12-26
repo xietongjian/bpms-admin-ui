@@ -13,7 +13,7 @@ enum Api {
 }
 
 export const getFormTree = () => {
-  const result = requestClient.get<any>(Api.GetFormTree);
+  const result = requestClient.get(Api.GetFormTree);
 
   return Promise.resolve(result).then((res: any) => {
     res.forEach((item) => {
@@ -47,7 +47,7 @@ export const exportExcel = (params: any) => {
     params.userNo = params.userNo[0].code;
   }
 
-  return requestClient.get<any>(Api.DownloadFormCount, params, {
+  return requestClient.get(Api.DownloadFormCount, params, {
     responseReturn: 'body',
     responseType: 'blob',
   });
@@ -55,16 +55,12 @@ export const exportExcel = (params: any) => {
 
 // 根据表单ID查询表单列
 export const getCustomColumnsByFormId = (params: any) => {
-  return requestClient.get<any>(
-    `${Api.GetCustomColumnsByFormId}/${params.formId}`,
-  );
+  return requestClient.get(`${Api.GetCustomColumnsByFormId}/${params.formId}`);
 };
 
 // 根据表单编码查询表单列
 export const getCustomColumnsByFormCode = (params: any) => {
-  return requestClient.get<any>(
-    `${Api.GetCustomColumnsByFormCode}/${params.formCode}`,
-  );
+  return requestClient.get(`${Api.GetCustomColumnsByFormCode}/${params.formCode}`);
 };
 
 // 查询自定义表单报表数据列表
@@ -77,9 +73,7 @@ export const getPagerModelCustomData = (params: any) => {
   delete entity.pageNum;
   delete entity.pageSize;
   const queryParam = { entity, query };
-  return requestClient.post<any>(Api.GetPagerModelCustomData, queryParam, {
-    responseReturn: 'body',
-  });
+  return requestClient.post(Api.GetPagerModelCustomData, queryParam);
 };
 
 // 下载Excel待办，已办 taskFinishFlag： true已办  false待办
@@ -106,7 +100,7 @@ export const exportExcelByCode = (params: any) => {
     params.userNo = params.userNo[0].code;
   }
 
-  return requestClient.post<any>(Api.DownloadFormCountByCode, params, {
+  return requestClient.post(Api.DownloadFormCountByCode, params, {
     responseReturn: 'body',
     responseType: 'blob',
   });

@@ -83,18 +83,36 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        formValues.formId = unref(currentNode).id;
-
-        if (!formValues.formId) {
-          // message.warn('请先选择左侧表单！')
-          return null;
+        const values = { ...formValues };
+        const formId = unref(currentNode).id;
+        if (!formId) {
+          return { rows: [], total: 0 };
         }
+
+        const launchCompanyId = values.launchCompanyIdSelector?.map(
+          (item: any) => item.id,
+        )[0];
+        const superDepartmentId = values.superDepartmentIdSelector?.map(
+          (item: any) => item.id,
+        )[0];
+        const launchDepartmentId = values.launchDepartmentIdSelector?.map(
+          (item: any) => item.id,
+        )[0];
+        const uid = values.uidSelector?.map((item: any) => item.code)[0];
+        delete values.launchCompanyIdSelector;
+        delete values.superDepartmentIdSelector;
+        delete values.launchDepartmentIdSelector;
+        delete values.uidSelector;
+
         return await getPagerModelCustomData({
-          query: {
-            pageNum: page.currentPage,
-            pageSize: page.pageSize,
-          },
-          entity: formValues || {},
+          ...values,
+          formId,
+          launchCompanyId,
+          launchDepartmentId,
+          superDepartmentId,
+          uid,
+          pageNum: page.currentPage,
+          pageSize: page.pageSize,
         });
       },
     },

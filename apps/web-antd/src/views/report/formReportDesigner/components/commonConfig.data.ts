@@ -43,44 +43,42 @@ export const orderTypeList = [
 ];
 
 export const joinConfigColumns: VxeGridProps['columns'] = [
-  { field: 'joinType', title: '关联类型', width: 140, align: 'center' },
-  { field: 'rightTableName', title: '关联表', minWidth: 180, align: 'left' },
-  { field: 'leftTableField', title: '左表字段', minWidth: 180, align: 'left' },
+  { field: 'joinType', title: '关联类型', width: 140, align: 'center', slots: { default: 'joinType' } },
+  { field: 'rightTableName', title: '关联表', minWidth: 180, align: 'left', slots: { default: 'rightTableName' } },
+  { field: 'leftTableField', title: '左表字段', minWidth: 180, align: 'left', slots: { default: 'leftTableField' } },
   { field: 'equal', title: '=', width: 40, align: 'center' },
-  { field: 'rightTableField', title: '右表字段', minWidth: 180, align: 'left' },
+  { field: 'rightTableField', title: '右表字段', minWidth: 180, align: 'left', slots: { default: 'rightTableField' } },
   { field: 'action', title: '操作', width: 70, align: 'center', slots: { default: 'action' } },
 ];
 
 export const whereConfigColumns: VxeGridProps['columns'] = [
-  { field: 'matchColumn', title: '字段', minWidth: 220, align: 'left' },
-  { field: 'matchColumnLabel', title: '显示名称', minWidth: 160, align: 'left' },
-  { field: 'type', title: '条件类型', width: 140, align: 'center' },
-  { field: 'component', title: '组件', width: 150, align: 'center' },
-  { field: 'matchType', title: '匹配符', width: 130, align: 'center' },
+  { field: 'matchColumn', title: '字段', minWidth: 220, align: 'left', slots: { default: 'matchColumn' } },
+  { field: 'matchColumnLabel', title: '显示名称', minWidth: 160, align: 'left', slots: { default: 'matchColumnLabel' } },
+  { field: 'type', title: '条件类型', width: 140, align: 'center', slots: { default: 'type' } },
+  { field: 'component', title: '组件', width: 150, align: 'center', slots: { default: 'component' } },
+  { field: 'matchType', title: '匹配符', width: 130, align: 'center', slots: { default: 'matchType' } },
   { field: 'action', title: '操作', width: 70, align: 'center', slots: { default: 'action' } },
 ];
 
 export const staticWhereConfigColumns: VxeGridProps['columns'] = [
-  { field: 'matchColumn', title: '字段', minWidth: 220, align: 'left' },
-  { field: 'matchColumnLabel', title: '显示名称', minWidth: 160, align: 'left' },
-  { field: 'matchType', title: '匹配符', width: 130, align: 'center' },
-  { field: 'matchValue', title: '值', minWidth: 180, align: 'left' },
+  { field: 'matchColumn', title: '字段', minWidth: 220, align: 'left', slots: { default: 'matchColumn' } },
+  { field: 'matchType', title: '匹配符', width: 130, align: 'center', slots: { default: 'matchType' } },
+  { field: 'value', title: '值', minWidth: 180, align: 'left', slots: { default: 'matchValue' } },
   { field: 'action', title: '操作', width: 70, align: 'center', slots: { default: 'action' } },
 ];
 
 export const columnConfigColumns: VxeGridProps['columns'] = [
-  { field: 'dataIndex', title: '字段', minWidth: 200, align: 'left' },
-  { field: 'title', title: '列标题', minWidth: 180, align: 'left' },
-  { field: 'width', title: '宽度', width: 90, align: 'center' },
-  { field: 'align', title: '对齐', width: 90, align: 'center' },
-  { field: 'formatterType', title: '格式化', width: 150, align: 'center' },
-  { field: 'action', title: '操作', width: 150, align: 'center', slots: { default: 'action' } },
+  { field: 'dataIndex', title: '字段', minWidth: 200, align: 'left', slots: { default: 'dataIndex' } },
+  { field: 'title', title: '列标题', minWidth: 180, align: 'left', slots: { default: 'title' } },
+  { field: 'width', title: '宽度', width: 90, align: 'center', slots: { default: 'width' } },
+  { field: 'align', title: '对齐', width: 90, align: 'center', slots: { default: 'align' } },
+  { field: 'action', title: '操作', width: 70, align: 'center', slots: { default: 'action' } },
 ];
 
 export const orderConfigColumns: VxeGridProps['columns'] = [
   { type: 'seq', title: '序号', width: 48, align: 'center' },
-  { field: 'matchColumn', title: '排序字段', minWidth: 220, align: 'left' },
-  { field: 'orderType', title: '排序方式', width: 140, align: 'center' },
+  { field: 'matchColumn', title: '排序字段', minWidth: 220, align: 'left', slots: { default: 'matchColumn' } },
+  { field: 'orderType', title: '排序方式', width: 140, align: 'center', slots: { default: 'orderType' } },
   { field: 'action', title: '操作', width: 70, align: 'center', slots: { default: 'action' } },
 ];
 
@@ -125,6 +123,26 @@ export function getFieldComment(
       const column = (table.columns || []).find((c) => c.columnName === columnName);
       if (column) {
         return `${tableComment}.${column.columnComment || column.columnName}`;
+      }
+    }
+  }
+  return null;
+}
+
+/** 根据 "别名.字段" 获取字段注释（仅字段注释） */
+export function getColumnComment(
+  fieldName: string,
+  tableMap: Record<string, TableMeta>,
+): string | null {
+  if (!fieldName || typeof fieldName !== 'string') return null;
+  const parts = fieldName.split('.');
+  if (parts.length !== 2) return null;
+  const [alias, columnName] = parts;
+  for (const table of Object.values(tableMap || {})) {
+    if (table.tableAlias === alias) {
+      const column = (table.columns || []).find((c) => c.columnName === columnName);
+      if (column) {
+        return column.columnComment || column.columnName;
       }
     }
   }

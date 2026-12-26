@@ -138,7 +138,12 @@ export const stopBpmn = (params: any) => requestClient.post( Api.StopBpmn + '/' 
 
 export const getById = (params: any) => requestClient.get( Api.GetById + '/' + params );
 
-export const getByModelId = (params: any) => requestClient.get(Api.GetByModelId + '/' + params);
+export const getByModelId = (params: any) => {
+  if (!params) {
+    return Promise.resolve(null);
+  }
+  return requestClient.get(Api.GetByModelId + '/' + params);
+};
 
 export const deleteByIds = (params: Array<string>) => requestClient.post(Api.Delete, params);
 

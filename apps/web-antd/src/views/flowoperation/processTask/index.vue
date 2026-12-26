@@ -314,7 +314,7 @@ function doCopyContent(content: string) {
 </script>
 <template>
   <Page auto-content-height>
-    <BasicTable table-title="流程任务列表">
+    <BasicTable >
       <template #toolbar-actions>
         <Segmented
           v-model:value="procTaskDataType"

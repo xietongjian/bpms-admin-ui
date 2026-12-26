@@ -267,11 +267,18 @@ onMounted(() => {
 });
 
 async function loadFormData(modelId) {
+  if (!modelId) {
+    loadingRef.value = false;
+    return;
+  }
   // debugger;
   loadingRef.value = true;
   // 获取数据回显
   getByModelId(modelId)
     .then(async (res) => {
+      if (!res) {
+        return;
+      }
       const dockings = [] as any;
       const owner = [] as any;
       const ownDept = [] as any;

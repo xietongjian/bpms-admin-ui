@@ -380,8 +380,11 @@ function refreshModelStatus(modelId, status, statusName) {
   if (status && statusName) {
     designerStatus.value.finallyStatus = status || 1;
     designerStatus.value.finallyStatusName = statusName || '草稿';
-  } else {
+  } else if (modelId) {
     getByModelId({ modelId }).then((res) => {
+      if (!res) {
+        return;
+      }
       designerStatus.value.finallyStatus = res.status || 1;
       designerStatus.value.finallyStatusName = res.statusName || '草稿';
     });
@@ -419,6 +422,9 @@ async function initFormData() {
 
     try {
       const res = await getByModelId({ modelId });
+      if (!res) {
+        return;
+      }
       res.name = res.modelName;
       baseModelInfo.value.modelKey = res.modelKey;
       baseModelInfo.value.name = res.name;
