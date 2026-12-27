@@ -350,8 +350,8 @@ async function handleExportExcel() {
         <div class="flex items-center justify-between px-2 py-1">
           <span class="font-bold">AI 报表</span>
           <Button size="small" type="primary" @click="handleCreate">
-新建
-</Button>
+            新建
+          </Button>
         </div>
         <Grid class="flex-1">
           <template #action="{ row }">
@@ -402,8 +402,8 @@ async function handleExportExcel() {
                 <Input v-model:value="saveName" placeholder="请输入报表名称" />
                 <div class="flex justify-end gap-2">
                   <Button size="small" @click="savePopoverVisible = false">
-取消
-</Button>
+                    取消
+                  </Button>
                   <Button
                     :loading="sqlSaving"
                     size="small"
