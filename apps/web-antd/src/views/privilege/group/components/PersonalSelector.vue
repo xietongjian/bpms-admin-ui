@@ -41,9 +41,21 @@
           <EmpInfo :no="record.code" :name="record.name">
             <Badge>
               <template #count>
-                <WomanOutlined v-if="record.sex === 2" style="color: #f5222d; font-size: 12px" title="女" />
-                <ManOutlined v-else-if="record.sex === 1" style="color: #1890ff; font-size: 12px" title="男" />
-                <QuestionCircleOutlined v-else style="color: #808080; font-size: 12px" title="保密" />
+                <WomanOutlined
+                  v-if="record.sex === 2"
+                  style="color: #f5222d; font-size: 12px"
+                  title="女"
+                />
+                <ManOutlined
+                  v-else-if="record.sex === 1"
+                  style="color: #1890ff; font-size: 12px"
+                  title="男"
+                />
+                <QuestionCircleOutlined
+                  v-else
+                  style="color: #808080; font-size: 12px"
+                  title="保密"
+                />
               </template>
               <Avatar :src="record.headImg">
                 <template #icon>
@@ -70,6 +82,7 @@ import {
 } from '@ant-design/icons-vue';
 import { userSelectorColumns } from './setDataAcl.data';
 import { getPersonalPagerModel } from '#/api/privilege/dataAcl';
+import { getByCodes } from '#/api/org/personal';
 import { EmpInfo } from '#/views/components/EmpInfo';
 import { getOrgTree } from '#/api/org/dept';
 import { forEach } from '#/utils/helper/treeHelper';
@@ -115,7 +128,22 @@ watch(
 onMounted(() => {
   loadData();
   getOrgTreeData();
+  initSelectedRows();
 });
+
+// 初始化已选人员：编辑场景下根据预选工号反查完整人员信息，避免再次选择时丢失已选数据
+function initSelectedRows() {
+  const keys = (props.selectedKeys || []) as string[];
+  if (keys.length === 0) return;
+  getByCodes(keys).then((res: any) => {
+    selectedRows.value = (res || []).map((item: any) => ({
+      ...item,
+      code: item.code ?? item.id ?? item.username,
+      name: item.name ?? item.realName,
+      id: item.id ?? item.code ?? item.username,
+    }));
+  });
+}
 
 function loadData() {
   loading.value = true;
@@ -186,6 +214,7 @@ function onSelectAll(selected: boolean, _selectRows: any, changeRows: any) {
     });
     selectedRows.value = _selectedRows;
   }
+  emit('change', selectedRowKeys.value, selectedRows.value);
 }
 
 function handleChange(page: any) {

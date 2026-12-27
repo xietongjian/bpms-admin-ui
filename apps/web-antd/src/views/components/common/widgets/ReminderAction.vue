@@ -43,10 +43,10 @@ const userStore = useUserStore();
 // 催办按钮显示逻辑：当前待办人列表非空，且当前登录人不在待办人列表中（不允许催办自己）
 const canReminder = computed(() => {
   const approverList = props.sendToPersonalList || [];
-  const { username } = userStore.getUserInfo;
+  const { userNo } = userStore.userInfo ?? {};
   return (
     approverList.length > 0 &&
-    !approverList.some((item) => item.code === username)
+    !approverList.some((item) => item.code === userNo)
   );
 });
 
@@ -103,7 +103,12 @@ async function handleReminder() {
         >
           <span class="text-blue-500 flex flex-row gap-1">{{ item.name }}</span>
         </EmpInfo>
-        <Popover v-if="restApproverCount > 0" trigger="hover" placement="top">
+        <Popover
+          v-if="restApproverCount > 0"
+          trigger="hover"
+          placement="top"
+          :overlay-style="{ zIndex: 3000 }"
+        >
           <template #content>
             <div class="approver-rest-list">
               <EmpInfo
