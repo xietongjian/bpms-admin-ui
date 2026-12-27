@@ -120,7 +120,7 @@ const [BizKeyForm, bizKeyFormApi] = useVbenForm({
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 140
+    labelWidth: 150
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -133,7 +133,7 @@ const [ProcInstIdForm, procInstIdFormApi] = useVbenForm({
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 140
+    labelWidth: 150
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -146,7 +146,7 @@ const [ModelKeyForm, modelKeyFormApi] = useVbenForm({
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 140
+    labelWidth: 150
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -159,7 +159,7 @@ const [DeleteModelByModelKeyForm, deleteModelByModelKeyFormApi] = useVbenForm({
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 140
+    labelWidth: 150
   },
   showDefaultActions: false,
   layout: 'horizontal',

@@ -70301,7 +70301,7 @@ function generateCode(data2, type = "html", ui = "element", isVant = false) {
 </head>
 <body>
   <div id="app">
-    <${templateName}
+    <${templateName} 
       :data="jsonData"
     >${blankTemplate}
     </${templateName}>
@@ -70323,7 +70323,7 @@ function generateCode(data2, type = "html", ui = "element", isVant = false) {
 </html>`;
   } else {
     return `<template>
-  <${templateName}
+  <${templateName} 
     :data="jsonData"
   >${blankTemplate}
   </${templateName}>
