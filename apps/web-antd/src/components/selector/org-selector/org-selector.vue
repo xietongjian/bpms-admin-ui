@@ -49,6 +49,27 @@ const orgSelectorModalRef = ref();
 const treeData = ref([]);
 const modelValue = defineModel({ default: [], type: Array });
 
+// TreeSelect 单选模式下 value 只能是单个值，表单初始值为 [] 时 ant-design-vue 会报错
+const treeSelectModel = computed({
+  get() {
+    const value = modelValue.value as any;
+    if (props.multiple) {
+      return Array.isArray(value) ? value : [];
+    }
+    if (Array.isArray(value)) {
+      const first = value[0];
+      if (first === undefined || first === null) return undefined;
+      return typeof first === 'object'
+        ? (first.value ?? first.code ?? first.id)
+        : first;
+    }
+    return value;
+  },
+  set(value: any) {
+    modelValue.value = value;
+  },
+});
+
 const currentSelect = ref(undefined);
 
 function handleDropdownVisibleChange(open) {
@@ -299,7 +320,7 @@ function changeSelectItem() {}
         value-field="id"
         ref="selectorRef"
         search-placeholder="请选择"
-        v-model:value="modelValue"
+        v-model:value="treeSelectModel"
         :placeholder="placeholder"
         :tree-check-strictly="props.multiple"
         show-checked-strategy="SHOW_ALL"
