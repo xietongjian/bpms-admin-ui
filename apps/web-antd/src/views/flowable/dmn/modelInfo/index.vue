@@ -37,15 +37,17 @@ import CodePreviewModal from '#/views/components/preview/codePreview/index.vue';
 import DmnPreviewModal from '#/views/components/preview/dmnPreview/index.vue';
 
 import DmnDesignerModal from './DmnDesignerModal.vue';
+import DmnMockExecuteModal from './DmnMockExecuteModal.vue';
 import DmnSimulatorModal from './DmnSimulatorModal.vue';
 import { columns, searchFormSchema } from './modelInfo.data';
 
 const PerPrefix = 'Dmn:';
 
 const codePreviewModalRef = ref();
-  const dmnDesignerModalRef = ref();
-  const dmnPreviewModalRef = ref();
-  const dmnSimulatorModalRef = ref();
+const dmnDesignerModalRef = ref();
+const dmnPreviewModalRef = ref();
+const dmnSimulatorModalRef = ref();
+const dmnMockExecuteModalRef = ref();
 
 const MenuItem = Menu.Item;
 
@@ -169,6 +171,18 @@ function handleSimulate(record: Recordable) {
   dmnSimulatorModalRef.value.open();
 }
 
+/** 对齐旧项目：已发布（status=3）的决策支持模拟执行 */
+function handleMockExecute(record: Recordable) {
+  dmnMockExecuteModalRef.value.setData({
+    isUpdate: false,
+    record,
+  });
+  dmnMockExecuteModalRef.value.setState({
+    title: `模拟决策【${record.name}】`,
+  });
+  dmnMockExecuteModalRef.value.open();
+}
+
 function handlePreview(record: Recordable) {
   dmnPreviewModalRef.value.setData({
     ...record,
@@ -183,12 +197,12 @@ function handlePreview(record: Recordable) {
 function createActions(record: Recordable<any>) {
   const { status } = record;
   let actions = [
-    /* {
-    icon: 'ant-design:play-square-outlined',
-    tooltip: '模拟',
-    label: '',
-    onClick: handleSimulate.bind(null, record),
-  },*/
+    {
+      icon: 'ant-design:play-square-outlined',
+      tooltip: '模拟',
+      ifShow: Number(status) === 3,
+      onClick: () => handleMockExecute(record),
+    },
     {
       icon: 'ant-design:eye-outlined',
       tooltip: '预览',
@@ -314,16 +328,8 @@ function handleSelect(node: any) {
   tableApi.reload(searchInfo);
 }
 function changePublishStopBtnShow(status) {
-  if (status === 2) {
-    showPublishBtn.value = true;
-  } else {
-    showPublishBtn.value = false;
-  }
-  if (status === 3 || status === 2) {
-    showStopBtn.value = true;
-  } else {
-    showStopBtn.value = false;
-  }
+  showPublishBtn.value = status === 2;
+  showStopBtn.value = status === 3 || status === 2;
 }
 
 /* function clickRow(e) {
@@ -431,21 +437,27 @@ function changeSelection({ keys, rows }) {
           </div>
         </template>
         <template #action="{ row }">
-          <VbenTableAction :actions="createActions(row)" />
+          <div @click.stop>
+            <VbenTableAction align="center" :actions="createActions(row)" />
+          </div>
         </template>
         <template #name="{ row }">
           <!-- 0决策表1决策服务 -->
           <Tooltip
             :title="
-              row.dmnType == 0 ? '决策表' : row.dmnType == 1 ? '决策服务' : ''
+              Number(row.dmnType) === 0
+                ? '决策表'
+                : Number(row.dmnType) === 1
+                  ? '决策服务'
+                  : ''
             "
           >
             <InsertRowAboveOutlined
-              v-if="row.dmnType == 0"
+              v-if="Number(row.dmnType) === 0"
               style="color: #108ee9"
             />
             <ClusterOutlined
-              v-else-if="row.dmnType == 1"
+              v-else-if="Number(row.dmnType) === 1"
               style="color: purple"
             />
           </Tooltip>
@@ -454,17 +466,17 @@ function changeSelection({ keys, rows }) {
         <template #status="{ row }">
           <Tag
             :color="
-              row.status == 2
+              Number(row.status) === 2
                 ? '#2db7f5'
-                : row.status == 3
+                : Number(row.status) === 3
                   ? '#87d068'
-                  : row.status == 4
+                  : Number(row.status) === 4
                     ? '#f50'
                     : 'gray'
             "
-            >
-{{ row.statusName }}
-</Tag>
+          >
+            {{ row.statusName }}
+          </Tag>
         </template>
       </BasicTable>
     </div>
@@ -475,6 +487,7 @@ function changeSelection({ keys, rows }) {
       @success="handleSuccess"
     />
     <DmnSimulatorModal ref="dmnSimulatorModalRef" :min-height="200" />
+    <DmnMockExecuteModal ref="dmnMockExecuteModalRef" :min-height="200" />
     <DmnPreviewModal ref="dmnPreviewModalRef" :min-height="200" />
   </ColPage>
 </template>

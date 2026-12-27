@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 // DMN模拟 - 参考：https://consulting.camunda.com/dmn-simulator/
 // 高亮显示行 - 参考：https://forum.bpmn.io/t/dmn-js-how-to-highlight-selected-rules/4633/5
-import { computed, ref, unref } from 'vue';
+import { computed, nextTick, ref, unref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 import { usePreferences } from '@vben/preferences';
@@ -47,7 +47,7 @@ const customTranslateModule = {
   translate: ['value', customTranslate],
 };
 
-const dmnCanvasId = ref(`dmnCanvas${new Date().getTime()}`);
+const dmnCanvasId = ref(`dmnCanvas${Date.now()}`);
 const exportLoading = ref<boolean>(false);
 const simulatorMode = ref<boolean>(false);
 const controllerBtnVisibility = ref<boolean>(false);
@@ -85,21 +85,30 @@ const simulatorOutputParamsLoading = ref(false);
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
+  // 对齐旧项目：预览弹窗仅提供关闭按钮
+  showConfirmButton: false,
+  cancelText: '关闭',
   onCancel() {
     modalApi.close();
   },
-  onOpenChange(isOpen: boolean) {
+  async onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
+      const values = modalApi.getData() as Record<string, any> | undefined;
       if (values) {
-        formApi.setValues(values);
+        // 对齐旧项目 useModalInner：重置模拟状态、记录模型信息并渲染 DMN 视图
+        modelKey.value = values.modelKey || '';
+        modelName.value = values.name || '';
+        simulatorMode.value = false;
+        simulatorInputParams.value = [];
+        simulatorOutputParams.value = null;
+        simulatorOutputParamsLoading.value = false;
+        await formApi.reset();
+        await formApi.setValues(values);
         modalApi.setState({ loading: false, confirmLoading: false });
+        await nextTick();
+        await init(values.modelId);
       }
     }
-  },
-  onConfirm() {
-    // await formApi.submitForm();
-    handleSubmit();
   },
 });
 
@@ -107,7 +116,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -119,6 +127,9 @@ const [BasicForm, formApi] = useVbenForm({
 function importXml(modelInfo) {
   const modelXmlTemp = modelInfo.modelXml;
   dmnViewer.importXML(modelXmlTemp, (err) => {
+    if (err) {
+      console.error(err);
+    }
     const views = dmnViewer.getViews();
 
     const decisionTableViews = views.filter(
@@ -146,7 +157,7 @@ async function init(modelId) {
 
   dmnViewer && dmnViewer.destroy();
   dmnViewer = new DmnViewer({
-    container: document.getElementById(dmnCanvasId.value),
+    container: document.querySelector(`#${dmnCanvasId.value}`),
     decisionTable: {
       additionalModules: [customTranslateModule],
     },
@@ -159,7 +170,7 @@ async function init(modelId) {
     if (!res) {
       return;
     }
-    controllerBtnVisibility.value = res.status == 3;
+    controllerBtnVisibility.value = Number(res.status) === 3;
     importXml(res);
     // changeLoading(false);
   });
@@ -237,7 +248,7 @@ async function handleSimulator() {
       ) {
         const schemaItems = unref(simulatorInputParams).map((item) => {
           return {
-            field: item.fieldName.replaceAll(/\./g, fieldNameReplaceStr),
+            field: item.fieldName.replaceAll('.', fieldNameReplaceStr),
             component: 'Input',
             label: item.fieldLabel,
             required: true,
@@ -294,6 +305,8 @@ async function handleSubmit() {
     simulatorOutputParamsLoading.value = false;
   }
 }
+
+defineExpose(modalApi);
 </script>
 <template>
   <BasicModal class="w-[800px]">
@@ -312,8 +325,8 @@ async function handleSubmit() {
           </Button>
         </Tooltip>
       </div>
-      <div class="containers" ref="container">
-        <div :id="dmnCanvasId" class="dmnCanvas canvas" ref="dmnCanvas"></div>
+      <div class="containers">
+        <div :id="dmnCanvasId" class="dmnCanvas canvas"></div>
       </div>
       <div
         class="dmn-simulator-container"
@@ -381,114 +394,94 @@ async function handleSubmit() {
 </template>
 
 <style lang="scss">
-/* @import 'index.scss';
-  .dmn-viewer-container {
-    overflow: visible;
-    padding: 10px;
-    .ant-modal {
-      .ant-modal-content {
-        .ant-modal-body {
-          .scroll-container {
-            overflow: visible;
-            padding: 0;
-          }
-          .scrollbar__wrap {
-            overflow: visible;
-          }
-        }
-      }
-    }
+.dmn-container {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  padding: 0 10px;
 
-    .dmn-simulator-container {
-      position: absolute;
-      top: 0;
-      left: 10px;
-      right: 10px;
-      border: 3px solid #00be00;
-      height: 100%;
-      padding: 20px;
-      opacity: 0;
-      transition: 0.8s;
-      background: var(--component-background-color);
-      z-index: 1;
-      &.simulator {
-        opacity: 1;
-        z-index: 5;
-      }
+  .containers {
+    position: relative;
+    z-index: 4;
+    width: 100%;
+    height: 100%;
 
-      .dmn-engine-container {
-        .dmn-engine-result {
-          border-radius: 8px;
-          border: 1px solid #eee;
-          min-height: 200px;
-          padding: 20px;
-        }
-      }
-      .dmn-engine {
-        display: flex;
-        color: rgba(3, 71, 27, 0.7);
-
-        .dmn-engine-arrow {
-          width: 40px;
-          margin: auto;
-          font-size: 30px;
-          color: #ccc;
-        }
-
-        .dmn-engine-box {
-          border-radius: 8px;
-          border: 1px solid #eee;
-          padding: 10px;
-          width: 80px;
-          margin: auto;
-          cursor: pointer;
-          &:hover {
-            color: rgba(3, 71, 27, 0.9);
-            border: 1px solid #ccc;
-          }
-        }
-      }
-    }
-
-    .dmn-container {
-      padding: 0 10px;
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
+    .canvas {
       width: 100%;
       height: 100%;
-      overflow: visible;
-      .containers {
-        width: 100%;
-        height: 100%;
-        position: relative;
-        z-index: 4;
-        .canvas {
-          width: 100%;
-          height: 100%;
-        }
-        .bjs-powered-by {
-          display: none;
-        }
-      }
-      .svg-controller {
-        text-align: center;
-        position: absolute;
-        bottom: -5px;
-        opacity: 0;
-        transition: 0.8s;
+    }
+
+    .bjs-powered-by {
+      display: none;
+    }
+  }
+
+  .svg-controller {
+    position: absolute;
+    bottom: -5px;
+    z-index: 9;
+    width: 100%;
+    margin: auto;
+    text-align: center;
+    opacity: 0;
+    transition: 0.8s;
+  }
+
+  &:hover .svg-controller {
+    bottom: 5px;
+    opacity: 1;
+  }
+
+  .dmn-simulator-container {
+    position: absolute;
+    top: 0;
+    right: 10px;
+    left: 10px;
+    z-index: 1;
+    height: 100%;
+    padding: 20px;
+    background: var(--component-background-color);
+    border: 3px solid #00be00;
+    opacity: 0;
+    transition: 0.8s;
+
+    &.simulator {
+      z-index: 5;
+      opacity: 1;
+    }
+
+    .dmn-engine-container .dmn-engine-result {
+      min-height: 200px;
+      padding: 20px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+    }
+
+    .dmn-engine {
+      display: flex;
+      color: rgb(3 71 27 / 70%);
+
+      .dmn-engine-arrow {
+        width: 40px;
         margin: auto;
-        width: 100%;
-        z-index: 9;
+        font-size: 30px;
+        color: #ccc;
       }
 
-      &:hover {
-        .svg-controller {
-          bottom: 5px;
-          opacity: 1;
+      .dmn-engine-box {
+        width: 80px;
+        padding: 10px;
+        margin: auto;
+        cursor: pointer;
+        border: 1px solid #eee;
+        border-radius: 8px;
+
+        &:hover {
+          color: rgb(3 71 27 / 90%);
+          border: 1px solid #ccc;
         }
       }
     }
-  } */
+  }
+}
 </style>
