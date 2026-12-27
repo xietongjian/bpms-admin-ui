@@ -4803,7 +4803,7 @@ function lastChild$1(el, selector) {
   }
   return last || null;
 }
-function index$4(el, selector) {
+function index$3(el, selector) {
   var index2 = 0;
   if (!el || !el.parentNode) {
     return -1;
@@ -5411,8 +5411,8 @@ Sortable$1.prototype = {
     if (lastDownEl$1 === target) {
       return;
     }
-    oldIndex$1 = index$4(target);
-    oldDraggableIndex$1 = index$4(target, options.draggable);
+    oldIndex$1 = index$3(target);
+    oldDraggableIndex$1 = index$3(target, options.draggable);
     if (typeof filter === "function") {
       if (filter.call(this, evt, target, this)) {
         _dispatchEvent$1({
@@ -5834,8 +5834,8 @@ Sortable$1.prototype = {
       return completedFired = true;
     }
     function changed() {
-      newIndex$1 = index$4(dragEl$1);
-      newDraggableIndex$1 = index$4(dragEl$1, options.draggable);
+      newIndex$1 = index$3(dragEl$1);
+      newDraggableIndex$1 = index$3(dragEl$1, options.draggable);
       _dispatchEvent$1({
         sortable: _this,
         name: "change",
@@ -5919,7 +5919,7 @@ Sortable$1.prototype = {
         direction = _getSwapDirection$1(evt, target, targetRect, vertical, differentRowCol ? 1 : options.swapThreshold, options.invertedSwapThreshold == null ? options.swapThreshold : options.invertedSwapThreshold, isCircumstantialInvert$1, lastTarget$1 === target);
         var sibling;
         if (direction !== 0) {
-          var dragIndex = index$4(dragEl$1);
+          var dragIndex = index$3(dragEl$1);
           do {
             dragIndex -= direction;
             sibling = parentEl$1.children[dragIndex];
@@ -5981,14 +5981,14 @@ Sortable$1.prototype = {
   },
   _onDrop: function _onDrop(evt) {
     var el = this.el, options = this.options;
-    newIndex$1 = index$4(dragEl$1);
-    newDraggableIndex$1 = index$4(dragEl$1, options.draggable);
+    newIndex$1 = index$3(dragEl$1);
+    newDraggableIndex$1 = index$3(dragEl$1, options.draggable);
     pluginEvent$1("drop", this, {
       evt
     });
     parentEl$1 = dragEl$1 && dragEl$1.parentNode;
-    newIndex$1 = index$4(dragEl$1);
-    newDraggableIndex$1 = index$4(dragEl$1, options.draggable);
+    newIndex$1 = index$3(dragEl$1);
+    newDraggableIndex$1 = index$3(dragEl$1, options.draggable);
     if (Sortable$1.eventCanceled) {
       this._nulling();
       return;
@@ -6309,7 +6309,7 @@ function _getSwapDirection$1(evt, target, targetRect, vertical, swapThreshold, i
   return 0;
 }
 function _getInsertDirection$1(target) {
-  if (index$4(dragEl$1) < index$4(target)) {
+  if (index$3(dragEl$1) < index$3(target)) {
     return 1;
   } else {
     return -1;
@@ -6357,7 +6357,7 @@ Sortable$1.utils = {
   closest: closest$1,
   toggleClass: toggleClass$2,
   clone: clone$1,
-  index: index$4,
+  index: index$3,
   nextTick: _nextTick$1,
   cancelNextTick: _cancelNextTick$1,
   detectDirection: _detectDirection$1,
@@ -14047,7 +14047,7 @@ function lastChild(el, selector) {
   }
   return last || null;
 }
-function index$3(el, selector) {
+function index$2(el, selector) {
   var index2 = 0;
   if (!el || !el.parentNode) {
     return -1;
@@ -14655,8 +14655,8 @@ Sortable.prototype = {
     if (lastDownEl === target) {
       return;
     }
-    oldIndex = index$3(target);
-    oldDraggableIndex = index$3(target, options.draggable);
+    oldIndex = index$2(target);
+    oldDraggableIndex = index$2(target, options.draggable);
     if (typeof filter === "function") {
       if (filter.call(this, evt, target, this)) {
         _dispatchEvent({
@@ -15078,8 +15078,8 @@ Sortable.prototype = {
       return completedFired = true;
     }
     function changed() {
-      newIndex = index$3(dragEl);
-      newDraggableIndex = index$3(dragEl, options.draggable);
+      newIndex = index$2(dragEl);
+      newDraggableIndex = index$2(dragEl, options.draggable);
       _dispatchEvent({
         sortable: _this,
         name: "change",
@@ -15163,7 +15163,7 @@ Sortable.prototype = {
         direction = _getSwapDirection(evt, target, targetRect, vertical, differentRowCol ? 1 : options.swapThreshold, options.invertedSwapThreshold == null ? options.swapThreshold : options.invertedSwapThreshold, isCircumstantialInvert, lastTarget === target);
         var sibling;
         if (direction !== 0) {
-          var dragIndex = index$3(dragEl);
+          var dragIndex = index$2(dragEl);
           do {
             dragIndex -= direction;
             sibling = parentEl.children[dragIndex];
@@ -15225,14 +15225,14 @@ Sortable.prototype = {
   },
   _onDrop: function _onDrop2(evt) {
     var el = this.el, options = this.options;
-    newIndex = index$3(dragEl);
-    newDraggableIndex = index$3(dragEl, options.draggable);
+    newIndex = index$2(dragEl);
+    newDraggableIndex = index$2(dragEl, options.draggable);
     pluginEvent("drop", this, {
       evt
     });
     parentEl = dragEl && dragEl.parentNode;
-    newIndex = index$3(dragEl);
-    newDraggableIndex = index$3(dragEl, options.draggable);
+    newIndex = index$2(dragEl);
+    newDraggableIndex = index$2(dragEl, options.draggable);
     if (Sortable.eventCanceled) {
       this._nulling();
       return;
@@ -15553,7 +15553,7 @@ function _getSwapDirection(evt, target, targetRect, vertical, swapThreshold, inv
   return 0;
 }
 function _getInsertDirection(target) {
-  if (index$3(dragEl) < index$3(target)) {
+  if (index$2(dragEl) < index$2(target)) {
     return 1;
   } else {
     return -1;
@@ -15601,7 +15601,7 @@ Sortable.utils = {
   closest,
   toggleClass: toggleClass$1,
   clone,
-  index: index$3,
+  index: index$2,
   nextTick: _nextTick,
   cancelNextTick: _cancelNextTick,
   detectDirection: _detectDirection,
@@ -42184,13 +42184,13 @@ function _sfc_render$1w(_ctx, _cache, $props, $setup, $data, $options) {
 }
 var FormConfig = /* @__PURE__ */ _export_sfc(_sfc_main$1D, [["render", _sfc_render$1w]]);
 /*!
- * Viewer.js v1.11.7
+ * Viewer.js v1.15.2
  * https://fengyuanchen.github.io/viewerjs
  *
  * Copyright 2015-present Chen Fengyuan
  * Released under the MIT license
  *
- * Date: 2024-11-24T04:32:19.116Z
+ * Date: 2026-10-01T05:04:39.019Z
  */
 function _classCallCheck(a, n) {
   if (!(a instanceof n))
@@ -42264,6 +42264,7 @@ var DEFAULTS = {
   backdrop: true,
   button: true,
   navbar: true,
+  navigation: false,
   title: true,
   toolbar: true,
   className: "",
@@ -42274,20 +42275,27 @@ var DEFAULTS = {
   initialCoverage: 0.9,
   initialViewIndex: 0,
   inline: false,
+  autoplay: true,
   interval: 5e3,
   keyboard: true,
   focus: true,
   loading: true,
   loop: true,
+  preload: true,
   minWidth: 200,
   minHeight: 100,
   movable: true,
+  magnifier: false,
   rotatable: true,
+  rotateOnGesture: true,
+  rotateOnTouch: true,
   scalable: true,
   zoomable: true,
   zoomOnTouch: true,
+  zoomOnGesture: true,
   zoomOnWheel: true,
   slideOnTouch: true,
+  slideOnWheel: true,
   toggleOnDblclick: true,
   tooltip: true,
   transition: true,
@@ -42313,16 +42321,19 @@ var DEFAULTS = {
   zoom: null,
   zoomed: null,
   play: null,
+  playing: null,
   stop: null
 };
-var TEMPLATE = '<div class="viewer-container" tabindex="-1" touch-action="none"><div class="viewer-canvas"></div><div class="viewer-footer"><div class="viewer-title"></div><div class="viewer-toolbar"></div><div class="viewer-navbar"><ul class="viewer-list" role="navigation"></ul></div></div><div class="viewer-tooltip" role="alert" aria-hidden="true"></div><div class="viewer-button" data-viewer-action="mix" role="button"></div><div class="viewer-player"></div></div>';
+var TEMPLATE = '<div class="viewer-container" tabindex="-1" touch-action="none"><div class="viewer-canvas"></div><div class="viewer-magnifier" aria-hidden="true"><img class="viewer-magnifier-image" alt=""></div><div class="viewer-navigation" aria-hidden="true"><div class="viewer-prev" data-viewer-action="prev" role="button" aria-label="Previous"></div><div class="viewer-next" data-viewer-action="next" role="button" aria-label="Next"></div></div><div class="viewer-title" aria-hidden="true"></div><div class="viewer-toolbar" aria-hidden="true"></div><div class="viewer-navbar" aria-hidden="true"><ul class="viewer-list" role="navigation"></ul></div><div class="viewer-tooltip" role="alert" aria-hidden="true"></div><div class="viewer-button" data-viewer-action="mix" role="button" aria-hidden="true"></div><div class="viewer-player" aria-hidden="true"></div></div>';
 var IS_BROWSER = typeof window !== "undefined" && typeof window.document !== "undefined";
 var WINDOW = IS_BROWSER ? window : {};
 var IS_TOUCH_DEVICE = IS_BROWSER && WINDOW.document.documentElement ? "ontouchstart" in WINDOW.document.documentElement : false;
 var HAS_POINTER_EVENT = IS_BROWSER ? "PointerEvent" in WINDOW : false;
 var NAMESPACE = "viewer";
 var ACTION_MOVE = "move";
+var ACTION_ROTATE = "rotate";
 var ACTION_SWITCH = "switch";
+var ACTION_TRANSFORM = "transform";
 var ACTION_ZOOM = "zoom";
 var CLASS_ACTIVE = "".concat(NAMESPACE, "-active");
 var CLASS_CLOSE = "".concat(NAMESPACE, "-close");
@@ -42352,11 +42363,14 @@ var EVENT_TOUCH_END = IS_TOUCH_DEVICE ? "touchend touchcancel" : "mouseup";
 var EVENT_TOUCH_MOVE = IS_TOUCH_DEVICE ? "touchmove" : "mousemove";
 var EVENT_TOUCH_START = IS_TOUCH_DEVICE ? "touchstart" : "mousedown";
 var EVENT_POINTER_DOWN = HAS_POINTER_EVENT ? "pointerdown" : EVENT_TOUCH_START;
+var EVENT_POINTER_ENTER = HAS_POINTER_EVENT ? "pointerenter" : "mouseenter";
+var EVENT_POINTER_LEAVE = HAS_POINTER_EVENT ? "pointerleave" : "mouseleave";
 var EVENT_POINTER_MOVE = HAS_POINTER_EVENT ? "pointermove" : EVENT_TOUCH_MOVE;
 var EVENT_POINTER_UP = HAS_POINTER_EVENT ? "pointerup pointercancel" : EVENT_TOUCH_END;
 var EVENT_RESIZE = "resize";
 var EVENT_TRANSITION_END = "transitionend";
 var EVENT_WHEEL = "wheel";
+var EVENT_GESTURE = "gesturestart gesturechange gestureend";
 var EVENT_READY = "ready";
 var EVENT_SHOW = "show";
 var EVENT_SHOWN = "shown";
@@ -42373,12 +42387,30 @@ var EVENT_SCALED = "scaled";
 var EVENT_ZOOM = "zoom";
 var EVENT_ZOOMED = "zoomed";
 var EVENT_PLAY = "play";
+var EVENT_PLAYING = "playing";
 var EVENT_STOP = "stop";
 var DATA_ACTION = "".concat(NAMESPACE, "Action");
-var REGEXP_SPACES = /\s\s*/;
+var REGEXP_SPACES = /\s+/;
 var BUTTONS = ["zoom-in", "zoom-out", "one-to-one", "reset", "prev", "play", "next", "rotate-left", "rotate-right", "flip-horizontal", "flip-vertical"];
 function isString(value) {
   return typeof value === "string";
+}
+var MODIFIER_KEY_PROPERTIES = {
+  ctrl: "ctrlKey",
+  shift: "shiftKey",
+  alt: "altKey",
+  meta: "metaKey"
+};
+function isWheelActionEnabled(option3, event) {
+  if (!option3) {
+    return false;
+  }
+  if (option3 === true) {
+    return true;
+  }
+  return isString(option3) && option3.split("+").every(function(key) {
+    return event[MODIFIER_KEY_PROPERTIES[key.trim().toLowerCase()]];
+  });
 }
 var isNaN$1 = Number.isNaN || WINDOW.isNaN;
 function isNumber(value) {
@@ -42396,9 +42428,9 @@ function isPlainObject(value) {
     return false;
   }
   try {
-    var _constructor = value.constructor;
-    var prototype = _constructor.prototype;
-    return _constructor && prototype && hasOwnProperty$1.call(prototype, "isPrototypeOf");
+    var constructor = value.constructor;
+    var prototype = constructor.prototype;
+    return constructor && prototype && hasOwnProperty$1.call(prototype, "isPrototypeOf");
   } catch (error) {
     return false;
   }
@@ -42423,6 +42455,18 @@ function forEach(data2, callback) {
     }
   }
   return data2;
+}
+function inheritAttributes(image, originalImage, inheritedAttributes) {
+  forEach(inheritedAttributes, function(name2) {
+    var value = originalImage.getAttribute(name2);
+    if (value !== null) {
+      image.setAttribute(name2, value);
+    }
+  });
+}
+function isTransitionEnabled(options, action) {
+  var transition = options.transition;
+  return transition && transition[action] !== false;
 }
 var assign = Object.assign || function assign2(obj) {
   for (var _len = arguments.length, args = new Array(_len > 1 ? _len - 1 : 0), _key = 1; _key < _len; _key++) {
@@ -42456,7 +42500,7 @@ function hasClass(element, value) {
   if (!element || !value) {
     return false;
   }
-  return element.classList ? element.classList.contains(value) : element.className.indexOf(value) > -1;
+  return element.classList ? element.classList.contains(value) : element.className.split(REGEXP_SPACES).indexOf(value) > -1;
 }
 function addClass(element, value) {
   if (!element || !value) {
@@ -42493,8 +42537,11 @@ function removeClass(element, value) {
     element.classList.remove(value);
     return;
   }
-  if (element.className.indexOf(value) >= 0) {
-    element.className = element.className.replace(value, "");
+  var className = element.className;
+  if (className && className.indexOf(value) >= 0) {
+    element.className = className.split(REGEXP_SPACES).filter(function(item2) {
+      return item2 && item2 !== value;
+    }).join(" ");
   }
 }
 function toggleClass(element, value, added) {
@@ -42634,10 +42681,8 @@ function getTransforms(_ref) {
   if (isNumber(rotate2) && rotate2 !== 0) {
     values.push("rotate(".concat(rotate2, "deg)"));
   }
-  if (isNumber(scaleX2) && scaleX2 !== 1) {
+  if (isNumber(scaleX2) && isNumber(scaleY2) && (scaleX2 !== 1 || scaleY2 !== 1)) {
     values.push("scaleX(".concat(scaleX2, ")"));
-  }
-  if (isNumber(scaleY2) && scaleY2 !== 1) {
     values.push("scaleY(".concat(scaleY2, ")"));
   }
   var transform2 = values.length ? values.join(" ") : "none";
@@ -42664,12 +42709,7 @@ function getImageNaturalSizes(image, options, callback) {
       body.removeChild(newImage);
     }
   };
-  forEach(options.inheritedAttributes, function(name2) {
-    var value = image.getAttribute(name2);
-    if (value !== null) {
-      newImage.setAttribute(name2, value);
-    }
-  });
+  inheritAttributes(newImage, image, options.inheritedAttributes);
   newImage.src = image.src;
   if (!IS_SAFARI) {
     newImage.style.cssText = "left:0;max-height:none!important;max-width:none!important;min-height:0!important;min-width:0!important;opacity:0;position:absolute;top:0;z-index:-1;";
@@ -42710,6 +42750,28 @@ function getMaxZoomRatio(pointers) {
   });
   return ratios[0];
 }
+function getMaxRotateDegree(pointers) {
+  var pointers2 = _objectSpread2({}, pointers);
+  var degrees = [];
+  forEach(pointers, function(pointer, pointerId) {
+    delete pointers2[pointerId];
+    forEach(pointers2, function(pointer2) {
+      var start = Math.atan2(pointer2.startY - pointer.startY, pointer2.startX - pointer.startX);
+      var end = Math.atan2(pointer2.endY - pointer.endY, pointer2.endX - pointer.endX);
+      var radians = end - start;
+      if (radians > Math.PI) {
+        radians -= Math.PI * 2;
+      } else if (radians < -Math.PI) {
+        radians += Math.PI * 2;
+      }
+      degrees.push(radians * 180 / Math.PI);
+    });
+  });
+  degrees.sort(function(a, b) {
+    return Math.abs(b) - Math.abs(a);
+  });
+  return degrees[0] || 0;
+}
 function getPointer(_ref2, endOnly) {
   var pageX = _ref2.pageX, pageY = _ref2.pageY;
   var end = {
@@ -42747,7 +42809,7 @@ var render = {
     this.renderViewer();
   },
   initBody: function initBody() {
-    var ownerDocument = this.element.ownerDocument;
+    var ownerDocument = this.ownerDocument;
     var body = ownerDocument.body || ownerDocument.documentElement;
     this.body = body;
     this.scrollbarWidth = window.innerWidth - ownerDocument.documentElement.clientWidth;
@@ -42782,22 +42844,33 @@ var render = {
   },
   initList: function initList() {
     var _this = this;
+    var viewIndex = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : this.index;
     var element = this.element, options = this.options, list = this.list;
     var items = [];
+    var navbarOptions = isPlainObject(options.navbar) ? options.navbar : {};
+    var probe = document.createElement("li");
+    if (!this.containerData) {
+      this.initContainer();
+    }
+    list.appendChild(probe);
+    var itemSize = this.isNavbarVertical ? probe.offsetHeight + parseInt(window.getComputedStyle(probe).marginTop, 10) : probe.offsetWidth + parseInt(window.getComputedStyle(probe).marginLeft, 10);
+    list.removeChild(probe);
+    var visibleItemCount = isNumber(navbarOptions.visibleItemCount) ? Math.floor(navbarOptions.visibleItemCount) : Math.floor((this.isNavbarVertical ? this.containerData.height : this.containerData.width) / itemSize);
+    visibleItemCount = Math.min(visibleItemCount, this.length);
+    var start = visibleItemCount > 0 ? Math.min(Math.max(0, viewIndex - Math.floor(visibleItemCount / 2)), Math.max(0, this.length - visibleItemCount)) : 0;
+    var end = visibleItemCount > 0 ? Math.min(this.length, start + visibleItemCount) : this.length;
     list.innerHTML = "";
     forEach(this.images, function(image, index2) {
+      if (visibleItemCount > 0 && (index2 < start || index2 >= end)) {
+        return;
+      }
       var src = image.src;
       var alt = image.alt || getImageNameFromURL(src);
       var url = _this.getImageURL(image);
       if (src || url) {
         var item2 = document.createElement("li");
         var img = document.createElement("img");
-        forEach(options.inheritedAttributes, function(name2) {
-          var value = image.getAttribute(name2);
-          if (value !== null) {
-            img.setAttribute(name2, value);
-          }
-        });
+        inheritAttributes(img, image, options.inheritedAttributes);
         if (options.navbar) {
           img.src = src || url;
         }
@@ -42815,6 +42888,13 @@ var render = {
       }
     });
     this.items = items;
+    if (this.viewed) {
+      var activeItem = this.getItem(this.index);
+      if (activeItem) {
+        addClass(activeItem, CLASS_ACTIVE);
+        activeItem.setAttribute("aria-selected", true);
+      }
+    }
     forEach(items, function(item2) {
       var image = item2.firstElementChild;
       var onLoad;
@@ -42841,7 +42921,7 @@ var render = {
         once: true
       });
     });
-    if (options.transition) {
+    if (isTransitionEnabled(options, "view")) {
       addListener(element, EVENT_VIEWED, function() {
         addClass(list, CLASS_TRANSITION);
       }, {
@@ -42849,38 +42929,73 @@ var render = {
       });
     }
   },
+  getItem: function getItem(index2) {
+    var item2;
+    forEach(this.items, function(candidate) {
+      if (Number(getData(candidate, "index")) === index2) {
+        item2 = candidate;
+        return false;
+      }
+      return true;
+    });
+    return item2;
+  },
   renderList: function renderList2() {
     var index2 = this.index;
-    var item2 = this.items[index2];
+    var item2 = this.getItem(index2);
     if (!item2) {
       return;
     }
     var next2 = item2.nextElementSibling;
-    var gutter = parseInt(window.getComputedStyle(next2 || item2).marginLeft, 10);
-    var offsetWidth = item2.offsetWidth;
-    var outerWidth = offsetWidth + gutter;
-    setStyle(this.list, assign({
-      width: outerWidth * this.length - gutter
-    }, getTransforms({
-      translateX: (this.viewerData.width - offsetWidth) / 2 - outerWidth * index2
-    })));
+    var gutter = parseInt(window.getComputedStyle(next2 || item2)[this.isNavbarVertical ? "marginTop" : "marginLeft"], 10);
+    var itemSize = this.isNavbarVertical ? item2.offsetHeight : item2.offsetWidth;
+    var outerSize = itemSize + gutter;
+    setStyle(this.list, assign(_defineProperty({}, this.isNavbarVertical ? "height" : "width", outerSize * this.items.length - gutter), getTransforms(_defineProperty({}, this.isNavbarVertical ? "translateY" : "translateX", ((this.isNavbarVertical ? this.viewerData.height : this.viewerData.width) - itemSize) / 2 - (this.isNavbarVertical ? item2.offsetTop : item2.offsetLeft)))));
   },
   resetList: function resetList() {
     var list = this.list;
     list.innerHTML = "";
     removeClass(list, CLASS_TRANSITION);
-    setStyle(list, getTransforms({
-      translateX: 0
-    }));
+    setStyle(list, assign(_defineProperty({}, this.isNavbarVertical ? "height" : "width", 0), getTransforms(_defineProperty({}, this.isNavbarVertical ? "translateY" : "translateX", 0))));
   },
   initImage: function initImage(done) {
     var _this2 = this;
-    var options = this.options, image = this.image, viewerData = this.viewerData;
-    var footerHeight = this.footer.offsetHeight;
-    var viewerWidth = viewerData.width;
-    var viewerHeight = Math.max(viewerData.height - footerHeight, footerHeight);
+    var options = this.options, image = this.image, viewerData = this.viewerData, title = this.title, toolbar = this.toolbar, navbar = this.navbar;
+    var viewerInsets = {
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0
+    };
     var oldImageData = this.imageData || {};
+    var titleHeight = title.offsetHeight;
     var sizingImage;
+    if (titleHeight) {
+      viewerInsets.bottom = viewerData.height - title.offsetTop;
+    }
+    forEach([toolbar, navbar], function(control) {
+      var offsetWidth = control.offsetWidth, offsetHeight = control.offsetHeight;
+      if (!offsetWidth && !offsetHeight) {
+        return;
+      }
+      ["top", "right", "bottom", "left"].some(function(position) {
+        if (hasClass(control, "".concat(NAMESPACE, "-").concat(control === toolbar ? "toolbar" : "navbar", "-").concat(position))) {
+          var inset = control.offsetLeft + offsetWidth;
+          if (position === "top") {
+            inset = control.offsetTop + offsetHeight;
+          } else if (position === "right") {
+            inset = viewerData.width - control.offsetLeft;
+          } else if (position === "bottom") {
+            inset = viewerData.height - control.offsetTop;
+          }
+          viewerInsets[position] = Math.max(viewerInsets[position], inset);
+          return true;
+        }
+        return false;
+      });
+    });
+    var viewerWidth = Math.max(viewerData.width - viewerInsets.left - viewerInsets.right, viewerInsets.left, viewerInsets.right);
+    var viewerHeight = Math.max(viewerData.height - viewerInsets.top - viewerInsets.bottom, viewerInsets.top, viewerInsets.bottom);
     this.imageInitializing = {
       abort: function abort() {
         sizingImage.onload = null;
@@ -42900,8 +43015,8 @@ var render = {
       initialCoverage = isNumber(initialCoverage) ? initialCoverage : 0.9;
       width2 = Math.min(width2 * initialCoverage, naturalWidth);
       height2 = Math.min(height2 * initialCoverage, naturalHeight);
-      var left = (viewerWidth - width2) / 2;
-      var top = (viewerHeight - height2) / 2;
+      var left = viewerInsets.left + (viewerWidth - width2) / 2;
+      var top = viewerInsets.top + (viewerHeight - height2) / 2;
       var imageData = {
         left,
         top,
@@ -42942,8 +43057,23 @@ var render = {
       marginLeft: imageData.x,
       marginTop: imageData.y
     }, getTransforms(imageData)));
+    if (this.magnifierPoint) {
+      this.renderMagnifier();
+    }
     if (done) {
-      if ((this.viewing || this.moving || this.rotating || this.scaling || this.zooming) && this.options.transition && hasClass(image, CLASS_TRANSITION)) {
+      var action = false;
+      if (this.viewing) {
+        action = "view";
+      } else if (this.moving) {
+        action = "move";
+      } else if (this.rotating) {
+        action = "rotate";
+      } else if (this.scaling) {
+        action = "scale";
+      } else if (this.zooming) {
+        action = "zoom";
+      }
+      if (action && isTransitionEnabled(this.options, action) && hasClass(image, CLASS_TRANSITION)) {
         var onTransitionEnd = function onTransitionEnd2() {
           _this3.imageRendering = false;
           done();
@@ -42976,18 +43106,26 @@ var render = {
 var events = {
   bind: function bind3() {
     var options = this.options, viewer2 = this.viewer, canvas = this.canvas;
-    var document2 = this.element.ownerDocument;
+    var document2 = this.ownerDocument;
     addListener(viewer2, EVENT_CLICK, this.onClick = this.click.bind(this));
     addListener(viewer2, EVENT_DRAG_START, this.onDragStart = this.dragstart.bind(this));
+    addListener(viewer2, EVENT_POINTER_ENTER, this.onMagnifyEnter = this.magnify.bind(this));
+    addListener(viewer2, EVENT_POINTER_MOVE, this.onMagnify = this.magnify.bind(this));
+    addListener(viewer2, EVENT_POINTER_LEAVE, this.onMagnifierLeave = this.hideMagnifier.bind(this));
     addListener(canvas, EVENT_POINTER_DOWN, this.onPointerDown = this.pointerdown.bind(this));
     addListener(document2, EVENT_POINTER_MOVE, this.onPointerMove = this.pointermove.bind(this));
     addListener(document2, EVENT_POINTER_UP, this.onPointerUp = this.pointerup.bind(this));
     addListener(document2, EVENT_KEY_DOWN, this.onKeyDown = this.keydown.bind(this));
     addListener(window, EVENT_RESIZE, this.onResize = this.resize.bind(this));
-    if (options.zoomable && options.zoomOnWheel) {
+    if (options.zoomable && options.zoomOnWheel || options.slideOnWheel) {
       addListener(viewer2, EVENT_WHEEL, this.onWheel = this.wheel.bind(this), {
         passive: false,
         capture: true
+      });
+    }
+    if (options.zoomable && options.zoomOnGesture || options.rotatable && options.rotateOnGesture) {
+      addListener(viewer2, EVENT_GESTURE, this.onGesture = this.gesture.bind(this), {
+        passive: false
       });
     }
     if (options.toggleOnDblclick) {
@@ -42996,18 +43134,26 @@ var events = {
   },
   unbind: function unbind() {
     var options = this.options, viewer2 = this.viewer, canvas = this.canvas;
-    var document2 = this.element.ownerDocument;
+    var document2 = this.ownerDocument;
     removeListener(viewer2, EVENT_CLICK, this.onClick);
     removeListener(viewer2, EVENT_DRAG_START, this.onDragStart);
+    removeListener(viewer2, EVENT_POINTER_ENTER, this.onMagnifyEnter);
+    removeListener(viewer2, EVENT_POINTER_MOVE, this.onMagnify);
+    removeListener(viewer2, EVENT_POINTER_LEAVE, this.onMagnifierLeave);
     removeListener(canvas, EVENT_POINTER_DOWN, this.onPointerDown);
     removeListener(document2, EVENT_POINTER_MOVE, this.onPointerMove);
     removeListener(document2, EVENT_POINTER_UP, this.onPointerUp);
     removeListener(document2, EVENT_KEY_DOWN, this.onKeyDown);
     removeListener(window, EVENT_RESIZE, this.onResize);
-    if (options.zoomable && options.zoomOnWheel) {
+    if (options.zoomable && options.zoomOnWheel || options.slideOnWheel) {
       removeListener(viewer2, EVENT_WHEEL, this.onWheel, {
         passive: false,
         capture: true
+      });
+    }
+    if (options.zoomable && options.zoomOnGesture || options.rotatable && options.rotateOnGesture) {
+      removeListener(viewer2, EVENT_GESTURE, this.onGesture, {
+        passive: false
       });
     }
     if (options.toggleOnDblclick) {
@@ -43027,6 +43173,7 @@ var handlers = {
     if (IS_TOUCH_DEVICE && event.isTrusted && target === this.canvas) {
       clearTimeout(this.clickCanvasTimeout);
     }
+    this.actionEvent = event;
     switch (action) {
       case "mix":
         if (this.played) {
@@ -43094,7 +43241,8 @@ var handlers = {
       if (IS_TOUCH_DEVICE && event.isTrusted) {
         clearTimeout(this.doubleClickImageTimeout);
       }
-      this.toggle(event.isTrusted ? event : event.detail && event.detail.originalEvent);
+      this.actionEvent = event.isTrusted ? event : event.detail && event.detail.originalEvent;
+      this.toggle();
     }
   },
   load: function load() {
@@ -43111,10 +43259,13 @@ var handlers = {
     image.style.cssText = "height:0;" + "margin-left:".concat(viewerData.width / 2, "px;") + "margin-top:".concat(viewerData.height / 2, "px;") + "max-width:none!important;position:relative;width:0;";
     this.initImage(function() {
       toggleClass(image, CLASS_MOVE, options.movable);
-      toggleClass(image, CLASS_TRANSITION, options.transition);
+      toggleClass(image, CLASS_TRANSITION, isTransitionEnabled(options, "view"));
       _this.renderImage(function() {
         _this.viewed = true;
         _this.viewing = false;
+        setTimeout(function() {
+          toggleClass(image, CLASS_TRANSITION, options.transition);
+        }, 300);
         if (isFunction$1(options.viewed)) {
           addListener(element, EVENT_VIEWED, options.viewed, {
             once: true
@@ -43123,10 +43274,12 @@ var handlers = {
         dispatchEvent(element, EVENT_VIEWED, {
           originalImage: _this.images[index2],
           index: index2,
-          image
+          image,
+          originalEvent: _this.viewOriginalEvent || null
         }, {
           cancelable: false
         });
+        _this.viewOriginalEvent = null;
       });
     });
   },
@@ -43166,6 +43319,7 @@ var handlers = {
       return;
     }
     var keyCode = event.keyCode || event.which || event.charCode;
+    this.actionEvent = event;
     switch (keyCode) {
       case 13:
         if (this.viewer.contains(event.target)) {
@@ -43229,9 +43383,88 @@ var handlers = {
       event.preventDefault();
     }
   },
+  magnify: function magnify(event) {
+    if (event.changedTouches || event.pointerType && event.pointerType !== "mouse") {
+      this.hideMagnifier();
+      return;
+    }
+    this.magnifierPoint = {
+      clientX: event.clientX,
+      clientY: event.clientY
+    };
+    this.renderMagnifier();
+  },
+  renderMagnifier: function renderMagnifier() {
+    var options = this.options, imageData = this.imageData, magnifier = this.magnifier, magnifierImage = this.magnifierImage, viewer2 = this.viewer;
+    var config = isPlainObject(options.magnifier) ? options.magnifier : {};
+    var point = this.magnifierPoint;
+    if (!options.magnifier || !this.fulled || !this.viewed || !magnifier || !magnifierImage || !point) {
+      this.hideMagnifier();
+      return;
+    }
+    var size = Math.max(1, Number(config.size) || 100);
+    var zoomRatio = Math.max(1, Number(config.zoomRatio) || 2);
+    var opacity = Number(config.opacity);
+    var rect = viewer2.getBoundingClientRect();
+    var x = point.clientX - rect.left;
+    var y = point.clientY - rect.top;
+    var imageURL = this.image.currentSrc || this.image.src;
+    var imageRect = this.image.getBoundingClientRect();
+    if (point.clientX < imageRect.left || point.clientX > imageRect.right || point.clientY < imageRect.top || point.clientY > imageRect.bottom) {
+      this.hideMagnifier();
+      return;
+    }
+    var scaleX2 = isNumber(imageData.scaleX) ? imageData.scaleX : 1;
+    var scaleY2 = isNumber(imageData.scaleY) ? imageData.scaleY : 1;
+    var rotate2 = (imageData.rotate || 0) * Math.PI / 180;
+    var cos = Math.cos(rotate2);
+    var sin = Math.sin(rotate2);
+    var matrixA = cos * scaleX2;
+    var matrixB = sin * scaleX2;
+    var matrixC = -sin * scaleY2;
+    var matrixD = cos * scaleY2;
+    var determinant = scaleX2 * scaleY2;
+    if (determinant === 0) {
+      this.hideMagnifier();
+      return;
+    }
+    var centerX = imageData.x + imageData.width / 2;
+    var centerY = imageData.y + imageData.height / 2;
+    var localX = (matrixD * (x - centerX) - matrixC * (y - centerY)) / determinant;
+    var localY = (-matrixB * (x - centerX) + matrixA * (y - centerY)) / determinant;
+    var sourceX = localX + imageData.width / 2;
+    var sourceY = localY + imageData.height / 2;
+    var magnifiedWidth = imageData.width * zoomRatio;
+    var magnifiedHeight = imageData.height * zoomRatio;
+    var transformedX = matrixA * (sourceX * zoomRatio - magnifiedWidth / 2) + matrixC * (sourceY * zoomRatio - magnifiedHeight / 2);
+    var transformedY = matrixB * (sourceX * zoomRatio - magnifiedWidth / 2) + matrixD * (sourceY * zoomRatio - magnifiedHeight / 2);
+    this.magnifierSourcePoint = {
+      x: sourceX,
+      y: sourceY
+    };
+    magnifier.style.width = "".concat(size, "px");
+    magnifier.style.height = "".concat(size, "px");
+    magnifier.style.opacity = "".concat(Math.max(0, Math.min(1, isNumber(opacity) ? opacity : 1)));
+    magnifierImage.src = imageURL;
+    magnifierImage.style.width = "".concat(magnifiedWidth, "px");
+    magnifierImage.style.height = "".concat(magnifiedHeight, "px");
+    magnifierImage.style.left = "".concat(size / 2 - magnifiedWidth / 2 - transformedX, "px");
+    magnifierImage.style.top = "".concat(size / 2 - magnifiedHeight / 2 - transformedY, "px");
+    magnifierImage.style.transform = "rotate(".concat(imageData.rotate || 0, "deg) scaleX(").concat(scaleX2, ") scaleY(").concat(scaleY2, ")");
+    magnifier.removeAttribute("aria-hidden");
+    addClass(magnifier, "viewer-show");
+  },
+  hideMagnifier: function hideMagnifier() {
+    if (this.magnifier) {
+      removeClass(this.magnifier, "viewer-show");
+      this.magnifier.setAttribute("aria-hidden", true);
+      this.magnifierPoint = null;
+    }
+  },
   pointerdown: function pointerdown(event) {
-    var options = this.options, pointers = this.pointers;
+    var options = this.options, pointers = this.pointers, imageData = this.imageData;
     var buttons = event.buttons, button = event.button;
+    var isFirstPointer = Object.keys(pointers).length === 0;
     this.pointerMoved = false;
     if (!this.viewed || this.showing || this.viewing || this.hiding || (event.type === "mousedown" || event.type === "pointerdown" && event.pointerType === "mouse") && (isNumber(buttons) && buttons !== 1 || isNumber(button) && button !== 0 || event.ctrlKey)) {
       return;
@@ -43245,14 +43478,21 @@ var handlers = {
       pointers[event.pointerId || 0] = getPointer(event);
     }
     var action = options.movable ? ACTION_MOVE : false;
-    if (options.zoomOnTouch && options.zoomable && Object.keys(pointers).length > 1) {
-      action = ACTION_ZOOM;
+    if ((options.zoomable && options.zoomOnTouch || options.rotatable && options.rotateOnTouch) && Object.keys(pointers).length > 1) {
+      action = ACTION_TRANSFORM;
     } else if (options.slideOnTouch && (event.pointerType === "touch" || event.type === "touchstart") && this.isSwitchable()) {
       action = ACTION_SWITCH;
     }
-    if (options.transition && (action === ACTION_MOVE || action === ACTION_ZOOM)) {
+    if (action) {
       removeClass(this.image, CLASS_TRANSITION);
     }
+    if (isFirstPointer) {
+      this.rotateThreshold = imageData.rotate === 0;
+    }
+    this.switching = action === ACTION_SWITCH ? {
+      x: imageData.x,
+      y: imageData.y
+    } : false;
     this.action = action;
   },
   pointermove: function pointermove(event) {
@@ -43269,10 +43509,11 @@ var handlers = {
       assign(pointers[event.pointerId || 0] || {}, getPointer(event, true));
     }
     this.change(event);
+    removeClass(this.image, CLASS_TRANSITION);
   },
   pointerup: function pointerup(event) {
     var _this2 = this;
-    var options = this.options, action = this.action, pointers = this.pointers;
+    var options = this.options, action = this.action, pointers = this.pointers, viewerData = this.viewerData;
     var pointer;
     if (event.changedTouches) {
       forEach(event.changedTouches, function(touch) {
@@ -43283,19 +43524,45 @@ var handlers = {
       pointer = pointers[event.pointerId || 0];
       delete pointers[event.pointerId || 0];
     }
+    if (Object.keys(pointers).length === 0) {
+      if (this.rotateThreshold) {
+        var rotate2 = Math.round(this.imageData.rotate / 90) * 90;
+        if (rotate2 !== this.imageData.rotate) {
+          this.actionEvent = event;
+          this.rotateTo(rotate2);
+        }
+      }
+      this.rotateThreshold = false;
+    }
     if (!action) {
       return;
     }
     event.preventDefault();
-    if (options.transition && (action === ACTION_MOVE || action === ACTION_ZOOM)) {
-      addClass(this.image, CLASS_TRANSITION);
+    var transition = action === ACTION_TRANSFORM ? isTransitionEnabled(options, ACTION_ZOOM) || isTransitionEnabled(options, ACTION_ROTATE) : isTransitionEnabled(options, action);
+    toggleClass(this.image, CLASS_TRANSITION, transition);
+    if (action === ACTION_SWITCH && this.switching) {
+      var imageData = this.imageData, switching = this.switching;
+      var offsetX = imageData.x - switching.x;
+      this.switching = false;
+      this.actionEvent = event;
+      if (Math.abs(offsetX) > viewerData.width / 2) {
+        if (offsetX > 0) {
+          this.prev(options.loop);
+        } else {
+          this.next(options.loop);
+        }
+      } else if (imageData.x !== switching.x || imageData.y !== switching.y) {
+        this.moveTo(switching.x, switching.y);
+      }
     }
     this.action = false;
-    if (IS_TOUCH_DEVICE && action !== ACTION_ZOOM && pointer && Date.now() - pointer.timeStamp < 500) {
+    if (IS_TOUCH_DEVICE && action !== ACTION_ZOOM && action !== ACTION_TRANSFORM && pointer && Date.now() - pointer.timeStamp < 500) {
       clearTimeout(this.clickCanvasTimeout);
       clearTimeout(this.doubleClickImageTimeout);
       if (options.toggleOnDblclick && this.viewed && event.target === this.image) {
-        if (this.imageClicked) {
+        if (this.pointerMoved) {
+          this.imageClicked = false;
+        } else if (this.imageClicked) {
           this.imageClicked = false;
           this.doubleClickImageTimeout = setTimeout(function() {
             dispatchEvent(_this2.image, EVENT_DBLCLICK, {
@@ -43333,6 +43600,10 @@ var handlers = {
     this.initContainer();
     this.initViewer();
     this.renderViewer();
+    var navbarOptions = isPlainObject(this.options.navbar) ? this.options.navbar : {};
+    if (isUndefined(navbarOptions.visibleItemCount)) {
+      this.initList(this.index);
+    }
     this.renderList();
     if (this.viewed) {
       this.initImage(function() {
@@ -43354,10 +43625,14 @@ var handlers = {
   },
   wheel: function wheel(event) {
     var _this4 = this;
+    var options = this.options, navbar = this.navbar;
     if (!this.viewed) {
       return;
     }
     event.preventDefault();
+    if (this.gesturing) {
+      return;
+    }
     if (this.wheeling) {
       return;
     }
@@ -43365,7 +43640,6 @@ var handlers = {
     setTimeout(function() {
       _this4.wheeling = false;
     }, 50);
-    var ratio = Number(this.options.zoomRatio) || 0.1;
     var delta = 1;
     if (event.deltaY) {
       delta = event.deltaY > 0 ? 1 : -1;
@@ -43374,7 +43648,67 @@ var handlers = {
     } else if (event.detail) {
       delta = event.detail > 0 ? 1 : -1;
     }
-    this.zoom(-delta * ratio, true, null, event);
+    var overNavbar = navbar && navbar.contains(event.target);
+    var zoomable = !overNavbar && options.zoomable && isWheelActionEnabled(options.zoomOnWheel, event);
+    if (zoomable) {
+      var ratio = Number(options.zoomRatio) || 0.1;
+      this.actionEvent = event;
+      this.zoom(-delta * ratio, true);
+      return;
+    }
+    if (isWheelActionEnabled(options.slideOnWheel, event)) {
+      this.actionEvent = event;
+      if (delta > 0) {
+        this.next(options.loop);
+      } else if (delta < 0) {
+        this.prev(options.loop);
+      }
+    }
+  },
+  gesture: function gesture(event) {
+    var options = this.options;
+    if (!this.viewed || !options.zoomOnGesture && !options.rotateOnGesture) {
+      return;
+    }
+    event.preventDefault();
+    switch (event.type) {
+      case "gesturestart":
+        this.gesturing = true;
+        this.gestureScale = event.scale || 1;
+        this.gestureRotation = event.rotation || 0;
+        break;
+      case "gesturechange": {
+        var scale2 = event.scale || 1;
+        var ratio = scale2 / (this.gestureScale || 1);
+        var rotation = Number(event.rotation);
+        var degree = rotation - (this.gestureRotation || 0);
+        this.gestureScale = scale2;
+        if (options.zoomable && options.zoomOnGesture && ratio !== 1) {
+          this.actionEvent = event;
+          this.zoom(ratio >= 1 ? ratio - 1 : 1 - 1 / ratio);
+        }
+        if (options.rotatable && options.rotateOnGesture && isNumber(rotation)) {
+          this.gestureRotation = rotation;
+          if (degree !== 0) {
+            this.actionEvent = event;
+            this.rotate(degree);
+          }
+        }
+        break;
+      }
+      case "gestureend":
+        if (options.rotatable && options.rotateOnGesture) {
+          var rotate2 = Math.round(this.imageData.rotate / 90) * 90;
+          if (rotate2 !== this.imageData.rotate) {
+            this.actionEvent = event;
+            this.rotateTo(rotate2);
+          }
+        }
+        this.gesturing = false;
+        this.gestureScale = 1;
+        this.gestureRotation = 0;
+        break;
+    }
   }
 };
 var methods = {
@@ -43391,12 +43725,17 @@ var methods = {
       }
       return this;
     }
+    var originalEvent = this.actionEvent || this.showOriginalEvent || this.viewOriginalEvent || null;
+    this.actionEvent = null;
+    this.showOriginalEvent = originalEvent;
     if (isFunction$1(options.show)) {
       addListener(element, EVENT_SHOW, options.show, {
         once: true
       });
     }
-    if (dispatchEvent(element, EVENT_SHOW) === false || !this.ready) {
+    if (dispatchEvent(element, EVENT_SHOW, {
+      originalEvent
+    }) === false || !this.ready) {
       return this;
     }
     if (this.hiding) {
@@ -43410,7 +43749,7 @@ var methods = {
     viewer2.setAttribute("aria-labelledby", this.title.id);
     viewer2.setAttribute("aria-modal", true);
     viewer2.removeAttribute("aria-hidden");
-    if (options.transition && !immediate) {
+    if (isTransitionEnabled(options, "show") && !immediate) {
       var shown2 = this.shown.bind(this);
       this.transitioning = {
         abort: function abort() {
@@ -43437,12 +43776,17 @@ var methods = {
     if (options.inline || this.hiding || !(this.isShown || this.showing)) {
       return this;
     }
+    var originalEvent = this.actionEvent || this.hideOriginalEvent || null;
+    this.actionEvent = null;
+    this.hideOriginalEvent = originalEvent;
     if (isFunction$1(options.hide)) {
       addListener(element, EVENT_HIDE, options.hide, {
         once: true
       });
     }
-    if (dispatchEvent(element, EVENT_HIDE) === false) {
+    if (dispatchEvent(element, EVENT_HIDE, {
+      originalEvent
+    }) === false || this.destroyed) {
       return this;
     }
     if (this.showing) {
@@ -43459,7 +43803,7 @@ var methods = {
       removeClass(viewer2, CLASS_IN);
       _this.hidden();
     };
-    if (options.transition && !immediate) {
+    if (isTransitionEnabled(options, "hide") && !immediate) {
       var _onViewerTransitionEnd = function onViewerTransitionEnd(event) {
         if (event && event.target === viewer2) {
           removeListener(viewer2, EVENT_TRANSITION_END, _onViewerTransitionEnd);
@@ -43487,7 +43831,8 @@ var methods = {
         addListener(image, EVENT_TRANSITION_END, onImageTransitionEnd, {
           once: true
         });
-        this.zoomTo(0, false, null, null, true);
+        this.zoomable = true;
+        this.zoomTo(0, false);
       } else {
         onImageTransitionEnd();
       }
@@ -43499,10 +43844,14 @@ var methods = {
   view: function view() {
     var _this2 = this;
     var index2 = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : this.options.initialViewIndex;
+    var previousIndex = this.index;
     index2 = Number(index2) || 0;
-    if (this.hiding || this.played || index2 < 0 || index2 >= this.length || this.viewed && index2 === this.index) {
+    if (this.hiding || this.played || index2 < 0 || index2 >= this.length || this.viewed && index2 === previousIndex) {
       return this;
     }
+    var originalEvent = this.actionEvent || this.viewOriginalEvent || null;
+    this.actionEvent = null;
+    this.viewOriginalEvent = originalEvent;
     if (!this.isShown) {
       this.index = index2;
       return this.show();
@@ -43511,17 +43860,16 @@ var methods = {
       this.viewing.abort();
     }
     var element = this.element, options = this.options, title = this.title, canvas = this.canvas;
-    var item2 = this.items[index2];
+    var item2 = this.getItem(index2);
+    if (!item2) {
+      this.initList(index2);
+      item2 = this.getItem(index2);
+    }
     var img = item2.querySelector("img");
     var url = getData(img, "originalUrl");
     var alt = img.getAttribute("alt");
     var image = document.createElement("img");
-    forEach(options.inheritedAttributes, function(name2) {
-      var value = img.getAttribute(name2);
-      if (value !== null) {
-        image.setAttribute(name2, value);
-      }
-    });
+    inheritAttributes(image, img, options.inheritedAttributes);
     image.src = url;
     image.alt = alt;
     if (isFunction$1(options.view)) {
@@ -43532,11 +43880,13 @@ var methods = {
     if (dispatchEvent(element, EVENT_VIEW, {
       originalImage: this.images[index2],
       index: index2,
-      image
+      image,
+      originalEvent
     }) === false || !this.isShown || this.hiding || this.played) {
       return this;
     }
-    var activeItem = this.items[this.index];
+    this.hideMagnifier();
+    var activeItem = this.getItem(previousIndex);
     if (activeItem) {
       removeClass(activeItem, CLASS_ACTIVE);
       activeItem.removeAttribute("aria-selected");
@@ -43562,60 +43912,90 @@ var methods = {
       var imageData = _this2.imageData;
       var render3 = Array.isArray(options.title) ? options.title[1] : options.title;
       title.innerHTML = escapeHTMLEntities(isFunction$1(render3) ? render3.call(_this2, image, imageData) : "".concat(alt, " (").concat(imageData.naturalWidth, " \xD7 ").concat(imageData.naturalHeight, ")"));
-    };
-    var onLoad;
-    var onError;
-    addListener(element, EVENT_VIEWED, onViewed, {
-      once: true
-    });
-    this.viewing = {
-      abort: function abort() {
-        removeListener(element, EVENT_VIEWED, onViewed);
-        if (image.complete) {
-          if (_this2.imageRendering) {
-            _this2.imageRendering.abort();
-          } else if (_this2.imageInitializing) {
-            _this2.imageInitializing.abort();
+      if (options.preload) {
+        var direction = index2 < previousIndex ? -1 : 1;
+        var nextIndex = index2 + direction;
+        if (nextIndex < 0 || nextIndex >= _this2.length) {
+          if (options.loop) {
+            nextIndex = direction > 0 ? 0 : _this2.length - 1;
+          } else {
+            nextIndex = -1;
           }
-        } else {
-          image.src = "";
-          removeListener(image, EVENT_LOAD, onLoad);
-          if (_this2.timeout) {
-            clearTimeout(_this2.timeout);
-          }
+        }
+        if (nextIndex !== index2) {
+          var nextImage = _this2.images[nextIndex];
+          var preloadedImage = document.createElement("img");
+          inheritAttributes(preloadedImage, nextImage, options.inheritedAttributes);
+          preloadedImage.src = _this2.getImageURL(nextImage) || nextImage.src;
         }
       }
     };
-    if (image.complete) {
-      this.load();
-    } else {
-      addListener(image, EVENT_LOAD, onLoad = function onLoad2() {
-        removeListener(image, EVENT_ERROR, onError);
-        _this2.load();
-      }, {
-        once: true
-      });
-      addListener(image, EVENT_ERROR, onError = function onError2() {
+    addListener(element, EVENT_VIEWED, onViewed, {
+      once: true
+    });
+    var _loadImage = function loadImage2() {
+      var isFallback = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : false;
+      var onLoad;
+      var onError;
+      var clean = function clean2() {
         removeListener(image, EVENT_LOAD, onLoad);
+        removeListener(image, EVENT_ERROR, onError);
         if (_this2.timeout) {
           clearTimeout(_this2.timeout);
           _this2.timeout = false;
         }
-        removeClass(image, CLASS_INVISIBLE);
-        if (options.loading) {
-          removeClass(_this2.canvas, CLASS_LOADING);
+      };
+      _this2.viewing = {
+        abort: function abort() {
+          removeListener(element, EVENT_VIEWED, onViewed);
+          if (image.complete) {
+            if (_this2.imageRendering) {
+              _this2.imageRendering.abort();
+            } else if (_this2.imageInitializing) {
+              _this2.imageInitializing.abort();
+            }
+          } else {
+            image.src = "";
+            clean();
+          }
         }
-      }, {
-        once: true
-      });
-      if (this.timeout) {
-        clearTimeout(this.timeout);
+      };
+      if (image.complete) {
+        _this2.load();
+      } else {
+        addListener(image, EVENT_LOAD, onLoad = function onLoad2() {
+          clean();
+          _this2.load();
+        }, {
+          once: true
+        });
+        addListener(image, EVENT_ERROR, onError = function onError2() {
+          clean();
+          if (!isFallback) {
+            var fallbackSrc = img.src;
+            if (fallbackSrc && fallbackSrc !== image.src) {
+              image.src = fallbackSrc;
+              _loadImage(true);
+              return;
+            }
+          }
+          removeClass(image, CLASS_INVISIBLE);
+          if (options.loading) {
+            removeClass(_this2.canvas, CLASS_LOADING);
+          }
+        }, {
+          once: true
+        });
+        if (_this2.timeout) {
+          clearTimeout(_this2.timeout);
+        }
+        _this2.timeout = setTimeout(function() {
+          removeClass(image, CLASS_INVISIBLE);
+          _this2.timeout = false;
+        }, 1e3);
       }
-      this.timeout = setTimeout(function() {
-        removeClass(image, CLASS_INVISIBLE);
-        _this2.timeout = false;
-      }, 1e3);
-    }
+    };
+    _loadImage();
     return this;
   },
   prev: function prev() {
@@ -43646,7 +44026,6 @@ var methods = {
   moveTo: function moveTo(x) {
     var _this3 = this;
     var y = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : x;
-    var _originalEvent = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : null;
     var element = this.element, options = this.options, imageData = this.imageData;
     x = Number(x);
     y = Number(y);
@@ -43665,6 +44044,8 @@ var methods = {
         y = oldY;
       }
       if (changed) {
+        var originalEvent = this.actionEvent || null;
+        this.actionEvent = null;
         if (isFunction$1(options.move)) {
           addListener(element, EVENT_MOVE, options.move, {
             once: true
@@ -43675,7 +44056,7 @@ var methods = {
           y,
           oldX,
           oldY,
-          originalEvent: _originalEvent
+          originalEvent
         }) === false) {
           return this;
         }
@@ -43683,6 +44064,7 @@ var methods = {
         imageData.y = y;
         imageData.left = x;
         imageData.top = y;
+        toggleClass(this.image, CLASS_TRANSITION, isTransitionEnabled(options, "move"));
         this.moving = true;
         this.renderImage(function() {
           _this3.moving = false;
@@ -43696,7 +44078,7 @@ var methods = {
             y,
             oldX,
             oldY,
-            originalEvent: _originalEvent
+            originalEvent
           }, {
             cancelable: false
           });
@@ -43715,6 +44097,8 @@ var methods = {
     degree = Number(degree);
     if (isNumber(degree) && this.viewed && !this.played && options.rotatable) {
       var oldDegree = imageData.rotate;
+      var originalEvent = this.actionEvent || null;
+      this.actionEvent = null;
       if (isFunction$1(options.rotate)) {
         addListener(element, EVENT_ROTATE, options.rotate, {
           once: true
@@ -43722,11 +44106,13 @@ var methods = {
       }
       if (dispatchEvent(element, EVENT_ROTATE, {
         degree,
-        oldDegree
+        oldDegree,
+        originalEvent
       }) === false) {
         return this;
       }
       imageData.rotate = degree;
+      toggleClass(this.image, CLASS_TRANSITION, isTransitionEnabled(options, "rotate"));
       this.rotating = true;
       this.renderImage(function() {
         _this4.rotating = false;
@@ -43737,7 +44123,8 @@ var methods = {
         }
         dispatchEvent(element, EVENT_ROTATED, {
           degree,
-          oldDegree
+          oldDegree,
+          originalEvent
         }, {
           cancelable: false
         });
@@ -43774,6 +44161,8 @@ var methods = {
         scaleY2 = oldScaleY;
       }
       if (changed) {
+        var originalEvent = this.actionEvent || null;
+        this.actionEvent = null;
         if (isFunction$1(options.scale)) {
           addListener(element, EVENT_SCALE, options.scale, {
             once: true
@@ -43783,12 +44172,14 @@ var methods = {
           scaleX: scaleX2,
           scaleY: scaleY2,
           oldScaleX,
-          oldScaleY
+          oldScaleY,
+          originalEvent
         }) === false) {
           return this;
         }
         imageData.scaleX = scaleX2;
         imageData.scaleY = scaleY2;
+        toggleClass(this.image, CLASS_TRANSITION, isTransitionEnabled(options, "scale"));
         this.scaling = true;
         this.renderImage(function() {
           _this5.scaling = false;
@@ -43801,7 +44192,8 @@ var methods = {
             scaleX: scaleX2,
             scaleY: scaleY2,
             oldScaleX,
-            oldScaleY
+            oldScaleY,
+            originalEvent
           }, {
             cancelable: false
           });
@@ -43813,7 +44205,6 @@ var methods = {
   zoom: function zoom(ratio) {
     var showTooltip = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
     var pivot = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : null;
-    var _originalEvent = arguments.length > 3 && arguments[3] !== void 0 ? arguments[3] : null;
     var imageData = this.imageData;
     ratio = Number(ratio);
     if (ratio < 0) {
@@ -43821,26 +44212,27 @@ var methods = {
     } else {
       ratio = 1 + ratio;
     }
-    this.zoomTo(imageData.width * ratio / imageData.naturalWidth, showTooltip, pivot, _originalEvent);
+    this.zoomTo(imageData.width * ratio / imageData.naturalWidth, showTooltip, pivot);
     return this;
   },
   zoomTo: function zoomTo(ratio) {
     var _this6 = this;
     var showTooltip = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : false;
     var pivot = arguments.length > 2 && arguments[2] !== void 0 ? arguments[2] : null;
-    var _originalEvent = arguments.length > 3 && arguments[3] !== void 0 ? arguments[3] : null;
-    var _zoomable = arguments.length > 4 && arguments[4] !== void 0 ? arguments[4] : false;
-    var element = this.element, options = this.options, pointers = this.pointers, imageData = this.imageData;
+    var element = this.element, options = this.options, pointers = this.pointers, imageData = this.imageData, zoomable = this.zoomable;
     var x = imageData.x, y = imageData.y, width2 = imageData.width, height2 = imageData.height, naturalWidth = imageData.naturalWidth, naturalHeight = imageData.naturalHeight;
+    this.zoomable = false;
     ratio = Math.max(0, ratio);
-    if (isNumber(ratio) && this.viewed && !this.played && (_zoomable || options.zoomable)) {
-      if (!_zoomable) {
-        var minZoomRatio = Math.max(0.01, options.minZoomRatio);
-        var maxZoomRatio = Math.min(100, options.maxZoomRatio);
+    if (isNumber(ratio) && this.viewed && !this.played && (zoomable || options.zoomable)) {
+      if (!zoomable) {
+        var minZoomRatio = Math.max(0.01, isFunction$1(options.minZoomRatio) ? options.minZoomRatio.call(this, this.image, imageData) : options.minZoomRatio);
+        var maxZoomRatio = Math.min(100, isFunction$1(options.maxZoomRatio) ? options.maxZoomRatio.call(this, this.image, imageData) : options.maxZoomRatio);
         ratio = Math.min(Math.max(ratio, minZoomRatio), maxZoomRatio);
       }
-      if (_originalEvent) {
-        switch (_originalEvent.type) {
+      var originalEvent = this.actionEvent || null;
+      this.actionEvent = null;
+      if (originalEvent && originalEvent.type !== EVENT_CLICK) {
+        switch (originalEvent.type) {
           case "wheel":
             if (options.zoomRatio >= 0.055 && ratio > 0.95 && ratio < 1.05) {
               ratio = 1;
@@ -43868,16 +44260,16 @@ var methods = {
       if (dispatchEvent(element, EVENT_ZOOM, {
         ratio,
         oldRatio,
-        originalEvent: _originalEvent
+        originalEvent
       }) === false) {
         return this;
       }
       this.zooming = true;
-      if (_originalEvent) {
+      if (originalEvent && originalEvent.type !== EVENT_CLICK) {
         var offset = getOffset(this.viewer);
         var center = pointers && Object.keys(pointers).length > 0 ? getPointersCenter(pointers) : {
-          pageX: _originalEvent.pageX,
-          pageY: _originalEvent.pageY
+          pageX: originalEvent.pageX,
+          pageY: originalEvent.pageY
         };
         imageData.x -= offsetWidth * ((center.pageX - offset.left - x) / width2);
         imageData.y -= offsetHeight * ((center.pageY - offset.top - y) / height2);
@@ -43894,6 +44286,7 @@ var methods = {
       imageData.height = newHeight;
       imageData.oldRatio = oldRatio;
       imageData.ratio = ratio;
+      toggleClass(this.image, CLASS_TRANSITION, isTransitionEnabled(options, "zoom"));
       this.renderImage(function() {
         _this6.zooming = false;
         if (isFunction$1(options.zoomed)) {
@@ -43904,7 +44297,7 @@ var methods = {
         dispatchEvent(element, EVENT_ZOOMED, {
           ratio,
           oldRatio,
-          originalEvent: _originalEvent
+          originalEvent
         }, {
           cancelable: false
         });
@@ -43922,12 +44315,16 @@ var methods = {
       return this;
     }
     var element = this.element, options = this.options;
+    var originalEvent = this.actionEvent || null;
+    this.actionEvent = null;
     if (isFunction$1(options.play)) {
       addListener(element, EVENT_PLAY, options.play, {
         once: true
       });
     }
-    if (dispatchEvent(element, EVENT_PLAY) === false) {
+    if (dispatchEvent(element, EVENT_PLAY, {
+      originalEvent
+    }) === false) {
       return this;
     }
     var player = this.player;
@@ -43941,16 +44338,16 @@ var methods = {
       this.requestFullscreen(fullscreen);
     }
     addClass(player, CLASS_SHOW);
-    forEach(this.items, function(item2, i) {
-      var img = item2.querySelector("img");
+    player.removeAttribute("aria-hidden");
+    forEach(this.images, function(originalImage, i) {
       var image = document.createElement("img");
-      image.src = getData(img, "originalUrl");
-      image.alt = img.getAttribute("alt");
-      image.referrerPolicy = img.referrerPolicy;
+      image.src = _this7.getImageURL(originalImage) || originalImage.src;
+      image.alt = originalImage.alt || "";
+      image.referrerPolicy = originalImage.referrerPolicy;
       total += 1;
       addClass(image, CLASS_FADE);
-      toggleClass(image, CLASS_TRANSITION, options.transition);
-      if (hasClass(item2, CLASS_ACTIVE)) {
+      toggleClass(image, CLASS_TRANSITION, isTransitionEnabled(options, "play"));
+      if (i === _this7.index) {
         addClass(image, CLASS_IN);
         index2 = i;
       }
@@ -43963,25 +44360,59 @@ var methods = {
     if (isNumber(options.interval) && options.interval > 0) {
       var _prev = function prev2() {
         clearTimeout(_this7.playing.timeout);
+        var currentOriginalEvent = _this7.actionEvent || null;
+        _this7.actionEvent = null;
+        var prevIndex = index2 - 1;
+        prevIndex = prevIndex >= 0 ? prevIndex : total - 1;
+        if (isFunction$1(options.playing)) {
+          addListener(element, EVENT_PLAYING, options.playing, {
+            once: true
+          });
+        }
+        if (dispatchEvent(element, EVENT_PLAYING, {
+          originalImage: _this7.images[prevIndex],
+          index: prevIndex,
+          image: list[prevIndex],
+          originalEvent: currentOriginalEvent
+        }) === false) {
+          _this7.playing.timeout = options.autoplay ? setTimeout(_prev, options.interval) : null;
+          return;
+        }
         removeClass(list[index2], CLASS_IN);
-        index2 -= 1;
-        index2 = index2 >= 0 ? index2 : total - 1;
+        index2 = prevIndex;
         addClass(list[index2], CLASS_IN);
-        _this7.playing.timeout = setTimeout(_prev, options.interval);
+        _this7.playing.timeout = options.autoplay ? setTimeout(_prev, options.interval) : null;
       };
       var _next = function next2() {
         clearTimeout(_this7.playing.timeout);
+        var currentOriginalEvent = _this7.actionEvent || null;
+        _this7.actionEvent = null;
+        var nextIndex = index2 + 1;
+        nextIndex = nextIndex < total ? nextIndex : 0;
+        if (isFunction$1(options.playing)) {
+          addListener(element, EVENT_PLAYING, options.playing, {
+            once: true
+          });
+        }
+        if (dispatchEvent(element, EVENT_PLAYING, {
+          originalImage: _this7.images[nextIndex],
+          index: nextIndex,
+          image: list[nextIndex],
+          originalEvent: currentOriginalEvent
+        }) === false) {
+          _this7.playing.timeout = options.autoplay ? setTimeout(_next, options.interval) : null;
+          return;
+        }
         removeClass(list[index2], CLASS_IN);
-        index2 += 1;
-        index2 = index2 < total ? index2 : 0;
+        index2 = nextIndex;
         addClass(list[index2], CLASS_IN);
-        _this7.playing.timeout = setTimeout(_next, options.interval);
+        _this7.playing.timeout = options.autoplay ? setTimeout(_next, options.interval) : null;
       };
       if (total > 1) {
         this.playing = {
           prev: _prev,
           next: _next,
-          timeout: setTimeout(_next, options.interval)
+          timeout: options.autoplay ? setTimeout(_next, options.interval) : null
         };
       }
     }
@@ -43993,12 +44424,16 @@ var methods = {
       return this;
     }
     var element = this.element, options = this.options;
+    var originalEvent = this.actionEvent || null;
+    this.actionEvent = null;
     if (isFunction$1(options.stop)) {
       addListener(element, EVENT_STOP, options.stop, {
         once: true
       });
     }
-    if (dispatchEvent(element, EVENT_STOP) === false) {
+    if (dispatchEvent(element, EVENT_STOP, {
+      originalEvent
+    }) === false) {
       return this;
     }
     var player = this.player;
@@ -44009,6 +44444,7 @@ var methods = {
       removeListener(image, EVENT_LOAD, _this8.onLoadWhenPlay);
     });
     removeClass(player, CLASS_SHOW);
+    player.setAttribute("aria-hidden", true);
     player.innerHTML = "";
     this.exitFullscreen();
     return this;
@@ -44022,11 +44458,9 @@ var methods = {
     this.fulled = true;
     this.open();
     addClass(this.button, CLASS_FULLSCREEN_EXIT);
-    if (options.transition) {
-      removeClass(list, CLASS_TRANSITION);
-      if (this.viewed) {
-        removeClass(image, CLASS_TRANSITION);
-      }
+    removeClass(list, CLASS_TRANSITION);
+    if (this.viewed) {
+      removeClass(image, CLASS_TRANSITION);
     }
     addClass(viewer2, CLASS_FIXED);
     viewer2.setAttribute("role", "dialog");
@@ -44044,20 +44478,13 @@ var methods = {
     this.renderList();
     if (this.viewed) {
       this.initImage(function() {
-        _this9.renderImage(function() {
-          if (options.transition) {
-            setTimeout(function() {
-              addClass(image, CLASS_TRANSITION);
-              addClass(list, CLASS_TRANSITION);
-            }, 0);
-          }
-        });
+        _this9.renderImage();
       });
     }
     return this;
   },
   exit: function exit() {
-    var _this10 = this;
+    var _this0 = this;
     var options = this.options, viewer2 = this.viewer, image = this.image, list = this.list;
     if (!this.isShown || this.played || !this.fulled || !options.inline) {
       return this;
@@ -44065,11 +44492,9 @@ var methods = {
     this.fulled = false;
     this.close();
     removeClass(this.button, CLASS_FULLSCREEN_EXIT);
-    if (options.transition) {
-      removeClass(list, CLASS_TRANSITION);
-      if (this.viewed) {
-        removeClass(image, CLASS_TRANSITION);
-      }
+    removeClass(list, CLASS_TRANSITION);
+    if (this.viewed) {
+      removeClass(image, CLASS_TRANSITION);
     }
     if (options.focus) {
       this.clearEnforceFocus();
@@ -44086,27 +44511,20 @@ var methods = {
     this.renderList();
     if (this.viewed) {
       this.initImage(function() {
-        _this10.renderImage(function() {
-          if (options.transition) {
-            setTimeout(function() {
-              addClass(image, CLASS_TRANSITION);
-              addClass(list, CLASS_TRANSITION);
-            }, 0);
-          }
-        });
+        _this0.renderImage();
       });
     }
     return this;
   },
   tooltip: function tooltip() {
-    var _this11 = this;
+    var _this1 = this;
     var options = this.options, tooltipBox = this.tooltipBox, imageData = this.imageData;
     if (!this.viewed || this.played || !options.tooltip) {
       return this;
     }
     tooltipBox.textContent = "".concat(Math.round(imageData.ratio * 100), "%");
     if (!this.tooltipping) {
-      if (options.transition) {
+      if (isTransitionEnabled(options, "tooltip")) {
         if (this.fading) {
           dispatchEvent(tooltipBox, EVENT_TRANSITION_END);
         }
@@ -44124,32 +44542,31 @@ var methods = {
       clearTimeout(this.tooltipping);
     }
     this.tooltipping = setTimeout(function() {
-      if (options.transition) {
+      if (isTransitionEnabled(options, "tooltip")) {
         addListener(tooltipBox, EVENT_TRANSITION_END, function() {
           removeClass(tooltipBox, CLASS_SHOW);
           removeClass(tooltipBox, CLASS_FADE);
           removeClass(tooltipBox, CLASS_TRANSITION);
           tooltipBox.setAttribute("aria-hidden", true);
-          _this11.fading = false;
+          _this1.fading = false;
         }, {
           once: true
         });
         removeClass(tooltipBox, CLASS_IN);
-        _this11.fading = true;
+        _this1.fading = true;
       } else {
         removeClass(tooltipBox, CLASS_SHOW);
         tooltipBox.setAttribute("aria-hidden", true);
       }
-      _this11.tooltipping = false;
+      _this1.tooltipping = false;
     }, 1e3);
     return this;
   },
   toggle: function toggle() {
-    var _originalEvent = arguments.length > 0 && arguments[0] !== void 0 ? arguments[0] : null;
     if (this.imageData.ratio === 1) {
-      this.zoomTo(this.imageData.oldRatio, true, null, _originalEvent);
+      this.zoomTo(this.imageData.oldRatio, true);
     } else {
-      this.zoomTo(1, true, null, _originalEvent);
+      this.zoomTo(1, true);
     }
     return this;
   },
@@ -44160,19 +44577,22 @@ var methods = {
     }
     return this;
   },
-  update: function update() {
-    var _this12 = this;
+  update: function update(updateOptions) {
+    var _this10 = this;
     var element = this.element, options = this.options, isImg = this.isImg;
+    if (isPlainObject(updateOptions)) {
+      assign(options, updateOptions);
+    }
     if (isImg && !element.parentNode) {
       return this.destroy();
     }
     var images = [];
     forEach(isImg ? [element] : element.querySelectorAll("img"), function(image) {
       if (isFunction$1(options.filter)) {
-        if (options.filter.call(_this12, image)) {
+        if (options.filter.call(_this10, image)) {
           images.push(image);
         }
-      } else if (_this12.getImageURL(image)) {
+      } else if (_this10.getImageURL(image)) {
         images.push(image);
       }
     });
@@ -44183,15 +44603,16 @@ var methods = {
     this.length = images.length;
     if (this.ready) {
       var changedIndexes = [];
-      forEach(this.items, function(item2, i) {
+      forEach(this.items, function(item2) {
         var img = item2.querySelector("img");
-        var image = images[i];
+        var index2 = Number(getData(item2, "index"));
+        var image = images[index2];
         if (image && img) {
           if (image.src !== img.src || image.alt !== img.alt) {
-            changedIndexes.push(i);
+            changedIndexes.push(index2);
           }
         } else {
-          changedIndexes.push(i);
+          changedIndexes.push(index2);
         }
       });
       setStyle(this.list, {
@@ -44206,7 +44627,7 @@ var methods = {
               this.viewed = false;
               this.view(Math.max(Math.min(this.index - changedIndex, this.length - 1), 0));
             } else {
-              var activeItem = this.items[this.index];
+              var activeItem = this.getItem(this.index);
               addClass(activeItem, CLASS_ACTIVE);
               activeItem.setAttribute("aria-selected", true);
             }
@@ -44266,7 +44687,8 @@ var methods = {
       }
     }
     if (!options.inline) {
-      removeListener(element, EVENT_CLICK, this.onStart);
+      removeListener(element, EVENT_CLICK, this.onElementClick);
+      removeListener(element, EVENT_KEY_DOWN, this.onElementKeyDown);
     }
     element[NAMESPACE] = void 0;
     return this;
@@ -44338,16 +44760,23 @@ var others = {
         once: true
       });
     }
-    if (dispatchEvent(element, EVENT_SHOWN) === false) {
+    if (dispatchEvent(element, EVENT_SHOWN, {
+      originalEvent: this.showOriginalEvent || null
+    }) === false) {
       return;
     }
+    this.showOriginalEvent = null;
     if (this.ready && this.isShown && !this.hiding) {
       this.view(this.index);
     }
   },
   hidden: function hidden() {
     var element = this.element, options = this.options, viewer2 = this.viewer;
-    if (options.fucus) {
+    var activeElement = viewer2.ownerDocument.activeElement;
+    if (activeElement && viewer2.contains(activeElement) && isFunction$1(activeElement.blur)) {
+      activeElement.blur();
+    }
+    if (options.focus) {
       this.clearEnforceFocus();
     }
     this.close();
@@ -44369,13 +44798,16 @@ var others = {
           once: true
         });
       }
-      dispatchEvent(element, EVENT_HIDDEN, null, {
+      dispatchEvent(element, EVENT_HIDDEN, {
+        originalEvent: this.hideOriginalEvent || null
+      }, {
         cancelable: false
       });
+      this.hideOriginalEvent = null;
     }
   },
   requestFullscreen: function requestFullscreen(options) {
-    var document2 = this.element.ownerDocument;
+    var document2 = this.ownerDocument;
     if (this.fulled && !(document2.fullscreenElement || document2.webkitFullscreenElement || document2.mozFullScreenElement || document2.msFullscreenElement)) {
       var documentElement = document2.documentElement;
       if (documentElement.requestFullscreen) {
@@ -44394,7 +44826,7 @@ var others = {
     }
   },
   exitFullscreen: function exitFullscreen() {
-    var document2 = this.element.ownerDocument;
+    var document2 = this.ownerDocument;
     if (this.fulled && (document2.fullscreenElement || document2.webkitFullscreenElement || document2.mozFullScreenElement || document2.msFullscreenElement)) {
       if (document2.exitFullscreen) {
         document2.exitFullscreen();
@@ -44419,22 +44851,50 @@ var others = {
       case ACTION_MOVE:
         if (offsetX !== 0 || offsetY !== 0) {
           this.pointerMoved = true;
-          this.move(offsetX, offsetY, event);
+          this.actionEvent = event;
+          this.move(offsetX, offsetY);
         }
         break;
       case ACTION_ZOOM:
-        this.zoom(getMaxZoomRatio(pointers), false, null, event);
+        if (options.zoomable && options.zoomOnTouch) {
+          var zoomRatio = getMaxZoomRatio(pointers);
+          if (zoomRatio !== 0) {
+            this.actionEvent = event;
+            this.zoom(zoomRatio);
+          }
+        }
+        break;
+      case ACTION_ROTATE:
+        if (options.rotatable && options.rotateOnTouch) {
+          var rotateDegree = getMaxRotateDegree(pointers);
+          if (rotateDegree !== 0) {
+            this.actionEvent = event;
+            this.rotate(rotateDegree);
+          }
+        }
+        break;
+      case ACTION_TRANSFORM:
+        if (options.zoomable && options.zoomOnTouch) {
+          var _zoomRatio = getMaxZoomRatio(pointers);
+          if (_zoomRatio !== 0) {
+            this.actionEvent = event;
+            this.zoom(_zoomRatio);
+          }
+        }
+        if (options.rotatable && options.rotateOnTouch) {
+          var _rotateDegree = getMaxRotateDegree(pointers);
+          if (_rotateDegree !== 0) {
+            this.actionEvent = event;
+            this.rotate(_rotateDegree);
+          }
+        }
         break;
       case ACTION_SWITCH: {
-        this.action = "switched";
         var absoluteOffsetX = Math.abs(offsetX);
         if (absoluteOffsetX > 1 && absoluteOffsetX > Math.abs(offsetY)) {
-          this.pointers = {};
-          if (offsetX > 1) {
-            this.prev(options.loop);
-          } else if (offsetX < -1) {
-            this.next(options.loop);
-          }
+          this.pointerMoved = true;
+          this.actionEvent = event;
+          this.move(offsetX, 0);
         }
         break;
       }
@@ -44460,12 +44920,14 @@ var Viewer$1 = /* @__PURE__ */ function() {
   function Viewer2(element) {
     var options = arguments.length > 1 && arguments[1] !== void 0 ? arguments[1] : {};
     _classCallCheck(this, Viewer2);
-    if (!element || element.nodeType !== 1) {
+    if (!element || element.nodeType !== 1 && element.nodeType !== 11) {
       throw new Error("The first argument is required and must be an element.");
     }
     this.element = element;
+    this.ownerDocument = element.ownerDocument || element.host.ownerDocument;
     this.options = assign({}, DEFAULTS, isPlainObject(options) && options);
     this.action = false;
+    this.actionEvent = null;
     this.fading = false;
     this.fulled = false;
     this.hiding = false;
@@ -44488,6 +44950,7 @@ var Viewer$1 = /* @__PURE__ */ function() {
     this.viewed = false;
     this.viewing = false;
     this.wheeling = false;
+    this.zoomable = false;
     this.zooming = false;
     this.pointerMoved = false;
     this.id = getUniqueID();
@@ -44520,7 +44983,7 @@ var Viewer$1 = /* @__PURE__ */ function() {
       this.length = images.length;
       this.images = images;
       this.initBody();
-      if (isUndefined(document.createElement(NAMESPACE).style.transition)) {
+      if (isUndefined(this.ownerDocument.createElement(NAMESPACE).style.transition)) {
         options.transition = false;
       }
       if (options.inline) {
@@ -44572,10 +45035,21 @@ var Viewer$1 = /* @__PURE__ */ function() {
           }
         });
       } else {
-        addListener(element, EVENT_CLICK, this.onStart = function(_ref) {
-          var target = _ref.target;
+        addListener(element, EVENT_CLICK, this.onElementClick = function(event) {
+          var target = event.target;
           if (target.localName === "img" && (!isFunction$1(options.filter) || options.filter.call(_this, target))) {
+            _this.actionEvent = event;
             _this.view(_this.images.indexOf(target));
+          }
+        });
+        addListener(element, EVENT_KEY_DOWN, this.onElementKeyDown = function(event) {
+          var target = event.target, key = event.key;
+          if (target.localName === "img" && (key === "Enter" || key === " ")) {
+            event.preventDefault();
+            if (!isFunction$1(options.filter) || options.filter.call(_this, target)) {
+              _this.actionEvent = event;
+              _this.view(_this.images.indexOf(target));
+            }
           }
         });
       }
@@ -44583,6 +45057,7 @@ var Viewer$1 = /* @__PURE__ */ function() {
   }, {
     key: "build",
     value: function build() {
+      var _this2 = this;
       if (this.ready) {
         return;
       }
@@ -44594,6 +45069,7 @@ var Viewer$1 = /* @__PURE__ */ function() {
       var title = viewer2.querySelector(".".concat(NAMESPACE, "-title"));
       var toolbar = viewer2.querySelector(".".concat(NAMESPACE, "-toolbar"));
       var navbar = viewer2.querySelector(".".concat(NAMESPACE, "-navbar"));
+      var navigation = viewer2.querySelector(".".concat(NAMESPACE, "-navigation"));
       var button = viewer2.querySelector(".".concat(NAMESPACE, "-button"));
       var canvas = viewer2.querySelector(".".concat(NAMESPACE, "-canvas"));
       this.parent = parent;
@@ -44601,19 +45077,81 @@ var Viewer$1 = /* @__PURE__ */ function() {
       this.title = title;
       this.toolbar = toolbar;
       this.navbar = navbar;
+      this.navigation = navigation;
       this.button = button;
       this.canvas = canvas;
-      this.footer = viewer2.querySelector(".".concat(NAMESPACE, "-footer"));
+      this.magnifier = viewer2.querySelector(".".concat(NAMESPACE, "-magnifier"));
+      this.magnifierImage = viewer2.querySelector(".".concat(NAMESPACE, "-magnifier-image"));
       this.tooltipBox = viewer2.querySelector(".".concat(NAMESPACE, "-tooltip"));
       this.player = viewer2.querySelector(".".concat(NAMESPACE, "-player"));
       this.list = viewer2.querySelector(".".concat(NAMESPACE, "-list"));
       viewer2.id = "".concat(NAMESPACE).concat(this.id);
       title.id = "".concat(NAMESPACE, "Title").concat(this.id);
       addClass(title, !options.title ? CLASS_HIDE : getResponsiveClass(Array.isArray(options.title) ? options.title[0] : options.title));
-      addClass(navbar, !options.navbar ? CLASS_HIDE : getResponsiveClass(options.navbar));
+      if (options.title) {
+        title.removeAttribute("aria-hidden");
+      }
+      var navbarOptions = isPlainObject(options.navbar) ? options.navbar : {};
+      var navbarShow = options.navbar;
+      var navbarSize = !isUndefined(navbarOptions.size) ? navbarOptions.size : options.navbar;
+      var navbarPosition = ["top", "right", "bottom", "left"].indexOf(navbarOptions.position) !== -1 ? navbarOptions.position : "bottom";
+      if (isPlainObject(options.navbar)) {
+        navbarShow = !isUndefined(navbarOptions.show) ? navbarOptions.show : true;
+      }
+      addClass(navbar, !navbarShow ? CLASS_HIDE : getResponsiveClass(navbarShow));
+      if (navbarShow) {
+        navbar.removeAttribute("aria-hidden");
+      }
+      if (["small", "medium", "large"].indexOf(navbarSize) !== -1) {
+        addClass(navbar, "".concat(NAMESPACE, "-").concat(navbarSize));
+      }
+      var navbarIsVertical = navbarPosition === "left" || navbarPosition === "right";
+      this.isNavbarVertical = navbarIsVertical;
+      addClass(navbar, "".concat(NAMESPACE, "-navbar-").concat(navbarPosition));
+      if (navbarShow) {
+        var target = navbarIsVertical ? navigation : title;
+        var targetName = navbarIsVertical ? "navigation" : "title";
+        addClass(target, "".concat(NAMESPACE, "-").concat(targetName, "-navbar-").concat(navbarPosition));
+        if (navbarIsVertical) {
+          addClass(title, "".concat(NAMESPACE, "-title-navbar-").concat(navbarPosition));
+        }
+        if (["small", "large"].indexOf(navbarSize) !== -1) {
+          addClass(target, "".concat(NAMESPACE, "-").concat(targetName, "-navbar-").concat(navbarIsVertical ? "".concat(navbarPosition, "-") : "").concat(navbarSize));
+          if (navbarIsVertical) {
+            addClass(title, "".concat(NAMESPACE, "-title-navbar-").concat(navbarPosition, "-").concat(navbarSize));
+          }
+        }
+      }
+      if (isPlainObject(options.navigation)) {
+        forEach(navigation.querySelectorAll('[role="button"]'), function(item2) {
+          var name2 = getData(item2, DATA_ACTION);
+          var value = options.navigation[name2];
+          var deep = isPlainObject(value);
+          var show2 = deep && !isUndefined(value.show) ? value.show : value;
+          var size = deep && !isUndefined(value.size) ? value.size : value;
+          toggleClass(item2, CLASS_HIDE, !show2);
+          if (isNumber(show2)) {
+            addClass(item2, getResponsiveClass(show2));
+          }
+          if (["small", "large"].indexOf(size) !== -1) {
+            addClass(item2, "".concat(NAMESPACE, "-").concat(size));
+          }
+        });
+      } else {
+        addClass(navigation, !options.navigation ? CLASS_HIDE : getResponsiveClass(options.navigation));
+      }
+      if (options.navigation) {
+        navigation.removeAttribute("aria-hidden");
+      }
       toggleClass(button, CLASS_HIDE, !options.button);
+      if (options.button) {
+        button.removeAttribute("aria-hidden");
+      }
       if (options.keyboard) {
         button.setAttribute("tabindex", 0);
+        forEach(navigation.querySelectorAll('[role="button"]'), function(item2) {
+          item2.setAttribute("tabindex", 0);
+        });
       }
       if (options.backdrop) {
         addClass(viewer2, "".concat(NAMESPACE, "-backdrop"));
@@ -44629,13 +45167,26 @@ var Viewer$1 = /* @__PURE__ */ function() {
       if (options.toolbar) {
         var list = document.createElement("ul");
         var custom2 = isPlainObject(options.toolbar);
+        var toolbarPosition = custom2 && ["top", "right", "bottom", "left"].indexOf(options.toolbar.position) !== -1 ? options.toolbar.position : "bottom";
         var zoomButtons = BUTTONS.slice(0, 3);
         var rotateButtons = BUTTONS.slice(7, 9);
         var scaleButtons = BUTTONS.slice(9);
         if (!custom2) {
           addClass(toolbar, getResponsiveClass(options.toolbar));
         }
+        toolbar.removeAttribute("aria-hidden");
+        addClass(toolbar, "".concat(NAMESPACE, "-toolbar-").concat(toolbarPosition));
+        addClass(title, "".concat(NAMESPACE, "-title-toolbar-").concat(toolbarPosition));
+        if (navbarShow && toolbarPosition === navbarPosition) {
+          addClass(toolbar, "".concat(NAMESPACE, "-toolbar-navbar-").concat(navbarPosition));
+          if (["small", "large"].indexOf(navbarSize) !== -1) {
+            addClass(toolbar, "".concat(NAMESPACE, "-toolbar-navbar-").concat(navbarSize));
+          }
+        }
         forEach(custom2 ? options.toolbar : BUTTONS, function(value, index2) {
+          if (index2 === "position") {
+            return;
+          }
           var deep = custom2 && isPlainObject(value);
           var name2 = custom2 ? hyphenate(index2) : value;
           var show2 = deep && !isUndefined(value.show) ? value.show : value;
@@ -44662,11 +45213,14 @@ var Viewer$1 = /* @__PURE__ */ function() {
             addClass(item2, "".concat(NAMESPACE, "-large"));
           }
           if (isFunction$1(click2)) {
-            addListener(item2, EVENT_CLICK, click2);
+            addListener(item2, EVENT_CLICK, click2.bind(_this2));
           }
           list.appendChild(item2);
         });
         toolbar.appendChild(list);
+        if (toolbarPosition === "left" || toolbarPosition === "right") {
+          addClass(navigation, "".concat(NAMESPACE, "-navigation-toolbar-").concat(toolbarPosition));
+        }
       } else {
         addClass(toolbar, CLASS_HIDE);
       }
@@ -44698,7 +45252,7 @@ var Viewer$1 = /* @__PURE__ */ function() {
         });
         var container = options.container;
         if (isString(container)) {
-          container = element.ownerDocument.querySelector(container);
+          container = this.ownerDocument.querySelector(container);
         }
         if (!container) {
           container = this.body;
@@ -44725,15 +45279,20 @@ var Viewer$1 = /* @__PURE__ */ function() {
       }
     }
   }], [{
-    key: "noConflict",
-    value: function noConflict() {
-      window.Viewer = AnotherViewer;
-      return Viewer2;
+    key: "create",
+    value: function create2(element, options) {
+      return new Viewer2(element, options);
     }
   }, {
     key: "setDefaults",
     value: function setDefaults(options) {
       assign(DEFAULTS, isPlainObject(options) && options);
+    }
+  }, {
+    key: "noConflict",
+    value: function noConflict() {
+      window.Viewer = AnotherViewer;
+      return Viewer2;
     }
   }]);
 }();
@@ -52744,7 +53303,6 @@ function _sfc_render$1s(_ctx, _cache, $props, $setup, $data, $options) {
   ]);
 }
 var MobileEmpItem = /* @__PURE__ */ _export_sfc(_sfc_main$1z, [["render", _sfc_render$1s]]);
-var index$2 = "";
 const _sfc_main$1y = {
   components: {
     MobileEmpItem,
