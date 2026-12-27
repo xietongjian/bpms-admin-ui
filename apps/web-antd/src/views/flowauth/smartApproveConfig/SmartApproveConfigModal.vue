@@ -1,9 +1,3 @@
-<template>
-  <BasicModal class="w-[700px]">
-    <BasicForm />
-  </BasicModal>
-</template>
-
 <script lang="ts" setup>
 import { ref } from 'vue';
 
@@ -52,8 +46,8 @@ const [BasicModal, modalApi] = useVbenModal({
       return;
     }
     const data = modalApi.getData() as
-      | { isUpdate?: boolean; record?: Record<string, any> }
-      | undefined;
+      | undefined
+      | { isUpdate?: boolean; record?: Record<string, any> };
     isUpdate.value = Boolean(data?.isUpdate);
     await formApi.resetForm();
     await loadOptions();
@@ -127,9 +121,12 @@ async function loadConfig(modelKey: string) {
   await formApi.setValues({
     groupSn: (data?.groups || []).map((group: any) => group.id),
     similarity: data?.similarity ?? 8,
+    // 对齐旧项目 PersonalSelector 回显：同时提供 { code, name } 与 labelInValue 所需的 { value, label }
     userNo: (data?.persons || []).map((person: any) => ({
       code: person.code,
       name: person.name,
+      value: person.code,
+      label: person.name,
     })),
   });
 }
@@ -162,12 +159,12 @@ async function handleSubmit() {
       })),
       similarity: values.similarity,
     });
-    if (result?.success !== false) {
+    if (result?.success === false) {
+      message.error(result?.msg || '保存失败');
+    } else {
       message.success('保存成功');
       modalApi.close();
       emit('success');
-    } else {
-      message.error(result?.msg || '保存失败');
     }
   } finally {
     modalApi.setState({ confirmLoading: false });
@@ -176,3 +173,9 @@ async function handleSubmit() {
 
 defineExpose(modalApi);
 </script>
+
+<template>
+  <BasicModal class="w-[700px]">
+    <BasicForm />
+  </BasicModal>
+</template>
