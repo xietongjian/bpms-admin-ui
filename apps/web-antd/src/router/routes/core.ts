@@ -93,6 +93,16 @@ const coreRoutes: RouteRecordRaw[] = [
       },
     ],
   },
+  // 打印预览：独立页面、新窗口打开（不依赖左侧菜单动态路由），name 会被 coreRouteNames 收集后由守卫直接放行
+  {
+    component: () => import('#/views/process/actions/print.vue'),
+    meta: {
+      hideInTab: true,
+      title: '打印预览',
+    },
+    name: 'ProcessPrintPreview',
+    path: '/process/print/preview',
+  },
   // 帮助中心：独立布局、免登录鉴权，name 会被 coreRouteNames 收集后由守卫直接放行
   ...helperRoutes,
 ];

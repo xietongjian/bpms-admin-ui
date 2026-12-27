@@ -35,67 +35,7 @@
         />
       </template>
       <template #currentAssignees="{ row }">
-        <template
-          v-if="row.currentAssignees && row.currentAssignees.length > 0"
-        >
-          <template v-if="row.currentAssignees.length > 2">
-            <Space>
-              <template v-for="item in row.currentAssignees.slice(0, 2)">
-                <EmpInfo
-                  v-if="item.type === 'user'"
-                  :no="item.code"
-                  :name="item.name"
-                />
-                <Popover v-else :title="'角色信息'">
-                  <template #content>
-                    <div>名称：{{ item.name }}</div>
-                    <div>标识：{{ item.code }}</div>
-                  </template>
-                  {{ item.name }}
-                </Popover>
-              </template>
-              <Popover>
-                <template #content>
-                  <template
-                    v-for="item in row.currentAssignees.slice(
-                      2,
-                      row.currentAssignees.length,
-                    )"
-                  >
-                    <EmpInfo
-                      v-if="item.type === 'user'"
-                      :no="item.code"
-                      :name="item.name"
-                    />
-                  </template>
-                </template>
-                <Badge
-                  :count="row.currentAssignees.length - 2"
-                  :number-style="{ backgroundColor: '#52c41a' }"
-                />
-              </Popover>
-            </Space>
-          </template>
-          <template v-else>
-            <Space>
-              <template v-for="item in row.currentAssignees">
-                <EmpInfo
-                  v-if="item.type === 'user'"
-                  :no="item.code"
-                  :name="item.name"
-                />
-                <Popover v-else :title="'角色信息'">
-                  <template #content>
-                    <div>名称：{{ item.name }}</div>
-                    <div>标识：{{ item.code }}</div>
-                  </template>
-                  {{ item.name }}
-                </Popover>
-              </template>
-            </Space>
-          </template>
-        </template>
-        <template v-else> - </template>
+        <CurrentApproverContainer :current-approvers="row.currentAssignees" />
       </template>
 
       <template #bodyCell="{ column, record }">
@@ -121,10 +61,7 @@ import { Page } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
 import {
-  Space,
   Button,
-  Badge,
-  Popover,
   Tooltip,
   TypographyLink,
   Dropdown,
@@ -138,6 +75,7 @@ import {
   BpmnPreviewModal,
   ProcessFormPreviewDrawer,
 } from '#/views/components/preview';
+import CurrentApproverContainer from '../components/CurrentApproverContainer.vue';
 
 import { launchedTableColumns, searchFormSchema } from './data';
 import {
@@ -145,7 +83,6 @@ import {
   exportMyProcessinstancesList,
   exportMyProcessinstancesFormDataList,
 } from '#/api/process/process';
-import { EmpInfo } from '#/views/components/EmpInfo';
 import { timeDurationFormatter } from '#/utils';
 import { downloadBlob } from '#/utils/file/download';
 // import { useRequest } from '@vben/hooks';

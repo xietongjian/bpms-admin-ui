@@ -82,6 +82,8 @@ const gridOptions: VxeGridProps = {
   autoResize: false,
   stripe: true,
   round: false,
+  // 不固定行高：关闭溢出省略，单元格内容换行、行高自适应
+  showOverflow: false,
   radioConfig: {
     highlight: true,
     labelField: 'name',

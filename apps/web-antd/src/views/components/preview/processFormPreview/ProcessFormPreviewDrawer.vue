@@ -1,12 +1,7 @@
 <script lang="ts" setup>
-import {
-  h,
-  nextTick,
-  reactive,
-  ref,
-  unref,
-  watch,
-} from 'vue';
+import { h, nextTick, reactive, ref, unref, watch } from 'vue';
+
+import { useRouter } from 'vue-router';
 
 import { useVbenDrawer } from '@vben/common-ui';
 import { useUserStore } from '@vben/stores';
@@ -60,6 +55,7 @@ const turnReadAuthPointer = ref(null);
 const revokeAuthPointer = ref(null);
 const revokeVisible = ref<boolean>(false);
 const { copy } = useClipboard({ legacy: true });
+const router = useRouter();
 
 const isFullScreen = ref(false);
 
@@ -396,6 +392,21 @@ function handlePrintClick({ key }) {
   } else if (key === 'printApplyForm') {
     handlePrintAllInfo('generateFormId');
   }
+}
+
+/** 打开独立的打印预览页（新窗口路由），对齐原项目 */
+function handleToPrintView() {
+  const { modelKey, procInstId, businessKey, taskId } = procInstInfo.value;
+  const { href } = router.resolve({
+    name: 'ProcessPrintPreview',
+    query: {
+      modelKey,
+      procInstId: procInstId || '0',
+      bizId: businessKey || '0',
+      taskId: taskId || '0',
+    },
+  });
+  window.open(href);
 }
 
 function changeModalLoading(loading) {
@@ -813,9 +824,7 @@ defineExpose(drawerApi);
                 </Collapse>
 
                 <div v-if="currentApproverList.length > 0" class="desc-wrap">
-                  <CurrentApprover
-                    :approver-list="currentApproverList"
-                  />
+                  <CurrentApprover :approver-list="currentApproverList" />
                 </div>
               </div>
             </div>
@@ -832,6 +841,9 @@ defineExpose(drawerApi);
           <template #rightExtra>
             <!-- 转阅按钮的显示逻辑 -->
             <Space>
+              <Button type="default" @click="handleToPrintView">
+                打印预览
+              </Button>
               <Dropdown>
                 <template #overlay>
                   <Menu @click="handlePrintClick">
@@ -858,6 +870,7 @@ defineExpose(drawerApi);
               </Popconfirm>
 
               <ReminderAction
+                v-if="reminderAuthPointer != null"
                 :proc-inst-id="procInstInfo?.procInstId"
                 :send-to-personal-list="currentApproverList"
               />
@@ -866,9 +879,9 @@ defineExpose(drawerApi);
                 v-if="turnReadAuthPointer != null"
                 @click="handleTurnRead"
                 type="default"
-                >
-{{ turnReadAuthPointer.name }}
-</Button>
+              >
+                {{ turnReadAuthPointer.name }}
+              </Button>
             </Space>
           </template>
         </Tabs>

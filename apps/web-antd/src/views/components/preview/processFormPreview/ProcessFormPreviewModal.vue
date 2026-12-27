@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 import {
+  computed,
   nextTick,
   reactive,
   ref,
@@ -13,9 +14,7 @@ import { useUserStore } from '@vben/stores';
 // import { CollapseContainer } from '@/components/Container';
 // import { Description, useDescription } from '@/components/Description/index';
 
-import {
-  DownOutlined,
-} from '@ant-design/icons-vue';
+import { DownOutlined } from '@ant-design/icons-vue';
 import {
   Button,
   Descriptions,
@@ -23,6 +22,7 @@ import {
   Menu,
   message,
   Popconfirm,
+  Popover,
   Space,
   Tabs,
   Textarea,
@@ -44,10 +44,7 @@ import { updateCustomFormData } from '#/api/process/customForm';
 // import {useUserStore} from "@/store/modules/user";
 // import {useRequest} from "@vben/hooks";
 // import { useModal } from '@/components/Modal';
-import {
-  checkRevokeProcess,
-  revokeProcess,
-} from '#/api/process/process';
+import { checkRevokeProcess, revokeProcess } from '#/api/process/process';
 import { EmpInfo } from '#/views/components/EmpInfo';
 import ApproveActionButtons from '#/views/components/preview/processFormPreview/components/ApproveActionButtons.vue';
 import ApproveSelectorPersonalModal from '#/views/components/preview/processFormPreview/components/ApproveSelectorPersonalModal.vue';
@@ -65,6 +62,18 @@ const revokeVisible = ref<boolean>(false);
 const userStore = useUserStore();
 
 const currentApproverList = ref([]);
+
+// 催办弹窗人员列表：超过 3 人时仅展示前 3 人，其余用「等x人」折叠，悬浮展示剩余人员
+const approverDisplayMax = 3;
+const displayApproverList = computed(() =>
+  currentApproverList.value.slice(0, approverDisplayMax),
+);
+const restApproverList = computed(() =>
+  currentApproverList.value.slice(approverDisplayMax),
+);
+const restApproverCount = computed(() =>
+  Math.max(currentApproverList.value.length - approverDisplayMax, 0),
+);
 
 const MenuItem = Menu.Item;
 
@@ -711,13 +720,13 @@ defineExpose(modalApi);
             <div id="applyInfoId" class="w-full">
               <div>
                 <template>
-                  <div style=" width: 200px;font-weight: bold">基本信息</div>
+                  <div style="width: 200px; font-weight: bold">基本信息</div>
                 </template>
                 <Descriptions />
               </div>
               <CollapseContainer>
                 <template #title>
-                  <div style=" width: 200px;font-weight: bold">表单信息</div>
+                  <div style="width: 200px; font-weight: bold">表单信息</div>
                 </template>
                 <div
                   v-if="formGeneratePropsInfo.modelKey"
@@ -772,8 +781,8 @@ defineExpose(modalApi);
                   <div class="!text-md font-thin w-full flex flex-row gap-1">
                     向
                     <EmpInfo
-                      :z-index="2001"
-                      v-for="item in currentApproverList"
+                      v-for="item in displayApproverList"
+                      :key="item.code"
                       :no="item.code"
                       :name="item.name"
                     >
@@ -781,6 +790,31 @@ defineExpose(modalApi);
                         {{ item.name }}
                       </span>
                     </EmpInfo>
+                    <Popover
+                      v-if="restApproverCount > 0"
+                      trigger="hover"
+                      placement="top"
+                    >
+                      <template #content>
+                        <div class="approver-rest-list">
+                          <EmpInfo
+                            v-for="item in restApproverList"
+                            :key="item.code"
+                            :no="item.code"
+                            :name="item.name"
+                          >
+                            <span class="text-blue-500 flex flex-row gap-1">{{
+                              item.name
+                            }}</span>
+                          </EmpInfo>
+                        </div>
+                      </template>
+                      <span
+                        class="text-blue-500 cursor-pointer whitespace-nowrap"
+                      >
+                        等 {{ restApproverCount }} 人
+                      </span>
+                    </Popover>
                     发送催办消息
                   </div>
                 </template>
@@ -788,23 +822,21 @@ defineExpose(modalApi);
                   <Textarea
                     v-model:value="reminderMsg"
                     :autosize="{ minRows: 2, maxRows: 6 }"
-                    class="w-80"
+                    class="w-[400px]"
                     placeholder="请输入催办信息"
                   />
                 </template>
                 <Button v-if="reminderAuthPointer != null" type="primary">
-{{
-                  reminderAuthPointer.name
-                }}
-</Button>
+                  {{ reminderAuthPointer.name }}
+                </Button>
               </Popconfirm>
               <Button
                 v-if="turnReadAuthPointer != null"
                 @click="handleTurnRead"
                 type="default"
-                >
-{{ turnReadAuthPointer.name }}
-</Button>
+              >
+                {{ turnReadAuthPointer.name }}
+              </Button>
             </Space>
           </template>
         </Tabs>
@@ -820,9 +852,7 @@ defineExpose(modalApi);
         </div>
 
         <div v-if="currentApproverList.length > 0" class="mt-2 desc-wrap">
-          <CurrentApprover
-            :approver-list="currentApproverList"
-          />
+          <CurrentApprover :approver-list="currentApproverList" />
         </div>
       </div>
 
@@ -916,6 +946,31 @@ defineExpose(modalApi);
       transform: scale(0.95);
       transform: scale(0.95);
     }
+  }
+}
+
+// 催办弹窗「等x人」悬浮展示剩余人员列表
+.approver-rest-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+  min-width: 120px;
+  padding-right: 2px;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(0, 0, 0, 0.2);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: transparent;
   }
 }
 </style>

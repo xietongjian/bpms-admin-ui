@@ -11,18 +11,20 @@
             ]"
             @change="handleDataTypeChange"
           />
-          <Dropdown v-if="haveDownDataType === 'haveDownLedger'">
-            <Button type="primary" :loading="exportLoading">
-              导出<DownOutlined />
-            </Button>
-            <template #overlay>
-              <Menu>
-                <MenuItem key="exportList" :disabled="exportLoading" @click="handleExport('exportList')">导出列表</MenuItem>
-                <MenuItem key="exportForm" :disabled="exportLoading" @click="handleExport('exportForm')">导出表单数据</MenuItem>
-              </Menu>
-            </template>
-          </Dropdown>
         </Space>
+      </template>
+      <template #toolbar-tools>
+        <Dropdown v-if="haveDownDataType === 'haveDownLedger'">
+          <Button type="primary" :loading="exportLoading">
+            导出<DownOutlined />
+          </Button>
+          <template #overlay>
+            <Menu>
+              <MenuItem key="exportList" :disabled="exportLoading" @click="handleExport('exportList')">导出列表</MenuItem>
+              <MenuItem key="exportForm" :disabled="exportLoading" @click="handleExport('exportForm')">导出表单数据</MenuItem>
+            </Menu>
+          </template>
+        </Dropdown>
       </template>
       <template #formName="{ row }">
         <Tooltip placement="top" title="流程图预览">
@@ -42,6 +44,9 @@
       </template>
       <template #startPersonName="{ row }">
         <EmpInfo :no="row.startPersonCode" :name="row.startPersonName" />
+      </template>
+      <template #currentApprovers="{ row }">
+        <CurrentApproverContainer :current-approvers="row.currentApprovers" />
       </template>
       <template #duration="{ row }">
         {{ timeDurationFormatter(row.duration) }}
@@ -79,6 +84,7 @@ import {EmpInfo} from '#/views/components/EmpInfo';
 import {ProcessStatus} from "#/views/components/common";
 import {timeDurationFormatter} from "#/utils";
 import {downloadBlob} from "#/utils/file/download";
+import CurrentApproverContainer from '../components/CurrentApproverContainer.vue';
 
 const bpmnPreviewModalRef = ref(),
     processFormPreviewDrawerRef = ref();

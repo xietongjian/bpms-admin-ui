@@ -55,11 +55,25 @@ export const haveDownTableColumns: VxeGridProps['columns']= [
     slots: { default: 'formName' }
   },
   {
+    title: '任务名称',
+    width: 100,
+    field: 'name',
+    align: 'left',
+  },
+  {
     title: '提交人',
     width: 85,
     field: 'startPersonName',
     align: 'left',
     slots: {default: 'startPersonName'}
+  },
+  {
+    title: '当前待办人',
+    width: 180,
+    field: 'currentApprovers',
+    align: 'left',
+    resizable: true,
+    slots: { default: 'currentApprovers' }
   },
   {
     title: '审批时间',

@@ -41,10 +41,11 @@ export const launchedTableColumns: VxeGridProps['columns'] = [
     slots: { default: 'formName' }
   },
   {
-    title: '待办人',
-    width: 150,
+    title: '当前待办人',
+    width: 250,
     field: 'currentAssignees',
     align: 'left',
+    resizable: true,
     slots: { default: 'currentAssignees' }
   },
   {

@@ -210,6 +210,7 @@ async function doDelete(item: any) {
               </Tooltip>
               <Popconfirm
                 title="确认删除该意见吗？"
+                placement="left"
                 :ok-button-props="{ danger: true }"
                 ok-text="确定"
                 cancel-text="取消"
