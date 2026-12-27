@@ -172,6 +172,44 @@ const withDefaultPlaceholder = (
   });
 };
 
+// 部分选择器组件内部使用 defineModel(modelValue)，而 Vben5 表单默认传 value/onUpdate:value，
+// 需桥接，否则选择后表单值不更新、编辑时也无法回显
+const withModelValueBridge = (
+  component: Component,
+  defaultModalTitle?: string,
+) =>
+  defineComponent({
+    name: component.name,
+    inheritAttrs: false,
+    setup: (_props: any, { attrs, slots }) => {
+      // 必须在 render 内解构 attrs，否则表单值变化后拿到的仍是初始值
+      return () => {
+        const {
+          value,
+          title,
+          'onUpdate:value': onUpdateValue,
+          ...restAttrs
+        } = attrs;
+        const emitValue = onUpdateValue as ((val: any) => void) | undefined;
+        return h(
+          component,
+          {
+            ...restAttrs,
+            ...(defaultModalTitle
+              ? { modalTitle: title || defaultModalTitle }
+              : {}),
+            placeholder: restAttrs?.placeholder || $t('ui.placeholder.select'),
+            modelValue: value,
+            'onUpdate:modelValue': (val: any) => {
+              emitValue?.(val);
+            },
+          },
+          slots,
+        );
+      };
+    },
+  });
+
 const IMAGE_EXTENSIONS = new Set([
   'bmp',
   'gif',
@@ -749,9 +787,9 @@ async function initComponentAdapter() {
         slots,
       );
     },
-    FlowModelSelector: withDefaultPlaceholder(FlowModelSelector, 'select', {}),
+    FlowModelSelector: withModelValueBridge(FlowModelSelector, '选择流程模板'),
     // 兼容旧名称：流程模板选择
-    ModelInfoSelector: withDefaultPlaceholder(FlowModelSelector, 'select', {}),
+    ModelInfoSelector: withModelValueBridge(FlowModelSelector, '选择流程模板'),
     // 兼容旧名称：组织人员选择
     OrgPersonalSelector: (props, { attrs, slots }) => {
       const { value, 'onUpdate:value': onUpdateValue, ...restAttrs } = attrs;
@@ -841,8 +879,12 @@ async function initComponentAdapter() {
     Rate,
     // 颜色选择器：使用原生 <input type="color">，表单默认绑定 value / onUpdate:value
     ColorPicker: (_props, { attrs }) => {
-      const { value, 'onUpdate:value': onUpdateValue, style, ...rest } =
-        (attrs || {}) as any;
+      const {
+        value,
+        'onUpdate:value': onUpdateValue,
+        style,
+        ...rest
+      } = (attrs || {}) as any;
       return h('input', {
         type: 'color',
         ...rest,

@@ -1,21 +1,18 @@
-<template>
-  <BasicModal class="w-[800px]">
-    <BasicForm />
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
-import { message } from 'ant-design-vue';
-import { useVbenForm } from '#/adapter/form';
-import { formSchema } from './authFlowInfo.data';
-import { saveOrUpdate } from '#/api/flowauth/authFlowInfo';
-import dayjs, { Dayjs } from 'dayjs';
 import { cloneDeep } from '@vben/utils';
+
+import { message } from 'ant-design-vue';
+import dayjs from 'dayjs';
+
+import { useVbenForm } from '#/adapter/form';
+import { saveOrUpdate } from '#/api/flowauth/authFlowInfo';
+
+import { formSchema } from './authFlowInfo.data';
 
 const emit = defineEmits(['success', 'register']);
 
-/*const [registerForm, { resetFields, updateSchema, setFieldsValue, validate }] = useForm({
+/* const [registerForm, { resetFields, updateSchema, setFieldsValue, validate }] = useForm({
     labelWidth: 100,
     schemas: formSchema,
     showActionButtonGroup: false,
@@ -88,16 +85,31 @@ const [BasicModal, modalApi] = useVbenModal({
   onCancel() {
     modalApi.close();
   },
-  onOpenChange(isOpen: boolean) {
+  async onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      const dt = modalApi.getData<Record<string, any>>();
+      await formApi.reset();
+      const dt = modalApi.getData() as Record<string, any> | undefined;
       if (dt) {
         const values = cloneDeep(dt);
         values.authUser = values.authUser
-          ? [{ value: values.authUser, label: values.authUserName }]
+          ? [
+              {
+                code: values.authUser,
+                name: values.authUserName,
+                value: values.authUser,
+                label: values.authUserName,
+              },
+            ]
           : [];
         values.currUser = values.currUser
-          ? [{ value: values.currUser, label: values.currUserName }]
+          ? [
+              {
+                code: values.currUser,
+                name: values.currUserName,
+                value: values.currUser,
+                label: values.currUserName,
+              },
+            ]
           : [];
 
         if (values.startTime) {
@@ -112,7 +124,7 @@ const [BasicModal, modalApi] = useVbenModal({
                 ? JSON.parse(values.authFlowKeys)
                 : values.authFlowKeys;
             const tempModelInfos = modelInfos
-              ? modelInfos.map((item) => {
+              ? modelInfos.map((item: any) => {
                   return { value: item.modelKey, label: item.modelName };
                 })
               : [];
@@ -141,12 +153,12 @@ async function handleSubmit() {
     const values = await formApi.getValues();
 
     // 授权给xx用户
-    if (values.authUser) {
-      values.authUser = values.authUser[0].code;
+    if (values.authUser?.length) {
+      values.authUser = values.authUser[0].code || values.authUser[0].value;
     }
     // 当前用户
-    if (values.currUser) {
-      values.currUser = values.currUser[0].code;
+    if (values.currUser?.length) {
+      values.currUser = values.currUser[0].code || values.currUser[0].value;
     }
 
     if (values.authType === '1') {
@@ -155,13 +167,13 @@ async function handleSubmit() {
       // 组装授权流程的JSON数据[{modelKey: name}, {modelKey: name}]
       const authFlow = values.authFlowKeys;
       if (authFlow && authFlow.length > 0) {
-        let authFlowKeys = authFlow.map((item) => {
+        const authFlowKeys = authFlow.map((item: any) => {
           return { modelKey: item.value, modelName: item.label };
         });
         values.authFlowKeys = JSON.stringify(authFlowKeys);
       }
     }
-    const { success, msg, data } = await saveOrUpdate(values);
+    const { success, msg } = await saveOrUpdate(values);
 
     if (success) {
       message.success(msg);
@@ -170,8 +182,8 @@ async function handleSubmit() {
     } else {
       message.error(msg);
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     modalApi.setState({ loading: false, confirmLoading: false });
   }
@@ -179,3 +191,8 @@ async function handleSubmit() {
 
 defineExpose(modalApi);
 </script>
+<template>
+  <BasicModal class="w-[800px]">
+    <BasicForm />
+  </BasicModal>
+</template>

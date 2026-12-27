@@ -1,27 +1,26 @@
-import { OrderNoDefaultEnum } from '#/enums/commonEnum';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import { z } from '#/adapter/form';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
 export const columns: VxeGridProps['columns'] = [
   {
     title: '授权人',
     field: 'currUserName',
     width: 140,
     align: 'center',
-    slots: { default: 'currUserName'}
+    slots: { default: 'currUserName' },
   },
   {
     title: '被授权人',
     field: 'authUserName',
     width: 140,
     align: 'center',
-    slots: { default: 'authUserName'}
+    slots: { default: 'authUserName' },
   },
   {
     title: '授权流程模板名称',
     field: 'authFlowKeys',
     align: 'left',
-    slots: {default: 'authFlowKeys'}
+    slots: { default: 'authFlowKeys' },
   },
   {
     title: '开始时间',
@@ -39,11 +38,11 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 120,
   },
-  /*{
+  /* {
     title: '创建人',
     field: 'creator',
     width: 100,
@@ -98,7 +97,7 @@ export const formSchema: FormSchema[] = [
     },
     rules: 'selectRequired',
     formItemClass: 'col-span-2',
-    wrapperClass: 'w-1/2'
+    wrapperClass: 'w-1/2',
   },
   {
     fieldName: 'authUser',
@@ -109,7 +108,7 @@ export const formSchema: FormSchema[] = [
     },
     rules: 'selectRequired',
     formItemClass: 'col-span-2',
-    wrapperClass: 'w-1/2'
+    wrapperClass: 'w-1/2',
   },
   {
     fieldName: 'dateRange',
@@ -117,20 +116,18 @@ export const formSchema: FormSchema[] = [
     component: 'RangePicker',
     rules: 'selectRequired',
     formItemClass: 'col-span-2',
-    wrapperClass: 'w-1/2'
+    wrapperClass: 'w-1/2',
   },
   {
     fieldName: 'authType',
     label: '授权范围',
     component: 'RadioGroup',
     defaultValue: '1',
-    componentProps: ({ value, actions }) => {
-      return {
-        options: [
-          { label: '所有模板', value: '1' },
-          { label: '指定模板', value: '0' },
-        ],
-      };
+    componentProps: {
+      options: [
+        { label: '所有模板', value: '1' },
+        { label: '指定模板', value: '0' },
+      ],
     },
     formItemClass: 'col-span-2',
   },
