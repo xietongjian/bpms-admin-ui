@@ -62,14 +62,14 @@ export const timerJobColumns: VxeGridProps['columns'] = [
     field: 'createTime',
     width: 180,
     align: 'left',
-    sorter: true,
+    sortable: true,
   },
   {
     field: 'action',
     fixed: 'right',
     slots: {default: 'action'},
     title: '操作',
-    width: 120,
+    width: 150,
   },
 ];
 
@@ -139,14 +139,14 @@ export const deadLetterJobColumns: VxeGridProps['columns'] = [
     field: 'createTime',
     width: 180,
     align: 'left',
-    sorter: true,
+    sortable: true,
   },
   {
     field: 'action',
     fixed: 'right',
     slots: {default: 'action'},
     title: '操作',
-    width: 120,
+    width: 150,
   },
 ];
 

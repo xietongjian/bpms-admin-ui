@@ -18,7 +18,7 @@
       </template>
     </Alert>
 
-    <Card class="mt-4" title="通过业务表单Key清理">
+    <Card class="!mt-4" title="通过业务表单Key清理">
       <BizKeyForm/>
       <div class="p-4 pl-[150px] pt-0">
         <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="cleanByBizKeyLoading" danger
@@ -29,7 +29,7 @@
       </div>
     </Card>
 
-    <Card class="mt-4" title="通过流程ProcInstId清理">
+    <Card class="!mt-4" title="通过流程ProcInstId清理">
       <ProcInstIdForm />
       <div class="p-4 pl-[150px] pt-0">
         <Button v-access:code="PerPrefix+PerEnum.UPDATE"
@@ -42,7 +42,7 @@
       </div>
     </Card>
 
-    <Card class="mt-4" title="通过流程ModelKey清理">
+    <Card class="!mt-4" title="通过流程ModelKey清理">
       <ModelKeyForm />
       <div class="p-4 pl-[150px] pt-0">
         <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="cleanByModelKeyLoading" danger
@@ -53,7 +53,7 @@
       </div>
     </Card>
 
-    <Card class="mt-4" title="通过流程ModelKey删除流程模板">
+    <Card class="!mt-4" title="通过流程ModelKey删除流程模板">
       <DeleteModelByModelKeyForm />
       <div class="p-4 pl-[150px] pt-0">
         <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="deleteModelByModelKeyLoading"
@@ -64,7 +64,7 @@
       </div>
     </Card>
 
-    <Card class="mt-4" title="模型同步">
+    <Card class="!mt-4" title="模型同步">
       <!--      <BasicForm @register="registerModelSyncForm" />-->
       <div class="p-4 pl-[150px] pt-0">
         <Space>
