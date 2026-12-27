@@ -1,8 +1,11 @@
-import type { VxeTableGridOptions } from '#/adapter/vxe-table';
-import type { VbenFormProps } from '@vben/common-ui';
-import { z } from '#/adapter/form';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
-export const searchFormSchema: VbenFormProps['schema'] = [
+import type { VxeTableGridOptions } from '#/adapter/vxe-table';
+
+import { z } from '#/adapter/form';
+import { OrderNoDefaultEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
+
+export const searchFormSchema: FormSchema[] = [
   {
     component: 'Input',
     fieldName: 'keyword',
@@ -28,7 +31,7 @@ export const externalSystemColumns: VxeTableGridOptions['columns'] = [
   },
 ];
 
-export const externalSystemFormSchema = [
+export const externalSystemFormSchema: FormSchema[] = [
   {
     component: 'Input',
     hide: true,
@@ -39,27 +42,60 @@ export const externalSystemFormSchema = [
     component: 'Input',
     fieldName: 'name',
     label: '名称',
-    rules: z.string().min(1, '名称不能为空').max(255, '名称长度不能大于255'),
+    colProps: { span: 24 },
+    rules: z
+      .string()
+      .trim()
+      .min(1, '名称不能为空！')
+      .max(255, '名称长度不能大于255！'),
   },
   {
     component: 'Input',
     fieldName: 'code',
     label: '编码',
-    rules: z.string().min(1, '编码不能为空').max(64, '编码长度不能大于64'),
+    colProps: { span: 24 },
+    rules: z
+      .string()
+      .trim()
+      .min(1, '编码不能为空！')
+      .max(64, '编码长度不能大于64！'),
   },
-  { component: 'Input', fieldName: 'url', label: '跳转地址' },
-  { component: 'Input', fieldName: 'params', label: '参数' },
+  {
+    component: 'Input',
+    fieldName: 'url',
+    label: '跳转地址',
+    colProps: { span: 24 },
+  },
+  {
+    component: 'Input',
+    fieldName: 'params',
+    label: '参数',
+    colProps: { span: 24 },
+  },
   {
     component: 'InputNumber',
     fieldName: 'orderNo',
     label: '排序号',
-    defaultValue: 1,
-    componentProps: { min: 0, max: 9999, style: { width: '100%' } },
+    help: '数值越小越靠前！',
+    defaultValue: OrderNoDefaultEnum.VALUE,
+    componentProps: {
+      min: OrderNoDefaultEnum.MIN,
+      max: OrderNoDefaultEnum.MAX,
+      style: { width: '100%' },
+    },
   },
   {
     component: 'Textarea',
     fieldName: 'description',
-    label: '描述',
-    componentProps: { rows: 4, placeholder: '请输入描述' },
+    label: '分类描述',
+    colProps: { span: 24 },
+    componentProps: {
+      autoSize: {
+        minRows: RemarkDefaultEnum.MIN_ROWS,
+        maxRows: RemarkDefaultEnum.MAX_ROWS,
+      },
+      placeholder: '请输入描述',
+    },
+    rules: z.string().max(200, '字符长度不能大于200！').nullable().optional(),
   },
 ];

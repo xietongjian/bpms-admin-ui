@@ -13,7 +13,10 @@ export function getAllExternalSystem() {
 }
 
 export function pagerExternalSystem(params: any) {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
+  const query = params && {
+    pageNum: params.pageNum,
+    pageSize: params.pageSize,
+  };
   const entity = params || {};
   if (entity) {
     delete entity.pageNum;
@@ -28,7 +31,9 @@ export function deleteExternalSystemById(id: number) {
 }
 
 export function saveOrUpdateExternalSystem(params: any) {
-  return requestClient.post(Api.SaveOrUpdateExternalSystem, params);
+  return requestClient.post(Api.SaveOrUpdateExternalSystem, params, {
+    responseReturn: 'body',
+  });
 }
 
 export function getSystemDetailsById(id: number) {
