@@ -1,162 +1,5 @@
-<template>
-  <ColPage
-    :auto-content-height="true"
-    :left-max-width="40"
-    :left-min-width="18"
-    :left-width="22"
-    :resizable="true"
-    content-class="h-full"
-  >
-    <template #left>
-      <div class="flex h-full min-w-0 flex-col bg-card">
-        <div class="flex items-center justify-between px-2 py-1">
-          <span class="font-bold">AI 报表</span>
-          <Button size="small" type="primary" @click="handleCreate"
-            >新建</Button
-          >
-        </div>
-        <Grid class="flex-1">
-          <template #action="{ row }">
-            <VbenTableAction :actions="createRowActions(row)" />
-          </template>
-        </Grid>
-      </div>
-    </template>
-
-    <div class="flex h-full min-w-0 flex-col gap-2">
-      <!-- 新建 / 编辑面板 -->
-      <div v-if="isCreating" class="rounded bg-card p-3">
-        <div class="mb-1 text-sm font-medium">向 AI 描述你要的报表</div>
-        <Textarea
-          v-model:value="aiPrompt"
-          :rows="3"
-          class="w-full"
-          placeholder="例如：统计每个流程模板本月发起的实例数量，按数量倒序"
-        />
-        <div class="mt-2 flex justify-end">
-          <Button
-            :loading="sqlGenerating"
-            type="primary"
-            @click="handleGenerateSql"
-          >
-            生成 SQL
-          </Button>
-        </div>
-      </div>
-
-      <div v-if="isCreating" class="rounded bg-card p-3">
-        <div class="mb-1 text-sm font-medium">SQL 预览（可编辑）</div>
-        <Textarea
-          v-model:value="generatedSql"
-          :rows="8"
-          class="w-full font-mono"
-        />
-        <div class="mt-2 flex justify-end gap-2">
-          <Popover
-            v-model:open="savePopoverVisible"
-            placement="topRight"
-            trigger="click"
-          >
-            <template #content>
-              <div class="flex w-[220px] flex-col gap-2">
-                <Input v-model:value="saveName" placeholder="请输入报表名称" />
-                <div class="flex justify-end gap-2">
-                  <Button size="small" @click="savePopoverVisible = false"
-                    >取消</Button
-                  >
-                  <Button
-                    :loading="sqlSaving"
-                    size="small"
-                    type="primary"
-                    @click="handleSaveSql"
-                  >
-                    确定
-                  </Button>
-                </div>
-              </div>
-            </template>
-            <Button :disabled="!generatedSql">保存报表</Button>
-          </Popover>
-          <Button
-            :disabled="!generatedSql"
-            type="primary"
-            @click="handleQueryBySql"
-          >
-            数据预览
-          </Button>
-        </div>
-      </div>
-
-      <!-- 数据预览 -->
-      <div
-        v-if="rows.length > 0 || loading"
-        class="flex min-h-0 flex-1 flex-col rounded bg-card"
-      >
-        <div
-          class="flex items-center justify-between border-b border-gray-100 px-3 py-2"
-        >
-          <div class="flex min-w-0 items-center gap-3">
-            <span class="truncate text-base font-medium">{{
-              dataPreviewTitle
-            }}</span>
-            <Segmented
-              v-if="hasChartData"
-              v-model:value="dataViewTab"
-              :options="[
-                { label: '表格', value: 'table' },
-                { label: '图表', value: 'chart' },
-              ]"
-              @change="handleViewTabChange"
-            />
-          </div>
-          <div class="flex shrink-0 items-center gap-2">
-            <Button @click="handleGenerateChart">生成图表</Button>
-            <Button @click="handleExportExcel">导出Excel</Button>
-          </div>
-        </div>
-        <div class="min-h-0 flex-1 overflow-auto p-2">
-          <Table
-            v-if="dataViewTab === 'table'"
-            :columns="resultColumns"
-            :data-source="rows"
-            :loading="loading"
-            :pagination="pagination"
-            :scroll="{ x: 'max-content' }"
-            row-key="_rowKey"
-            size="small"
-            @change="handleTableChange"
-          />
-          <div v-else class="h-full">
-            <EchartsUI ref="chartRef" height="100%" width="100%" />
-          </div>
-        </div>
-      </div>
-
-      <!-- 空状态 -->
-      <div
-        v-else
-        class="flex flex-1 items-center justify-center rounded bg-card text-gray-400"
-      >
-        <div class="text-center">
-          <p class="mb-2">
-            {{
-              isCreating
-                ? '输入描述生成 SQL 后可预览数据'
-                : '请选择左侧报表或新建报表'
-            }}
-          </p>
-          <Button v-if="!isCreating" type="primary" @click="handleCreate">
-            新建 AI 报表
-          </Button>
-        </div>
-      </div>
-    </div>
-
-    <ChartGenerateModal ref="chartModalRef" @success="handleChartSuccess" />
-  </ColPage>
-</template>
-
 <script lang="ts" setup>
+import type { EchartsUIType } from '@vben/plugins/echarts';
 import type { Recordable } from '@vben/types';
 
 import type { VxeGridProps } from '#/adapter/vxe-table';
@@ -165,7 +8,6 @@ import { computed, nextTick, ref } from 'vue';
 
 import { ColPage } from '@vben/common-ui';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
-import type { EchartsUIType } from '@vben/plugins/echarts';
 
 import {
   Button,
@@ -187,8 +29,8 @@ import {
   getReportSqlPagerModel,
 } from '#/api/report/aiReport';
 
-import ChartGenerateModal from './ChartGenerateModal.vue';
 import { reportSqlColumns } from './aiReport.data';
+import ChartGenerateModal from './ChartGenerateModal.vue';
 
 const chartModalRef = ref<any>();
 const chartRef = ref<EchartsUIType>();
@@ -202,7 +44,7 @@ const sqlSaving = ref(false);
 const savePopoverVisible = ref(false);
 const saveName = ref('');
 const savedReportId = ref<string>();
-const selectedReport = ref<Recordable<any> | null>(null);
+const selectedReport = ref<null | Recordable<any>>(null);
 
 const rows = ref<Recordable<any>[]>([]);
 const total = ref(0);
@@ -223,7 +65,13 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async () => {
-        return await getReportSqlPagerModel({ pageNum: 1, pageSize: 100 });
+        // 左侧列表禁用分页，vxe-table 按 response.list 解析或直接接收数组，
+        // 而接口返回的是 { rows, total }，需取出 rows 才能渲染
+        const result = await getReportSqlPagerModel({
+          pageNum: 1,
+          pageSize: 100,
+        });
+        return result?.rows ?? [];
       },
     },
   },
@@ -284,17 +132,15 @@ function createRowActions(row: Recordable<any>) {
   return [
     {
       icon: 'clarity:note-edit-line',
-      onClick: (event: Event) => {
-        event.stopPropagation();
-        handleEdit(row);
-      },
+      onClick: () => handleEdit(row),
       tooltip: '编辑',
     },
     {
-      color: 'error',
+      danger: true,
       icon: 'ant-design:delete-outlined',
       popConfirm: {
         confirm: () => handleDelete(row),
+        okText: '删除',
         title: '是否确认删除该报表？',
       },
       tooltip: '删除',
@@ -453,7 +299,7 @@ async function handleChartSuccess(payload: { echartData: string }) {
   await renderChart();
 }
 
-function handleViewTabChange(value: string | number) {
+function handleViewTabChange(value: number | string) {
   if (value === 'chart') {
     nextTick(() => renderChart());
   }
@@ -489,3 +335,163 @@ async function handleExportExcel() {
   }
 }
 </script>
+
+<template>
+  <ColPage
+    :auto-content-height="true"
+    :left-max-width="40"
+    :left-min-width="18"
+    :left-width="22"
+    :resizable="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <div class="flex h-full min-w-0 flex-col bg-card">
+        <div class="flex items-center justify-between px-2 py-1">
+          <span class="font-bold">AI 报表</span>
+          <Button size="small" type="primary" @click="handleCreate">
+新建
+</Button>
+        </div>
+        <Grid class="flex-1">
+          <template #action="{ row }">
+            <div @click.stop>
+              <VbenTableAction :actions="createRowActions(row)" />
+            </div>
+          </template>
+        </Grid>
+      </div>
+    </template>
+
+    <div class="flex h-full min-w-0 flex-col gap-2">
+      <!-- 新建 / 编辑面板 -->
+      <div v-if="isCreating" class="rounded bg-card p-3">
+        <div class="mb-1 text-sm font-medium">向 AI 描述你要的报表</div>
+        <Textarea
+          v-model:value="aiPrompt"
+          :rows="3"
+          class="w-full"
+          placeholder="例如：统计每个流程模板本月发起的实例数量，按数量倒序"
+        />
+        <div class="mt-2 flex justify-end">
+          <Button
+            :loading="sqlGenerating"
+            type="primary"
+            @click="handleGenerateSql"
+          >
+            生成 SQL
+          </Button>
+        </div>
+      </div>
+
+      <div v-if="isCreating" class="rounded bg-card p-3">
+        <div class="mb-1 text-sm font-medium">SQL 预览（可编辑）</div>
+        <Textarea
+          v-model:value="generatedSql"
+          :rows="8"
+          class="w-full font-mono"
+        />
+        <div class="mt-2 flex justify-end gap-2">
+          <Popover
+            v-model:open="savePopoverVisible"
+            placement="topRight"
+            trigger="click"
+          >
+            <template #content>
+              <div class="flex w-[220px] flex-col gap-2">
+                <Input v-model:value="saveName" placeholder="请输入报表名称" />
+                <div class="flex justify-end gap-2">
+                  <Button size="small" @click="savePopoverVisible = false">
+取消
+</Button>
+                  <Button
+                    :loading="sqlSaving"
+                    size="small"
+                    type="primary"
+                    @click="handleSaveSql"
+                  >
+                    确定
+                  </Button>
+                </div>
+              </div>
+            </template>
+            <Button :disabled="!generatedSql">保存报表</Button>
+          </Popover>
+          <Button
+            :disabled="!generatedSql"
+            type="primary"
+            @click="handleQueryBySql"
+          >
+            数据预览
+          </Button>
+        </div>
+      </div>
+
+      <!-- 数据预览 -->
+      <div
+        v-if="rows.length > 0 || loading"
+        class="flex min-h-0 flex-1 flex-col rounded bg-card"
+      >
+        <div
+          class="flex items-center justify-between border-b border-gray-100 px-3 py-2"
+        >
+          <div class="flex min-w-0 items-center gap-3">
+            <span class="truncate text-base font-medium">{{
+              dataPreviewTitle
+            }}</span>
+            <Segmented
+              v-if="hasChartData"
+              v-model:value="dataViewTab"
+              :options="[
+                { label: '表格', value: 'table' },
+                { label: '图表', value: 'chart' },
+              ]"
+              @change="handleViewTabChange"
+            />
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <Button @click="handleGenerateChart">生成图表</Button>
+            <Button @click="handleExportExcel">导出Excel</Button>
+          </div>
+        </div>
+        <div class="min-h-0 flex-1 overflow-auto p-2">
+          <Table
+            v-if="dataViewTab === 'table'"
+            :columns="resultColumns"
+            :data-source="rows"
+            :loading="loading"
+            :pagination="pagination"
+            :scroll="{ x: 'max-content' }"
+            row-key="_rowKey"
+            size="small"
+            @change="handleTableChange"
+          />
+          <div v-else class="h-full">
+            <EchartsUI ref="chartRef" height="100%" width="100%" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 空状态 -->
+      <div
+        v-else
+        class="flex flex-1 items-center justify-center rounded bg-card text-gray-400"
+      >
+        <div class="text-center">
+          <p class="mb-2">
+            {{
+              isCreating
+                ? '输入描述生成 SQL 后可预览数据'
+                : '请选择左侧报表或新建报表'
+            }}
+          </p>
+          <Button v-if="!isCreating" type="primary" @click="handleCreate">
+            新建 AI 报表
+          </Button>
+        </div>
+      </div>
+    </div>
+
+    <ChartGenerateModal ref="chartModalRef" @success="handleChartSuccess" />
+  </ColPage>
+</template>
