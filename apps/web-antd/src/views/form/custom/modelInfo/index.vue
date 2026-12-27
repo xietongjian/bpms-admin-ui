@@ -70,7 +70,6 @@ const gridOptions: VxeGridProps = {
   showOverflow: false,
   radioConfig: {
     highlight: true,
-    labelField: 'name',
     trigger: 'row',
   },
   proxyConfig: {

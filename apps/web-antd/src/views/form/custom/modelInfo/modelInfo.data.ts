@@ -6,6 +6,10 @@ import {getModelStatusList} from "#/api/flowable/bpmn/modelInfo";
 export const columns: VxeGridProps['columns'] = [
   {
     type: 'radio',
+    width: 40,
+    align: 'center',
+  },
+  {
     title: '名称',
     field: 'name',
     align: 'left',
