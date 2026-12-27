@@ -99,6 +99,14 @@ function editOpinion(item: any) {
   openOpinionModal(item);
 }
 
+// Vben5 浮层层级会随抽屉/弹窗递增，常用意见弹窗需高于当前自定义意见气泡
+function getOpinionModalZIndex() {
+  const popoverZIndexes = [...document.querySelectorAll('.ant-popover')].map(
+    (el) => Number(getComputedStyle(el).zIndex) || 0,
+  );
+  return Math.max(2000, ...popoverZIndexes) + 10;
+}
+
 function openOpinionModal(item?: any) {
   const isEdit = Boolean(item?.id);
   inputValue.value = item?.approvalMsg || '';
@@ -106,6 +114,7 @@ function openOpinionModal(item?: any) {
   Modal.confirm({
     class: 'add-opinion-modal',
     width: 600,
+    zIndex: getOpinionModalZIndex(),
     title: isEdit ? '编辑常用意见' : '添加常用意见',
     content: () =>
       h('div', [
@@ -124,7 +133,6 @@ function openOpinionModal(item?: any) {
           placeholder: '请输入常用意见',
         }),
       ]),
-    zIndex: 2000,
     onOk: async () => {
       if (!inputValue.value.trim()) {
         message.warning('请输入内容！');
@@ -239,41 +247,40 @@ async function doDelete(item: any) {
     <div class="ant-input-affix-wrapper rounded-1 bg-white w-full">
       <Textarea
         v-model:value="messageText"
-        :placeholder="'请输入审批意见'"
+        placeholder="请输入审批意见"
         :auto-size="autoSize"
         :resizable="false"
       />
     </div>
-
   </Popover>
 </template>
 
 <style lang="scss" scoped>
 .opinion-box {
+  position: relative;
   width: 54vw;
   padding-top: 15px;
   padding-bottom: 30px;
-  position: relative;
 
   .opinion-list {
-    overflow-y: auto;
-    max-height: 200px;
     min-height: 50px;
+    max-height: 200px;
+    overflow-y: auto;
 
     .opinion-item {
-      width: 100%;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      padding: 2px 12px;
-      border-bottom: 1px solid #f0f0f0;
-      font-size: 12px;
+      justify-content: space-between;
+      width: 100%;
       height: 37px;
+      padding: 2px 12px;
+      font-size: 12px;
+      border-bottom: 1px solid #f0f0f0;
 
       div:first-child {
-        cursor: pointer;
         display: block;
         flex: 1;
+        cursor: pointer;
       }
 
       &:last-child {
@@ -286,8 +293,8 @@ async function doDelete(item: any) {
     position: absolute;
     bottom: -5px;
     width: 100%;
-    text-align: center;
     font-size: 12px;
+    text-align: center;
   }
 
   .close {
