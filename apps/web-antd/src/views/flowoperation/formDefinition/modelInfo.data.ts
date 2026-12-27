@@ -1,4 +1,5 @@
 import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 export const modelStatusMap: Record<number, { name: string; color: string }> = {
@@ -8,12 +9,16 @@ export const modelStatusMap: Record<number, { name: string; color: string }> = {
   4: { name: '停用', color: '#f50' },
 };
 
-export const getStatusColor = (status: number): string => {
-  return modelStatusMap[status]?.color || 'default';
+export const getStatusColor = (
+  status: null | number | string | undefined,
+): string => {
+  return modelStatusMap[Number(status)]?.color || 'gray';
 };
 
-export const getStatusName = (status: number): string => {
-  return modelStatusMap[status]?.name || '未知';
+export const getStatusName = (
+  status: null | number | string | undefined,
+): string => {
+  return modelStatusMap[Number(status)]?.name || '未知';
 };
 
 // 主表格搜索表单
@@ -33,9 +38,10 @@ export const searchFormSchema: FormSchema[] = [
       allowClear: true,
       options: [
         { label: '全部', value: '' },
-        { label: '草稿', value: 0 },
-        { label: '发布', value: 1 },
-        { label: '停用', value: 2 },
+        { label: '草稿', value: 1 },
+        { label: '待发布', value: 2 },
+        { label: '已发布', value: 3 },
+        { label: '停用', value: 4 },
       ],
     },
   },
@@ -75,9 +81,9 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'statusName',
     title: '状态',
-    width: 80,
+    width: 70,
     align: 'center',
-    cellRender: { name: 'CellTag', props: { type: 'success' } },
+    slots: { default: 'statusName' },
   },
   {
     field: 'appliedRange',
@@ -87,7 +93,8 @@ export const columns: VxeGridProps['columns'] = [
     cellRender: {
       name: 'CellText',
       props: {
-        showText: (row: Record<string, any>) => (row.appliedRange === '0' ? '公共' : '可见'),
+        showText: (row: Record<string, any>) =>
+          row.appliedRange === '0' ? '公共' : '可见',
       },
     },
   },
@@ -122,7 +129,7 @@ export const subColumns: VxeGridProps['columns'] = [
   {
     field: 'statusName',
     title: '状态',
-    width: 80,
+    width: 70,
     align: 'center',
     slots: { default: 'statusName' },
   },
@@ -135,4 +142,3 @@ export const subColumns: VxeGridProps['columns'] = [
     slots: { default: 'action' },
   },
 ];
-

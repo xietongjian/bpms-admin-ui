@@ -23,6 +23,7 @@ import { BpmnPreviewModal } from '#/views/components/preview';
 import FormInfoDefDesignerModal from './FormInfoDefDesignerModal.vue';
 import {
   getStatusColor,
+  getStatusName,
   columns as mainColumns,
   searchFormSchema,
   subColumns,
@@ -282,6 +283,11 @@ function handleSubFormPreview(subRecord: Record<string, any>) {
       <template #name="{ row }">
         {{ row.name }}
       </template>
+      <template #statusName="{ row }">
+        <Tag :color="getStatusColor(row.status ?? row.formStatus)">
+          {{ row.statusName || getStatusName(row.status ?? row.formStatus) }}
+        </Tag>
+      </template>
       <template #action="{ row }">
         <div @click.stop>
           <VbenTableAction align="center" :actions="buildMainActions(row)" />
@@ -294,7 +300,7 @@ function handleSubFormPreview(subRecord: Record<string, any>) {
         >
           <template #statusName="{ row: subRow }">
             <Tag :color="getStatusColor(subRow.formStatus)">
-              {{ subRow.statusName }}
+              {{ getStatusName(subRow.formStatus) }}
             </Tag>
           </template>
           <template #action="{ row: subRow }">
