@@ -42,7 +42,6 @@ export const externalSystemFormSchema: FormSchema[] = [
     component: 'Input',
     fieldName: 'name',
     label: '名称',
-    colProps: { span: 24 },
     rules: z
       .string()
       .trim()
@@ -53,7 +52,6 @@ export const externalSystemFormSchema: FormSchema[] = [
     component: 'Input',
     fieldName: 'code',
     label: '编码',
-    colProps: { span: 24 },
     rules: z
       .string()
       .trim()
@@ -64,13 +62,11 @@ export const externalSystemFormSchema: FormSchema[] = [
     component: 'Input',
     fieldName: 'url',
     label: '跳转地址',
-    colProps: { span: 24 },
   },
   {
     component: 'Input',
     fieldName: 'params',
     label: '参数',
-    colProps: { span: 24 },
   },
   {
     component: 'InputNumber',
@@ -88,7 +84,6 @@ export const externalSystemFormSchema: FormSchema[] = [
     component: 'Textarea',
     fieldName: 'description',
     label: '分类描述',
-    colProps: { span: 24 },
     componentProps: {
       autoSize: {
         minRows: RemarkDefaultEnum.MIN_ROWS,

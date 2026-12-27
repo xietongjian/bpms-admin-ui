@@ -68,9 +68,9 @@ const [Modal, modalApi] = useVbenModal({
   confirmText: '确定',
   onOpenChange: async (isOpen) => {
     if (isOpen) {
-      const data = modalApi.getData<
-        undefined | { isUpdate: boolean; record: any }
-      >();
+      const data = modalApi.getData() as
+        | undefined
+        | { isUpdate: boolean; record: any };
       await formApi.resetForm();
       await formApi.setValues(data?.record || {});
     }
