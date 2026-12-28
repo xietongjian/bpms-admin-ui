@@ -1551,3 +1551,11 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - 页面调用的方法 `importNewData`、`exportNewData`、`togglePanel` 在新版 `defineExpose` 中全部具备，模板属性 `translate-prefix`/`editable`/`theme`/`minimap`/`panel`/`file-name`/`@data-changed` 均兼容。
 2. **验证**：`scripts/verify-round64.mjs` 交互实测 `/bpm/framework`、`/bpm/businessFlow`、`/bpm/businessFlowModelinfo` 点击体系树节点后，三个页面均渲染出 6 个 LogicFlow 节点，控制台 0 报错（此前必现 `找不到biz:activity对应的节点`）；体系架构页截图可见 3 个架构节点正常绘制。
 3. **其余已知缺口**：`views/bpm/businessFlow/ApplyForm.vue` 与 `BusinessFlowApplyFormModal.vue` 仍使用 `#/assets/business-designer/business-designer`（bpmn-js XML 语义接口 `provideModeler.importXML/saveXML`），旧项目 `BusinessFlowApplyFormModal.vue` 已改用 LogicFlow `IntegralDesigner`；该两页当前无控制台报错，接口层改造较大，留待后续专项迁移。
+
+## 第六十五轮（2026-12-28）：核心业务与全量交互回归 + 励志短语弹窗报错修复
+
+1. **回归执行**：
+   - `scripts/fulltest-business.mjs` 核心业务链路 10 项（工作台、我的待办、流程实例、我发起的、发起流程、流程效率图表、数据台账、流程设计器、错误日志分页、励志短语分页）9 项 ok、1 项数据文案 warn（「未找到资源申请行」），无功能异常。
+   - `scripts/fulltest-interact.mjs` 31 个页面新增弹窗/查询/分页/行点击回归，发现 1 处真实 `pageerror`，其余 `no-dialog` 为通用脚本选择器与 Vben5 弹窗/抽屉结构不匹配所致。
+2. **真实缺陷修复**：`views/base/motivateInfo/motivate.data.ts` 的 `author` 字段 `dependencies.show` / `dependencies.rules` 直接访问 `values.type`，Vben5 `resolveLegacyDependencies` 在弹窗初始化时以 `values === undefined` 调用，导致点击「新增」抛 `Cannot read properties of undefined (reading 'type')`。改为 `values?.type === 2` 后复测弹窗打开/关闭/搜索/翻页 0 报错。
+3. **验证**：`oxlint` / `eslint` 复检 0 error；`scripts/diag-motivate2.mjs` 交互复测通过。

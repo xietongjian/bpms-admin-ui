@@ -68,9 +68,9 @@ export const formSchema: VbenFormProps['schema'] = [
       placeholder: '请输入作者',
     },
     dependencies: {
-      show: ({ values }) => values.type === 2,
+      show: ({ values }) => values?.type === 2,
       rules: ({ values }) =>
-        values.type === 2
+        values?.type === 2
           ? z.string().trim().min(1, '请输入作者')
           : z.string().optional(),
       triggerFields: ['type'],
