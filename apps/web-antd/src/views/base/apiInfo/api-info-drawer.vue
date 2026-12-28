@@ -48,7 +48,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -64,7 +63,6 @@ async function handleSubmit() {
 
     const values = await formApi.getValues();
 
-    debugger;
     drawerApi.setState({ loading: true, confirmLoading: true });
 
     const headersData = await unref(headersRef)?.handleSubmit();
@@ -149,15 +147,3 @@ defineExpose(drawerApi);
     </BasicForm>
   </BasicDrawer>
 </template>
-<style lang="scss">
-.apiInfo_form .local_urlValue {
-  width: calc(100% - 100px);
-  margin-bottom: 0;
-  margin-left: -1px;
-  border-right: 0;
-
-  .ant-input {
-    border-radius: 0 6px 6px 0;
-  }
-}
-</style>

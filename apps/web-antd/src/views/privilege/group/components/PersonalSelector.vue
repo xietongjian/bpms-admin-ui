@@ -1,91 +1,21 @@
-<template>
-  <div class="personal-selector">
-    <div class="mb-2">
-      <TreeSelect
-        v-model:value="deptId"
-        show-search
-        style="width: 280px"
-        :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
-        placeholder="请选择部门搜索"
-        allow-clear
-        :tree-default-expanded-keys="defaultExpandKeys"
-        :tree-data="deptTreeData"
-        tree-node-filter-prop="name"
-        @change="handleSearch"
-      >
-      </TreeSelect>
-      <a-input-search
-        v-model:value="keyword"
-        placeholder="请输入名称/工号"
-        enter-button="搜索"
-        style="width: 320px; margin-left: 12px"
-        allow-clear
-        @clear="handleSearch"
-        @search="handleSearch"
-      />
-    </div>
-    <Table
-      size="small"
-      bordered
-      :loading="loading"
-      :data-source="personalList"
-      :columns="userSelectorColumns as any"
-      row-key="code"
-      :scroll="{ y: 360 }"
-      :row-selection="rowSelection"
-      :pagination="pagination"
-      @change="handleChange"
-    >
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.dataIndex === 'name'">
-          <EmpInfo :no="record.code" :name="record.name">
-            <Badge>
-              <template #count>
-                <WomanOutlined
-                  v-if="record.sex === 2"
-                  style="color: #f5222d; font-size: 12px"
-                  title="女"
-                />
-                <ManOutlined
-                  v-else-if="record.sex === 1"
-                  style="color: #1890ff; font-size: 12px"
-                  title="男"
-                />
-                <QuestionCircleOutlined
-                  v-else
-                  style="color: #808080; font-size: 12px"
-                  title="保密"
-                />
-              </template>
-              <Avatar :src="record.headImg">
-                <template #icon>
-                  <UserOutlined />
-                </template>
-              </Avatar>
-            </Badge>
-            {{ record.name }}
-          </EmpInfo>
-        </template>
-      </template>
-    </Table>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch, reactive } from 'vue';
-import { Table, Badge, Avatar, TreeSelect } from 'ant-design-vue';
+import { onMounted, reactive, ref, watch } from 'vue';
+
 import {
-  WomanOutlined,
   ManOutlined,
   QuestionCircleOutlined,
   UserOutlined,
+  WomanOutlined,
 } from '@ant-design/icons-vue';
-import { userSelectorColumns } from './setDataAcl.data';
-import { getPersonalPagerModel } from '#/api/privilege/dataAcl';
-import { getByCodes } from '#/api/org/personal';
-import { EmpInfo } from '#/views/components/EmpInfo';
+import { Avatar, Badge, Table, TreeSelect } from 'ant-design-vue';
+
 import { getOrgTree } from '#/api/org/dept';
+import { getByCodes } from '#/api/org/personal';
+import { getPersonalPagerModel } from '#/api/privilege/dataAcl';
 import { forEach } from '#/utils/helper/treeHelper';
+import { EmpInfo } from '#/views/components/EmpInfo';
+
+import { userSelectorColumns } from './setDataAcl.data';
 
 const props = defineProps({
   selectedKeys: {
@@ -113,8 +43,8 @@ const pagination = reactive({
 const rowSelection: any = {
   selectedRowKeys,
   onChange: onSelectChange,
-  onSelect: onSelect,
-  onSelectAll: onSelectAll,
+  onSelect,
+  onSelectAll,
 };
 
 watch(
@@ -166,7 +96,7 @@ async function getOrgTreeData() {
   const res = await getOrgTree();
   const expandKeys: any[] = [];
   forEach(res, (item: any) => {
-    item.disabled = item.sourceType == '1';
+    item.disabled = item.sourceType === '1';
     if (item.sourceType === '1') {
       expandKeys.push(item.id);
     }
@@ -194,7 +124,7 @@ function onSelect(record: any, selected: boolean) {
 
 function onSelectAll(selected: boolean, _selectRows: any, changeRows: any) {
   if (selected) {
-    selectedRows.value = selectedRows.value.concat(changeRows);
+    selectedRows.value = [...selectedRows.value, ...changeRows];
   }
   if (!selected) {
     let _selectedRows = JSON.parse(JSON.stringify(selectedRows.value));
@@ -205,9 +135,6 @@ function onSelectAll(selected: boolean, _selectRows: any, changeRows: any) {
           delIndex.push(index);
         }
       });
-    });
-    delIndex.forEach((item: number) => {
-      delete _selectedRows[item];
     });
     _selectedRows = _selectedRows.filter((item: any) => {
       return item !== undefined;
@@ -229,8 +156,74 @@ function handleSearch() {
 }
 </script>
 
-<style lang="scss" scoped>
-.personal-selector {
-  height: 440px;
-}
-</style>
+<template>
+  <div class="personal-selector h-[440px]">
+    <div class="mb-2">
+      <TreeSelect
+        v-model:value="deptId"
+        show-search
+        style="width: 280px"
+        :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
+        placeholder="请选择部门搜索"
+        allow-clear
+        :tree-default-expanded-keys="defaultExpandKeys"
+        :tree-data="deptTreeData"
+        tree-node-filter-prop="name"
+        @change="handleSearch"
+      />
+      <a-input-search
+        v-model:value="keyword"
+        placeholder="请输入名称/工号"
+        enter-button="搜索"
+        style="width: 320px; margin-left: 12px"
+        allow-clear
+        @clear="handleSearch"
+        @search="handleSearch"
+      />
+    </div>
+    <Table
+      size="small"
+      bordered
+      :loading="loading"
+      :data-source="personalList"
+      :columns="userSelectorColumns as any"
+      row-key="code"
+      :scroll="{ y: 360 }"
+      :row-selection="rowSelection"
+      :pagination="pagination"
+      @change="handleChange"
+    >
+      <template #bodyCell="{ column, record }">
+        <template v-if="column.dataIndex === 'name'">
+          <EmpInfo :no="record.code" :name="record.name">
+            <Badge>
+              <template #count>
+                <WomanOutlined
+                  v-if="record.sex === 2"
+                  style="font-size: 12px; color: #f5222d"
+                  title="女"
+                />
+                <ManOutlined
+                  v-else-if="record.sex === 1"
+                  style="font-size: 12px; color: #1890ff"
+                  title="男"
+                />
+                <QuestionCircleOutlined
+                  v-else
+                  style="font-size: 12px; color: #808080"
+                  title="保密"
+                />
+              </template>
+              <Avatar :src="record.headImg">
+                <template #icon>
+                  <UserOutlined />
+                </template>
+              </Avatar>
+            </Badge>
+            {{ record.name }}
+          </EmpInfo>
+        </template>
+      </template>
+    </Table>
+  </div>
+</template>

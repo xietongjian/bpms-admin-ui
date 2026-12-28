@@ -1,25 +1,12 @@
-<template>
-  <BasicModal>
-    <div class="app-list">
-      <Checkbox
-        v-for="item in appList"
-        :key="item.id"
-        v-model:checked="item.checked"
-        @change="handleChange"
-      >
-        <IconifyIcon :icon="item.image || 'ant-design:appstore-outlined'" class="size-5" height="20" width="20" />
-        <span class="pl-0.5">{{ item.name }}</span>
-      </Checkbox>
-    </div>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
 import { ref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import { Checkbox } from 'ant-design-vue';
-import { getApps, addGroupApps } from '#/api/privilege/groupApp';
-import { message } from 'ant-design-vue';
 import { IconifyIcon } from '@vben/icons';
+
+import { Checkbox, message } from 'ant-design-vue';
+
+import { addGroupApps, getApps } from '#/api/privilege/groupApp';
 
 const appList = ref<any[]>([]);
 const record = ref<any>({});
@@ -36,7 +23,9 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         record.value = values;
-        const checkedAppSns = (values.groupApps || [])?.map((item: any) => item.appSn);
+        const checkedAppSns = (values.groupApps || [])?.map(
+          (item: any) => item.appSn,
+        );
         const res = await getApps();
         appList.value = (res || []).map((item: any) => ({
           ...item,
@@ -59,13 +48,25 @@ function handleChange() {
 
 defineExpose(modalApi);
 </script>
-<style scoped>
-.app-list {
-  padding: 30px;
-  display: flex;
-  align-items: center;
-  gap: 15px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-</style>
+<template>
+  <BasicModal>
+    <div
+      class="app-list flex flex-wrap items-center justify-center gap-[15px] p-[30px]"
+    >
+      <Checkbox
+        v-for="item in appList"
+        :key="item.id"
+        v-model:checked="item.checked"
+        @change="handleChange"
+      >
+        <IconifyIcon
+          :icon="item.image || 'ant-design:appstore-outlined'"
+          class="size-5"
+          height="20"
+          width="20"
+        />
+        <span class="pl-0.5">{{ item.name }}</span>
+      </Checkbox>
+    </div>
+  </BasicModal>
+</template>

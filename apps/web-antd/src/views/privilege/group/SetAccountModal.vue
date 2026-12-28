@@ -220,11 +220,15 @@ defineExpose(modalApi);
 
 <template>
   <BasicModal class="w-[1200px]">
-    <div class="set-account-wrapper">
-      <div class="set-account-left">
+    <div class="set-account-wrapper flex h-[550px]">
+      <div
+        class="set-account-left w-[220px] shrink-0 overflow-auto border-r border-[#e8e8e8] px-[8px] pb-[8px]"
+      >
         <OrgTree class="h-full" @select="handleSelect" />
       </div>
-      <div class="set-account-right">
+      <div
+        class="set-account-right flex min-w-0 flex-1 flex-col overflow-hidden px-[8px] pb-[8px]"
+      >
         <BasicTable>
           <template #toolbar></template>
           <template #image="{ row }">
@@ -256,27 +260,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-
-<style scoped>
-.set-account-wrapper {
-  display: flex;
-  height: 550px;
-}
-
-.set-account-left {
-  flex-shrink: 0;
-  width: 220px;
-  padding: 0 8px 8px;
-  overflow: auto;
-  border-right: 1px solid #e8e8e8;
-}
-
-.set-account-right {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  padding: 0 8px 8px;
-  overflow: hidden;
-}
-</style>

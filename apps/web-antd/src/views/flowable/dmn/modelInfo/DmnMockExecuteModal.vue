@@ -88,7 +88,7 @@ defineExpose(modalApi);
 </script>
 <template>
   <BasicModal class="w-[900px]">
-    <div class="dmn-mock-execute-container" v-loading="loading">
+    <div class="dmn-mock-execute-container min-h-[200px]" v-loading="loading">
       <Table
         :columns="columns"
         :data-source="inputVariables"
@@ -119,7 +119,7 @@ defineExpose(modalApi);
 
       <div class="mt-4">
         <h3 class="mt-0">执行结果</h3>
-        <div v-if="hasResult" class="dmn-mock-execute-result">
+        <div v-if="hasResult" class="dmn-mock-execute-result h-[300px]">
           <CodeEditor
             readonly
             auto-format
@@ -132,12 +132,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-<style lang="scss" scoped>
-.dmn-mock-execute-container {
-  min-height: 200px;
-}
-
-.dmn-mock-execute-result {
-  height: 300px;
-}
-</style>

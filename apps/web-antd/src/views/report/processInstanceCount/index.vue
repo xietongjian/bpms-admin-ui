@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import { RadioGroup, RadioButton, Card } from 'ant-design-vue';
 import { onMounted, ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { Card, RadioButton, RadioGroup } from 'ant-design-vue';
 import dayjs from 'dayjs';
-import type { VxeGridProps } from '#/adapter/vxe-table';
-import type { VbenFormProps } from '@vben/common-ui';
-import type { Recordable } from '@vben/types';
-import { searchFormSchema } from './processInstanceCount.data';
-import OneYearPie from './components/OneYearPie.vue';
+
+import { useVbenForm } from '#/adapter/form';
+import MonthlyBar from '#/views/report/processInstanceCount/components/MonthlyBar.vue';
 import OneDayLine from '#/views/report/processInstanceCount/components/OneDayLine.vue';
 import SevenDaysBar from '#/views/report/processInstanceCount/components/SevenDaysBar.vue';
-import MonthlyBar from '#/views/report/processInstanceCount/components/MonthlyBar.vue';
 import ThreeMonthlyPie from '#/views/report/processInstanceCount/components/ThreeMonthlyPie.vue';
-import { useVbenForm } from '#/adapter/form';
-import { Page } from '@vben/common-ui';
+
+import OneYearPie from './components/OneYearPie.vue';
+import { searchFormSchema } from './processInstanceCount.data';
 
 const operationType = ref('2');
 const params = ref({
@@ -32,7 +33,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -165,14 +165,3 @@ onMounted(() => {
     </div>
   </Page>
 </template>
-
-<style scoped lang="scss">
-::v-deep(.report-chart) {
-  //background-color: #0f375f;
-  background-color: var(--sider-dark-bg-color);
-}
-::v-deep(.report-chart-back) {
-  //background-color: #0f375f;
-  background-color: #1890ff;
-}
-</style>

@@ -227,15 +227,3 @@ function handleSelect(node: any, e) {
     <RoleModal ref="roleModalRef" @success="handleSuccess" />
   </ColPage>
 </template>
-
-<style lang="scss">
-.role-companies {
-  .ant-space-align-center {
-    flex-flow: wrap;
-
-    .company-item {
-      margin: 2px 0;
-    }
-  }
-}
-</style>

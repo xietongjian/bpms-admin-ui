@@ -27,7 +27,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -277,9 +276,3 @@ defineExpose(drawerApi);
     <NewsPreviewDrawer ref="newsPreviewDrawerRef" />
   </BasicDrawer>
 </template>
-
-<style lang="less" scoped>
-.high-form {
-  padding-bottom: 48px;
-}
-</style>

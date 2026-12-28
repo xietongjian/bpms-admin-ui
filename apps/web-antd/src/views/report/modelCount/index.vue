@@ -1,33 +1,18 @@
-<template>
-  <Page auto-content-height>
-    <BasicTable>
-      <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
-      </template>
-    </BasicTable>
-    <BpmnPreviewModal ref="bpmnPreviewModalRef" />
-  </Page>
-</template>
 <script lang="ts" setup>
-import { ref, nextTick } from 'vue';
-
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
-import { Page } from '@vben/common-ui';
-import { Button, Space, Image, Tag, message } from 'ant-design-vue';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
+import { nextTick, ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import { getModelPagerModel } from '#/api/report/modelCount';
 import { BpmnPreviewModal } from '#/views/components/preview';
 
 import { columns, searchFormSchema } from './modelCount.data';
-
-import { getModelPagerModel } from '#/api/report/modelCount';
-import { getAllFormType } from '#/api/form/form';
-
-import { PerEnum } from '#/enums/perEnum';
-import { getGroupListByPage } from '#/api/privilege/group';
 
 const bpmnPreviewModalRef = ref();
 // const go = useGo();
@@ -75,7 +60,7 @@ function handleBpmnPreview(modelKey: string, procInstId = '') {
   bpmnPreviewModalRef.value.setData({ modelKey, procInstId });
   bpmnPreviewModalRef.value.open();
 }
-/*const [registerModal, { openModal }] = useModal();
+/* const [registerModal, { openModal }] = useModal();
   const [
     registerBpmnPreviewModal,
     { openModal: openBpmnPreviewModal, setModalProps: setBpmnPreviewProps },
@@ -135,11 +120,13 @@ function handleSuccess() {
   tableApi.reload();
 }
 </script>
-
-<style lang="scss" scoped>
-.modelInfo-roles {
-  > span {
-    margin-right: 4px;
-  }
-}
-</style>
+<template>
+  <Page auto-content-height>
+    <BasicTable>
+      <template #action="{ row }">
+        <VbenTableAction :actions="createActions(row)" />
+      </template>
+    </BasicTable>
+    <BpmnPreviewModal ref="bpmnPreviewModalRef" />
+  </Page>
+</template>

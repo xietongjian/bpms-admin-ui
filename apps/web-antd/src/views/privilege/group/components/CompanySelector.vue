@@ -1,24 +1,11 @@
-<template>
-  <div class="company-selector">
-    <Table
-      size="small"
-      bordered
-      :data-source="companyList"
-      :columns="companySelectorColumns as any"
-      row-key="id"
-      :scroll="{ y: 420 }"
-      :row-selection="rowSelection"
-      :pagination="false"
-    >
-    </Table>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
+
 import { Table } from 'ant-design-vue';
-import { companySelectorColumns } from './setDataAcl.data';
+
 import { getCompanyTree } from '#/api/privilege/dataAcl';
+
+import { companySelectorColumns } from './setDataAcl.data';
 
 const props = defineProps({
   selectedKeys: {
@@ -58,8 +45,17 @@ function selectChange(_selectedRowKeys: any, selectedRows: any) {
 }
 </script>
 
-<style lang="scss" scoped>
-.company-selector {
-  height: 460px;
-}
-</style>
+<template>
+  <div class="company-selector h-[460px]">
+    <Table
+      size="small"
+      bordered
+      :data-source="companyList"
+      :columns="companySelectorColumns as any"
+      row-key="id"
+      :scroll="{ y: 420 }"
+      :row-selection="rowSelection"
+      :pagination="false"
+    />
+  </div>
+</template>

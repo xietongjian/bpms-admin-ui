@@ -34,16 +34,10 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  getBizInfoByModelKey,
-  saveBizInfo,
-} from '#/api/form/bizForm';
+import { getBizInfoByModelKey, saveBizInfo } from '#/api/form/bizForm';
 import { getFormInfoByModelKey, saveFormInfo } from '#/api/form/customForm';
-import {
-  getTaskFormMakInfoById,
-} from '#/api/form/customTaskForm';
+import { getTaskFormMakInfoById } from '#/api/form/customTaskForm';
 import { useInFlowTypes } from '#/views/components/form/formMaking/formMaking.data';
-import FormPreviewModal from '#/views/components/form/formMaking/FormPreviewModal.vue';
 import CodePreviewModal from '#/views/components/preview/codePreview/index.vue';
 
 import { formBaseInfoFormSchema } from './formBaseInfo.data';
@@ -75,7 +69,7 @@ const props = defineProps({
 });
 
 const codePreviewModalRef = ref();
-  const formTemplateSelectorModalRef = ref();
+const formTemplateSelectorModalRef = ref();
 
 const userStore = useUserStore();
 
@@ -146,7 +140,7 @@ async function fetch() {
           setFormJson(res.formJson);
           loading.value = false;
         })
-        .catch((error) => {
+        .catch(() => {
           loading.value = false;
         });
     } else if (props.formType === 'biz') {
@@ -155,7 +149,6 @@ async function fetch() {
       });
       getBizInfoByModelKey({ modelKey: props.modelKey })
         .then((res) => {
-          debugger;
           formApi.setValues({
             id: res.id,
             formName: res.title,
@@ -170,7 +163,7 @@ async function fetch() {
           setFormJson(res.formJson);
           loading.value = false;
         })
-        .catch((error) => {
+        .catch(() => {
           loading.value = false;
         });
     } else if (props.formType === 'customTask') {
@@ -184,7 +177,7 @@ async function fetch() {
             setFormJson(res.formJson);
             loading.value = false;
           })
-          .catch((error) => {
+          .catch(() => {
             loading.value = false;
           });
       } else {
@@ -251,7 +244,6 @@ function ctrlForm() {
         hide: true,
       },
     ]);
-  } else {
   }
 }
 
@@ -388,6 +380,7 @@ async function handleSave() {
     //     loading.value = false;
     //   });
   } else if (props.formType === 'templateForm') {
+    // 模板表单无需额外处理
   }
 }
 
@@ -431,7 +424,7 @@ defineExpose({
           <div class="mb-2">扩展属性</div>
           <Space direction="vertical">
             <Checkbox v-model:checked="customProps.useInFlow">
-              <span class="fm-custom-label">在流程中使用</span>
+              <span class="fm-custom-label text-[13px] text-[rgb(96_98_102)]">在流程中使用</span>
               <Tooltip>
                 <template #title>
                   在流程中使用变量方法：<br />
@@ -442,7 +435,7 @@ defineExpose({
             </Checkbox>
 
             <div v-if="type === 'input'">
-              <span class="fm-custom-label">字段长度</span>
+              <span class="fm-custom-label text-[13px] text-[rgb(96_98_102)]">字段长度</span>
               <Tooltip title="数据库字段长度限制">
                 <QuestionCircleOutlined style="color: #1890ff" />
               </Tooltip>
@@ -490,15 +483,17 @@ defineExpose({
                 <Menu @click="handleFormSettingClick">
                   <MenuItem key="genJSON">
                     <a href="javascript:;">
-                      <FileTextOutlined />&nbsp生成JSON
+                      <FileTextOutlined />&nbsp;生成JSON
                     </a>
                   </MenuItem>
 
                   <MenuItem key="import">
-                    <a href="javascript:;"> <ImportOutlined />&nbsp插入模板 </a>
+                    <a href="javascript:;">
+                      <ImportOutlined />&nbsp;插入模板
+                    </a>
                   </MenuItem>
                   <MenuItem key="clear">
-                    <a href="javascript:;"> <ClearOutlined />&nbsp清空 </a>
+                    <a href="javascript:;"> <ClearOutlined />&nbsp;清空 </a>
                   </MenuItem>
                 </Menu>
               </template>
@@ -512,24 +507,8 @@ defineExpose({
       @success="handleInsertTemplate"
     />
     <CodePreviewModal ref="codePreviewModalRef" type="json" />
-    <FormPreviewModal ref="formPreviewModalRef" />
   </div>
 </template>
 <style lang="scss">
 @use './index.scss';
-
-.fm-custom-label {
-  font-size: 13px;
-  color: rgb(96 98 102);
-}
-
-.making-form-container {
-  .form-config-container {
-    .el-form {
-      .el-form-item:first-child {
-        display: none;
-      }
-    }
-  }
-}
 </style>

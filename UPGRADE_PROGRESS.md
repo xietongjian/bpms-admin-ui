@@ -1623,3 +1623,16 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `pnpm build:antd` 11/11 通过；
    - `scripts/verify-round70.mjs` 亮/暗双模式 10 个受影响页面（企业微信集成、轮播图管理、规则引擎、系统变量、系统配置、通用角色、任务管理、流程效率、部门流程效率、帮助中心）均 0 console error、0 HTTP 4xx/5xx；帮助中心暗色头部与暗色背景、流程效率报表暗色背景均视觉核验通过。
 4. **进度**：全项目非空手写 `<style>` 块由第 69 轮后的 96 个（约 1383 行）降至 67 个（约 702 行），其中 232 行仍属 Vben5 自带验证码组件，非旧项目迁移范围。
+
+## 第七十一轮（2026-12-28）：业务手写样式全面清零 + 历史 lint 债务收尾
+
+1. **样式转换与死样式清理（56 个文件）**：
+   - `views/privilege/group/SetAccountModal.vue`、`views/sys/helper/openApi.vue`、`views/process/components/ApproveActionButtons.vue`、`views/components/preview/processFormPreview/components/ProcessNodeSelectionModal.vue`、`components/icon/icon.vue`、`views/portal/cms/noticeTitle/index.vue`、`views/components/form/formMaking/index.vue`、`views/form/components/FlowVariableSetting.vue`、`views/process/report/deptEfficiency/index.vue`、`views/flowoperation/processInst/FlowPropertiesModal.vue`、`components/form/components/icon-picker.vue`、`views/sys/helper/index.vue`：第一批 12 个文件手写样式 Tailwind 化；`formMaking/index.vue` 保留 `@use './index.scss'`，`deptEfficiency/index.vue` 保留 `@import '../efficiency/index.less'` 共享导入。
+   - `views/components/EmpInfo/src/BasicEmpInfo.vue`、`views/process/launched/ExportFormExcelModal.vue`、`views/components/preview/bpmnMocker/index.vue`、`components/form/components/avatar.vue`、`views/components/preview/processFormPreview/ProcessFormPreviewDrawer.vue`、`components/CodeEditor/CodeEditor.vue`、`views/privilege/group/SetAppModal.vue`、`views/base/dictionary/DictionaryTable.vue`、`DictionaryItemTable.vue`、`views/privilege/group/SetAclModal.vue`、`views/privilege/account/setting/BaseSetting.vue`、`components/tree/src/components/basic-tree.vue`、`components/selector/personal-selector/PersonalSelectorModal.vue` 等第二批 21 个文件：Vben2 `[data-vxe-ui-theme='dark']` 条纹规则改为 `dark:[&_.table-striped_td]:bg-[#1d1d1d]`；已迁移后失效的死样式块直接清除。
+   - 第三批 23 个文件：报表统计页、DMN 模拟弹窗、BpmnDesigner、文档管理、分类高亮、5 个权限选择器与 `highlight-text` 组件全部 Tailwind 化或清除死样式；`PersonalSelectorModal.vue` 与 `flow-model-selector/SelectorModal.vue` 的条纹样式统一使用 `dark:` 任意变体。
+2. **历史 lint 债务清理**：删除 `debugger`、不可达代码与废弃 `nextTick` 死块（如 `copyModel/index.vue`、`ApiInfoVariables.vue`），`Promise.reject/resolve` → `throw`/`return`，字符串 throw → `Error`/`TypeError`，catch 参数命名与空绑定，重复导入合并、`.reduce` → `for`、非空断言改判空保护、模板字符串、补 `v-for :key` 与拆分 `v-if`/`v-for`、修复 `&nbsp` 缺分号等。
+3. **验证**：
+   - `eslint` 0 error（仅 2 条历史 `v-html` warning）、`oxlint` 0 error、`stylelint` 0 error；
+   - `pnpm build:antd` 11/11 通过；
+   - `scripts/verify-round71.mjs` 亮/暗双模式 25 个受影响页面 0 console error、0 HTTP 4xx/5xx（`/flowoperation/processModel`、`/flowoperation/copyModel` 未在当前账号菜单下发，属权限预期，已从回归清单移除）；另 `/process/report/efficiency`、`/process/report/deptEfficiency`、`/portal/cms/banner`、`/base/systemConfig`、`/org/role` 等已在第 70 轮回归覆盖。
+4. **进度**：全项目剩余手写 `<style>` 规则仅 237 行 / 3 个文件，全部位于 `_core/authentication/components/Verifition`（Vben5 自带验证码组件 211 行）与 `demo/coding/index.vue`（26 行），**旧项目迁移范围内的业务手写样式已全部清零**；保留的 `<style>` 块均为外部 CSS/SCSS/Less 导入（如 `index.less`、`index.scss`、`bpmSplitLayout.less`、`bpmn-viewer.css`）。

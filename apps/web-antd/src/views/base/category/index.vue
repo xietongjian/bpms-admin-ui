@@ -290,7 +290,10 @@ function handleSuccess() {
       </template>
 
       <template #name="{ row }">
-        <span v-html="highlightMatch(row.name)"></span>
+        <span
+          class="[&_.highlight-text]:font-bold [&_.highlight-text]:text-[#ff4d4f]"
+          v-html="highlightMatch(row.name)"
+        ></span>
       </template>
       <template #cName="{ row }">
         {{ companiesMap[row.companyId]?.shortName }}
@@ -303,10 +306,3 @@ function handleSuccess() {
     <CategoryModal ref="categoryModalRef" @success="handleSuccess" />
   </Page>
 </template>
-
-<style lang="scss">
-.highlight-text {
-  font-weight: bold;
-  color: #ff4d4f;
-}
-</style>

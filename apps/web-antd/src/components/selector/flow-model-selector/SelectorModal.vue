@@ -4,6 +4,7 @@ import { computed, nextTick, ref, shallowRef, unref, watch } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 import { CloseCircleOutlined, PictureOutlined } from '@ant-design/icons-vue';
+import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 import { useElementSize } from '@vueuse/core';
 import { Input, Popover, Spin, Table, Tag, Tree } from 'ant-design-vue';
 
@@ -11,7 +12,6 @@ import { getFlowCategoryTreeData } from '#/api/base/category';
 import { getModelInfoPageList } from '#/api/flowable/bpmn/modelInfo';
 
 import { columns } from './selector.data';
-import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 
 const emit = defineEmits(['change']);
 
@@ -313,8 +313,8 @@ function changeScale(e: WheelEvent) {
   if (defaultScale.value < 0.2) {
     defaultScale.value = 0.2;
   }
-  if (defaultScale.value > 2.0) {
-    defaultScale.value = 2.0;
+  if (defaultScale.value > 2) {
+    defaultScale.value = 2;
   }
   defaultScale.value = defaultScale.value + scal;
   bpmnViewer.value?.get('canvas').zoom(defaultScale.value);
@@ -329,11 +329,7 @@ function showPopover(showStatus: boolean, _modelKey: string) {
 
 // 选择树
 function handleSelect(keys, e) {
-  if (e.selectedNodes && e.selectedNodes.length > 0) {
-    currentNode.value = e.selectedNodes[0];
-  } else {
-    currentNode.value = {};
-  }
+  currentNode.value = e.selectedNodes?.[0] ?? {};
   queryParam.value.pageNum = 1;
   unref(pagination).current = 1;
   fetchPageList({});
@@ -347,11 +343,7 @@ defineExpose(modalApi);
       class="group outline outline-1 outline-primary/80 !outline-dotted mb-2 relative"
     >
       <div class="flex flex-wrap gap-y-2 p-1 pr-5 max-h-24 overflow-y-auto">
-        <template
-          v-if="selectedRowsList && selectedRowsList.length > 0"
-          v-for="(item, index) in selectedRowsList"
-          :key="index"
-        >
+        <template v-for="(item, index) in selectedRowsList" :key="index">
           <Tag
             color="processing"
             closable
@@ -360,7 +352,12 @@ defineExpose(modalApi);
             {{ item.modelName }}
           </Tag>
         </template>
-        <span class="text-sm text-foreground/50 p-px" v-else> 请选择人员 </span>
+        <span
+          class="text-sm text-foreground/50 p-px"
+          v-if="!selectedRowsList || selectedRowsList.length === 0"
+        >
+          请选择人员
+        </span>
       </div>
       <span class="h-full flex items-center absolute right-2 top-0">
         <a
@@ -380,7 +377,11 @@ defineExpose(modalApi);
             :click-row-to-expand="false"
             :tree-data="treeData"
             @select="handleSelect"
-            :field-names="{ children: 'children', title: 'name', value: 'code' }"
+            :field-names="{
+              children: 'children',
+              title: 'name',
+              value: 'code',
+            }"
             ref="treeRef"
           />
         </div>
@@ -397,14 +398,14 @@ defineExpose(modalApi);
           />
         </div>
 
-        <div ref="tableContainerRef" class="bg-card border flex-1">
+        <div class="bg-card border flex-1">
           <Table
             :bordered="false"
             size="small"
             :row-class-name="
               (record, index) => (index % 2 === 1 ? 'table-striped' : null)
             "
-            class="ant-table-striped"
+            class="ant-table-striped [&_.table-striped_td]:bg-[#fafafa] dark:[&_.table-striped_td]:bg-[#1d1d1d]"
             :row-selection="rowSelection"
             :columns="columns"
             :data-source="tableData"
@@ -459,13 +460,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-
-<style scoped lang="scss">
-[data-vxe-ui-theme='light'] .ant-table-striped :deep(.table-striped) td {
-  background-color: #fafafa;
-}
-
-[data-vxe-ui-theme='dark'] .ant-table-striped :deep(.table-striped) td {
-  background-color: rgb(29 29 29);
-}
-</style>

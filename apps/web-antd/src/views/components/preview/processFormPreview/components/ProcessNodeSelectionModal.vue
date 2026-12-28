@@ -4,13 +4,13 @@ import { ref, shallowRef } from 'vue';
 // import { BasicModal, useModalInner } from '@/components/Modal';
 import { useVbenModal } from '@vben/common-ui';
 
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
 // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
 import { Col, message, Row } from 'ant-design-vue';
 import NavigatedViewer from 'bpmn-js/lib/NavigatedViewer';
 import { is } from 'bpmn-js/lib/util/ModelUtil';
 
 import { useVbenForm } from '#/adapter/form';
-import { BpmnViewer } from '@dragon-x/bpmn-viewer';
 // import { BasicForm, useForm } from '@/components/Form';
 import { processNodeSelectionFormSchema } from '#/views/flowoperation/processInst/processInst.data';
 
@@ -45,7 +45,10 @@ function handleViewerInit(v) {
 }
 
 function handleSelectElement(element) {
-  const selection = navigatedViewer.value!.get('selection');
+  const selection = navigatedViewer.value?.get('selection');
+  if (!selection) {
+    return;
+  }
   const selectedElements = selection.get();
 
   if (!multiple.value) {
@@ -71,8 +74,11 @@ function handleSelectElement(element) {
 }
 
 function handleChangeSelect(ids) {
-  const selection = navigatedViewer.value!.get('selection');
-  const elementRegistry = navigatedViewer.value!.get('elementRegistry');
+  const selection = navigatedViewer.value?.get('selection');
+  const elementRegistry = navigatedViewer.value?.get('elementRegistry');
+  if (!selection || !elementRegistry) {
+    return;
+  }
   if (multiple.value) {
     const elements = elementRegistry.filter((e) => ids.includes(e.id));
     selection.select(elements);
@@ -80,8 +86,10 @@ function handleChangeSelect(ids) {
     return;
   }
   const element = elementRegistry.find((e) => e.id === ids);
-  selection.select([element]);
-  selectedActivityIds.value = [element.id];
+  if (element) {
+    selection.select([element]);
+    selectedActivityIds.value = [element.id];
+  }
 }
 
 /*  const [registerForm, { setFieldsValue, resetFields, validate, updateSchema }] = useForm({
@@ -97,7 +105,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -227,8 +234,12 @@ defineExpose(modalApi);
 </script>
 
 <template>
-  <BasicModal wrap-class-name="bpmn-viewer-node-select-container ">
-    <Row class="bpmn-container-fill">
+  <BasicModal
+    wrap-class-name="bpmn-viewer-node-select-container [&_.scroll-container]:!pt-0 [&_.scroll-container]:!pb-0 [&_.bpmn-viewer__toolbar]:hidden"
+  >
+    <Row
+      class="bpmn-container-fill relative min-h-[inherit] [&_.bpmn-viewer]:absolute [&_.bpmn-viewer]:inset-0"
+    >
       <Col :span="16">
         <BpmnViewer
           ref="bpmnViewer"
@@ -244,27 +255,3 @@ defineExpose(modalApi);
     </Row>
   </BasicModal>
 </template>
-
-<style lang="scss">
-//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-.bpmn-container-fill {
-  position: relative;
-  min-height: inherit;
-
-  .bpmn-viewer {
-    position: absolute;
-    inset: 0;
-  }
-}
-
-.bpmn-viewer-node-select-container {
-  .scroll-container {
-    padding-top: 0 !important;
-    padding-bottom: 0 !important;
-  }
-
-  .bpmn-viewer__toolbar {
-    display: none;
-  }
-}
-</style>

@@ -105,8 +105,8 @@ const handlePageChange = (page: number) => {
               :key="item.icon"
               :class="
                 item.icon === mValue
-                  ? 'm-icon-wrap-selected col-span-2 flex justify-center'
-                  : 'm-icon-wrap col-span-2 flex justify-center'
+                  ? 'm-icon-wrap-selected col-span-2 flex h-[36px] cursor-pointer items-center justify-center border border-blue'
+                  : 'm-icon-wrap col-span-2 flex h-[36px] cursor-pointer items-center justify-center hover:border hover:border-blue'
               "
               @click="mValue = item.icon"
             >
@@ -134,17 +134,3 @@ const handlePageChange = (page: number) => {
     </template>
   </Input>
 </template>
-<style lang="less" scoped>
-.m-icon-wrap {
-  height: 36px;
-  cursor: pointer;
-}
-.m-icon-wrap:hover {
-  border: 1px solid blue;
-}
-.m-icon-wrap-selected {
-  height: 36px;
-  border: 1px solid blue;
-  cursor: pointer;
-}
-</style>

@@ -109,7 +109,7 @@ defineExpose(drawerApi);
         </div>
       </div>
     </template>
-    <BasicForm class="doc-manage-form-wrapper">
+    <BasicForm class="doc-manage-form-wrapper [&_.vditor-img]:!z-[999]">
       <template #content="{ componentField }">
         <MarkdownEditor
           :model-value="componentField.modelValue || ''"
@@ -120,10 +120,3 @@ defineExpose(drawerApi);
     </BasicForm>
   </BasicDrawer>
 </template>
-<style lang="scss">
-.doc-manage-form-wrapper {
-  .vditor-img {
-    z-index: 999;
-  }
-}
-</style>

@@ -10,7 +10,6 @@ import { Button, message } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { deleteByIds, dictionaryPageList } from '#/api/base/dictionary';
-
 import { PerEnum } from '#/enums/perEnum';
 
 import { columns, searchFormSchema } from './dictionary.data';
@@ -160,7 +159,9 @@ defineExpose({
 });
 </script>
 <template>
-  <div class="bg-white overflow-hidden dictionary h-full">
+  <div
+    class="dictionary h-full overflow-hidden bg-white [&_.vben-basic-table-form-container]:p-0 [&_.vben-basic-table-form-container_.vben-basic-form]:mb-0"
+  >
     <BasicTable table-title="数据字典">
       <template #toolbar-tools>
         <Button
@@ -168,9 +169,9 @@ defineExpose({
           :disabled="dictTypeId === ''"
           type="primary"
           @click="handleCreate"
-          >
-新增
-</Button>
+        >
+          新增
+        </Button>
       </template>
       <template #action="{ row }">
         <VbenTableAction :actions="createActions(row)" />
@@ -179,15 +180,3 @@ defineExpose({
     <DictionaryModal ref="dictionaryModalRef" @success="handleSuccess" />
   </div>
 </template>
-
-<style lang="scss">
-.dictionary {
-  .vben-basic-table-form-container {
-    padding: 0;
-
-    .vben-basic-form {
-      margin-bottom: 0;
-    }
-  }
-}
-</style>

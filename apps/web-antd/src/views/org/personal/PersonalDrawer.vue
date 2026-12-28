@@ -397,15 +397,3 @@ defineExpose(drawerApi);
     </div>
   </BasicDrawer>
 </template>
-
-<style scoped lang="scss">
-.personal-tabs {
-  :deep(.ant-tabs-tab-active) {
-    background-color: rgb(0 0 0 / 4%);
-  }
-
-  :deep(.ant-tabs .ant-tabs-content) {
-    display: none;
-  }
-}
-</style>

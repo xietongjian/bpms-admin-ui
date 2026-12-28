@@ -41,9 +41,9 @@ const treeHeight = computed(() => {
 });
 
 const bpmnPreviewModalRef = ref();
-  const processFormPreviewDrawerRef = ref();
-  const formDataEditModalRef = ref();
-  const editProcessTitleModalRef = ref();
+const processFormPreviewDrawerRef = ref();
+const formDataEditModalRef = ref();
+const editProcessTitleModalRef = ref();
 const treeData = ref<any[]>([]);
 const treeLoading = ref<boolean>(false);
 const currentModelInfo = ref<Recordable<any>>({});
@@ -355,11 +355,3 @@ async function handleSelect(node: any, _e?: any) {
     />
   </ColPage>
 </template>
-
-<style lang="scss" scoped>
-.modelInfo-roles {
-  > span {
-    margin-right: 4px;
-  }
-}
-</style>

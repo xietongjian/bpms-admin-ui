@@ -1,59 +1,34 @@
-<template>
-  <ColPage
-      :left-max-width="50"
-      :left-min-width="10"
-      :left-width="20"
-      :split-handle="false"
-      :left-collapsed-width="5"
-      :split-line="false"
-      :resizable="true"
-      :left-collapsible="true"
-      :auto-content-height="true"
-      content-class="h-full">
-    <template #left>
-      <div class="h-full bg-card" >
-        <FlowCategoryTree class="h-full" @select="handleSelect"/>
-      </div>
-    </template>
-    <div class="bg-card h-full">
-      <BasicTable>
-        <template #action="{ row }">
-          <VbenTableAction :actions="createActions(row)"/>
-        </template>
-      </BasicTable>
-
-      <ModelInfoModal ref="modelInfoModalRef" @success="handleSuccess"/>
-      <BpmnPreviewModal ref="bpmnPreviewModalRef" @success="handleSuccess"/>
-    </div>
-  </ColPage>
-</template>
 <script lang="ts" setup>
-import {PerEnum} from '#/enums/perEnum';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {VxeGridProps, VxeGridListeners} from '#/adapter/vxe-table';
-import {BpmnPreviewModal} from '#/views/components/preview';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
+import { ColPage } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import type {Recordable} from '@vben/types';
-import {ColPage, Page} from '@vben/common-ui';
-
-import {ref, nextTick} from 'vue';
 import {
-  getModelInfoPageList,
   deleteByIds,
+  getModelInfoPageList,
   publishBpmn,
   stopBpmn,
 } from '#/api/flowable/bpmn/modelInfo';
+import { PerEnum } from '#/enums/perEnum';
 import FlowCategoryTree from '#/views/components/leftTree/FlowCategoryTree.vue';
+import { BpmnPreviewModal } from '#/views/components/preview';
 import ModelInfoModal from '#/views/flowable/bpmn/modelInfo/ModelInfoModal.vue';
-import {columns, searchFormSchema} from './modelInfo.data';
-import {message} from 'ant-design-vue'
+
+import { columns, searchFormSchema } from './modelInfo.data';
 
 const PerPrefix = 'Bpmn:';
 const currentCategory = ref<Recordable<any>>({});
 const loadingRef = ref(false);
-const modelInfoModalRef = ref(),
-    bpmnPreviewModalRef = ref();
+const bpmnPreviewModalRef = ref();
+const modelInfoModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -73,7 +48,7 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps = {
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   border: false,
   keepSource: true,
@@ -82,7 +57,7 @@ const gridOptions: VxeGridProps = {
   round: false,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         return await getModelInfoPageList({
           query: {
             pageNum: page.currentPage,
@@ -95,10 +70,10 @@ const gridOptions: VxeGridProps = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function createActions(record: Recordable<any>) {
-  const {status} = record;
+  const { status } = record;
   return [
     {
       icon: 'ant-design:partition-outlined',
@@ -148,7 +123,7 @@ function createActions(record: Recordable<any>) {
 }
 
 function handlePreview(record: Recordable<any>) {
-  bpmnPreviewModalRef.value.setData({modelKey: record.modelKey});
+  bpmnPreviewModalRef.value.setData({ modelKey: record.modelKey });
   bpmnPreviewModalRef.value.open();
 }
 
@@ -169,25 +144,25 @@ function handleDelete(record: Recordable<any>) {
 function handlePublish(record: Recordable<any>) {
   loadingRef.value = true;
   publishBpmn(record.modelId)
-      .then((res) => {
-        tableApi.reload();
-        message.success('发布成功！', 2);
-      })
-      .finally(() => {
-        loadingRef.value = false;
-      });
+    .then((res) => {
+      tableApi.reload();
+      message.success('发布成功！', 2);
+    })
+    .finally(() => {
+      loadingRef.value = false;
+    });
 }
 
 async function handleStop(record: Recordable<any>) {
   loadingRef.value = true;
   try {
-    const {success, msg} = await stopBpmn(record.modelId);
+    const { success, msg } = await stopBpmn(record.modelId);
     if (success) {
       tableApi.reload();
       message.success(msg);
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     loadingRef.value = false;
   }
@@ -199,15 +174,37 @@ function handleSuccess() {
 
 function handleSelect(node: any) {
   currentCategory.value = node;
-  let searchInfo = {categoryCode: node ? node.code : ''};
-  tableApi.reload({searchInfo});
+  let searchInfo = { categoryCode: node ? node.code : '' };
+  tableApi.reload({ searchInfo });
 }
 </script>
+<template>
+  <ColPage
+    :left-max-width="50"
+    :left-min-width="10"
+    :left-width="20"
+    :split-handle="false"
+    :left-collapsed-width="5"
+    :split-line="false"
+    :resizable="true"
+    :left-collapsible="true"
+    :auto-content-height="true"
+    content-class="h-full"
+  >
+    <template #left>
+      <div class="h-full bg-card">
+        <FlowCategoryTree class="h-full" @select="handleSelect" />
+      </div>
+    </template>
+    <div class="bg-card h-full">
+      <BasicTable>
+        <template #action="{ row }">
+          <VbenTableAction :actions="createActions(row)" />
+        </template>
+      </BasicTable>
 
-<style lang="scss" scoped>
-.modelInfo-roles {
-  > span {
-    margin-right: 4px;
-  }
-}
-</style>
+      <ModelInfoModal ref="modelInfoModalRef" @success="handleSuccess" />
+      <BpmnPreviewModal ref="bpmnPreviewModalRef" @success="handleSuccess" />
+    </div>
+  </ColPage>
+</template>

@@ -1,37 +1,17 @@
-<template>
-  <div class="h-full h-full">
-    <Spin
-      wrapperClassName="h-full w-full custom-spin-container"
-      :spinning="loading"
-      size="large"
-    >
-      <iframe
-        class="!w-full !h-full border-0"
-        :src="frameSrc"
-        ref="frameRef"
-      ></iframe>
-    </Spin>
-  </div>
-</template>
-
 <script lang="ts" setup>
-import { ref, unref, onMounted, nextTick, watch, computed } from 'vue';
-import { Spin, message } from 'ant-design-vue';
-import { getViewportOffset } from '#/utils/domUtils';
+import { computed, nextTick, onMounted, ref, unref, watch } from 'vue';
+
+// import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
+import { usePreferences } from '@vben/preferences';
 // import { useWindowSizeFn } from '@vben/hooks';
 import { useAccessStore } from '@vben/stores';
+
+import { message, Spin } from 'ant-design-vue';
 
 // import { useDesign } from '@/hooks/web/useDesign';
 // import { getToken } from '@/utils/auth';
 import { getBpmnByModelId } from '#/api/flowable/bpmn/modelInfo';
-// import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
-import { usePreferences } from '@vben/preferences';
-
-const { isDark } = usePreferences();
-const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
-
-const bpmnModeler = ref<any>();
-const issuesMap = ref({});
+import { getViewportOffset } from '#/utils/domUtils';
 
 const props = defineProps({
   modelId: {
@@ -51,10 +31,14 @@ const props = defineProps({
     default: () => {},
   },
 });
+const emit = defineEmits(['onLoadSuccess']);
+const { isDark } = usePreferences();
+const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
+
+const bpmnModeler = ref<any>();
+const issuesMap = ref({});
 
 const frameSrc = '/static/bpmn/designer/index.html';
-
-const emit = defineEmits(['onLoadSuccess']);
 
 const loading = ref(false);
 const topRef = ref(50);
@@ -99,21 +83,21 @@ function init() {
         try {
           emit('onLoadSuccess', _frame);
           handleLoadSuccess(_frame);
-        } catch (e) {
+        } catch {
           console.warn('未定义加载成功回调函数 - 【onLoadSuccess】');
         }
         fitHeight();
       });
     } else {
-      iframe.onload = () => {
+      iframe.addEventListener('load', () => {
         try {
           emit('onLoadSuccess', _frame);
           handleLoadSuccess(iframe);
-        } catch (e) {
+        } catch {
           console.warn('未定义加载成功回调函数 - 【onLoadSuccess】');
         }
         fitHeight();
-      };
+      });
     }
   });
 }
@@ -121,7 +105,6 @@ function init() {
 const initCallback = (modeler) => {
   modeler.on('linting.completed', ({ issues }) => {
     issuesMap.value = issues;
-    console.log(issues);
   });
 };
 
@@ -167,8 +150,8 @@ const loadModelXml = async () => {
           bpmnModeler.value?.get('canvas').zoom('fit-viewport', {});
           loading.value = false;
         })
-        .catch((e) => {
-          message.error('加载设计器XML失败！', e);
+        .catch((error) => {
+          message.error('加载设计器XML失败！', error);
           loading.value = false;
         });
 
@@ -176,8 +159,8 @@ const loadModelXml = async () => {
     } else {
       loading.value = false;
     }
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     loading.value = false;
   }
@@ -189,10 +172,6 @@ async function updateModelInfo() {
   if (!iframeContentWindow || !iframeContentWindow.updateModelInfo) {
     return;
   }
-  console.log('更新流程信息: ', {
-    modelKey: props.modelKey,
-    modelName: props.modelName,
-  });
   // 新增内容，手动设置模板id和名称
   iframeContentWindow.updateModelInfo({
     id: props.modelKey,
@@ -210,12 +189,9 @@ const hideSaveBtn = (iframe) => {
     const btns = iframeWindow.document.querySelector(
       '.bpmn-toolbar .arco-btn-group',
     );
-    if (btns) {
-      if (btns.children) {
-        if (btns.children[0].innerText === '保存') {
-          btns.children[0].style.display = 'none';
-        }
-      }
+    const firstBtn = btns?.children?.[0];
+    if (firstBtn?.innerText === '保存') {
+      firstBtn.style.display = 'none';
     }
   }
 };
@@ -254,11 +230,18 @@ defineExpose({
 });
 </script>
 
-<style lang="scss">
-.custom-spin-container {
-  .ant-spin-container {
-    width: 100%;
-    height: 100%;
-  }
-}
-</style>
+<template>
+  <div class="h-full h-full">
+    <Spin
+      wrapper-class-name="h-full w-full custom-spin-container [&_.ant-spin-container]:h-full [&_.ant-spin-container]:w-full"
+      :spinning="loading"
+      size="large"
+    >
+      <iframe
+        class="!w-full !h-full border-0"
+        :src="frameSrc"
+        ref="frameRef"
+      ></iframe>
+    </Spin>
+  </div>
+</template>

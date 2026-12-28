@@ -1,71 +1,29 @@
-<template>
-  <div class="flow-variable-setting">
-    <div class="px-6 pt-2 flex justify-end">
-      <Button type="link" @click="downloadTemplate">下载模板</Button>
-      <Button class="ml-2" type="link" @click="openUploadModal">导入</Button>
-    </div>
-    <BasicTable
-      :loading="true"
-      class="variable-table"
-      ref="tableRef"
-      v-bind="gridOptions"
-    >
-      <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
-      </template>
-      <template #innerVariableRender="{ row }">
-        <Tag v-if="row.innerVariable" color="#87d068">是</Tag>
-        <Tag v-else>否</Tag>
-      </template>
-    </BasicTable>
-
-    <div class="w-[500px] m-auto">
-      <Button
-        :loading="gridOptions.loading"
-        type="dashed"
-        class="w-full"
-        @click="handleAddRow"
-        >添加流程变量</Button
-      >
-      <!--      <a-button type="primary" style="width: 100%;" @click="handleSubmit">保存</a-button>-->
-    </div>
-    <div class="h-[50px]"></div>
-
-    <FlowVariableFileModal
-      ref="flowVariableFileModalRef"
-      @success="handleResetVariables"
-    />
-  </div>
-</template>
-
 <script lang="ts" setup>
+import type { ActionItem } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import {
   defineComponent,
+  nextTick,
+  onMounted,
   reactive,
   ref,
   watch,
-  onMounted,
-  nextTick,
 } from 'vue';
-import { vxeFlowVariableTableColumns } from './modelInfo.data';
+
+import { Button, message, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   downloadVariableTemplate,
   getProcessVariableByModelKey,
   saveOrUpdateProcessVariable,
 } from '#/api/flowable/bpmn/modelInfo';
-import { Tag, Button, message } from 'ant-design-vue';
-import type { ActionItem } from '@vben/common-ui';
-
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import { downloadByUrl } from '#/utils/file/download';
 import FlowVariableFileModal from '#/views/form/components/FlowVariableFileModal.vue';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 
-const flowVariableFileModalRef = ref();
-
-defineComponent({
-  name: 'FlowVariableSetting',
-});
+import { vxeFlowVariableTableColumns } from './modelInfo.data';
 
 const props = defineProps({
   modelId: {
@@ -84,6 +42,12 @@ const props = defineProps({
     type: String,
     default: 'custom',
   },
+});
+
+const flowVariableFileModalRef = ref();
+
+defineComponent({
+  name: 'FlowVariableSetting',
 });
 
 const loadingRef = ref(false);
@@ -132,7 +96,7 @@ const gridOptions = reactive<VxeGridProps>({
   editConfig: {
     trigger: 'click',
     mode: 'row',
-    /*beforeEditMethod({row, rowIndex}) {
+    /* beforeEditMethod({row, rowIndex}) {
         if (rowIndex === 1) {
           return false
         }
@@ -146,18 +110,18 @@ const gridOptions = reactive<VxeGridProps>({
   editRules: {
     key: [
       { required: true, trigger: 'blur', content: '请输入变量标识' },
-      { pattern: '^[a-zA-Z_$][a-zA-Z\\d_$]*$', content: '格式不正确' },
+      { pattern: String.raw`^[a-zA-Z_$][a-zA-Z\d_$]*$`, content: '格式不正确' },
       {
         validator({ cellValue }) {
-          const { fullData } = tableApi.grid?.getTableData();
+          const { fullData } = tableApi.grid?.getTableData() ?? {
+            fullData: [],
+          };
           // 判断是否有重复的key
           const keyMap = {};
-          if (fullData.length === 1) {
-            if (!fullData[0].key) {
-              return new Error('请输入变量标识');
-            }
+          if (fullData.length === 1 && !fullData[0].key) {
+            return new Error('请输入变量标识');
           }
-          for (let item of fullData) {
+          for (const item of fullData) {
             if (!item.key) {
               return new Error('请输入变量标识');
             }
@@ -206,7 +170,6 @@ function openUploadModal() {
 }
 // 上传完成后重新更新表格数据
 function handleResetVariables(newData: any[] = []) {
-  console.log('imported new variables', newData);
   newData.forEach(({ fieldName, fieldSn }) => {
     tableApi.grid?.insertAt({ value: fieldName, key: fieldSn }, -1);
   });
@@ -238,7 +201,7 @@ const createActions = (record) => {
 async function handleSubmit() {
   await nextTick();
   if (!props.modelKey) {
-    return Promise.reject(false);
+    return false;
   }
   gridOptions.loading = true;
   const $table = tableApi.grid;
@@ -248,15 +211,13 @@ async function handleSubmit() {
       console.error(errMap);
       gridOptions.loading = false;
     } else {
-      const { fullData } = $table!.getTableData();
-      if (fullData.length === 1) {
-        if (!fullData[0].key) {
-          return Promise.reject(false);
-        }
+      const { fullData } = $table.getTableData();
+      if (fullData.length === 1 && !fullData[0].key) {
+        return false;
       }
       // 判断是否有重复的key
       const keyMap = {};
-      for (let item of fullData) {
+      for (const item of fullData) {
         if (keyMap[item.key]) {
           message.error({
             content: '存在重复的变量标识',
@@ -264,7 +225,7 @@ async function handleSubmit() {
           });
           gridOptions.loading = false;
 
-          return Promise.reject(false);
+          return false;
         }
         keyMap[item.key] = true;
       }
@@ -286,16 +247,16 @@ async function handleSubmit() {
       if (success) {
         message.success({ content: msg, style: { marginTop: '40px' } });
         gridOptions.loading = false;
-        return Promise.resolve(true);
+        return true;
       } else {
         message.error(msg);
         gridOptions.loading = false;
-        return Promise.reject(false);
+        return false;
       }
     }
   } else {
     gridOptions.loading = false;
-    return Promise.reject(false);
+    return false;
   }
 }
 
@@ -320,19 +281,45 @@ defineExpose({
 });
 </script>
 
-<style lang="scss">
-.flow-variable-setting {
-  border: 1px solid var(--border-color);
-  border-top: 0;
-  height: 100%;
-  overflow-y: auto;
-  max-width: 1200px;
-  margin: auto;
+<template>
+  <div
+    class="flow-variable-setting mx-auto h-full max-w-[1200px] overflow-y-auto border border-[var(--border-color)] border-t-0"
+  >
+    <div class="px-6 pt-2 flex justify-end">
+      <Button type="link" @click="downloadTemplate">下载模板</Button>
+      <Button class="ml-2" type="link" @click="openUploadModal">导入</Button>
+    </div>
+    <BasicTable
+      :loading="true"
+      class="variable-table h-auto w-full flex-1"
+      ref="tableRef"
+      v-bind="gridOptions"
+    >
+      <template #action="{ row }">
+        <VbenTableAction :actions="createActions(row)" />
+      </template>
+      <template #innerVariableRender="{ row }">
+        <Tag v-if="row.innerVariable" color="#87d068">是</Tag>
+        <Tag v-else>否</Tag>
+      </template>
+    </BasicTable>
 
-  .variable-table {
-    width: 100%;
-    height: auto;
-    flex: 1;
-  }
-}
-</style>
+    <div class="w-[500px] m-auto">
+      <Button
+        :loading="gridOptions.loading"
+        type="dashed"
+        class="w-full"
+        @click="handleAddRow"
+      >
+        添加流程变量
+      </Button>
+      <!--      <a-button type="primary" style="width: 100%;" @click="handleSubmit">保存</a-button>-->
+    </div>
+    <div class="h-[50px]"></div>
+
+    <FlowVariableFileModal
+      ref="flowVariableFileModalRef"
+      @success="handleResetVariables"
+    />
+  </div>
+</template>

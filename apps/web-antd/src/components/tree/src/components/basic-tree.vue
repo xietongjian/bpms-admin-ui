@@ -404,7 +404,12 @@ defineExpose(instance);
   <Card
     v-bind="$attrs"
     :bordered="false"
-    :class="cn(props.class)"
+    :class="
+      cn(
+        props.class,
+        '[&_.ant-tree-title]:relative [&_.ant-tree-title]:flex [&_.ant-tree-title]:items-center',
+      )
+    "
     :head-style="props.headStyle"
     :size="props.size"
     :title="props.title"
@@ -459,13 +464,3 @@ defineExpose(instance);
     </div>
   </Card>
 </template>
-
-<style lang="scss" scoped>
-:deep(.ant-tree) {
-  .ant-tree-title {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-}
-</style>

@@ -27,14 +27,16 @@ const searchValue = ref('');
 const displayTreeData = computed(() => {
   const keyword = searchValue.value.trim();
   if (!keyword) return treeData.value;
-  const filter = (nodes: any[]): any[] =>
-    nodes.reduce((acc: any[], node) => {
+  const filter = (nodes: any[]): any[] => {
+    const result: any[] = [];
+    for (const node of nodes) {
       const children = node.children ? filter(node.children) : [];
       if (node.name?.includes(keyword) || children.length > 0) {
-        acc.push({ ...node, children });
+        result.push({ ...node, children });
       }
-      return acc;
-    }, []);
+    }
+    return result;
+  };
   return filter(treeData.value);
 });
 
@@ -126,7 +128,9 @@ onMounted(async () => {
   <div class="mt-4 flex flex-row p-2">
     <div class="w-80 min-h-50 shrink-0 bg-card">
       <Affix :offset-top="77">
-        <div class="helper-tree-panel">
+        <div
+          class="helper-tree-panel rounded-[6px] border border-border p-[12px]"
+        >
           <Input.Search
             v-model:value="searchValue"
             allow-clear
@@ -141,7 +145,7 @@ onMounted(async () => {
               :field-names="fieldNames"
               :expanded-keys="expandedKeys"
               :selected-keys="selectedKeys"
-              class="helper-tree"
+              class="helper-tree max-h-[calc(100vh-235px)] overflow-y-auto"
               @select="handleSelect"
             >
               <template #icon="item">
@@ -160,7 +164,9 @@ onMounted(async () => {
 
     <div class="ml-4 min-w-0 flex-1 overflow-x-auto bg-card p-4">
       <Spin v-if="detail?.name" :spinning="detailLoading">
-        <div class="helper-api-doc">
+        <div
+          class="helper-api-doc [&_pre]:overflow-auto [&_pre]:rounded-[6px] [&_pre]:bg-[hsl(var(--muted))] [&_pre]:p-[12px] [&_pre]:text-[hsl(var(--foreground))]"
+        >
           <ApiDocContainer :detail="detail" />
         </div>
       </Spin>
@@ -168,27 +174,3 @@ onMounted(async () => {
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.helper-tree-panel {
-  padding: 12px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 6px;
-}
-
-.helper-tree {
-  max-height: calc(100vh - 235px);
-  overflow-y: auto;
-}
-
-// ApiDocContainer 里的示例块沿用旧项目的浅灰底，暗黑模式下改用语义色
-.helper-api-doc {
-  :deep(pre) {
-    padding: 12px;
-    overflow: auto;
-    color: hsl(var(--foreground));
-    background: hsl(var(--muted));
-    border-radius: 6px;
-  }
-}
-</style>

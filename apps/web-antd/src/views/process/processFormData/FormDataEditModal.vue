@@ -1,77 +1,19 @@
-<template>
-  <BasicModal wrap-class-name="launch-container">
-    <template #title>
-      <Row class="flex items-center">
-        <Col span="16">
-          <Space>
-            <span class="launch-header-title">
-              {{
-                t('process.message.editDataTitle', {
-                  title: flowBaseInfo?.procInstName || flowBaseInfo?.name,
-                })
-              }}
-            </span>
-          </Space>
-        </Col>
-        <Col span="8" class="text-right">
-          <Space>
-            <Button
-              :disabled="submitLoading"
-              :loading="submitLoading"
-              type="primary"
-              @click="doSave"
-            >
-              {{ t('process.action.save') }}
-            </Button>
-            <Button @click="doBack"> {{ t('common.closeText') }} </Button>
-          </Space>
-        </Col>
-      </Row>
-    </template>
-    <div class="form-data-edit-container">
-      <div class="bg-white launch-header p-2">
-        <div class="p-2 launch-header-desc" style="padding-top: 0">
-          <Tag
-            >{{ t('common.owningDepartment') }}：{{
-              flowBaseInfo.ownDeptName || '-'
-            }}</Tag
-          >
-          <Tag>
-            {{ t('common.processBp') }}：
-            <EmpInfo
-              :no="flowBaseInfo.processDockingNo"
-              :name="flowBaseInfo.processDockingName"
-            >
-              {{ flowBaseInfo.processDockingName || '-' }}
-            </EmpInfo>
-          </Tag>
-        </div>
-      </div>
-      <FormContainer
-        ref="formContainerRef"
-        :form-type="flowBaseInfo.formType"
-        :model-key="processBaseInfo.modelKey"
-        :biz-id="processBaseInfo.bizId"
-        :proc-inst-id="processBaseInfo.procInstId"
-        :task-id="processBaseInfo.taskId"
-        :view-type="processBaseInfo.viewType || 'launch'"
-      />
-    </div>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref, unref, nextTick } from 'vue';
-import { Space, Tag, Row, Col, Modal, Button } from 'ant-design-vue';
+import { nextTick, ref, unref } from 'vue';
+
 import { useVbenModal } from '@vben/common-ui';
-import FormContainer from '#/views/process/components/FormContainer.vue';
-import { getProdModelInfoByModelKeyAndProcInstId } from '#/api/process/process';
-import { EmpInfo } from '#/views/components/EmpInfo';
-import { updateCustomFormData } from '#/api/process/customForm';
-import { getActivityFormItemDefByFormDefId } from '#/api/form/customForm';
 import { useI18n } from '@vben/locales';
 
-const { t } = useI18n();
+import { Button, Col, Modal, Row, Space, Tag } from 'ant-design-vue';
+
+import { getActivityFormItemDefByFormDefId } from '#/api/form/customForm';
+import { updateCustomFormData } from '#/api/process/customForm';
+import { getProdModelInfoByModelKeyAndProcInstId } from '#/api/process/process';
+import { EmpInfo } from '#/views/components/EmpInfo';
+import FormContainer from '#/views/process/components/FormContainer.vue';
+
 const emit = defineEmits(['success']);
+const { t } = useI18n();
 const flowBaseInfo = ref<any>({});
 const processBaseInfo = ref<any>({});
 const formContainerRef = ref();
@@ -167,23 +109,23 @@ function initData() {
   });
 
   nextTick(() => {
-    window['currentUser'] = null;
-    window['procInstId'] = procInstId;
-    window['modelKey'] = modelKey;
-    window['bizId'] = bizId;
-    window['onSubmitSuccess'] = (res: any) => {
+    window.currentUser = null;
+    window.procInstId = procInstId;
+    window.modelKey = modelKey;
+    window.bizId = bizId;
+    window.onSubmitSuccess = (res: any) => {
       countDown(res, () => {});
     };
-    window['onSaveSuccess'] = (res: any) => {
+    window.onSaveSuccess = (res: any) => {
       countDown(res, () => {});
     };
-    window['onSubmitFail'] = (res: any) => {
+    window.onSubmitFail = (res: any) => {
       Modal.error({
         title: t('process.title.prompt'),
         content: (res && res.msg) || t('process.message.submitFormFailed'),
       });
     };
-    window['onSaveFail'] = (res: any) => {
+    window.onSaveFail = (res: any) => {
       Modal.error({
         title: t('process.title.prompt'),
         content: (res && res.msg) || t('process.message.saveDataFailed'),
@@ -252,7 +194,7 @@ async function doSubmit(status: string) {
       });
       submitLoading.value = false;
     }
-  } catch (e) {
+  } catch {
     submitLoading.value = false;
   }
 }
@@ -267,8 +209,64 @@ async function doSave() {
 
 defineExpose(modalApi);
 </script>
-<style lang="less" scoped>
-.form-data-edit-container {
-  max-height: calc(100vh - 140px);
-}
-</style>
+<template>
+  <BasicModal wrap-class-name="launch-container">
+    <template #title>
+      <Row class="flex items-center">
+        <Col span="16">
+          <Space>
+            <span class="launch-header-title">
+              {{
+                t('process.message.editDataTitle', {
+                  title: flowBaseInfo?.procInstName || flowBaseInfo?.name,
+                })
+              }}
+            </span>
+          </Space>
+        </Col>
+        <Col span="8" class="text-right">
+          <Space>
+            <Button
+              :disabled="submitLoading"
+              :loading="submitLoading"
+              type="primary"
+              @click="doSave"
+            >
+              {{ t('process.action.save') }}
+            </Button>
+            <Button @click="doBack"> {{ t('common.closeText') }} </Button>
+          </Space>
+        </Col>
+      </Row>
+    </template>
+    <div class="form-data-edit-container">
+      <div class="bg-white launch-header p-2">
+        <div class="p-2 launch-header-desc" style="padding-top: 0">
+          <Tag>
+            {{ t('common.owningDepartment') }}：{{
+              flowBaseInfo.ownDeptName || '-'
+            }}
+          </Tag>
+          <Tag>
+            {{ t('common.processBp') }}：
+            <EmpInfo
+              :no="flowBaseInfo.processDockingNo"
+              :name="flowBaseInfo.processDockingName"
+            >
+              {{ flowBaseInfo.processDockingName || '-' }}
+            </EmpInfo>
+          </Tag>
+        </div>
+      </div>
+      <FormContainer
+        ref="formContainerRef"
+        :form-type="flowBaseInfo.formType"
+        :model-key="processBaseInfo.modelKey"
+        :biz-id="processBaseInfo.bizId"
+        :proc-inst-id="processBaseInfo.procInstId"
+        :task-id="processBaseInfo.taskId"
+        :view-type="processBaseInfo.viewType || 'launch'"
+      />
+    </div>
+  </BasicModal>
+</template>

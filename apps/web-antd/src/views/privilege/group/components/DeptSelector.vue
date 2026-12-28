@@ -1,47 +1,12 @@
-<template>
-  <div class="dept-selector">
-    <div class="mb-2">
-      <a-input-search
-        v-model:value="keyword"
-        placeholder="请输入名称/编码"
-        enter-button="搜索"
-        style="width: 320px"
-        allow-clear
-        @clear="handleSearch"
-        @search="handleSearch"
-      />
-    </div>
-    <Table
-      size="small"
-      bordered
-      :key="tableKey"
-      :data-source="deptList"
-      :columns="departmentSelectorColumns as any"
-      :default-expand-all-rows="expandAllFlag"
-      :default-expanded-row-keys="expandedRowKeys"
-      :expand-icon="customExpandIcon"
-      row-key="id"
-      :scroll="{ y: 420 }"
-      :row-selection="rowSelection"
-      :pagination="false"
-    >
-      <template #bodyCell="{ column, text, record }">
-        <template v-if="column.dataIndex === 'name'">
-          <span :style="{ color: record.sourceType == 1 ? '#531dab' : '#333' }">{{ text }}</span>
-        </template>
-      </template>
-    </Table>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch, h, nextTick } from 'vue';
-import { Table } from 'ant-design-vue';
-import { departmentSelectorColumns } from './setDataAcl.data';
-import { getOrgTree } from '#/api/privilege/dataAcl';
-import { PlusSquareOutlined, MinusSquareOutlined } from '@ant-design/icons-vue';
+import { h, nextTick, onMounted, ref, watch } from 'vue';
 
-let sourceTreeData: any[] = [];
+import { MinusSquareOutlined, PlusSquareOutlined } from '@ant-design/icons-vue';
+import { Table } from 'ant-design-vue';
+
+import { getOrgTree } from '#/api/privilege/dataAcl';
+
+import { departmentSelectorColumns } from './setDataAcl.data';
 
 const props = defineProps({
   selectedKeys: {
@@ -49,7 +14,11 @@ const props = defineProps({
     default: () => [],
   },
 });
+
 const emit = defineEmits(['change']);
+
+let sourceTreeData: any[] = [];
+
 const deptList = ref<any>([]);
 const keyword = ref('');
 const tableKey = ref(0);
@@ -98,7 +67,10 @@ function customExpandIcon(props: any) {
   const type = expanded ? MinusSquareOutlined : PlusSquareOutlined;
   return h(
     'span',
-    { onClick: (e: any) => onExpand(record, e), style: { cursor: 'pointer', marginRight: '5px' } },
+    {
+      onClick: (e: any) => onExpand(record, e),
+      style: { cursor: 'pointer', marginRight: '5px' },
+    },
     h(type),
   );
 }
@@ -122,7 +94,8 @@ function filterTreeDataFunctional(treeData: any[], keyword: string) {
         if (node.children && node.children.length > 0) {
           node.children = filterNodes(node.children);
         }
-        const nameMatch = node.name && node.name.toLowerCase().includes(searchTerm);
+        const nameMatch =
+          node.name && node.name.toLowerCase().includes(searchTerm);
         const hasMatchingChildren = node.children && node.children.length > 0;
         return nameMatch || hasMatchingChildren;
       });
@@ -132,8 +105,40 @@ function filterTreeDataFunctional(treeData: any[], keyword: string) {
 }
 </script>
 
-<style lang="scss" scoped>
-.dept-selector {
-  height: 460px;
-}
-</style>
+<template>
+  <div class="dept-selector h-[460px]">
+    <div class="mb-2">
+      <a-input-search
+        v-model:value="keyword"
+        placeholder="请输入名称/编码"
+        enter-button="搜索"
+        style="width: 320px"
+        allow-clear
+        @clear="handleSearch"
+        @search="handleSearch"
+      />
+    </div>
+    <Table
+      size="small"
+      bordered
+      :key="tableKey"
+      :data-source="deptList"
+      :columns="departmentSelectorColumns as any"
+      :default-expand-all-rows="expandAllFlag"
+      :default-expanded-row-keys="expandedRowKeys"
+      :expand-icon="customExpandIcon"
+      row-key="id"
+      :scroll="{ y: 420 }"
+      :row-selection="rowSelection"
+      :pagination="false"
+    >
+      <template #bodyCell="{ column, text, record }">
+        <template v-if="column.dataIndex === 'name'">
+          <span
+            :style="{ color: record.sourceType === 1 ? '#531dab' : '#333' }"
+            >{{ text }}</span>
+        </template>
+      </template>
+    </Table>
+  </div>
+</template>

@@ -40,7 +40,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -106,7 +105,7 @@ defineExpose(modalApi);
       <template #field3="slotProps">
         <Input placeholder="请输入" v-bind="slotProps.componentProps" />
       </template>
-      <template #icon="{ model, field }">
+      <template #icon>
         <Upload
           style="margin: auto"
           name="avatar"
@@ -131,15 +130,3 @@ defineExpose(modalApi);
     </BasicForm>
   </BasicModal>
 </template>
-<style lang="scss">
-.iconInfo_form .local_urlValue {
-  width: calc(100% - 100px);
-  margin-bottom: 0;
-  margin-left: -1px;
-  border-right: 0;
-
-  .ant-input {
-    border-radius: 0 6px 6px 0;
-  }
-}
-</style>

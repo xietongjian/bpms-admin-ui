@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { computed, h, nextTick, reactive, ref, unref, watch } from 'vue';
-
 import { useRouter } from 'vue-router';
 
 import { useVbenDrawer } from '@vben/common-ui';
@@ -49,7 +48,7 @@ import CurrentApprover from '#/views/components/process/CurrentApprover.vue';
 
 import ProcessHeaderInfo from './components/ProcessHeaderInfo.vue';
 
-const emit = defineEmits(['reload', 'visible-change', 'on-close']);
+const emit = defineEmits(['reload', 'visible-change', 'onClose']);
 const reminderAuthPointer = ref(null);
 const turnReadAuthPointer = ref(null);
 const revokeAuthPointer = ref(null);
@@ -138,7 +137,7 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
         initData();
       }
     } else {
-      emit('on-close');
+      emit('onClose');
     }
   },
   onConfirm() {
@@ -190,7 +189,7 @@ async function initData() {
     checkAuthPointer(flowBaseInfo.value?.authPoints);
   } catch (error) {
     flowBaseInfo.value = {};
-    console.error('查询流程基本信息异常！' + error);
+    console.error(`查询流程基本信息异常！${error}`);
   }
 }
 
@@ -336,12 +335,11 @@ async function handleRevoke() {
     }
   } catch (error) {
     console.error(error);
-    message.error('撤回流程异常！' + error.message);
+    message.error(`撤回流程异常！${error.message}`);
   }
 }
 
 function handleTurnRead() {
-  debugger;
   const actionType = 'reviewTask';
   const multiple = true;
   const { procInstId, bizId, taskId, modelKey } = unref(params);
@@ -374,7 +372,6 @@ async function loadCurrTaskApplyersByBusinessKey() {
           const haveApprovePrivilege = res.some(
             (item) => item.code === username,
           );
-          console.log('是否有权限审批', haveApprovePrivilege);
           // if(!haveApprovePrivilege){
           //   goBack('');
           // }
@@ -627,7 +624,7 @@ function getFormData(validate) {
       if (typeof error === 'string') {
         formValidateMsg(error);
       }
-      return Promise.reject(error);
+      throw error;
     });
 }
 
@@ -643,15 +640,10 @@ function formValidateMsg(msg) {
 function approveSaveFormData(callback) {
   return saveFormData()
     .then((res) => {
-      console.log(
-        '》》》》》》》》》》》》》》》》》》》》保存表单数据结果：',
-        res,
-      );
       callback(res);
     })
     .catch((error) => {
       callback(error);
-      console.log('保存数据结果异常：', error);
     });
 }
 
@@ -664,8 +656,7 @@ function saveFormData() {
       code: '100',
     });
   }
-  // 判断表单类型
-  if (formType.value === 0) {
+  function saveMainForm() {
     return getFormData(true)
       .then((res) => {
         const formData = {
@@ -688,10 +679,10 @@ function saveFormData() {
         });
       })
       .catch((error) => {
-        return Promise.reject('表单验证失败' + error);
+        throw new Error(`表单验证失败${String(error)}`);
       });
-  } else {
-    // 如果是业务表单，则调用业务表单里面的方法-这里需指定方法名
+  }
+  function saveBizForm() {
     return getFormData(true)
       .then((res) => {
         const formData = {
@@ -713,7 +704,12 @@ function saveFormData() {
         const eventExists = validEventExists('doSaveForm');
         if (!eventExists) {
           message.error('未找到动作【doSaveForm】');
-          throw "未找到动作【doSaveForm】。\n提示：\n1、请在表单中添加【doSaveForm】动作；\n2、该动作需要返回【Promise.resolve({success: true, msg: '保存成功', code: '100'})】对象。";
+          throw new Error(
+            `未找到动作【doSaveForm】。
+提示：
+1、请在表单中添加【doSaveForm】动作；
+2、该动作需要返回【Promise.resolve({success: true, msg: '保存成功', code: '100'})】对象。`,
+          );
         }
         const doSaveResult = unref(generateFormRef).triggerEvent(
           'doSaveForm',
@@ -722,13 +718,16 @@ function saveFormData() {
         if (doSaveResult instanceof Promise) {
           return doSaveResult;
         } else {
-          throw "调用自定义表单中的动作，需要返回【Promise.resolve({success: true, msg: '提交成功', code: ''})】";
+          throw new TypeError(
+            "调用自定义表单中的动作，需要返回【Promise.resolve({success: true, msg: '提交成功', code: ''})】",
+          );
         }
       })
       .catch((error) => {
-        return Promise.reject(error);
+        throw error;
       });
   }
+  return formType.value === 0 ? saveMainForm() : saveBizForm();
 }
 function doCopyContent() {
   copy(viewFormTitle.value);
@@ -737,7 +736,9 @@ function doCopyContent() {
 defineExpose(drawerApi);
 </script>
 <template>
-  <BasicDrawer content-class="py-0 form-preview-container">
+  <BasicDrawer
+    content-class="py-0 form-preview-container [&_.ant-tabs-content]:h-[calc(100%_-_10px)] [&_.ant-tabs-content]:overflow-y-auto [&_.ant-tabs-top_.ant-tabs-nav]:h-[50px]"
+  >
     <template v-if="!!viewFormTitle" #title>
       <div class="flex items-center gap-2">
         <span>查看流程【{{ viewFormTitle }}】的表单</span>
@@ -767,7 +768,6 @@ defineExpose(drawerApi);
           <TabPane key="viewForm" tab="查看表单">
             <div id="allInfoId">
               <ProcessStatus
-                ref="processStatusRef"
                 class="text-lg absolute right-0 top-0"
                 :class="{ 'top-20': printRead }"
                 :status="procInstInfo.processStatus"
@@ -799,7 +799,7 @@ defineExpose(drawerApi);
                     class="[&_.ant-collapse-header-text]:!flex-1"
                   >
                     <CollapsePanel key="1" header="表单信息">
-                      <div ref="generateFormId">
+                      <div id="generateFormId">
                         <ProcessFormInfo
                           :proc-inst-id="procInstInfo?.procInstId"
                           :biz-id="procInstInfo?.businessKey"
@@ -837,7 +837,6 @@ defineExpose(drawerApi);
               <BpmnPreviewContainer
                 :model-key="procInstInfo.modelKey"
                 :proc-inst-id="procInstInfo.procInstId"
-                ref="bpmnPreviewContainerRef"
               />
             </div>
           </TabPane>
@@ -929,19 +928,3 @@ defineExpose(drawerApi);
     </template>
   </BasicDrawer>
 </template>
-
-<style lang="scss">
-.form-preview-container {
-  /* 如果需要调整标签栏的高度，可以通过修改下面的类 */
-  .ant-tabs-top .ant-tabs-nav {
-    /* 根据需要调整标签栏的高度 */
-    height: 50px;
-  }
-
-  /* 调整内容区域的高度 */
-  .ant-tabs-content {
-    height: calc(100% - 10px);
-    overflow-y: auto;
-  }
-}
-</style>

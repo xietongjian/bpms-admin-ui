@@ -90,7 +90,10 @@ function visibleChange(visible) {
       <Spin :spinning="spinning">
         <div class="w-[300px] emp-info-container">
           <Descriptions size="small" :column="1">
-            <DescriptionsItem label="" class="emp-header-box text-center">
+            <DescriptionsItem
+              label=""
+              class="emp-header-box absolute top-0 right-0 text-center"
+            >
               <Avatar
                 v-if="empBaseInfo.headImg"
                 :src="empBaseInfo.headImg"
@@ -106,7 +109,7 @@ function visibleChange(visible) {
                 <span>{{ name }}</span>
                 <ManOutlined
                   style="color: #10aeff"
-                  v-if="empBaseInfo.sex == 1"
+                  v-if="empBaseInfo.sex === 1"
                 />
                 <WomanOutlined style="color: #fb7373" v-else />
               </Space>
@@ -129,7 +132,9 @@ function visibleChange(visible) {
     <span class="cursor-pointer">
       <slot>
         <Tag :color="tagColor">
-          <span class="emp-name-txt">{{ name }}</span>
+          <span class="emp-name-txt break-all whitespace-break-spaces">{{
+            name
+          }}</span>
         </Tag>
       </slot>
     </span>
@@ -138,18 +143,3 @@ function visibleChange(visible) {
     <slot> - </slot>
   </span>
 </template>
-
-<style lang="scss">
-.emp-info-container {
-  .emp-header-box {
-    position: absolute;
-    top: 0;
-    right: 0;
-  }
-}
-
-.emp-name-txt {
-  word-break: break-all;
-  white-space: break-spaces;
-}
-</style>

@@ -17,7 +17,7 @@ defineProps<{
       <span
         v-if="fragment.toLowerCase() === keyword.toLowerCase()"
         :key="i"
-        class="highlight-text"
+        class="highlight-text text-[hsl(var(--primary))]"
       >
         {{ fragment }}
       </span>
@@ -28,9 +28,3 @@ defineProps<{
     {{ text }}
   </template>
 </template>
-
-<style lang="scss" scoped>
-.highlight-text {
-  color: hsl(var(--primary));
-}
-</style>

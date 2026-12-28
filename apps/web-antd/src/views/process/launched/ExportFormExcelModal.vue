@@ -1,25 +1,20 @@
-<template>
-  <BasicModal wrapClassName="export-form-data-modal" title="导出表单数据">
-    <BasicTable> </BasicTable>
-  </BasicModal>
-</template>
 <script lang="ts" setup>
-import { ref } from 'vue';
-import { useVbenModal } from '@vben/common-ui';
-import { message } from 'ant-design-vue';
-import { useVbenForm } from '#/adapter/form';
-import type { VxeGridProps, VxeGridListeners } from '#/adapter/vxe-table';
 import type {
   VbenFormSchema as FormSchema,
   VbenFormProps,
 } from '@vben/common-ui';
 
+import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
+
+import { useVbenModal } from '@vben/common-ui';
+
+import { message } from 'ant-design-vue';
+
+import { useVbenVxeGrid } from '#/adapter/vxe-table';
 // import { BasicModal, useModalInner } from '@/components/Modal';
 // import { FormSchema } from '@/components/Form/index';
 // import { BasicTable, useTable, BasicColumn } from '@/components/Table';
-import { Table } from 'ant-design-vue';
 import { getModelInfoPageList } from '#/api/flowable/bpmn/modelInfo';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
 
 // import { useMessage } from '@/hooks/web/useMessage';
 // import { useI18n } from '@/hooks/web/useI18n';
@@ -114,7 +109,7 @@ const [BasicTable, tableApi] = useVbenVxeGrid({
   gridEvents,
 });
 
-/*const [registerFormDataTable, { reload, setTableData, getSelectRows }] = useTable({
+/* const [registerFormDataTable, { reload, setTableData, getSelectRows }] = useTable({
     id: 'exportFormDataTable',
     title: '',
     columns,
@@ -176,16 +171,11 @@ async function handleOk() {
   modalApi.close();
 }
 </script>
-
-<style lang="scss">
-.export-form-data-modal {
-  .ant-modal-body {
-    .scroll-container {
-      padding: 0;
-    }
-  }
-  .vben-basic-table-form-container {
-    padding: 0;
-  }
-}
-</style>
+<template>
+  <BasicModal
+    wrap-class-name="export-form-data-modal [&_.ant-modal-body_.scroll-container]:p-0 [&_.vben-basic-table-form-container]:p-0"
+    title="导出表单数据"
+  >
+    <BasicTable />
+  </BasicModal>
+</template>

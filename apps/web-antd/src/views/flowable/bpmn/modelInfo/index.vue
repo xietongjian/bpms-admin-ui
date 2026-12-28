@@ -30,8 +30,8 @@ const PerPrefix = 'Bpmn:';
 const currentCategory = ref<Recordable<any>>({});
 const loadingRef = ref(false);
 const bpmnPreviewModalRef = ref();
-  const codePreviewModalRef = ref();
-  const modelInfoModalRef = ref();
+const codePreviewModalRef = ref();
+const modelInfoModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -257,11 +257,3 @@ function handleSelect(node: any) {
     </div>
   </ColPage>
 </template>
-
-<style lang="scss" scoped>
-.modelInfo-roles {
-  > span {
-    margin-right: 4px;
-  }
-}
-</style>

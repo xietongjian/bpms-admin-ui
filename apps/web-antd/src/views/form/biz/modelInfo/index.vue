@@ -47,9 +47,9 @@ import { columns, searchFormSchema } from './modelInfo.data';
 const MenuItem = Menu.Item;
 const PerPrefix = 'Biz:';
 const bizBpmnDesignerModalRef = ref();
-  const bizNoFormBpmnDesignerModalRef = ref();
-  const copyModelInfoModalRef = ref();
-  const bpmnPreviewModalRef = ref();
+const bizNoFormBpmnDesignerModalRef = ref();
+const copyModelInfoModalRef = ref();
+const bpmnPreviewModalRef = ref();
 
 const currentModelInfo = ref<Recordable<any>>({});
 const currentCategory = ref<Recordable<any>>({});
@@ -130,7 +130,6 @@ watch(
 );
 
 function handleCreate(e) {
-  debugger;
   if (!unref(currentCategory).code) {
     message.warning('请选择分类！', 2);
     return;
@@ -311,11 +310,7 @@ function clickRow(row: Recordable<any>) {
 function fetchSuccess(e) {
   // clearSelectedRowKeys();
   const selectedRow = tableApi.grid.getRadioRecord();
-  if (selectedRow) {
-    currentModelInfo.value = {};
-  } else {
-    currentModelInfo.value = selectedRow;
-  }
+  currentModelInfo.value = selectedRow ? {} : selectedRow;
 }
 
 function changeSelection({ keys, rows }) {
@@ -365,8 +360,8 @@ function handleBpmnDesignerModalSuccess() {
                   :disabled="!showPublishBtn"
                 >
                   <Button :disabled="!showPublishBtn" type="primary">
-发布
-</Button>
+                    发布
+                  </Button>
                 </Popconfirm>
               </Tooltip>
             </div>
@@ -383,8 +378,8 @@ function handleBpmnDesignerModalSuccess() {
                   :ok-button-props="{ danger: true }"
                 >
                   <Button :disabled="!showStopBtn" type="primary" danger>
-停用
-</Button>
+                    停用
+                  </Button>
                 </Popconfirm>
               </Tooltip>
             </div>
@@ -433,9 +428,9 @@ function handleBpmnDesignerModalSuccess() {
               v-access:code="PerPrefix + PerEnum.ADD"
               type="primary"
               @click="handleCopy"
-              >
-复制
-</Button>
+            >
+              复制
+            </Button>
           </div>
         </template>
         <template #name="{ row }">
@@ -449,11 +444,11 @@ function handleBpmnDesignerModalSuccess() {
                 >
                   <ProfileOutlined
                     v-if="row.formType === 1"
-                    style=" font-size: 12px;color: #2db7f5"
+                    style="font-size: 12px; color: #2db7f5"
                   />
                   <PartitionOutlined
                     v-else
-                    style=" font-size: 12px;color: purple"
+                    style="font-size: 12px; color: purple"
                   />
                 </Tooltip>
               </div>
@@ -494,7 +489,7 @@ function handleBpmnDesignerModalSuccess() {
             <Tooltip v-else placement="top" :mouse-enter-delay="0.3">
               <template #title>
                 {{ record.appName }}【{{ record.appSn }}】
-</template>
+              </template>
               {{ record.appName }}
             </Tooltip>
           </template>
@@ -518,11 +513,3 @@ function handleBpmnDesignerModalSuccess() {
     />
   </ColPage>
 </template>
-
-<style lang="scss" scoped>
-.modelInfo-roles {
-  > span {
-    margin-right: 4px;
-  }
-}
-</style>

@@ -6,12 +6,12 @@ import { usePreferences } from '@vben/preferences';
 import { useUserStore } from '@vben/stores';
 
 import { LoadingOutlined } from '@ant-design/icons-vue';
+import { BpmnMocker } from '@dragon-x/bpmn-viewer';
 
 import {
   getBpmnByModelKey,
   getCustomFlowSequenceFlows,
 } from '#/api/process/process';
-import { BpmnMocker } from '@dragon-x/bpmn-viewer';
 
 defineProps({
   title: {
@@ -83,7 +83,7 @@ defineExpose(modalApi);
 
 <template>
   <BasicModal
-    class="bpmn-mocker-container w-[1000px] h-full"
+    class="bpmn-mocker-container h-full w-[1000px] overflow-visible [&_.bjs-breadcrumbs]:hidden [&_.bjs-powered-by]:hidden [&_g.layer-djs-grid-line]:opacity-10"
     content-class="overflow-hidden"
     @cancel="onCloseBpmnPreviewModal"
   >
@@ -91,7 +91,7 @@ defineExpose(modalApi);
       {{ getTitle }}
       <LoadingOutlined v-if="modelName === ''" />
     </template>
-    <div class="containers h-full" ref="container">
+    <div class="containers h-full">
       <BpmnMocker
         ref="bpmnMockerRef"
         :theme="getTheme"
@@ -101,18 +101,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-
-<style lang="scss">
-.bpmn-mocker-container {
-  overflow: visible;
-
-  g.layer-djs-grid-line {
-    opacity: 0.1;
-  }
-
-  .bjs-powered-by,
-  .bjs-breadcrumbs {
-    display: none;
-  }
-}
-</style>

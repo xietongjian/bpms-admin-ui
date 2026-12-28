@@ -20,7 +20,7 @@ const mValue = useVModel(props, 'value', emits, {
   passive: true,
 });
 const customRequest = (e: any) => {
-  /*uploadFile({
+  /* uploadFile({
     file: e.file,
   }).then((data: any) => {
     mValue.value = data.fullUrl;
@@ -37,7 +37,10 @@ const handleRemove = (e: Event) => {
     :show-upload-list="false"
     list-type="picture-card"
   >
-    <div v-if="mValue" class="m-avatar-wrap">
+    <div
+      v-if="mValue"
+      class="m-avatar-wrap relative h-[102px] [&_.m-avatar-icon-delete]:absolute [&_.m-avatar-icon-delete]:top-0 [&_.m-avatar-icon-delete]:right-0 [&_.m-avatar-icon-delete]:cursor-pointer"
+    >
       <Icon
         class="m-avatar-icon-delete"
         icon="ant-design:delete-outlined"
@@ -48,15 +51,3 @@ const handleRemove = (e: Event) => {
     <Icon v-else icon="ant-design:plus-outlined" />
   </Upload>
 </template>
-<style lang="less" scoped>
-.m-avatar-wrap {
-  position: relative;
-  height: 102px;
-  .m-avatar-icon-delete {
-    position: absolute;
-    top: 0;
-    right: 0;
-    cursor: pointer;
-  }
-}
-</style>

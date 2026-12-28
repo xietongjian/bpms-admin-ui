@@ -1,11 +1,5 @@
 <script lang="ts" setup>
-import {
-  nextTick,
-  onMounted,
-  reactive,
-  ref,
-  watch,
-} from 'vue';
+import { nextTick, onMounted, reactive, ref, watch } from 'vue';
 
 import { Button, message, Switch } from 'ant-design-vue';
 
@@ -28,23 +22,8 @@ const emit = defineEmits(['rowCountChange']);
 
 const tableRef = ref<any>();
 
-vxeFlowVariableTableColumns.forEach((item) => {
-  if (item.field === 'required') {
-    return;
-    if (props.type === 'path') {
-      delete item.editRender;
-    } else {
-      item.editRender = {
-        name: 'ASwitch',
-        placeholder: '请点击输入',
-        defaultValue: false,
-      };
-    }
-  }
-});
-
 const gridOptions = reactive<any>({
-  id: `VxeTable-${new Date().getTime()}`,
+  id: `VxeTable-${Date.now()}`,
   maxHeight: 500,
   size: 'small',
   keepSource: true,
@@ -88,10 +67,12 @@ const gridOptions = reactive<any>({
     label: [{ required: true, message: '请输入字段名' }],
     field: [
       { required: true, message: '请输入字段标识' },
-      { pattern: '^[a-zA-Z_$][a-zA-Z\\d_$]*$', message: '格式不正确' },
+      { pattern: String.raw`^[a-zA-Z_$][a-zA-Z\d_$]*$`, message: '格式不正确' },
       {
         validator({ cellValue }) {
-          const { fullData } = tableApi.grid?.getTableData();
+          const { fullData } = tableApi.grid?.getTableData() ?? {
+            fullData: [],
+          };
           // 判断是否有重复的key
           const keyMap = {};
           for (const item of fullData) {
@@ -178,7 +159,7 @@ async function handleSubmit() {
   if (errMap) {
     gridOptions.loading = false;
   } else {
-    const { fullData } = tableApi.grid?.getTableData();
+    const { fullData } = tableApi.grid?.getTableData() ?? { fullData: [] };
     // 判断是否有重复的key
     const keyMap = {};
     for (const item of fullData) {
@@ -190,7 +171,6 @@ async function handleSubmit() {
         gridOptions.loading = false;
 
         throw new Error('存在重复的变量标识');
-        throw '存在重复的变量标识';
       }
       keyMap[item.field] = true;
     }
@@ -205,15 +185,6 @@ async function handleSubmit() {
     });
     gridOptions.loading = false;
     return resultData;
-  }
-
-  debugger;
-  if (errMap) {
-    debugger;
-  } else {
-    gridOptions.loading = false;
-    throw new Error('存在重复的变量标识');
-    throw false;
   }
 }
 
@@ -238,23 +209,9 @@ defineExpose({
         type="dashed"
         class="w-full"
         @click="handleAddRow"
-        >
-添加变量
-</Button>
+      >
+        添加变量
+      </Button>
     </div>
   </div>
 </template>
-<style lang="scss">
-.api-variable-setting {
-  max-width: 1200px;
-  height: 100%;
-  margin: auto;
-  overflow-y: auto;
-
-  .variable-table {
-    flex: 1;
-    width: 100%;
-    height: auto;
-  }
-}
-</style>

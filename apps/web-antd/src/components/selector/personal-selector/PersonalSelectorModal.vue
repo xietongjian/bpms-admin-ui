@@ -431,7 +431,7 @@ defineExpose(modalApi);
             :row-class-name="
               (record, index) => (index % 2 === 1 ? 'table-striped' : null)
             "
-            class="ant-table-striped"
+            class="ant-table-striped [&_.table-striped_td]:bg-[#fafafa] dark:[&_.table-striped_td]:bg-[#1d1d1d]"
             :row-selection="rowSelection"
             :columns="columns"
             :data-source="tableData"
@@ -450,12 +450,4 @@ defineExpose(modalApi);
 
 <style scoped lang="scss">
 @use '../index.scss';
-
-[data-vxe-ui-theme='light'] .ant-table-striped :deep(.table-striped) td {
-  background-color: #fafafa;
-}
-
-[data-vxe-ui-theme='dark'] .ant-table-striped :deep(.table-striped) td {
-  background-color: rgb(29 29 29);
-}
 </style>

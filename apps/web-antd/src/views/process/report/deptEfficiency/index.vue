@@ -1,149 +1,171 @@
 <script lang="ts" setup>
-  import dayjs from 'dayjs';
+import type { EfficiencyRangeParams } from '#/api/flow/efficiency';
 
-  import { usePreferences } from '@vben/preferences';
-  import { useUserStore } from '@vben/stores';
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 
-  import { Card, Segmented, Select } from 'ant-design-vue';
-  import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { usePreferences } from '@vben/preferences';
+import { useUserStore } from '@vben/stores';
 
-  import { getOrgListData } from '#/api/org/dept';
-  import type { EfficiencyRangeParams } from '#/api/flow/efficiency';
+import { Card, Segmented, Select } from 'ant-design-vue';
+import dayjs from 'dayjs';
 
-  import DeptEfficiencyNode from './components/DeptEfficiencyNode.vue';
-  import DeptProcessEfficiency from './components/DeptProcessEfficiency.vue';
-  import DeptQuality from './components/DeptQuality.vue';
-  import EnterpriseEfficiency from './components/EnterpriseEfficiency.vue';
-  import ProcessEfficiencyTop10 from './components/ProcessEfficiencyTop10.vue';
-  import ProcessVolume from './components/ProcessVolume.vue';
+import { getOrgListData } from '#/api/org/dept';
 
-  defineOptions({ name: 'DeptEfficiencyDashboard' });
+import DeptEfficiencyNode from './components/DeptEfficiencyNode.vue';
+import DeptProcessEfficiency from './components/DeptProcessEfficiency.vue';
+import DeptQuality from './components/DeptQuality.vue';
+import EnterpriseEfficiency from './components/EnterpriseEfficiency.vue';
+import ProcessEfficiencyTop10 from './components/ProcessEfficiencyTop10.vue';
+import ProcessVolume from './components/ProcessVolume.vue';
 
-  interface OrgDeptItem {
-    fullDeptName?: string;
-    id: string;
-    name: string;
-    pid?: string;
-    sourceType?: string | number;
-  }
+defineOptions({ name: 'DeptEfficiencyDashboard' });
 
-  const userStore = useUserStore();
-  const { isDark } = usePreferences();
+interface OrgDeptItem {
+  fullDeptName?: string;
+  id: string;
+  name: string;
+  pid?: string;
+  sourceType?: number | string;
+}
 
-  const userInfo = computed(() => userStore.userInfo);
-  const canShowDeptFilter = computed(() => {
-    const groups = (userInfo.value as any)?.groups;
-    return Array.isArray(groups) && groups.some((item: any) => item?.sn === 'report_admin');
-  });
+const userStore = useUserStore();
+const { isDark } = usePreferences();
 
-  const deptList = ref<OrgDeptItem[]>([]);
-  const selectedDeptId = ref<string>('');
-  const selectedSubDeptIds = ref<string[]>([]);
-  const loading = ref(false);
+const userInfo = computed(() => userStore.userInfo);
+const canShowDeptFilter = computed(() => {
+  const groups = (userInfo.value as any)?.groups;
+  return (
+    Array.isArray(groups) &&
+    groups.some((item: any) => item?.sn === 'report_admin')
+  );
+});
 
-  const currentTime = ref('');
-  const currentDate = ref('');
-  const activeRange = ref<'month' | 'year'>('month');
-  let timer: ReturnType<typeof setInterval> | null = null;
+const deptList = ref<OrgDeptItem[]>([]);
+const selectedDeptId = ref<string>('');
+const selectedSubDeptIds = ref<string[]>([]);
+const loading = ref(false);
 
-  const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+const currentTime = ref('');
+const currentDate = ref('');
+const activeRange = ref<'month' | 'year'>('month');
+let timer: null | ReturnType<typeof setInterval> = null;
 
-  const rangeOptions: { label: string; value: 'month' | 'year' }[] = [
-    { label: '月', value: 'month' },
-    { label: '年', value: 'year' },
-  ];
+const weekDays = [
+  '星期日',
+  '星期一',
+  '星期二',
+  '星期三',
+  '星期四',
+  '星期五',
+  '星期六',
+];
 
-  const firstLevelDepts = computed(() => {
-    return deptList.value.filter((item) => {
-      return String(item.sourceType) === '2' && item.pid && !item.fullDeptName?.includes('/');
-    });
-  });
+const rangeOptions: { label: string; value: 'month' | 'year' }[] = [
+  { label: '月', value: 'month' },
+  { label: '年', value: 'year' },
+];
 
-  const directSubDepts = computed(() => {
-    if (!selectedDeptId.value) {
-      return [];
-    }
-    return deptList.value.filter(
-      (item) => String(item.sourceType) === '2' && item.pid === selectedDeptId.value,
+const firstLevelDepts = computed(() => {
+  return deptList.value.filter((item) => {
+    return (
+      String(item.sourceType) === '2' &&
+      item.pid &&
+      !item.fullDeptName?.includes('/')
     );
   });
+});
 
-  const subDeptOptions = computed(() => {
-    return directSubDepts.value.map((d) => ({ value: d.id, label: d.name }));
-  });
-
-  const queryDeptId = computed(() => selectedDeptId.value);
-  const rangeLabel = computed(() => (activeRange.value === 'month' ? '月' : '年'));
-  const queryRange = computed<EfficiencyRangeParams>(() => {
-    const now = dayjs();
-    const start = activeRange.value === 'month' ? now.startOf('month') : now.startOf('year');
-    const end = activeRange.value === 'month' ? now.endOf('month') : now.endOf('year');
-
-    return {
-      startOfMonth: start.format('YYYY-MM-DD HH:mm:ss'),
-      startOfNextMonth: end.format('YYYY-MM-DD HH:mm:ss'),
-    };
-  });
-  const componentKeySeed = computed(
-    () => `${queryDeptId.value || 'empty'}-${activeRange.value}-${queryRange.value.startOfMonth}`,
-  );
-  const cardTitles = computed(() => ({
-    deptEfficiency: '部门流程效率',
-    enterpriseEfficiency: `企业效率（${rangeLabel.value}）`,
-    processVolume: `流程量（${rangeLabel.value}TOP20）`,
-    deptQuality: `部门质量（${rangeLabel.value}）`,
-    deptProcessEfficiency: `部门流程效率（${rangeLabel.value}）`,
-    processTop10: `流程效率TOP10（${rangeLabel.value}TOP10）`,
-  }));
-
-  function updateTime() {
-    const now = new Date();
-    currentDate.value = `${now.getFullYear()}年${String(now.getMonth() + 1).padStart(2, '0')}月${String(
-      now.getDate(),
-    ).padStart(2, '0')}日 ${weekDays[now.getDay()] ?? ''}`;
-    currentTime.value = `${String(now.getHours()).padStart(2, '0')}:${String(
-      now.getMinutes(),
-    ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+const directSubDepts = computed(() => {
+  if (!selectedDeptId.value) {
+    return [];
   }
+  return deptList.value.filter(
+    (item) =>
+      String(item.sourceType) === '2' && item.pid === selectedDeptId.value,
+  );
+});
 
-  async function fetchDeptList() {
-    loading.value = true;
-    try {
-      const result = (await getOrgListData()) || [];
-      deptList.value = result;
-      if (firstLevelDepts.value.length > 0 && !selectedDeptId.value) {
-        const userDeptId = (userInfo.value as any)?.topDeptId;
-        if (userDeptId && firstLevelDepts.value.some((d) => d.id === userDeptId)) {
-          selectedDeptId.value = userDeptId;
-        } else {
-          selectedDeptId.value = firstLevelDepts.value[0]!.id;
-        }
-      }
-    } catch (error) {
-      console.error('获取部门列表失败:', error);
-    } finally {
-      loading.value = false;
+const subDeptOptions = computed(() => {
+  return directSubDepts.value.map((d) => ({ value: d.id, label: d.name }));
+});
+
+const queryDeptId = computed(() => selectedDeptId.value);
+const rangeLabel = computed(() =>
+  activeRange.value === 'month' ? '月' : '年',
+);
+const queryRange = computed<EfficiencyRangeParams>(() => {
+  const now = dayjs();
+  const start =
+    activeRange.value === 'month' ? now.startOf('month') : now.startOf('year');
+  const end =
+    activeRange.value === 'month' ? now.endOf('month') : now.endOf('year');
+
+  return {
+    startOfMonth: start.format('YYYY-MM-DD HH:mm:ss'),
+    startOfNextMonth: end.format('YYYY-MM-DD HH:mm:ss'),
+  };
+});
+const componentKeySeed = computed(
+  () =>
+    `${queryDeptId.value || 'empty'}-${activeRange.value}-${queryRange.value.startOfMonth}`,
+);
+const cardTitles = computed(() => ({
+  deptEfficiency: '部门流程效率',
+  enterpriseEfficiency: `企业效率（${rangeLabel.value}）`,
+  processVolume: `流程量（${rangeLabel.value}TOP20）`,
+  deptQuality: `部门质量（${rangeLabel.value}）`,
+  deptProcessEfficiency: `部门流程效率（${rangeLabel.value}）`,
+  processTop10: `流程效率TOP10（${rangeLabel.value}TOP10）`,
+}));
+
+function updateTime() {
+  const now = new Date();
+  currentDate.value = `${now.getFullYear()}年${String(now.getMonth() + 1).padStart(2, '0')}月${String(
+    now.getDate(),
+  ).padStart(2, '0')}日 ${weekDays[now.getDay()] ?? ''}`;
+  currentTime.value = `${String(now.getHours()).padStart(2, '0')}:${String(
+    now.getMinutes(),
+  ).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+}
+
+async function fetchDeptList() {
+  loading.value = true;
+  try {
+    const result = (await getOrgListData()) || [];
+    deptList.value = result;
+    if (firstLevelDepts.value.length > 0 && !selectedDeptId.value) {
+      const userDeptId = (userInfo.value as any)?.topDeptId;
+      const fallbackDept = firstLevelDepts.value[0];
+      selectedDeptId.value =
+        userDeptId && firstLevelDepts.value.some((d) => d.id === userDeptId)
+          ? userDeptId
+          : (fallbackDept?.id ?? '');
     }
+  } catch (error) {
+    console.error('获取部门列表失败:', error);
+  } finally {
+    loading.value = false;
   }
+}
 
-  watch(
-    () => selectedDeptId.value,
-    () => {
-      selectedSubDeptIds.value = [];
-    },
-  );
+watch(
+  () => selectedDeptId.value,
+  () => {
+    selectedSubDeptIds.value = [];
+  },
+);
 
-  onMounted(() => {
-    updateTime();
-    timer = setInterval(updateTime, 1000);
-    fetchDeptList();
-  });
+onMounted(() => {
+  updateTime();
+  timer = setInterval(updateTime, 1000);
+  fetchDeptList();
+});
 
-  onUnmounted(() => {
-    if (timer) clearInterval(timer);
-  });
+onUnmounted(() => {
+  if (timer) clearInterval(timer);
+});
 
-  void isDark;
+void isDark;
 </script>
 
 <template>
@@ -151,14 +173,20 @@
     <div class="dashboard-header">
       <h2 class="header-title">部门效率看板</h2>
       <div class="header-info">
-        <Segmented v-model:value="activeRange" :options="rangeOptions" class="range-tabs" />
+        <Segmented
+          v-model:value="activeRange"
+          :options="rangeOptions"
+          class="range-tabs"
+        />
         <Select
           v-if="canShowDeptFilter"
           v-model:value="selectedDeptId"
           :loading="loading"
           placeholder="请选择部门"
-          class="header-filter-select"
-          :options="firstLevelDepts.map((d) => ({ value: d.id, label: d.name }))"
+          class="header-filter-select w-[200px]"
+          :options="
+            firstLevelDepts.map((d) => ({ value: d.id, label: d.name }))
+          "
           allow-clear
         />
         <Select
@@ -229,7 +257,10 @@
           />
         </Card>
       </div>
-      <div v-else class="no-dept">
+      <div
+        v-else
+        class="no-dept flex h-[200px] items-center justify-center text-[14px] text-[var(--report-text-muted)]"
+      >
         <span>请选择部门后查看数据</span>
       </div>
     </div>
@@ -237,18 +268,5 @@
 </template>
 
 <style scoped lang="less">
-  @import '../efficiency/index.less';
-
-  :deep(.header-filter-select) {
-    width: 200px;
-  }
-
-  .no-dept {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 200px;
-    color: var(--report-text-muted);
-    font-size: 14px;
-  }
+@import '../efficiency/index.less';
 </style>

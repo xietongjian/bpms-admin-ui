@@ -1,56 +1,12 @@
-<template>
-  <div class="personal-selector">
-    <div class="mb-2">
-      <TreeSelect
-        v-model:value="categoryCode"
-        show-search
-        style="width: 280px"
-        :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
-        placeholder="请选择分类搜索"
-        allow-clear
-        :tree-default-expanded-keys="defaultExpandKeys"
-        :tree-data="treeData"
-        tree-node-filter-prop="name"
-        @change="handleSearch"
-      >
-      </TreeSelect>
-      <a-input-search
-        v-model:value="keyword"
-        placeholder="请输入关键字"
-        enter-button="搜索"
-        style="width: 320px; margin-left: 12px"
-        allow-clear
-        @clear="handleSearch"
-        @search="handleSearch"
-      />
-    </div>
-    <Table
-      size="small"
-      bordered
-      :loading="loading"
-      :data-source="dataReportList"
-      :columns="dataReportSelectorColumns as any"
-      row-key="id"
-      :scroll="{ y: 360 }"
-      :row-selection="rowSelection"
-      :pagination="pagination"
-      @change="handleChange"
-    >
-      <template #bodyCell="{ column, record }">
-        <template v-if="column.dataIndex === 'name'">
-          {{ record.name }}
-        </template>
-      </template>
-    </Table>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch, reactive } from 'vue';
+import { onMounted, reactive, ref, watch } from 'vue';
+
 import { Table, TreeSelect } from 'ant-design-vue';
-import { dataReportSelectorColumns } from './setDataAcl.data';
-import { getReportDesignerPagerModel } from '#/api/report/formReportDesigner';
+
 import { getFlowCategories } from '#/api/base/category';
+import { getReportDesignerPagerModel } from '#/api/report/formReportDesigner';
+
+import { dataReportSelectorColumns } from './setDataAcl.data';
 
 const props = defineProps({
   selectedKeys: {
@@ -78,8 +34,8 @@ const pagination = reactive({
 const rowSelection: any = {
   selectedRowKeys,
   onChange: onSelectChange,
-  onSelect: onSelect,
-  onSelectAll: onSelectAll,
+  onSelect,
+  onSelectAll,
 };
 
 watch(
@@ -149,13 +105,20 @@ function onSelectAll(selected: boolean, _selectRows: any, changeRows: any) {
   if (selected) {
     const existingIds = new Set(selectedRowKeys.value);
     const newRows = changeRows.filter((row: any) => !existingIds.has(row.id));
-    const newKeys = [...selectedRowKeys.value, ...newRows.map((row: any) => row.id)];
+    const newKeys = [
+      ...selectedRowKeys.value,
+      ...newRows.map((row: any) => row.id),
+    ];
     const newRowsList = [...selectedRows.value, ...newRows];
     updateSelection(newKeys, newRowsList);
   } else {
     const removeIds = new Set(changeRows.map((row: any) => row.id));
-    const newKeys = selectedRowKeys.value.filter((id: any) => !removeIds.has(id));
-    const newRows = selectedRows.value.filter((row: any) => !removeIds.has(row.id));
+    const newKeys = selectedRowKeys.value.filter(
+      (id: any) => !removeIds.has(id),
+    );
+    const newRows = selectedRows.value.filter(
+      (row: any) => !removeIds.has(row.id),
+    );
     updateSelection(newKeys, newRows);
   }
 }
@@ -172,8 +135,48 @@ function handleSearch() {
 }
 </script>
 
-<style lang="scss" scoped>
-.personal-selector {
-  height: 440px;
-}
-</style>
+<template>
+  <div class="personal-selector h-[440px]">
+    <div class="mb-2">
+      <TreeSelect
+        v-model:value="categoryCode"
+        show-search
+        style="width: 280px"
+        :dropdown-style="{ maxHeight: '400px', overflow: 'auto' }"
+        placeholder="请选择分类搜索"
+        allow-clear
+        :tree-default-expanded-keys="defaultExpandKeys"
+        :tree-data="treeData"
+        tree-node-filter-prop="name"
+        @change="handleSearch"
+      />
+      <a-input-search
+        v-model:value="keyword"
+        placeholder="请输入关键字"
+        enter-button="搜索"
+        style="width: 320px; margin-left: 12px"
+        allow-clear
+        @clear="handleSearch"
+        @search="handleSearch"
+      />
+    </div>
+    <Table
+      size="small"
+      bordered
+      :loading="loading"
+      :data-source="dataReportList"
+      :columns="dataReportSelectorColumns as any"
+      row-key="id"
+      :scroll="{ y: 360 }"
+      :row-selection="rowSelection"
+      :pagination="pagination"
+      @change="handleChange"
+    >
+      <template #bodyCell="{ column, record }">
+        <template v-if="column.dataIndex === 'name'">
+          {{ record.name }}
+        </template>
+      </template>
+    </Table>
+  </div>
+</template>

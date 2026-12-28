@@ -99,13 +99,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div ref="wrapRef" class="doc-markdown-editor"></div>
+  <div
+    ref="wrapRef"
+    class="doc-markdown-editor [&_.vditor-img]:!z-[3000]"
+  ></div>
 </template>
-
-<style lang="scss">
-.doc-markdown-editor {
-  .vditor-img {
-    z-index: 3000 !important;
-  }
-}
-</style>

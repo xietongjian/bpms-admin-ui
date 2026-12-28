@@ -38,22 +38,10 @@ const styles = computed(() => {
 
 <template>
   <component :is="iconComp" v-if="iconComp" :style="styles" />
-  <VbenIcon v-else :icon="props.icon" :style="styles" class="m-icon__" />
+  <VbenIcon
+    v-else
+    :icon="props.icon"
+    :style="styles"
+    class="m-icon__ inline-flex h-[1em] w-[1em] normal-case items-center text-center font-normal leading-none text-inherit align-[-0.125em] [text-rendering:optimizelegibility] [-webkit-font-smoothing:antialiased] [-moz-osx-font-smoothing:grayscale]"
+  />
 </template>
-<style lang="scss" scoped>
-.m-icon__ {
-  display: inline-flex;
-  align-items: center;
-  width: 1em;
-  height: 1em;
-  font-style: normal;
-  line-height: 0;
-  color: inherit;
-  text-align: center;
-  text-transform: none;
-  vertical-align: -0.125em;
-  text-rendering: optimizelegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-</style>

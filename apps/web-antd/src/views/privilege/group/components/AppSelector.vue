@@ -1,24 +1,11 @@
-<template>
-  <div class="app-selector">
-    <Table
-      size="small"
-      bordered
-      :data-source="appList"
-      :columns="appSelectorColumns as any"
-      row-key="sn"
-      :scroll="{ y: 360 }"
-      :row-selection="rowSelection"
-      :pagination="false"
-    >
-    </Table>
-  </div>
-</template>
-
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue';
+import { onMounted, ref, watch } from 'vue';
+
 import { Table } from 'ant-design-vue';
-import { appSelectorColumns } from './setDataAcl.data';
+
 import { getApps } from '#/api/privilege/dataAcl';
+
+import { appSelectorColumns } from './setDataAcl.data';
 
 const props = defineProps({
   selectedKeys: {
@@ -58,8 +45,17 @@ function selectChange(_selectedRowKeys: any, selectedRows: any) {
 }
 </script>
 
-<style lang="scss" scoped>
-.app-selector {
-  height: 440px;
-}
-</style>
+<template>
+  <div class="app-selector h-[440px]">
+    <Table
+      size="small"
+      bordered
+      :data-source="appList"
+      :columns="appSelectorColumns as any"
+      row-key="sn"
+      :scroll="{ y: 360 }"
+      :row-selection="rowSelection"
+      :pagination="false"
+    />
+  </div>
+</template>

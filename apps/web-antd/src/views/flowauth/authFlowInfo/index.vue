@@ -1,85 +1,27 @@
-<template>
-  <Page auto-content-height>
-    <BasicTable table-title="流程代理配置">
-      <template #toolbar-tools>
-        <Button v-access:code="PerPrefix+PerEnum.ADD" type="primary" @click="handleCreate"> 新增</Button>
-      </template>
-      <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)"/>
-      </template>
-      <template #authUserName="{ row }">
-        <EmpInfo :no="row.authUser" :name="row.authUserName"/>
-      </template>
-      <template #currUserName="{ row }">
-        <EmpInfo :no="row.currUser" :name="row.currUserName"/>
-      </template>
-      <template #authFlowKeys="{ row }">
-        <div v-if="row.authType === '1'"> 所有流程</div>
-        <div v-else>
-          <div class="flex">
-            <Tag
-              class=""
-              color="processing"
-              v-for="item in row.authFlowItems.slice(0, 2)"
-            >
-              {{ item.modelName }}
-            </Tag>
-            <Popover
-              v-if="row.authFlowItems.slice(2).length > 0"
-              placement="right"
-              class=""
-            >
-              <template #title>
-                授权模板-({{row.authFlowItems.length}})
-                <Divider class="h-[1px] bg-primary m-0 mt-2" orientation="left" />
-              </template>
-              <template #content>
-                <div
-                  class="popover-details max-w-[400px] max-h-[300px] overflow-y-auto"
-                >
-                  <div class="mb-2" v-if="row.authFlowItems.length > 0">
-                    <div class="mt-1 gap-y-1 flex flex-wrap">
-                      <Tag
-                        class="tag-item"
-                        color="processing"
-                        v-if="row.authFlowItems && row.authFlowItems.length > 0"
-                        v-for="item in row.authFlowItems"
-                      >
-                        {{ item.modelName }}
-                      </Tag>
-                    </div>
-                  </div>
-                </div>
-              </template>
-              <div>
-                <Tag color="#F50" class="cursor-pointer">+{{ row.authFlowItems.slice(2).length }}</Tag>
-              </div>
-            </Popover>
-          </div>
-        </div>
-      </template>
-    </BasicTable>
-    <AuthFlowInfoModal ref="authFlowInfoModalRef" @success="handleSuccess"/>
-  </Page>
-</template>
 <script lang="ts" setup>
-import { VbenTableAction } from '#/adapter/vxe-table';
-import {ref} from 'vue';
-import {PerEnum} from '#/enums/perEnum';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import type {Recordable} from '@vben/types';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import {Page} from '@vben/common-ui';
-import {Popover, Button, Divider, Space, Tag, message} from 'ant-design-vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import {columns, searchFormSchema} from './authFlowInfo.data';
+import { ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { Button, Divider, Popover, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import {
+  deleteByIds,
+  getAuthPointListByPage,
+} from '#/api/flowauth/authFlowInfo';
+import { PerEnum } from '#/enums/perEnum';
+import { EmpInfo } from '#/views/components/EmpInfo';
+
+import { columns, searchFormSchema } from './authFlowInfo.data';
 import AuthFlowInfoModal from './AuthFlowInfoModal.vue';
-import {deleteByIds, getAuthPointListByPage} from '#/api/flowauth/authFlowInfo';
-import {EmpInfo} from '#/views/components/EmpInfo';
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
 
-const PerPrefix = "AuthFlowInfo:";
+const PerPrefix = 'AuthFlowInfo:';
 const authFlowInfoModalRef = ref();
 
 const formOptions: VbenFormProps = {
@@ -100,14 +42,14 @@ const formOptions: VbenFormProps = {
 
 const gridOptions: VxeGridProps<any> = {
   columns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   height: 'auto',
   keepSource: true,
   border: false,
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
+      query: async ({ page }, formValues) => {
         return getAuthPointListByPage({
           query: {
             pageNum: page.currentPage,
@@ -120,7 +62,7 @@ const gridOptions: VxeGridProps<any> = {
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function createActions(row: Recordable<any>) {
   return [
@@ -144,7 +86,7 @@ function createActions(row: Recordable<any>) {
   ];
 }
 
-/*const [registerModal, { openModal, setModalProps }] = useModal();
+/* const [registerModal, { openModal, setModalProps }] = useModal();
 
 const [registerTable, { reload }] = useTable({
   title: '列表',
@@ -172,7 +114,7 @@ function handleCreate() {
   authFlowInfoModalRef.value.setData({});
   authFlowInfoModalRef.value.open();
   authFlowInfoModalRef.value.setState({
-    title: '新建'
+    title: '新建',
   });
 }
 
@@ -180,12 +122,12 @@ function handleEdit(record: Recordable<any>) {
   authFlowInfoModalRef.value.setData(record);
   authFlowInfoModalRef.value.open();
   authFlowInfoModalRef.value.setState({
-    title: '编辑'
+    title: '编辑',
   });
 }
 
 function handleDelete(record: Recordable<any>) {
-  deleteByIds({id: record.id}).then(() => {
+  deleteByIds({ id: record.id }).then(() => {
     tableApi.reload();
   });
 }
@@ -196,11 +138,79 @@ function handleSuccess() {
   }, 200);
 }
 </script>
-
-<style lang="scss" scoped>
-.popover-details {
-  .ant-space-align-center {
-    flex-flow: wrap;
-  }
-}
-</style>
+<template>
+  <Page auto-content-height>
+    <BasicTable table-title="流程代理配置">
+      <template #toolbar-tools>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+        >
+          新增
+</Button>
+      </template>
+      <template #action="{ row }">
+        <VbenTableAction :actions="createActions(row)" />
+      </template>
+      <template #authUserName="{ row }">
+        <EmpInfo :no="row.authUser" :name="row.authUserName" />
+      </template>
+      <template #currUserName="{ row }">
+        <EmpInfo :no="row.currUser" :name="row.currUserName" />
+      </template>
+      <template #authFlowKeys="{ row }">
+        <div v-if="row.authType === '1'">所有流程</div>
+        <div v-else>
+          <div class="flex">
+            <Tag
+              class=""
+              color="processing"
+              v-for="(item, index) in row.authFlowItems.slice(0, 2)"
+              :key="index"
+            >
+              {{ item.modelName }}
+            </Tag>
+            <Popover
+              v-if="row.authFlowItems.slice(2).length > 0"
+              placement="right"
+              class=""
+            >
+              <template #title>
+                授权模板-({{ row.authFlowItems.length }})
+                <Divider
+                  class="h-[1px] bg-primary m-0 mt-2"
+                  orientation="left"
+                />
+              </template>
+              <template #content>
+                <div
+                  class="popover-details max-w-[400px] max-h-[300px] overflow-y-auto"
+                >
+                  <div class="mb-2" v-if="row.authFlowItems.length > 0">
+                    <div class="mt-1 gap-y-1 flex flex-wrap">
+                      <Tag
+                        class="tag-item"
+                        color="processing"
+                        v-for="(item, index) in row.authFlowItems"
+                        :key="index"
+                      >
+                        {{ item.modelName }}
+                      </Tag>
+                    </div>
+                  </div>
+                </div>
+              </template>
+              <div>
+                <Tag color="#F50" class="cursor-pointer">
++{{ row.authFlowItems.slice(2).length }}
+</Tag>
+              </div>
+            </Popover>
+          </div>
+        </div>
+      </template>
+    </BasicTable>
+    <AuthFlowInfoModal ref="authFlowInfoModalRef" @success="handleSuccess" />
+  </Page>
+</template>

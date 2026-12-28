@@ -129,13 +129,3 @@ defineExpose(drawerApi);
     </BasicForm>
   </BasicDrawer>
 </template>
-<style lang="less">
-.banner-view {
-  .ant-upload-list-picture-card {
-    .ant-upload-list-item-container {
-      height: 200px !important;
-      width: 500px !important;
-    }
-  }
-}
-</style>

@@ -88,7 +88,9 @@ function onSearch() {
         @search="onSearch"
       />
 
-      <div class="search-item">
+      <div
+        class="search-item [&_.ant-list-item-action]:mt-[8px] [&_.ant-list-item-meta]:mb-[10px]! [&_.ant-list-item-meta-title]:mb-0"
+      >
         <List
           item-layout="vertical"
           :loading="searchLoading"
@@ -122,19 +124,3 @@ function onSearch() {
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.search-item :deep(.ant-list-items .ant-list-item) {
-  .ant-list-item-action {
-    margin-block-start: 8px;
-  }
-
-  .ant-list-item-meta {
-    margin-block-end: 10px !important;
-
-    .ant-list-item-meta-title {
-      margin-block-end: 0;
-    }
-  }
-}
-</style>

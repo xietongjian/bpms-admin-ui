@@ -41,7 +41,6 @@ const [BasicForm, formApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -404,14 +403,3 @@ defineExpose(drawerApi);
     <NoticePreviewDrawer ref="noticePreviewDrawerRef" />
   </BasicDrawer>
 </template>
-
-<style>
-/* html {
-    height: auto!important;
-  } */
-</style>
-<style lang="less" scoped>
-.high-form {
-  padding-bottom: 48px;
-}
-</style>

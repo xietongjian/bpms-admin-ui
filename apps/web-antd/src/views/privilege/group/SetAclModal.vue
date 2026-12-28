@@ -138,7 +138,7 @@ defineExpose(modalApi);
 </script>
 <template>
   <BasicModal
-    content-class="overflow-hidden m-0 p-0 pt-2"
+    content-class="m-0 overflow-hidden p-0 pt-2 [&_.ant-modal-body_.scroll-container]:p-0"
     class="w-[70%] min-w-[500px] min-h-[80%] h-[500px]"
   >
     <div class="h-full w-full">
@@ -176,12 +176,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-<style lang="scss">
-.acl-modal {
-  .ant-modal-body {
-    .scroll-container {
-      padding: 0;
-    }
-  }
-}
-</style>
