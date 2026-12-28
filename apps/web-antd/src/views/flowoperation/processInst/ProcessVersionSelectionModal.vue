@@ -67,7 +67,7 @@ async function loadData() {
     // 目前返回的版本数组是纯数字数组
     const versions = await getProcessInstanceVersions(processInstanceId.value);
     const sorted = Array.isArray(versions)
-      ? [...versions].sort((a, b) => Number(a) - Number(b))
+      ? [...versions].toSorted((a, b) => Number(a) - Number(b))
       : [];
 
     await formApi.updateSchema([
@@ -127,13 +127,10 @@ async function handleSubmit() {
 
     modalApi.setState({ confirmLoading: true });
     const values = await formApi.getValues();
-    const params = paramsList.value.reduce<Record<string, string>>(
-      (obj, cur) => {
-        obj[cur.key] = cur.value;
-        return obj;
-      },
-      {},
-    );
+    const params: Record<string, string> = {};
+    for (const cur of paramsList.value) {
+      params[cur.key] = cur.value;
+    }
 
     await changeProcessInstanceVersion(
       processInstanceId.value,
@@ -157,9 +154,12 @@ defineExpose(modalApi);
     <BasicForm>
       <!-- vben5 表单字段插槽名必须使用 fieldName（此处为 params） -->
       <template #params>
-        <div class="params-grid-table" style="
+        <div
+          class="params-grid-table grid w-full items-center [grid-template-columns:repeat(calc(var(--column-num)_-_1),minmax(0,1fr))_80px] [&_.params-grid-item]:flex [&_.params-grid-item]:h-[40px] [&_.params-grid-item]:w-full [&_.params-grid-item]:min-w-0 [&_.params-grid-item]:items-center [&_.params-grid-item]:overflow-hidden [&_.params-grid-item]:border-b [&_.params-grid-item]:border-[hsl(var(--border))] [&_.params-grid-item]:px-[8px] [&_.params-grid-header]:h-[40px] [&_.params-grid-header]:bg-[hsl(var(--accent))] [&_.params-grid-header]:px-[10px] [&_.params-grid-header]:font-semibold [&_.params-grid-header]:text-[hsl(var(--accent-foreground))] [&_.params-grid-empty]:col-[1_/_calc(var(--column-num)_+_1)] [&_.params-grid-empty]:p-[4px_8px] [&_.params-grid-empty]:text-center [&_.params-grid-empty]:text-[hsl(var(--muted-foreground))] [&_.params-grid-footer]:col-[1_/_calc(var(--column-num)_+_1)] [&_.params-grid-footer]:p-[4px_8px] [&_.params-grid-footer]:pt-[12px]"
+          style="
 
---column-num: 3">
+--column-num: 3"
+        >
           <div class="params-grid-item params-grid-header">Key</div>
           <div class="params-grid-item params-grid-header">Value</div>
           <div class="params-grid-item params-grid-header">操作</div>
@@ -196,49 +196,3 @@ defineExpose(modalApi);
     </BasicForm>
   </BasicModal>
 </template>
-
-<style scoped lang="scss">
-.params-grid-table {
-  display: grid;
-  grid-template-columns: repeat(
-      calc(var(--column-num) - 1),
-      minmax(0, 1fr)
-    ) 80px;
-  align-items: center;
-  width: 100%;
-}
-
-.params-grid-item {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  height: 40px;
-  padding: 0 8px;
-  overflow: hidden;
-  border-bottom: 1px solid hsl(var(--border));
-}
-
-.params-grid-header {
-  height: 40px;
-  padding: 0 10px;
-  font-weight: 600;
-  color: hsl(var(--accent-foreground));
-  background-color: hsl(var(--accent));
-}
-
-.params-grid-empty,
-.params-grid-footer {
-  grid-column: 1 / calc(var(--column-num) + 1);
-  padding: 4px 8px;
-}
-
-.params-grid-empty {
-  color: hsl(var(--muted-foreground));
-  text-align: center;
-}
-
-.params-grid-footer {
-  padding-top: 12px;
-}
-</style>

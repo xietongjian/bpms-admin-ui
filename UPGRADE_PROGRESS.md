@@ -1583,3 +1583,14 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `views/components/preview/bpmnPreview/index.vue`、`bpmnPreviewModal.vue`：BPMN 预览容器样式 Tailwind 化，移除死样式块与未使用 ref；全局 `.bjs-powered-by`/`.bjs-breadcrumbs` 隐藏规则收敛为容器任意变体。
    - `views/process/report/deptEfficiency/components/ProcessVolume.vue`：排序按钮、图例页脚与空态 Tailwind 化，并修复同模块重复导入、`.sort`、非空断言等历史 lint 债务。
 2. **验证**：`eslint` 0 error、`oxlint` 0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round67.mjs` 亮/暗双模式 4 个受影响页面（规则引擎、模板管理、表单管理、部门流程效率）均 0 console error、0 HTTP 4xx/5xx。
+
+## 第六十八轮（2026-12-28）：流程效率报表与权限/审批输入组件 Tailwind 化
+
+1. **样式转换（9 个文件）**：
+   - `views/process/report/deptEfficiency/components/EnterpriseEfficiency.vue`、`DeptEfficiencyNode.vue`、`views/process/report/efficiency/components/ProcessVolume.vue`、`ProcessEfficiencyTop10.vue`：图表区与图例页脚 Tailwind 化，暗黑态使用 `dark:` 变体或既有 `var(--report-*)` 语义变量；顺带修复同模块重复导入、`.sort` → `.toSorted`、非空断言、嵌套三元、`localDeptOptions` 与 props 同名遮蔽等历史 lint 债务。
+   - `views/components/preview/bpmnPreview/bpmnPreviewContainer.vue`：BPMN 预览容器任意变体化，移除死样式与未使用 ref。
+   - `views/components/process/ApproveMsgInput.vue`：审批意见弹层列表与关闭按钮 Tailwind 化。
+   - `views/privilege/group/SetDataAclModal.vue`：数据权限已选列表、滚动条与标签间距 Tailwind 化。
+   - `views/components/form/formMaking/FormTemplateSelectorModal.vue`、`views/flowoperation/processInst/ProcessVersionSelectionModal.vue`：删除死样式块；参数网格改为 `grid` + `[grid-template-columns:...]` 与语义色任意值，并修复 `.sort`/`.reduce` lint 债务。
+2. **验证**：`eslint` 0 error、`oxlint` 0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round68.mjs` 亮/暗双模式 4 个受影响页面（实例管理、用户组管理、流程效率、部门流程效率）均 0 console error、0 HTTP 4xx/5xx。
+3. **进度**：全项目非空手写 `<style>` 块由第 62 轮前的 147 个（约 3876 行）降至 102 个（约 1868 行），剩余大头为 `FormAiChat.vue`（195 行）、Vben 验证码组件（232 行）、`AIChat/index.vue`（108 行）。

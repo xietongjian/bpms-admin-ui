@@ -183,7 +183,9 @@ async function doDelete(item: any) {
 <template>
   <Popover v-model:open="open" trigger="focus" placement="top">
     <template #content>
-      <div class="opinion-box">
+      <div
+        class="opinion-box relative w-[54vw] pt-[15px] pb-[30px] [&_.opinion-list]:max-h-[200px] [&_.opinion-list]:min-h-[50px] [&_.opinion-list]:overflow-y-auto [&_.opinion-item]:flex [&_.opinion-item]:h-[37px] [&_.opinion-item]:w-full [&_.opinion-item]:items-center [&_.opinion-item]:justify-between [&_.opinion-item]:px-[12px] [&_.opinion-item]:py-[2px] [&_.opinion-item]:text-[12px] [&_.opinion-item]:border-b [&_.opinion-item]:border-[#f0f0f0] [&_.opinion-item:last-child]:border-b-0 [&_.opinion-item_div:first-child]:block [&_.opinion-item_div:first-child]:flex-1 [&_.opinion-item_div:first-child]:cursor-pointer [&_.add-opinion-btn]:absolute [&_.add-opinion-btn]:bottom-[-5px] [&_.add-opinion-btn]:w-full [&_.add-opinion-btn]:text-center [&_.add-opinion-btn]:text-[12px] [&_.close]:absolute [&_.close]:right-[-3px] [&_.close]:top-[-8px] [&_.close]:cursor-pointer [&_.close:hover]:text-[hsl(var(--primary-1))]"
+      >
         <div class="opinion-list" v-loading="approvalMessageListLoading">
           <div
             v-for="item in approvalMessageList"
@@ -255,58 +257,3 @@ async function doDelete(item: any) {
     </div>
   </Popover>
 </template>
-
-<style lang="scss" scoped>
-.opinion-box {
-  position: relative;
-  width: 54vw;
-  padding-top: 15px;
-  padding-bottom: 30px;
-
-  .opinion-list {
-    min-height: 50px;
-    max-height: 200px;
-    overflow-y: auto;
-
-    .opinion-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      height: 37px;
-      padding: 2px 12px;
-      font-size: 12px;
-      border-bottom: 1px solid #f0f0f0;
-
-      div:first-child {
-        display: block;
-        flex: 1;
-        cursor: pointer;
-      }
-
-      &:last-child {
-        border-bottom: none;
-      }
-    }
-  }
-
-  .add-opinion-btn {
-    position: absolute;
-    bottom: -5px;
-    width: 100%;
-    font-size: 12px;
-    text-align: center;
-  }
-
-  .close {
-    position: absolute;
-    top: -8px;
-    right: -3px;
-    cursor: pointer;
-
-    &:hover {
-      color: var(--primary-1);
-    }
-  }
-}
-</style>

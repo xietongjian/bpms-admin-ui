@@ -10,10 +10,10 @@ import {
   MinusOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
+import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 import { useElementSize, useWindowFocus } from '@vueuse/core';
 import { Button, Space } from 'ant-design-vue';
 
-import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 const props = defineProps({
@@ -154,6 +154,7 @@ function handleViewerInit(v) {
 
 function handleDataChange(data) {
   modelName.value = data.modelName;
+  // eslint-disable-next-line vue/custom-event-name-casing
   emit('data-change', data);
 }
 //
@@ -202,8 +203,10 @@ defineExpose({ downloadProcess });
 </script>
 
 <template>
-  <div class="bpmn-viewer-container w-full h-full">
-    <div class="containers group relative h-full w-full" ref="container">
+  <div
+    class="bpmn-viewer-container h-full w-full overflow-visible [&_.bpmn-viewer__toolbar]:hidden [&_g.layer-djs-grid-line]:opacity-10 [&_.bpmn-container]:absolute [&_.bpmn-container]:inset-y-0 [&_.bpmn-container]:left-0 [&_.bpmn-container]:h-full [&_.bpmn-container]:w-full [&_.bpmn-container]:overflow-visible [&_.bpmn-container]:px-[10px] [&_.bpmn-container_.svg-controller]:absolute [&_.bpmn-container_.svg-controller]:bottom-[-5px] [&_.bpmn-container_.svg-controller]:z-[99] [&_.bpmn-container_.svg-controller]:m-auto [&_.bpmn-container_.svg-controller]:w-full [&_.bpmn-container_.svg-controller]:text-center [&_.bpmn-container_.svg-controller]:opacity-0 [&_.bpmn-container_.svg-controller]:transition-all [&_.bpmn-container_.svg-controller]:duration-800 [&_.bpmn-container_.scale-rate]:text-[14px] [&_.bpmn-container_.scale-rate]:leading-[20px] [&_.bpmn-container_.svg-container]:h-full [&_.bpmn-container_.svg-container]:cursor-move [&_.bpmn-container_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+  >
+    <div class="containers group relative h-full w-full">
       <BpmnPresetViewer
         v-if="modelKey || procInstId || procDefId"
         ref="presetViewer"
@@ -256,59 +259,3 @@ defineExpose({ downloadProcess });
     </div>
   </div>
 </template>
-
-<style lang="scss">
-//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-.bpmn-viewer-container {
-  overflow: visible;
-
-  .bpmn-viewer__toolbar {
-    display: none;
-  }
-
-  g.layer-djs-grid-line {
-    opacity: 0.1;
-  }
-
-  .bpmn-container {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0 10px;
-    overflow: visible;
-
-    .svg-controller {
-      position: absolute;
-      bottom: -5px;
-      z-index: 99;
-      width: 100%;
-      margin: auto;
-      text-align: center;
-      opacity: 0;
-      transition: 0.8s;
-
-      .scale-rate {
-        font-size: 14px;
-        line-height: 20px;
-      }
-    }
-
-    .svg-container {
-      height: 100%;
-      cursor: move;
-    }
-
-    g.layer-djs-grid-line rect {
-      fill: transparent !important;
-    }
-  }
-}
-
-.bjs-powered-by,
-.bjs-breadcrumbs {
-  display: none;
-}
-</style>

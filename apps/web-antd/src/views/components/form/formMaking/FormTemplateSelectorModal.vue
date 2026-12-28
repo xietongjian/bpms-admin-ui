@@ -200,7 +200,6 @@ defineExpose(modalApi);
           :tree-data="formCategoryTreeData"
           @select="handleSelect"
           block-node
-          ref="basicTreeRef"
           :field-names="{ title: 'name' }"
         >
           <template #headerTitle>
@@ -231,7 +230,11 @@ defineExpose(modalApi);
           >
             <template #renderItem="{ item }">
               <ListItem class="!p-0">
-                <Card class="w-full" body-style="padding: 8px" :hoverable="true">
+                <Card
+                  class="w-full"
+                  body-style="padding: 8px"
+                  :hoverable="true"
+                >
                   <div :class="`${prefixCls}__card-detail`">
                     <GenerateForm
                       class="h-[180px] w-[100px] overflow-auto"
@@ -243,11 +246,9 @@ defineExpose(modalApi);
                       {{ item.name }}
                       <template v-if="formCategoryDataMap[item.categoryCode]">
                         -
-                        <Tag style=" font-size: 12px;font-weight: initial">
-{{
-                          formCategoryDataMap[item.categoryCode]?.name
-                        }}
-</Tag>
+                        <Tag style="font-size: 12px; font-weight: initial">
+                          {{ formCategoryDataMap[item.categoryCode]?.name }}
+                        </Tag>
                       </template>
                     </div>
                   </div>
@@ -296,50 +297,3 @@ defineExpose(modalApi);
     <FormPreviewModal ref="formPreviewModalRef" />
   </BasicModal>
 </template>
-
-<style lang="scss">
-.form-template-modal {
-  .ant-modal-body {
-    .scroll-container {
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-    }
-  }
-}
-
-.template-list__content {
-  .ant-list {
-    .ant-list-item {
-      padding: 10px 5px;
-    }
-  }
-
-  .template-list__card {
-    .ant-card-body {
-      padding: 5px;
-      overflow: hidden;
-    }
-
-    &:hover {
-      //background: rgba(0,0,0,.6);
-      .template-list__action-overlay {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-    }
-
-    .template-list__action-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 999;
-      display: none;
-      background: rgb(0 0 0 / 60%);
-    }
-  }
-
-  .ant-list-pagination {
-    margin-block-start: 0 !important;
-  }
-}
-</style>

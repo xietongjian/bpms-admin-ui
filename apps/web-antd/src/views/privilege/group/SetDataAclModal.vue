@@ -146,8 +146,10 @@ defineExpose(modalApi);
 
 <template>
   <BasicModal class="w-[1000px]">
-    <div class="data-acl-wrapper">
-      <div class="selected-list">
+    <div class="data-acl-wrapper [&_.data-acl-list]:mt-[12px]">
+      <div
+        class="selected-list mb-[12px] max-h-[140px] overflow-y-auto rounded-[4px] border border-[var(--color-border-2)] px-[12px] pb-[2px] pt-[5px] [&_.selected-item]:m-[5px] [&_.selected-item]:flex [&_.selected-item_.label]:w-[70px] [&_.selected-item_.label]:text-right [&_.selected-item_.label]:text-[13px] [&_.selected-item_.label]:text-[var(--color-text-3)] [&_.selected-item_.content]:flex [&_.selected-item_.content]:min-h-[25px] [&_.selected-item_.content]:flex-1 [&_.selected-item_.content]:flex-wrap [&_.ant-tag]:mb-[3px] [&::-webkit-scrollbar]:h-[4px] [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-thumb]:rounded-[3px] [&::-webkit-scrollbar-thumb]:bg-black/10"
+      >
         <div class="selected-item">
           <span class="label">应用：</span>
           <div class="content">
@@ -237,53 +239,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-
-<style lang="scss" scoped>
-.data-acl-wrapper {
-  .selected-list {
-    max-height: 140px;
-    padding: 5px 12px 2px;
-    margin-bottom: 12px;
-    overflow-y: auto;
-    border: 1px solid var(--color-border-2);
-    border-radius: 4px;
-
-    .selected-item {
-      display: flex;
-      margin: 5px;
-
-      .label {
-        width: 70px;
-        font-size: 13px;
-        color: var(--color-text-3);
-        text-align: right;
-      }
-
-      .content {
-        display: flex;
-        flex: 1;
-        flex-wrap: wrap;
-        min-height: 25px;
-      }
-
-      :deep(.ant-tag) {
-        margin-bottom: 3px;
-      }
-    }
-
-    &::-webkit-scrollbar {
-      width: 4px;
-      height: 4px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-      background-color: rgb(0 0 0 / 10%);
-      border-radius: 3px;
-    }
-  }
-
-  .data-acl-list {
-    margin-top: 12px;
-  }
-}
-</style>
