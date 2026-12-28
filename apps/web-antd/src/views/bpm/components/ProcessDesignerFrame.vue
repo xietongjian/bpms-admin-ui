@@ -28,9 +28,7 @@ useWindowSize(calcHeight, 200, { immediate: true });
 
 const reloadFrame = (src) => {
   const iframe = unref(frameRef);
-  if (!iframe) {
-    return;
-  }
+  return iframe;
 };
 const getWrapStyle = computed((): CSSProperties => {
   return {
@@ -67,9 +65,9 @@ function init() {
         hideLoading();
       });
     } else {
-      iframe.onload = () => {
+      iframe.addEventListener('load', () => {
         hideLoading();
-      };
+      });
     }
   });
 }
@@ -99,9 +97,9 @@ onMounted(() => {
   });*/
 </script>
 <template>
-  <div :style="getWrapStyle">
+  <div class="h-full w-full" :style="getWrapStyle">
     <Spin
-      wrapper-class-name="custom-spin-container"
+      wrapper-class-name="custom-spin-container [&_.ant-spin-container]:!h-full [&_.ant-spin-container]:!w-full"
       :spinning="loading"
       size="large"
       :style="getWrapStyle"
@@ -109,50 +107,9 @@ onMounted(() => {
       <iframe
         id="customTaskFormIframe"
         :src="frameSrc"
-        class="__main"
+        class="box-border h-full w-full border-0 bg-card"
         ref="frameRef"
       ></iframe>
     </Spin>
   </div>
 </template>
-<style lang="less">
-.custom-spin-container {
-  .ant-spin-container {
-    width: 100%;
-    height: 100%;
-  }
-}
-</style>
-<style lang="scss" scoped>
-/* @prefix-cls: ~'@{namespace}-iframe-page';
-
-  .@{prefix-cls} {
-    .ant-spin-nested-loading {
-      position: relative;
-      height: 100%;
-      .ant-spin-container {
-        width: 100%;
-        height: 100%;
-        padding: 10px;
-        background: red;
-      }
-    }
-
-    &__mask {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    &__main {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: @component-background;
-      border: 0;
-      box-sizing: border-box;
-    }
-  } */
-</style>

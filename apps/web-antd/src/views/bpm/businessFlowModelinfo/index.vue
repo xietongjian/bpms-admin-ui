@@ -44,6 +44,10 @@ import {
   detailSystemViewSchema,
   detailViewSchema,
 } from '#/views/bpm/framework/framework.data';
+
+import '#/assets/hilight-js/index.css';
+import '#/assets/logicflow/style.css';
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 // import { usePermission } from '@/hooks/web/usePermission';
 // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';
 
@@ -260,7 +264,9 @@ async function handleDetails(node: Recordable<any>) {
     </template>
     <div class="h-full bg-card" v-loading="previewLoading">
       <div v-if="selectedNode?.id" class="flex h-full">
-        <div class="content-container w-full">
+        <div
+          class="relative h-full w-full min-w-[70%] overflow-hidden p-[10px]"
+        >
           <BpmnViewer
             v-if="showXml"
             ref="viewerRef"
@@ -281,9 +287,8 @@ async function handleDetails(node: Recordable<any>) {
           </div>
         </div>
         <div
-          class="ml-2 p-2 base-info-box"
-          :class="{ 'base-info-box-collapse': infoCollapsed }"
-          style="padding-top: 10px; overflow-y: scroll"
+          class="ml-2 w-[600px] shrink-0 overflow-y-auto p-2 pt-[10px] transition-[width] duration-[250ms]"
+          :class="infoCollapsed ? '!w-[40px] text-center' : 'w-[600px]'"
         >
           <Tooltip
             :title="infoCollapsed ? '展开' : '收起'"
@@ -303,8 +308,12 @@ async function handleDetails(node: Recordable<any>) {
             :bordered="false"
             :column="1"
           >
-            <DescriptionsItem v-for="item in detailsSchema" :label="item.label">
-{{ selectedNodeInfo[item.fieldName] }}
+            <DescriptionsItem
+              v-for="item in detailsSchema"
+              :key="item.fieldName || item.label"
+              :label="item.label"
+            >
+              {{ selectedNodeInfo[item.fieldName] }}
             </DescriptionsItem>
           </Descriptions>
         </div>
@@ -321,24 +330,3 @@ async function handleDetails(node: Recordable<any>) {
     />
   </ColPage>
 </template>
-
-<style lang="scss">
-@import '#/assets/logicflow/style.css';
-@import '#/assets/hilight-js/index.css';
-@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-</style>
-<style lang="scss" scoped>
-.content-container {
-  position: relative;
-  width: 100%;
-  min-width: 70%;
-  height: 100%;
-  padding: 10px;
-  overflow: hidden;
-}
-
-.base-info-box-collapse {
-  width: 40px;
-  text-align: center;
-}
-</style>

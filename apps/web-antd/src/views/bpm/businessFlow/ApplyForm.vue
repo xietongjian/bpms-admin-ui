@@ -24,9 +24,12 @@ import { getAllParentsById } from '#/api/bpm/framework';
 import { IntegralDesigner } from '#/assets/business-designer/business-designer';
 // import { ResultEnum } from '@/enums/httpEnum';
 import { changeURLPar } from '#/utils/domUtils';
-// import { useGo } from '@/hooks/web/usePage';
 
 import { businessFlowApplyFormSchema } from './businessFlowApply.data';
+
+import '#/assets/business-designer/style.css';
+// import { useGo } from '@/hooks/web/usePage';
+import '#/assets/hilight-js/index.css';
 const router = useRouter();
 
 const { isDark } = usePreferences();
@@ -78,17 +81,14 @@ onMounted(async () => {
 
   framePageRef.value?.togglePanel(false);
 
-  let formData: Record<string, any> = {};
-
   if (id) {
     collapseBaseInfo.value = true;
     mainId.value = id as string;
 
-    if (dataType === 'flow') {
-      formData = await getBusinessFlowById({ id });
-    } else {
-      formData = await getById({ id });
-    }
+    formData =
+      dataType === 'flow'
+        ? await getBusinessFlowById({ id })
+        : await getById({ id });
     // 如果从数据库删除了数据，导致获取数据为空则弹出提示
     if (!formData) {
       Modal.warning({
@@ -101,11 +101,11 @@ onMounted(async () => {
 
     isUpdate.value = true;
 
-    await framePageRef.value!.provideModeler.importXML(
+    await framePageRef.value?.provideModeler.importXML(
       formData.diagramsInfoXml,
     );
-    await framePageRef
-      .value!.provideModeler.get('canvas')
+    await framePageRef.value?.provideModeler
+      .get('canvas')
       ?.zoom('fit-viewport', 'center');
 
     await loadShowHeader(formData.frameworkId);
@@ -205,14 +205,16 @@ async function handleSave(showMessage = false) {
   } catch (error) {
     console.error(error);
     collapseBaseInfo.value = false;
-    return Promise.reject('验证失败！');
+    throw new Error('验证失败！', { cause: error });
   } finally {
     saveBtnLoading.value = false;
   }
 }
 
 async function getProcessDesignerSvgXml() {
-  const { xml } = await framePageRef.value!.provideModeler!.saveXML();
+  const { xml } = (await framePageRef.value?.provideModeler?.saveXML()) ?? {
+    xml: '',
+  };
   return xml;
 }
 </script>
@@ -222,7 +224,7 @@ async function getProcessDesignerSvgXml() {
     auto-content-height
     content-full-height
     fixed-height
-    class="custom-wrapper-content"
+    class="custom-wrapper-content [&_.ant-page-header-content]:!pt-0"
   >
     <template #headerContent>
       <div class="flex">
@@ -261,9 +263,8 @@ async function getProcessDesignerSvgXml() {
       />
 
       <div
-        class="w-1/3 h-full bg-white ml-4 p-2 base-info-box overflow-y-auto"
-        :class="{ 'base-info-box-collapse': collapseBaseInfo }"
-        style="padding-top: 10px"
+        class="ml-4 h-full w-1/3 shrink-0 overflow-y-auto bg-white p-2 pt-[10px] transition-[width] duration-[250ms]"
+        :class="collapseBaseInfo ? '!w-[40px] text-center' : 'w-1/3'"
       >
         <Tooltip
           :title="collapseBaseInfo ? '展开' : '收起'"
@@ -285,32 +286,3 @@ async function getProcessDesignerSvgXml() {
     </div>
   </Page>
 </template>
-
-<style lang="scss">
-@import '#/assets/business-designer/style.css';
-@import '#/assets/hilight-js/index.css';
-
-.business-designer__wrap {
-  min-height: inherit;
-}
-
-.base-info-box {
-  width: 600px;
-  transition: width 0.25s;
-}
-
-.base-info-box > span {
-  cursor: pointer;
-}
-
-.base-info-box-collapse {
-  width: 40px;
-  text-align: center;
-}
-
-.custom-wrapper-content {
-  .ant-page-header-content {
-    padding-top: 0;
-  }
-}
-</style>

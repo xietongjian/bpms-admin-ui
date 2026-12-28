@@ -33,7 +33,7 @@ onMounted(() => {
 </script>
 <template>
   <div
-    class="h-full flex lg:flex p-4 user-right-bg-img user-base-bg text-white"
+    class="h-full flex bg-[#2e82f8] p-4 text-white lg:flex user-right-bg-img"
     :style="headerBackground"
   >
     <Avatar :src="userInfo.avatar || headerImg" :size="72" class="!block" />
@@ -45,10 +45,3 @@ onMounted(() => {
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.user-base-bg {
-  // 背景由 headerBackground 内联样式提供（图片走构建期导入），此处仅保留兜底色
-  background-color: rgb(46 130 248 / 100%);
-}
-</style>

@@ -1,56 +1,20 @@
-<template>
-  <div
-    class="p-2 w-full !bg-gradient-to-r !from-blue-700/90 !to-blue-500/20 !color-white"
-  >
-    <RadioGroup
-      class="analysis-date-range bg-transparent !color-white"
-      prefixCls=""
-      size="small"
-      v-model:value="dateRangeNum"
-      @change="handleChangeDateRange"
-      button-style="outline"
-      option-type="button"
-    >
-      <RadioButton
-        class="!border-0 bg-transparent !color-teal-100 overflow-hidden"
-        value="7"
-        >近七天</RadioButton
-      >
-      <RadioButton
-        class="!border-0 bg-transparent !color-teal-100 overflow-hidden"
-        value="30"
-        >近一个月</RadioButton
-      >
-      <RadioButton
-        class="!border-0 bg-transparent !color-teal-100 overflow-hidden"
-        value="90"
-        >近三个月</RadioButton
-      >
-    </RadioGroup>
-  </div>
-  <EchartsUI
-    ref="chartRef"
-    class="report-chart"
-    :style="{ height, width }"
-    v-loading="chartDataLoading"
-  ></EchartsUI>
-</template>
 <script lang="ts" setup>
-import { onMounted, ref, unref, nextTick } from 'vue';
-import type { Ref } from 'vue';
 import type { EchartsUIType } from '@vben/plugins/echarts';
-import { Radio } from 'ant-design-vue';
+
+import { nextTick, onMounted, ref, unref } from 'vue';
 
 // import { useECharts } from '@/hooks/web/useECharts';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
 
-import { basicProps } from './props';
+import { Radio } from 'ant-design-vue';
+
 import { getProcessCountBi } from '#/api/report/flowCount';
 
+import { basicProps } from './props';
+
+defineProps({ ...basicProps });
 const RadioButton = Radio.Button;
 const RadioGroup = Radio.Group;
-defineProps({ ...basicProps });
-
 const chartRef = ref<EchartsUIType>();
 const dateRangeNum = ref('30');
 const dateList = ref<any[]>([]);
@@ -89,9 +53,9 @@ function fetchData() {
       intAnalysis();
       chartDataLoading.value = false;
     })
-    .catch((e) => {
+    .catch((error) => {
+      console.error(error);
       chartDataLoading.value = false;
-      debugger;
     });
 }
 
@@ -207,20 +171,43 @@ function intAnalysis() {
   // setOptions();
 }
 </script>
-
-<style lang="less" scoped>
-.report-chart {
-  background-color: var(--sider-dark-bg-color);
-}
-.analysis-date-range {
-  border: none;
-  .ant-radio-button-wrapper-checked {
-    font-weight: bold;
-    border: none;
-    border-bottom: 2px solid white !important;
-    background: transparent;
-    color: white;
-    border-radius: 0;
-  }
-}
-</style>
+<template>
+  <div
+    class="p-2 w-full !bg-gradient-to-r !from-blue-700/90 !to-blue-500/20 !color-white"
+  >
+    <RadioGroup
+      class="analysis-date-range border-none bg-transparent !color-white [&_.ant-radio-button-wrapper-checked]:!rounded-none [&_.ant-radio-button-wrapper-checked]:!border-0 [&_.ant-radio-button-wrapper-checked]:!border-b-2 [&_.ant-radio-button-wrapper-checked]:!border-b-white [&_.ant-radio-button-wrapper-checked]:!bg-transparent [&_.ant-radio-button-wrapper-checked]:!font-bold [&_.ant-radio-button-wrapper-checked]:!text-white"
+      prefix-cls=""
+      size="small"
+      v-model:value="dateRangeNum"
+      @change="handleChangeDateRange"
+      button-style="outline"
+      option-type="button"
+    >
+      <RadioButton
+        class="!border-0 bg-transparent !color-teal-100 overflow-hidden"
+        value="7"
+      >
+        近七天
+      </RadioButton>
+      <RadioButton
+        class="!border-0 bg-transparent !color-teal-100 overflow-hidden"
+        value="30"
+      >
+        近一个月
+      </RadioButton>
+      <RadioButton
+        class="!border-0 bg-transparent !color-teal-100 overflow-hidden"
+        value="90"
+      >
+        近三个月
+      </RadioButton>
+    </RadioGroup>
+  </div>
+  <EchartsUI
+    ref="chartRef"
+    class="bg-[var(--sider-dark-bg-color)]"
+    :style="{ height, width }"
+    v-loading="chartDataLoading"
+  />
+</template>

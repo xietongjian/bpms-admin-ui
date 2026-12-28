@@ -1523,3 +1523,20 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `verify-all-missing.mjs` 7 个补齐页面亮/暗双模式均 0 console error、0 HTTP 4xx/5xx；截图核对 AI 质量看板亮色卡片为白底、暗色为 `#1d1d1d`，流程链路图亮色渲染正常。
    - `fulltest-pages.mjs` 全量 93 菜单路由回归：0 控制台错误、0 网络错误，90 页首轮通过；3 个 `BLANK` 复核为检测误判——`/dashboard/workbench`（首屏懒加载约 6s，延长等待后 2027 字符、0 错误）、`/flowsetting/companyMatrixRolePersonal`（约 7.5s，延长等待后 1235 字符、0 错误）、`/ai/formComponentInfo`（当前登录用户 `getLoginModules` 133 条菜单未下发该组件，404 属权限预期）。
 7. **后续范围说明**：本轮完成第六十/六十一轮新增与迁移页面的 Tailwind 化；早期轮次遗留的历史页面仍有 147 个非空手写 `<style>` 块（约 3876 行），需在后续轮次分批按同一方案转换。
+
+## 第六十三轮（2026-12-28）：bpm / dashboard / ai 目录手写样式 Tailwind 化
+
+继续按第六十一轮要求清理历史迁移页面的手写 `<style>`，本轮覆盖 `views/bpm`、`views/dashboard`、`views/ai` 三个目录的 17 个文件，手写样式从 667 行降至 38 行（仅余第三方 CSS 导入及已是 Tailwind `@apply` 的共享 `index.scss`）。旧项目全程只读。
+
+1. **业务建模与体系架构（10 个文件）**：
+   - `views/bpm/framework/index.vue`、`businessFlowModelinfo/index.vue`、`businessFlow/index.vue`、`BusinessFlowDetail.vue`、`framework/designer/index.vue`、`framework/FrameworkDesignerModal.vue`、`businessFlow/ApplyForm.vue`：删除 `.base-info-box`（600px）与 `.base-info-box-collapse`（40/50px）手写宽度规则，改为模板 `w-[600px]` + 折叠态 `!w-[40px]`/`!w-[50px] text-center` + `transition-[width] duration-[250ms]`；`.custom-wrapper-content .ant-page-header-content`、`.flow-apply-form` 改任意变体 `[&_.ant-page-header-content]:!pt-0`；`.designer-steps` 改 `[&_.ant-steps-item-title]:overflow-visible`。
+   - `views/bpm/components/ProcessDesignerFrame.vue`：`:deep(.ant-spin-container)` 改 `[&_.ant-spin-container]:!h-full [&_.ant-spin-container]:!w-full`，iframe 补 `box-border h-full w-full border-0 bg-card`。
+   - `framework/FrameworkDetail.vue`、`businessFlow/BusinessFlowApplyFormModal.vue`：删除整块注释掉的死样式；`businessFlow/index.vue`、`businessFlowModelinfo/index.vue`、`framework/index.vue`、`FrameworkDesignerModal.vue` 的 3 个第三方 CSS `@import` 移入 `<script setup>`。
+2. **工作台与流程 BI（7 个文件）**：
+   - `dashboard/workbench/components/DynamicCarousel.vue`（原 70 行 `:deep(.slick-*)`）：全部转 `<Carousel>` 上的 Tailwind 任意变体，含 `::before/::after`、`:hover`、`.slick-active` 与圆点/箭头尺寸定位。
+   - `dashboard/analysis/components/ProcessAnalysis.vue`（原 50 行）：四角装饰线改 `before:`/`after:` 伪元素变体。
+   - `dashboard/workbench/components/ProcessStatistics.vue`（原 32 行）：表头伪元素 `content-['人员姓名']`/`content-['时间']` 改 `[&_.top-task-analysis>*:last-child::before/after]` 任意变体。
+   - `NoticeInfo.vue`、`InstAndTaskAnalysis.vue`、`TopTaskAnalysis.vue`、`WorkbenchHeader.vue`：列表省略号、RadioGroup 选中态下边框、图表底色与头图兜底色均内联 Tailwind；共享 `@apply` partial 改 `<script setup>` 导入。
+3. **顺带清理历史 lint 债务**：本批文件原有 `debugger` 语句、缺失 `v-for :key`、`v-if` 与 `v-for` 同元素、`Promise.reject(string)`、非空断言、`==`、无用赋值等共 110+ 项 ESLint/Oxlint 问题一并修复；`eslint` 与 `oxlint` 复检均 0 error。
+4. **验证**：`pnpm build:antd` 通过（11/11）；`verify-round63.mjs` 对 `/dashboard/workbench`、`/dashboard/analysis`、`/bpm/framework`、`/bpm/businessFlow`、`/bpm/businessFlowModelinfo` 亮/暗双模式回归均 0 console error、0 HTTP 4xx/5xx；交互实测体系树点击后基本信息栏宽度 50px ↔ 600px 折叠切换正常。
+5. **新发现的遗留缺口**：交互验证点击体系树节点加载流程图时，`#/assets/logicflow/lf-designer` 旧打包设计器抛 `找不到biz:activity对应的节点`；旧项目对应页面使用 `components/LogicFlowDesigner/IntegralDesigner.vue`（已注册 `biz:*` 节点），留待第六十四轮替换。

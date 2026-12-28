@@ -53,6 +53,10 @@ import {
 import AuthSettingModal from './AuthSettingModal.vue';
 import BusinessFlowApplyFormModal from './BusinessFlowApplyFormModal.vue';
 
+import '#/assets/hilight-js/index.css';
+import '#/assets/logicflow/style.css';
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
+
 const PerPrefix = 'BusinessFlow:';
 
 const { isDark } = usePreferences();
@@ -74,7 +78,7 @@ const showXml = ref(false);
 const previewLoading = ref(false);
 
 const authSettingModalRef = ref();
-  const businessFlowApplyFormModalRef = ref();
+const businessFlowApplyFormModalRef = ref();
 
 function getDropdownMenu(node) {
   if (node.extra?.type !== '3') {
@@ -134,7 +138,6 @@ function handleAuthSetting(record: Recordable<any>) {
 function validateDrag({ node, event }) {
   if (node.extra.type !== '3') {
     event.preventDefault?.();
-    return;
   }
 }
 // 拖拽放置验证
@@ -152,14 +155,8 @@ async function handleDrop({ node, dragNode, dropPosition }) {
   // 设置相关请求参数
   const id: string = dragNode.id;
   let pid: string;
-  // s1: 非根节点子级，直接设置当前节点 id
-  if (dropPosition === 'inside') {
-    pid = node.id;
-  }
-  // s2: 非根节点平级，共享父级节点
-  else {
-    pid = node.parentId;
-  }
+  // s1/s2: inside 取当前节点 id，否则共享父级节点
+  pid = dropPosition === 'inside' ? node.id : node.parentId;
 
   if (!pid) {
     return;
@@ -328,8 +325,7 @@ function handleRequestSuccess() {
                     <Icon
                       :icon="i.icon"
                       :color="i.color"
-                      class="mr-2"
-                      style="{ cursor: pointer }"
+                      class="mr-2 cursor-pointer"
                     />
                     <span>{{ i.label }}</span>
                   </span>
@@ -383,20 +379,16 @@ function handleRequestSuccess() {
             class="mt-4"
           >
             <Descriptions size="middle" :bordered="false" :column="{ md: 1 }">
-              <DescriptionsItem
-                v-if="frameworkInfo.type === '1'"
-                v-for="item in detailSystemViewSchema"
-                :label="item.label"
+              <template
+                v-for="item in frameworkInfo.type === '1'
+                  ? detailSystemViewSchema
+                  : detailViewSchema"
+                :key="item.fieldName || item.label"
               >
-                {{ frameworkInfo[item.fieldName] }}
-              </DescriptionsItem>
-              <DescriptionsItem
-                v-else
-                v-for="item in detailViewSchema"
-                :label="item.label"
-              >
-                {{ frameworkInfo[item.fieldName] }}
-              </DescriptionsItem>
+                <DescriptionsItem :label="item.label">
+                  {{ frameworkInfo[item.fieldName] }}
+                </DescriptionsItem>
+              </template>
             </Descriptions>
           </div>
         </div>
@@ -419,24 +411,3 @@ function handleRequestSuccess() {
     />
   </ColPage>
 </template>
-
-<style lang="scss" scoped>
-@import '#/assets/logicflow/style.css';
-@import '#/assets/hilight-js/index.css';
-@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-</style>
-<style lang="scss" scoped>
-/*  .content-container {
-    height: 100%;
-    width: 100%;
-    min-width: 70%;
-    position: relative;
-    overflow: hidden;
-    padding: 10px;
-  }
-
-  .base-info-box-collapse {
-    width: 40px;
-    text-align: center;
-  }*/
-</style>

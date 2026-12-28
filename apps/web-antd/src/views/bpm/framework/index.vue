@@ -45,13 +45,17 @@ import FrameworkUploadModal from '#/views/bpm/framework/FrameworkUploadModal.vue
 
 import { detailSystemViewSchema, detailViewSchema } from './framework.data';
 
+import '#/assets/hilight-js/index.css';
+import '#/assets/logicflow/style.css';
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
+
 const { isDark } = usePreferences();
 
 const DescriptionsItem = Descriptions.Item;
 const PerPrefix = 'ProcessFramework:';
 
 const frameworkDesignerModalRef = ref();
-  const frameworkUploadModalRef = ref();
+const frameworkUploadModalRef = ref();
 
 const { hasAccessByCodes } = useAccess();
 const frameworkInfo = ref<Record<string, any>>({});
@@ -170,7 +174,6 @@ function handleDeleteFramework(record: Recordable<any>) {
 }
 
 function handleSelect(node) {
-  debugger;
   if (selectedNode.value.id === node.id) {
     return;
   }
@@ -184,7 +187,6 @@ function validateDrag({ node, event }) {
   }
 }
 async function handleDrop({ node, dragNode, dropPosition }) {
-  debugger;
   treeLoading.value = true;
   try {
     // 设置相关请求参数
@@ -194,14 +196,8 @@ async function handleDrop({ node, dragNode, dropPosition }) {
     if (node.extra.type === '1') {
       pid = node.id;
     } else {
-      // s2: 非根节点子级，直接设置当前节点 id
-      if (dropPosition === 'inside') {
-        pid = node.id;
-      }
-      // s3: 非根节点平级，共享父级节点
-      else {
-        pid = node.parentId;
-      }
+      // s2/s3: inside 取当前节点 id，否则共享父级节点
+      pid = dropPosition === 'inside' ? node.id : node.parentId;
     }
 
     if (dragNode.parentId === pid) {
@@ -363,7 +359,7 @@ function handleCollapseBaseInfo() {
           <Empty description="请选择左侧体系/架构进行预览！" />
         </div>
         <div v-if="frameworkInfo.id" class="flex h-full">
-          <div class="content-container w-full bg-card">
+          <div class="relative h-full w-full overflow-hidden bg-card p-[10px]">
             <IntegralDesigner
               ref="framePageRef"
               translate-prefix="logicflow.base."
@@ -376,9 +372,8 @@ function handleCollapseBaseInfo() {
           </div>
 
           <div
-            class="bg-card ml-2 p-2 base-info-box overflow-y-auto"
-            :class="{ 'base-info-box-collapse': collapseBaseInfo }"
-            style="padding-top: 10px; overflow-y: scroll"
+            class="ml-2 w-[600px] shrink-0 overflow-y-auto bg-card p-2 pt-[10px] transition-[width] duration-[250ms]"
+            :class="collapseBaseInfo ? '!w-[50px] text-center' : 'w-[600px]'"
           >
             <Tooltip
               :title="collapseBaseInfo ? '展开' : '收起'"
@@ -404,20 +399,16 @@ function handleCollapseBaseInfo() {
                   : detailViewSchema
               "
             >
-              <DescriptionsItem
-                v-if="frameworkInfo.type === '1'"
-                v-for="item in detailSystemViewSchema"
-                :label="item.label"
-                >
-{{ frameworkInfo[item.fieldName] }}
-</DescriptionsItem>
-              <DescriptionsItem
-                v-else
-                v-for="item in detailViewSchema"
-                :label="item.label"
-                >
-{{ frameworkInfo[item.fieldName] }}
-</DescriptionsItem>
+              <template
+                v-for="item in frameworkInfo.type === '1'
+                  ? detailSystemViewSchema
+                  : detailViewSchema"
+                :key="item.fieldName || item.label"
+              >
+                <DescriptionsItem :label="item.label">
+                  {{ frameworkInfo[item.fieldName] }}
+                </DescriptionsItem>
+              </template>
             </Descriptions>
           </div>
         </div>
@@ -434,108 +425,3 @@ function handleCollapseBaseInfo() {
     />
   </ColPage>
 </template>
-
-<style lang="scss">
-.role-companies {
-  .company-item {
-    margin-bottom: 5px;
-  }
-}
-
-.custom-wrapper-content {
-  .ant-page-header-content {
-    padding-top: 0;
-  }
-}
-</style>
-<style lang="scss" scoped>
-.base-info-box {
-  width: 600px;
-  transition: width 0.25s;
-}
-
-.base-info-box-collapse {
-  width: 50px;
-  text-align: center;
-}
-
-.custom-wrapper-content:hover .base-info-ctrl-box {
-  opacity: 1;
-}
-
-.base-info-ctrl-box {
-  position: absolute;
-  bottom: -23px;
-  width: 100%;
-  height: 30px;
-  text-align: center;
-  opacity: 0.5;
-  transition: opacity 0.5s;
-}
-
-.base-info-ctrl {
-  width: 80px;
-  height: 30px;
-  margin: auto;
-  line-height: 16px;
-  color: white;
-  cursor: pointer;
-  background: #536dfe;
-  border-radius: 25px;
-}
-
-.base-info.show {
-}
-
-.base-info.hide {
-  height: 0;
-  margin-top: 0;
-}
-
-.base-info {
-  position: relative;
-  height: 175px;
-  max-height: 175px;
-  margin-top: 10px;
-  transition: height 0.2s ease;
-}
-
-.content-container {
-  position: relative;
-  height: 100%;
-  padding: 10px;
-  overflow: hidden;
-
-  .svg-controller {
-    position: absolute;
-    top: -60px;
-    width: 100%;
-    margin: auto;
-    text-align: center;
-    opacity: 0;
-    transition: 0.8s;
-  }
-
-  &:hover {
-    .svg-controller {
-      top: 8px;
-      opacity: 1;
-    }
-  }
-
-  .svg-container {
-    height: 100%;
-    cursor: move;
-  }
-}
-
-.step-form-content {
-  padding: 24px;
-  //background-color: @component-background;
-}
-
-.step-form-form {
-  width: 750px;
-  margin: 0 auto;
-}
-</style>

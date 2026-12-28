@@ -39,9 +39,7 @@ import { IntegralDesigner } from '#/assets/business-designer/business-designer';
 // import { ResultEnum } from '@/enums/httpEnum';
 import { changeURLPar } from '#/utils/domUtils';
 
-import {
-  businessFlowApplyFormSchema,
-} from './businessFlowApply.data';
+import { businessFlowApplyFormSchema } from './businessFlowApply.data';
 
 const emit = defineEmits(['success']);
 const router = useRouter();
@@ -103,7 +101,6 @@ const [BasicModal, modalApi] = useVbenModal({
 });
 
 async function loadBaseData(data) {
-  console.log('load');
   const { frameworkId, id, dataType, type } = data;
   dataTypeRef.value = dataType;
   typeRef.value = type;
@@ -113,8 +110,6 @@ async function loadBaseData(data) {
   await nextTick();
   framePageRef.value?.togglePanel(false);
   framePageRef.value?.toggleTheme(isDark.value ? 'dark' : 'light');
-
-  let formData: Record<string, any> = {};
 
   // 获取流程分类ID
   const categoryIds = await getCategoryIdsByAppSn({ appSn: 'businessFlow' });
@@ -139,11 +134,10 @@ async function loadBaseData(data) {
   if (id) {
     mainId.value = id;
 
-    if (dataType === 'flowApply') {
-      formData = await getById({ id });
-    } else {
-      formData = await getByFlowId({ id });
-    }
+    formData =
+      dataType === 'flowApply'
+        ? await getById({ id })
+        : await getByFlowId({ id });
     // 如果从数据库删除了数据，导致获取数据为空则弹出提示
     if (!formData) {
       Modal.warning({
@@ -242,7 +236,6 @@ async function handleSave(showMessage = false) {
       }
 
       if (data) {
-        console.log({ ...data });
         mainId.value = data.id;
         await formApi.setValues({
           id: data.id,
@@ -261,14 +254,16 @@ async function handleSave(showMessage = false) {
   } catch (error) {
     console.error(error);
     collapseBaseInfo.value = false;
-    return Promise.reject('验证失败！');
+    throw new Error('验证失败！', { cause: error });
   } finally {
     saveBtnLoading.value = false;
   }
 }
 
 async function getProcessDesignerSvgXml() {
-  const { xml } = await framePageRef.value!.provideModeler!.saveXML();
+  const { xml } = (await framePageRef.value?.provideModeler?.saveXML()) ?? {
+    xml: '',
+  };
   return xml;
 }
 
@@ -339,7 +334,7 @@ defineExpose(modalApi);
       <div
         class="w-1/3 bg-white ml-4 p-2 base-info-box"
         :class="{ 'base-info-box-collapse': collapseBaseInfo }"
-        style=" height: 100%;padding-top: 10px; overflow-y: scroll"
+        style="height: 100%; padding-top: 10px; overflow-y: scroll"
         v-loading="formLoading"
       >
         <Tooltip
@@ -358,51 +353,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-
-<style lang="scss">
-/* @import '@/assets/business-designer/style.css';
-  @import '@/assets/hilight-js/index.css';
-  .business-flow-apply-container {
-    > .ant-modal {
-      > .ant-modal-content {
-        > .ant-modal-header {
-          cursor: default !important;
-        }
-      }
-    }
-    .ant-modal-content {
-      .ant-modal-header {
-        margin-bottom: 0;
-
-        .designer-steps {
-          .ant-steps-item-title {
-            overflow: visible;
-          }
-        }
-      }
-      .ant-modal-body {
-        .scroll-container {
-          padding-top: 0;
-        }
-      }
-    }
-
-    .base-info-box {
-      width: 600px;
-      transition: width 0.25s;
-      border-left: 1px solid var(--border-color, #eee);
-    }
-    .base-info-box > span {
-      cursor: pointer;
-    }
-    .base-info-box-collapse {
-      width: 40px;
-      text-align: center;
-    }
-    .custom-wrapper-content {
-      .ant-page-header-content {
-        padding-top: 0;
-      }
-    }
-  } */
-</style>

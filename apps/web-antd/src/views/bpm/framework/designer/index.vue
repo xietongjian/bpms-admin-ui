@@ -1,10 +1,5 @@
 <script lang="ts" setup>
-import {
-  computed,
-  onMounted,
-  ref,
-  unref,
-} from 'vue';
+import { computed, onMounted, ref, unref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
@@ -14,11 +9,7 @@ import {
   MenuUnfoldOutlined,
   RightOutlined,
 } from '@ant-design/icons-vue';
-import {
-  message,
-  Space,
-  Tooltip,
-} from 'ant-design-vue';
+import { message, Space, Tooltip } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { getAllParentsById, getById, saveOrUpdate } from '#/api/bpm/framework';
@@ -64,8 +55,6 @@ const [BasicForm, formApi] = useVbenForm({
 
 onMounted(async () => {
   await formApi.resetForm();
-  let formData = {};
-
   const libs =
     type === 'framework' ? frameworkLibs.join(';') : processLibs.join(';');
   const tempA = document.createElement('a');
@@ -115,7 +104,6 @@ onMounted(async () => {
       formApi.setValues({
         pid: pid || '',
       });
-    } else {
     }
   }
   formUrl.value = `/static/drawio/index.html?dev=1&lang=zh&save=remote&drafts=0&splash=0&format=1&libs=${
@@ -142,7 +130,7 @@ async function loadShowHeader(frameworkId) {
 
 const getTitle = computed(() => {
   const typeName = type === 'system' ? '体系' : '架构';
-  return unref(isUpdate) ? '编辑模型' + typeName : '流程建模' + typeName;
+  return unref(isUpdate) ? `编辑模型${typeName}` : `流程建模${typeName}`;
 });
 
 // setTitle(getTitle);
@@ -208,7 +196,7 @@ async function handleSave() {
     }
   } catch {
     collapseBaseInfo.value = false;
-    return Promise.reject('验证失败！');
+    throw new Error('验证失败！');
   } finally {
     saveBtnLoading.value = false;
   }
@@ -219,13 +207,17 @@ function getProcessDesignerSvgXml() {
 }
 </script>
 <template>
-  <Page auto-content-height content-full-height class="flow-apply-form">
+  <Page
+    auto-content-height
+    content-full-height
+    class="flow-apply-form [&_.ant-page-header-content]:!pt-0"
+  >
     <template #headerContent>
       <div class="flex">
         <div class="w-full" style="font-size: 14px; line-height: 32px">
           <Space size="small">
             <h1 class="title mb-0 mt-0">{{ getTitle }}：</h1>
-            <span v-for="(item, i) in allParentsFramework">
+            <span v-for="(item, i) in allParentsFramework" :key="i">
               {{ item.name }}
               <RightOutlined v-if="i !== allParentsFramework.length - 1" />
             </span>
@@ -252,9 +244,8 @@ function getProcessDesignerSvgXml() {
       </div>
 
       <div
-        class="w-1/3 bg-white ml-4 p-2 base-info-box"
-        :class="{ 'base-info-box-collapse': collapseBaseInfo }"
-        style=" height: 80vh;padding-top: 10px; overflow-y: scroll"
+        class="ml-4 h-[80vh] w-[600px] shrink-0 overflow-y-auto bg-white p-2 pt-[10px] transition-[width] duration-[250ms] [&>span]:cursor-pointer"
+        :class="collapseBaseInfo ? '!w-[50px] text-center' : 'w-[600px]'"
       >
         <Tooltip
           :title="collapseBaseInfo ? '展开' : '收起'"
@@ -272,21 +263,3 @@ function getProcessDesignerSvgXml() {
     </div>
   </Page>
 </template>
-<style lang="less">
-.base-info-box {
-  width: 600px;
-  transition: width 0.25s;
-}
-.base-info-box > span {
-  cursor: pointer;
-}
-.base-info-box-collapse {
-  width: 50px;
-  text-align: center;
-}
-.flow-apply-form {
-  .ant-page-header-content {
-    padding-top: 0;
-  }
-}
-</style>

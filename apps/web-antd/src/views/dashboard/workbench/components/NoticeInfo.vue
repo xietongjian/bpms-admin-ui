@@ -12,6 +12,8 @@ import { formatToDateTime } from '#/utils/dateUtil';
 
 import NoticePreviewModal from './NoticePreviewModal.vue';
 
+import '../index.scss';
+
 const ListItem = List.Item;
 const router = useRouter();
 
@@ -112,7 +114,9 @@ function handleShowDetail(item) {
     >
       <List item-layout="horizontal" :data-source="dataList">
         <template #renderItem="{ item }">
-          <ListItem class="custom-list-item">
+          <ListItem
+            class="!px-0 [&_.ant-list-item-action]:!ms-0 [&_.ant-list-item-action]:ml-1 [&_.ant-list-item-meta-title_a]:w-full [&_.ant-list-item-meta-title_a]:overflow-hidden [&_.ant-list-item-meta-title_a]:text-ellipsis [&_.ant-list-item-meta-title_a]:whitespace-nowrap"
+          >
             <template #actions>
               <span class="text-muted-foreground">{{
                 formatToDateTime(
@@ -121,7 +125,9 @@ function handleShowDetail(item) {
                 )
               }}</span>
             </template>
-            <div class="content">
+            <div
+              class="content overflow-hidden text-ellipsis whitespace-nowrap"
+            >
               <TypographyLink
                 class="overflow-hidden"
                 @click="handleShowDetail(item)"
@@ -150,32 +156,3 @@ function handleShowDetail(item) {
     <NoticePreviewModal ref="noticePreviewModalRef" />
   </div>
 </template>
-<style lang="scss">
-@use '../index.scss';
-
-.custom-list-item {
-  padding-right: 0 !important;
-  padding-left: 0 !important;
-
-  .content {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .ant-list-item-action {
-    margin-inline-start: 0 !important;
-    margin-left: 4px;
-  }
-
-  .ant-list-item-meta-title {
-    a {
-      width: 100%;
-      overflow: hidden; /* 溢出的部分隐藏 */
-      text-overflow: ellipsis;
-      white-space: nowrap; /* 文本不换行 */
-    }
-  }
-}
-</style>

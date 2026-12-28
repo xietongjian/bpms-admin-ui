@@ -21,7 +21,6 @@ import {
 
 import { useVbenForm } from '#/adapter/form';
 import { getAllParentsById, getById, saveOrUpdate } from '#/api/bpm/framework';
-// import { useMessage } from '@/hooks/web/useMessage';
 import {
   getLfLocalStorage,
   IntegralDesigner,
@@ -32,6 +31,10 @@ import {
   flowSystemFormSchema,
   formSchemaBusiness,
 } from './framework.data';
+
+// import { useMessage } from '@/hooks/web/useMessage';
+import '#/assets/hilight-js/index.css';
+import '#/assets/logicflow/style.css';
 const emit = defineEmits(['success', 'register']);
 
 // import { BasicForm, useForm } from '@/components/Form';
@@ -85,11 +88,9 @@ async function loadBaseInfo(id, type, pid) {
   let formData: Record<string, any> = {};
   minimap.value = getLfLocalStorage('minimap');
 
-  if (type === 'framework') {
-    await formApi.updateSchema(flowFrameworkFormSchema);
-  } else {
-    await formApi.updateSchema(flowSystemFormSchema);
-  }
+  await formApi.updateSchema(
+    type === 'framework' ? flowFrameworkFormSchema : flowSystemFormSchema,
+  );
   await formApi.resetForm();
 
   if (id) {
@@ -241,7 +242,7 @@ async function handleSave() {
     collapseBaseInfo.value = false;
     // changeLoading(false);
     saveBtnLoading.value = false;
-    return Promise.reject('验证失败！');
+    throw new Error('验证失败！', { cause: error });
   }
 }
 
@@ -268,13 +269,13 @@ defineExpose(modalApi);
               </template>
               编辑 -
               <TypographyText @click="doCopyContent(modelBaseInfo.name)">
-{{ modelBaseInfo.name }}
+                {{ modelBaseInfo.name }}
               </TypographyText>
             </Tooltip>
           </Col>
           <Col span="4">
             <Steps
-              class="designer-steps"
+              class="designer-steps [&_.ant-steps-item-title]:overflow-visible"
               v-model:current="currentStepValue"
               size="small"
               type="navigation"
@@ -297,7 +298,7 @@ defineExpose(modalApi);
                 :loading="saveBtnLoading"
               >
                 保存
-</Button>
+              </Button>
               <Button type="default" @click="handleClose">关闭</Button>
             </Space>
           </Col>
@@ -319,9 +320,8 @@ defineExpose(modalApi);
       </div>
 
       <div
-        class="w-1/3 bg-card ml-4 p-2 base-info-box overflow-y-auto"
-        :class="{ 'base-info-box-collapse': collapseBaseInfo }"
-        style=" height: 100%;padding-top: 10px; overflow-y: scroll"
+        class="ml-4 h-full w-[600px] shrink-0 overflow-y-auto border-l border-[var(--border-color,#eee)] bg-card p-2 pt-[10px] transition-[width] duration-[250ms] [&>span]:cursor-pointer"
+        :class="collapseBaseInfo ? '!w-[50px] text-center' : 'w-[600px]'"
         v-loading="formLoading"
       >
         <Tooltip
@@ -340,56 +340,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-
-<style lang="less">
-@import '#/assets/logicflow/style.css';
-@import '#/assets/hilight-js/index.css';
-.base-info-box {
-  width: 600px;
-  transition: width 0.25s;
-  border-left: 1px solid var(--border-color, #eee);
-}
-
-.base-info-box > span {
-  cursor: pointer;
-}
-
-.base-info-box-collapse {
-  width: 50px;
-  text-align: center;
-}
-
-.flow-apply-form {
-  .ant-page-header-content {
-    padding-top: 0;
-  }
-}
-
-.framework-designer-container {
-  > .ant-modal {
-    > .ant-modal-content {
-      > .ant-modal-header {
-        cursor: default !important;
-      }
-    }
-  }
-
-  .ant-modal-content {
-    .ant-modal-header {
-      margin-bottom: 0;
-
-      .designer-steps {
-        .ant-steps-item-title {
-          overflow: visible;
-        }
-      }
-    }
-
-    .ant-modal-body {
-      .scroll-container {
-        padding-top: 0;
-      }
-    }
-  }
-}
-</style>

@@ -1,10 +1,138 @@
+<script lang="ts" setup>
+import { onMounted, ref, shallowRef, unref } from 'vue';
+import { useRoute } from 'vue-router';
+
+import { Page } from '@vben/common-ui';
+
+import {
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  RightOutlined,
+} from '@ant-design/icons-vue';
+import { BpmnViewer } from '@dragon-x/bpmn-viewer';
+import { Button, Space, Tooltip } from 'ant-design-vue';
+
+// import { BasicForm, useForm } from '@/components/Form';
+import { useVbenForm } from '#/adapter/form';
+import { getBusinessFlowById } from '#/api/bpm/businessFlowApply';
+import { getAllParentsById } from '#/api/bpm/framework';
+// import { useGo } from '@/hooks/web/usePage';
+// import { useModal } from '@/components/Modal';
+// import { useTabs } from '@/hooks/web/useTabs';
+import ApproveHistoryModal from '#/views/flowoperation/processInst/ApproveHistoryModal.vue';
+
+import { businessFlowApplyFormSchema } from './businessFlowApply.data';
+
+// const go = useGo();
+// const [registerApproveHistoryModal, { openModal: openApproveHistoryModal, setModalProps }] =
+//   useModal();
+const allParentsFrameworkAndSystem = ref<Record<string, any>[]>([]);
+const currentRoute = useRoute();
+const {
+  query: { id, dataType },
+} = unref(currentRoute);
+const businessFlowApply = ref<Record<string, any>>({});
+const unCollapsed = ref(true);
+// const { closeCurrent } = useTabs();
+
+const [BasicForm, formApi] = useVbenForm({
+  commonConfig: {
+    labelWidth: 100,
+  },
+  disabled: true,
+  schema: businessFlowApplyFormSchema,
+  showDefaultActions: false,
+});
+
+onMounted(() => {
+  // 查看主表详情
+  if (dataType === 'flow') {
+    getBusinessFlowById({ id }).then((res) => {
+      formApi.setValues({
+        ...res,
+        modelKey: [{ modelKey: res.modelKey, name: res.modelName }],
+        ownerCode: [{ code: res.ownerCode, name: res.ownerName }],
+      });
+      businessFlowApply.value = res;
+      loadShowHeader(res.frameworkId);
+      loadSvgXml(res.diagramsInfoXml);
+      // 判断修改按钮是否需要显示-判断当前状态下是否允许修改
+      // 如果主表按钮不显示，则查申请表的最后一条审批记录
+      // if (!res.showButton) {
+      //   getBusinessFlowApplyByParams({ businessFlowId: id })
+      //     .then((subRes) => {
+      //       if (subRes) {
+      //         // 得到有草稿的一条数据则允许编辑
+      //         const subEditItems = subRes.filter((itm) => itm.status === 'CG');
+      //         if (subEditItems && subEditItems[0]) {
+      //           businessFlowApplySubEdit.value = subEditItems[0];
+      //         }
+      //       }
+      //     })
+      //     .finally(() => {
+      //       // formTableLoading.value = false;
+      //     });
+      // }
+    });
+  }
+  // else {
+  //   // 查看申请表详情
+  //   getBusinessFlowApplyDetailById({ id }).then((res) => {
+  //     businessFlow.value = res;
+  //     loadShowHeader(res.frameworkId);
+  //     loadSvgXml(res.diagramsInfoXml);
+  //   });
+  // }
+});
+
+async function loadShowHeader(frameworkId: string) {
+  const allParents = await getAllParentsById({ frameworkId });
+  if (allParents) {
+    const currentParent = allParents[0];
+    if (currentParent.ownerCode) {
+      await formApi.setValues({
+        ownerCode: [
+          {
+            code: currentParent.ownerCode,
+            name: currentParent.ownerName,
+          },
+        ],
+        frameworkId: currentParent.id,
+      });
+    }
+  }
+  allParentsFrameworkAndSystem.value = allParents.toReversed();
+}
+
+const viewerRef = shallowRef<any>();
+const approveHistoryModalRef = ref();
+
+function loadSvgXml(xml: string) {
+  viewerRef.value?.createNewProcess(xml);
+}
+
+function handleBack() {
+  // closeCurrent();
+  // go({ name: 'BusinessFlow' });
+}
+
+// 审批记录
+function approvalRecord(record: Recordable<any>) {
+  approveHistoryModalRef.value?.setData({
+    processInstanceId: record.procInstId,
+  });
+  approveHistoryModalRef.value?.open();
+}
+</script>
+
 <template>
-  <Page auto-content-height
-    fixedHeight
-    contentBackground
-    contentFullHeight
-    contentClass="p-2"
-    class="custom-wrapper-content"
+  <Page
+    auto-content-height
+    fixed-height
+    content-background
+    content-full-height
+    content-class="p-2"
+    class="custom-wrapper-content [&_.ant-page-header-content]:!pt-0"
     style="overflow: hidden"
   >
     <template #headerContent>
@@ -24,7 +152,7 @@
           <Space size="middle">
             <Button @click="handleBack()" type="primary"> 返回 </Button>
             <Button
-              v-if="dataType == 'flowApply' && businessFlowApply.procInstId"
+              v-if="dataType === 'flowApply' && businessFlowApply.procInstId"
               @click="approvalRecord(businessFlowApply)"
             >
               审批记录
@@ -39,11 +167,13 @@
       <BpmnViewer ref="viewerRef" />
 
       <div
-        class="w-1/3 h-full bg-white ml-4 p-2 base-info-box"
-        :class="{ 'base-info-box-collapse': !unCollapsed }"
-        style="padding-top: 10px"
+        class="ml-4 h-full w-1/3 shrink-0 overflow-y-auto bg-white p-2 pt-[10px] transition-[width] duration-[250ms]"
+        :class="unCollapsed ? 'w-1/3' : '!w-[40px] text-center'"
       >
-        <Tooltip :title="!unCollapsed ? '展开' : '收起'" @click="unCollapsed = !unCollapsed">
+        <Tooltip
+          :title="!unCollapsed ? '展开' : '收起'"
+          @click="unCollapsed = !unCollapsed"
+        >
           <span style="cursor: pointer" class="font-bold text-md cursor">
             <MenuFoldOutlined v-show="!unCollapsed" /><!-- 左箭头 -->
             <MenuUnfoldOutlined v-show="unCollapsed" /><!-- 右箭头 -->
@@ -56,204 +186,3 @@
     </div>
   </Page>
 </template>
-
-<script lang="ts" setup>
-  import { onMounted, ref, shallowRef, unref } from 'vue';
-  import {Page} from '@vben/common-ui';
-  import { useRoute } from 'vue-router';
-  import { getBusinessFlowById } from '#/api/bpm/businessFlowApply';
-  import { RightOutlined, MenuFoldOutlined, MenuUnfoldOutlined } from '@ant-design/icons-vue';
-  import { businessFlowApplyFormSchema } from './businessFlowApply.data';
-  import { Space, Tooltip, Button } from 'ant-design-vue';
-  // import { useGo } from '@/hooks/web/usePage';
-  // import { useModal } from '@/components/Modal';
-  // import { useTabs } from '@/hooks/web/useTabs';
-  import ApproveHistoryModal from '#/views/flowoperation/processInst/ApproveHistoryModal.vue';
-  import { BpmnViewer } from '@dragon-x/bpmn-viewer';
-  // import { BasicForm, useForm } from '@/components/Form';
-  import {useVbenForm} from '#/adapter/form';
-
-  import { getAllParentsById } from '#/api/bpm/framework';
-
-  // const go = useGo();
-  // const [registerApproveHistoryModal, { openModal: openApproveHistoryModal, setModalProps }] =
-  //   useModal();
-  const allParentsFrameworkAndSystem = ref<Record<string, any>[]>([]);
-  const currentRoute = useRoute();
-  const {
-    query: { id, dataType },
-  } = unref(currentRoute);
-  const businessFlowApply = ref<Record<string, any>>({});
-  const unCollapsed = ref(true);
-  // const { closeCurrent } = useTabs();
-
-  const [BasicForm, formApi] = useVbenForm({
-    commonConfig: {
-      labelWidth: 100,
-    },
-    disabled: true,
-    schema: businessFlowApplyFormSchema,
-    showDefaultActions: false,
-  });
-
-  onMounted(() => {
-    // 查看主表详情
-    if (dataType === 'flow') {
-      getBusinessFlowById({ id }).then((res) => {
-
-        formApi.setValues({
-          ...res,
-          modelKey: [{ modelKey: res.modelKey, name: res.modelName }],
-          ownerCode: [{ code: res.ownerCode, name: res.ownerName }],
-        });
-        businessFlowApply.value = res;
-        loadShowHeader(res.frameworkId);
-        loadSvgXml(res.diagramsInfoXml);
-        // 判断修改按钮是否需要显示-判断当前状态下是否允许修改
-        // 如果主表按钮不显示，则查申请表的最后一条审批记录
-        // if (!res.showButton) {
-        //   getBusinessFlowApplyByParams({ businessFlowId: id })
-        //     .then((subRes) => {
-        //       if (subRes) {
-        //         // 得到有草稿的一条数据则允许编辑
-        //         const subEditItems = subRes.filter((itm) => itm.status === 'CG');
-        //         if (subEditItems && subEditItems[0]) {
-        //           businessFlowApplySubEdit.value = subEditItems[0];
-        //         }
-        //       }
-        //     })
-        //     .finally(() => {
-        //       // formTableLoading.value = false;
-        //     });
-        // }
-      });
-    }
-    // else {
-    //   // 查看申请表详情
-    //   getBusinessFlowApplyDetailById({ id }).then((res) => {
-    //     businessFlow.value = res;
-    //     loadShowHeader(res.frameworkId);
-    //     loadSvgXml(res.diagramsInfoXml);
-    //   });
-    // }
-  });
-
-  async function loadShowHeader(frameworkId: string) {
-    const allParents = await getAllParentsById({ frameworkId });
-    if (allParents) {
-      const currentParent = allParents[0];
-      if (currentParent.ownerCode) {
-        await formApi.setValues({
-          ownerCode: [
-            {
-              code: currentParent.ownerCode,
-              name: currentParent.ownerName,
-            },
-          ],
-          frameworkId: currentParent.id,
-        });
-      }
-    }
-    allParentsFrameworkAndSystem.value = allParents.reverse();
-  }
-
-  const viewerRef = shallowRef<any>();
-  const approveHistoryModalRef = ref();
-
-  function loadSvgXml(xml: string) {
-    viewerRef.value?.createNewProcess(xml);
-  }
-
-  function handleBack() {
-    // closeCurrent();
-    // go({ name: 'BusinessFlow' });
-  }
-
-  // 审批记录
-  function approvalRecord(record: Recordable<any>) {
-    approveHistoryModalRef.value?.setData({
-      processInstanceId: record.procInstId,
-    });
-    approveHistoryModalRef.value?.open();
-  }
-</script>
-
-<style lang="less">
-  .custom-wrapper-content {
-    .ant-page-header-content {
-      padding-top: 0;
-    }
-  }
-</style>
-<style lang="less" scoped>
-  .custom-wrapper-content:hover .base-info-ctrl-box {
-    opacity: 1;
-  }
-  .base-info-ctrl-box {
-    transition: opacity 0.5s;
-    opacity: 0;
-    position: absolute;
-    width: 100%;
-    text-align: center;
-    bottom: -30px;
-    height: 30px;
-  }
-  .base-info-ctrl {
-    width: 80px;
-    margin: auto;
-    border-radius: 25px;
-    cursor: pointer;
-    background: #536dfe;
-    color: white;
-    line-height: 16px;
-    height: 30px;
-  }
-  .base-info.show {
-  }
-  .base-info.hide {
-    height: 0;
-    margin-top: 0;
-  }
-  .base-info {
-    max-height: 105px;
-    height: 105px;
-    margin-top: 10px;
-    transition: height 0.2s ease;
-    position: relative;
-  }
-  .svg-controller {
-    text-align: center;
-    position: absolute;
-    top: -60px;
-    opacity: 0;
-    transition: 0.8s;
-    margin: auto;
-    width: 100%;
-  }
-  .content-container {
-    height: 100%;
-    position: relative;
-    overflow: hidden;
-  }
-  .content-container:hover .svg-controller {
-    top: 8px;
-    opacity: 1;
-  }
-  .svg-container {
-    height: 100%;
-    cursor: move;
-  }
-  .step-form-content {
-    padding: 24px;
-    //background-color: @component-background;
-  }
-
-  .base-info-box-collapse {
-    width: 40px;
-    text-align: center;
-  }
-  .step-form-form {
-    width: 750px;
-    margin: 0 auto;
-  }
-</style>

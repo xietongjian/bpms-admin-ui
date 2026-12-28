@@ -172,7 +172,7 @@ function historicalRecords() {}
       <div class="flex">
         <div class="w-full" style="font-size: 14px; line-height: 32px">
           <Space size="small">
-            <span v-for="(item, i) in allParentsFrameworkAndSystem">
+            <span v-for="(item, i) in allParentsFrameworkAndSystem" :key="i">
               {{ item.name }}
               <RightOutlined />
             </span>
@@ -223,78 +223,3 @@ function historicalRecords() {}
     </div>
   </Page>
 </template>
-<style lang="less">
-/*  .custom-wrapper-content {
-    .ant-page-header-content {
-      padding-top: 0;
-    }
-  }*/
-</style>
-<style lang="less" scoped>
-/*.custom-wrapper-content:hover .base-info-ctrl-box {
-    opacity: 1;
-  }
-  .base-info-ctrl-box {
-    transition: opacity 0.5s;
-    opacity: 0;
-    position: absolute;
-    width: 100%;
-    text-align: center;
-    bottom: -30px;
-    height: 30px;
-  }
-  .base-info-ctrl {
-    width: 80px;
-    margin: auto;
-    border-radius: 25px;
-    cursor: pointer;
-    background: #536dfe;
-    color: white;
-    line-height: 16px;
-    height: 30px;
-  }
-  .base-info.show {
-  }
-  .base-info.hide {
-    height: 0;
-    margin-top: 0;
-  }
-  .base-info {
-    max-height: 175px;
-    height: 175px;
-    margin-top: 10px;
-    transition: height 0.2s ease;
-    position: relative;
-  }
-  .svg-controller {
-    text-align: center;
-    position: absolute;
-    top: -60px;
-    opacity: 0;
-    transition: 0.8s;
-    margin: auto;
-    width: 100%;
-  }
-  .content-container {
-    height: 100%;
-    position: relative;
-    overflow: hidden;
-  }
-  .content-container:hover .svg-controller {
-    top: 8px;
-    opacity: 1;
-  }
-  .svg-container {
-    height: 100%;
-    cursor: move;
-  }
-  .step-form-content {
-    padding: 24px;
-    background-color: @component-background;
-  }
-
-  .step-form-form {
-    width: 750px;
-    margin: 0 auto;
-  }*/
-</style>
