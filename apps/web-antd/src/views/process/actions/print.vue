@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { computed, onMounted, ref, unref } from 'vue';
-
 import { useRouter } from 'vue-router';
 
 import { LoadingOutlined, PrinterTwoTone } from '@ant-design/icons-vue';
@@ -85,7 +84,9 @@ function handlePrintForm() {
 </script>
 
 <template>
-  <div class="print-page">
+  <div
+    class="print-page min-h-screen bg-white [&_.print-toolbar]:fixed [&_.print-toolbar]:inset-x-0 [&_.print-toolbar]:top-0 [&_.print-toolbar]:z-[9] [&_.print-toolbar]:w-full [&_.print-toolbar]:border-b [&_.print-toolbar]:border-[#e8e8e8] [&_.print-toolbar]:bg-[#e6f4ff]/95 [&_.print-toolbar]:px-[16px] [&_.print-toolbar]:py-[8px] [&_.print-toolbar__inner]:mx-auto [&_.print-toolbar__inner]:flex [&_.print-toolbar__inner]:max-w-[1100px] [&_.print-toolbar__inner]:items-center [&_.print-toolbar__inner]:justify-between [&_.print-content]:mx-auto [&_.print-content]:max-w-[1100px] [&_.print-content]:px-[24px] [&_.print-content]:pb-[24px] [&_.print-content]:pt-[72px] [&_.print-section]:mb-[16px] [&_.print-section__title]:my-[8px] [&_.print-section__title]:mt-[16px] [&_.print-section__title]:text-[15px] [&_.print-section__title]:font-semibold"
+  >
     <div class="no-print print-toolbar">
       <div class="print-toolbar__inner">
         <div class="flex items-center gap-2">
@@ -93,7 +94,11 @@ function handlePrintForm() {
           <span class="font-medium">打印预览</span>
         </div>
         <Space>
-          <Button type="primary" :loading="printBtnLoading" @click="handlePrintAll">
+          <Button
+            type="primary"
+            :loading="printBtnLoading"
+            @click="handlePrintAll"
+          >
             打印全部
           </Button>
           <Button
@@ -150,45 +155,3 @@ function handlePrintForm() {
     </div>
   </div>
 </template>
-
-<style lang="scss">
-.print-page {
-  min-height: 100vh;
-  background: #fff;
-
-  .print-toolbar {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 9;
-    width: 100%;
-    padding: 8px 16px;
-    background: rgba(230, 244, 255, 0.95);
-    border-bottom: 1px solid #e8e8e8;
-
-    &__inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      max-width: 1100px;
-      margin: 0 auto;
-    }
-  }
-
-  .print-content {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 72px 24px 24px;
-  }
-
-  .print-section {
-    margin-bottom: 16px;
-
-    &__title {
-      margin: 16px 0 8px;
-      font-size: 15px;
-      font-weight: 600;
-    }
-  }
-}
-</style>

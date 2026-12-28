@@ -3025,3 +3025,68 @@ html.dark .bpmn-preview-viewer .djs-container .djs-visual > path[fill='none'] {
     background: #3b1b1c;
     border-color: #ff7875;
   }
+
+  /* ===== Vben5 暗黑适配：流程效率报表 ===== */
+  html.dark .efficiency-dashboard {
+    --report-page-bg: #0f1724;
+    --report-header-bg: #131d2b;
+    --report-card-bg: #162233;
+    --report-card-bg-soft: #1b2a3d;
+    --report-border: #24364d;
+    --report-divider: #25384f;
+    --report-shadow: 0 16px 32px rgb(0 0 0 / 22%);
+    --report-text-primary: #eef4ff;
+    --report-text-secondary: #b1bfd4;
+    --report-text-muted: #7f8ea6;
+    --report-primary: #2da8ff;
+    --report-success: #4ab39b;
+    --report-warning: #d7ab57;
+    --report-orange: #d58d5a;
+    --report-danger: #d97886;
+    --report-accent: #6d8df4;
+    --report-magenta: #7394d8;
+    --report-cyan: #4aa9ba;
+    --report-badge-bg: rgb(45 168 255 / 16%);
+    --report-badge-border: rgb(45 168 255 / 32%);
+    --report-danger-bg: rgb(217 120 134 / 14%);
+    --report-danger-border: rgb(217 120 134 / 28%);
+    --report-highlight-bg: rgb(215 171 87 / 14%);
+    --report-highlight-border: rgb(215 171 87 / 28%);
+
+    background:
+      radial-gradient(circle at top left, rgb(45 168 255 / 18%), transparent 26%),
+      linear-gradient(180deg, rgb(15 23 36 / 98%), rgb(15 23 36 / 92%)),
+      var(--report-page-bg);
+  }
+
+  html.dark .dashboard-header {
+    box-shadow: 0 12px 24px rgb(0 0 0 / 18%);
+  }
+
+  /* ===== Vben5 暗黑适配：LogicFlow 校验提示与文本编辑 ===== */
+  html.dark .lf-validation-issue-tip {
+    color: #9aa3b2;
+  }
+
+  html.dark .lf-validation-issue-list,
+  html.dark .lf-validation-issue-btn {
+    color: #c9cdd4;
+  }
+
+  html.dark .lf-validation-issue-btn {
+    text-decoration-color: #2f5f8a;
+  }
+
+  html.dark .lf-validation-issue-btn:hover {
+    color: #4db8ff;
+    text-decoration-color: #4db8ff;
+  }
+
+  html.dark .lf-text-input {
+    color: #e5e6eb !important;
+    outline: none !important;
+    background: #141414 !important;
+    border: 1px solid #4db8ff !important;
+    border-radius: 4px !important;
+    box-shadow: 0 0 0 2px rgb(77 184 255 / 18%) !important;
+  }

@@ -1,5 +1,68 @@
+<script lang="ts" setup>
+import { ref, unref, watch } from 'vue';
+
+import {
+  CheckOutlined,
+  MenuFoldOutlined,
+  MenuUnfoldOutlined,
+  StopOutlined,
+  UserOutlined,
+} from '@ant-design/icons-vue';
+import { Avatar, Col, List, Row, Space, Tag, Timeline } from 'ant-design-vue';
+
+import { getCommentInfosByProcessInstanceId } from '#/api/flowable/bpmn/modelInfo';
+import { getFormatCode } from '#/utils';
+import { EmpInfo } from '#/views/components/EmpInfo';
+const props = defineProps({
+  procInstId: {
+    type: String,
+    default: '',
+  },
+});
+
+// import { BasicTitle } from '@/components/Basic';
+
+const TimelineItem = Timeline.Item;
+
+const approveHistoryVisibility = ref(false);
+
+const ListItem = List.Item;
+const ListItemMeta = List.Item.Meta;
+
+const historyList = ref([]);
+const approvalHistoryLoading = ref(false);
+
+function handleShowApproveHostiry() {
+  approveHistoryVisibility.value = !unref(approveHistoryVisibility);
+  if (
+    unref(approveHistoryVisibility) &&
+    unref(historyList).length === 0 &&
+    props.procInstId
+  ) {
+    approvalHistoryLoading.value = true;
+    getCommentInfosByProcessInstanceId({ procInstId: props.procInstId })
+      .then((res) => {
+        historyList.value = res;
+      })
+      .finally(() => {
+        approvalHistoryLoading.value = false;
+      });
+  }
+}
+
+watch(
+  () => props.procInstId, // 监听
+  () => {
+    // props.procInstId;
+    approveHistoryVisibility.value = false;
+    historyList.value = [];
+  },
+);
+</script>
 <template>
-  <div class="approve-history-box">
+  <div
+    class="approve-history-box absolute inset-y-0 right-0 z-[999999] h-full shadow-[-10px_-4px_6px_-10px_rgb(0_0_0/30%)] [&_.ctrl-btn]:absolute [&_.ctrl-btn]:left-[-20px] [&_.ctrl-btn]:top-0 [&_.ctrl-btn]:z-[9999] [&_.ctrl-btn]:cursor-pointer [&_.ctrl-btn]:text-[20px] [&_.approve-history-list]:h-full [&_.approve-history-list]:w-[300px] [&_.approve-history-list]:max-w-[300px] [&_.approve-history-list]:overflow-y-auto [&_.approve-history-list]:pl-[20px] [&_.approve-history-list.close]:m-0 [&_.approve-history-list.close]:w-0 [&_.approve-history-list.close]:p-0"
+  >
     <div
       class="ctrl-btn"
       @click="handleShowApproveHostiry"
@@ -18,7 +81,7 @@
       <List
         :loading="approvalHistoryLoading"
         item-layout="horizontal"
-        :dataSource="historyList"
+        :data-source="historyList"
       >
         <template #renderItem="{ item }">
           <ListItem v-if="item.type !== 'SPJS'">
@@ -143,109 +206,3 @@
     </div>
   </div>
 </template>
-<script lang="ts" setup>
-import { ref, unref, watch } from 'vue';
-import {
-  UserOutlined,
-  CheckOutlined,
-  StopOutlined,
-  MenuUnfoldOutlined,
-  MenuFoldOutlined,
-} from '@ant-design/icons-vue';
-import {
-  List,
-  Avatar,
-  Tag,
-  Space,
-  Row,
-  Col,
-  Timeline,
-  Tooltip,
-} from 'ant-design-vue';
-import { EmpInfo } from '#/views/components/EmpInfo';
-import { getFormatCode } from '#/utils';
-import { getCommentInfosByProcessInstanceId } from '#/api/flowable/bpmn/modelInfo';
-// import { BasicTitle } from '@/components/Basic';
-
-const TimelineItem = Timeline.Item;
-
-const approveHistoryVisibility = ref(false);
-
-const props = defineProps({
-  procInstId: {
-    type: String,
-    default: '',
-  },
-});
-
-const ListItem = List.Item;
-const ListItemMeta = List.Item.Meta;
-
-const historyList = ref([]);
-const approvalHistoryLoading = ref(false);
-
-function handleShowApproveHostiry() {
-  approveHistoryVisibility.value = !unref(approveHistoryVisibility);
-  if (unref(approveHistoryVisibility) && unref(historyList).length <= 0) {
-    if (props.procInstId) {
-      approvalHistoryLoading.value = true;
-      getCommentInfosByProcessInstanceId({ procInstId: props.procInstId })
-        .then((res) => {
-          historyList.value = res;
-        })
-        .finally(() => {
-          approvalHistoryLoading.value = false;
-        });
-    }
-  }
-}
-
-watch(
-  () => props.procInstId, //监听
-  () => {
-    // props.procInstId;
-    approveHistoryVisibility.value = false;
-    historyList.value = [];
-  },
-);
-</script>
-<style lang="scss">
-.approve-history-box {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 999999;
-  height: 100%;
-  //background: var(--component-background-color);
-  box-shadow: rgb(0 0 0 / 30%) -10px -4px 6px -10px;
-
-  .ctrl-btn {
-    position: absolute;
-    top: 0;
-    left: -20px;
-    z-index: 9999;
-    font-size: 20px;
-    cursor: pointer;
-  }
-
-  &:hover {
-    .ctrl-btn {
-      display: block;
-    }
-  }
-
-  .approve-history-list {
-    width: 300px;
-    max-width: 300px;
-    height: 100%;
-    padding-left: 20px;
-    overflow-y: auto;
-
-    &.close {
-      width: 0;
-      padding: 0;
-      margin: 0;
-    }
-  }
-}
-</style>

@@ -1,46 +1,20 @@
-<template>
-  <BasicModal
-    wrapClassName="bpmn-viewer-container "
-    v-bind="$attrs"
-    @cancel="onCloseBpmnPreviewModal"
-  >
-    <template #title>
-      {{ getTitle }}
-      <LoadingOutlined v-if="modelName === ''"/>
-    </template>
-    <div class="bpmn-container">
-      <div class="containers" ref="container">
-        <BpmnMocker
-          ref="bpmnMockerRef"
-          :theme="getTheme"
-          local="zh_CN"
-          translate-prefix="bpmn.information."
-        />
-      </div>
-    </div>
-  </BasicModal>
-</template>
-
 <script lang="ts" setup>
-import {computed, nextTick, ref} from 'vue';
-import {LoadingOutlined,} from '@ant-design/icons-vue';
-import {BpmnMocker} from '@dragon-x/bpmn-viewer';
-import {getBpmnByModelKey, getCustomFlowSequenceFlows} from "#/api/process/process";
-import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-import {useUserStore} from '@vben/stores';
+import { computed, nextTick, ref } from 'vue';
+
+import { useVbenModal } from '@vben/common-ui';
+import { usePreferences } from '@vben/preferences';
+import { useUserStore } from '@vben/stores';
+
+import { LoadingOutlined } from '@ant-design/icons-vue';
+import { BpmnMocker } from '@dragon-x/bpmn-viewer';
+
+import {
+  getBpmnByModelKey,
+  getCustomFlowSequenceFlows,
+} from '#/api/process/process';
 import { useAuthStore } from '#/store';
 
-import {useVbenModal} from '@vben/common-ui';
-import {usePreferences} from '@vben/preferences';
-
-const authStore = useAuthStore();
-
-const {isDark} = usePreferences();
-const userStore = useUserStore();
-const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
-
-
-const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
+import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 defineProps({
   title: {
@@ -49,6 +23,13 @@ defineProps({
   },
 });
 
+const authStore = useAuthStore();
+
+const { isDark } = usePreferences();
+const userStore = useUserStore();
+const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
+
+const getTheme = computed(() => (isDark.value ? 'dark' : 'light'));
 
 const [BasicModal, modalApi] = useVbenModal({
   draggable: true,
@@ -60,17 +41,17 @@ const [BasicModal, modalApi] = useVbenModal({
       const values = modalApi.getData<Record<string, any>>();
       if (values) {
         // baseFormApi.setValues(values);
-        modalApi.setState({loading: false, confirmLoading: false});
+        modalApi.setState({ loading: false, confirmLoading: false });
         await nextTick();
-        const {modelKey, procInstId, formData} = values;
+        const { modelKey, procInstId, formData } = values;
         const flowData = {
           modelKey,
           dataJson: JSON.stringify(formData),
           procInstId,
-          userCode: userInfo?.userNo
+          userCode: userInfo?.userNo,
         };
 
-        const modelInfo = await getBpmnByModelKey({modelKey});
+        const modelInfo = await getBpmnByModelKey({ modelKey });
 
         modelName.value = modelInfo.name;
         bpmnMockerRef.value?.createNewProcess(modelInfo?.modelEditorXml);
@@ -79,13 +60,11 @@ const [BasicModal, modalApi] = useVbenModal({
           const sequenceFlows = await getCustomFlowSequenceFlows(flowData);
 
           bpmnMockerRef.value?.setSequenceFlows(sequenceFlows);
-        } catch (e) {
+        } catch {
           // changeLoading(false);
         } finally {
           // changeLoading(false);
         }
-
-
       }
     }
   },
@@ -94,7 +73,6 @@ const [BasicModal, modalApi] = useVbenModal({
     // handleSubmit();
   },
 });
-
 
 const bpmnMockerRef = ref<any>();
 
@@ -135,52 +113,34 @@ const [registerModal, {setModalProps, changeLoading}] = useModalInner(async (dat
   }
 });*/
 
-const getTitle = computed(() => '流程图-' + modelName.value);
+const getTitle = computed(() => `流程图-${modelName.value}`);
 
 function onCloseBpmnPreviewModal() {
   processModelKey.value = '';
   processInstanceId.value = '';
   modelName.value = '';
 }
-
 </script>
 
-<style lang="scss">
-//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-
-.bpmn-viewer-container {
-  .bpmn-viewer__toolbar {
-    display: none;
-  }
-
-  overflow: visible;
-
-  .ant-modal {
-    .ant-modal-content {
-      .ant-modal-body {
-        .scroll-container {
-          overflow: visible;
-          padding: 0;
-        }
-
-        .scrollbar__wrap {
-          overflow: visible;
-        }
-
-        &:hover {
-          .svg-controller {
-            bottom: 5px;
-            opacity: 1;
-            z-index: 9;
-          }
-        }
-      }
-    }
-  }
-}
-
-.bjs-powered-by,
-.bjs-breadcrumbs {
-  display: none;
-}
-</style>
+<template>
+  <BasicModal
+    wrap-class-name="bpmn-viewer-container [&_.bpmn-viewer__toolbar]:hidden [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden [&_.ant-modal]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:p-0 [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scrollbar__wrap]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:bottom-[5px] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:z-[9] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:opacity-100"
+    v-bind="$attrs"
+    @cancel="onCloseBpmnPreviewModal"
+  >
+    <template #title>
+      {{ getTitle }}
+      <LoadingOutlined v-if="modelName === ''" />
+    </template>
+    <div class="bpmn-container">
+      <div class="containers">
+        <BpmnMocker
+          ref="bpmnMockerRef"
+          :theme="getTheme"
+          local="zh_CN"
+          translate-prefix="bpmn.information."
+        />
+      </div>
+    </div>
+  </BasicModal>
+</template>

@@ -1,6 +1,85 @@
+<script lang="ts" setup>
+import { ref } from 'vue';
+
+// import {getAllCommonFile} from "#/api/portal/cms/commonFile";
+import { useVbenModal } from '@vben/common-ui';
+
+import { formatToDate } from '#/utils/dateUtil';
+const noticeInfo = ref({});
+const noticeFiles = ref({});
+const noticeTitle = ref({});
+const noticeSubject = ref({});
+
+const [BasicModal, modalApi] = useVbenModal({
+  draggable: true,
+  onCancel() {
+    modalApi.close();
+  },
+  onOpenChange(isOpen: boolean) {
+    if (isOpen) {
+      const values = modalApi.getData<Record<string, any>>();
+      if (values) {
+        // formApi.setValues(values);
+        modalApi.setState({ loading: false, confirmLoading: false });
+      }
+    }
+  },
+  onConfirm() {
+    // await formApi.submitForm();
+    // handleSubmit();
+  },
+});
+
+/* const [registerNoticePreviewModal, { setModalProps }] = useModalInner(async (data) => {
+    setModalProps({ confirmLoading: false });
+
+    // 临时预览，未保存的时候预览
+    if (data.isTemp) {
+      noticeInfo.value = data.record;
+    } else {
+      // 根据公文ID进行预览
+      // 获取公文数据
+      noticeInfo.value = await getNoticeById({ id: data.record.id });
+      debugger;
+      if (unref(noticeInfo).titleId) {
+        // 获取套头数据
+        noticeTitle.value = await getNoticeTitleById(unref(noticeInfo).titleId);
+      }
+
+      noticeSubject.value = await getNoticeSubjectById(unref(noticeInfo).subjectId);
+
+      // 获取公文文件数据
+
+      // noticeFiles.value = await getAllCommonFile({
+      //   dataId: unref(noticeInfo).id, dataType: 'NOTICE'
+      // });
+    }
+  });*/
+
+/* export default defineComponent({
+    name: 'NoticePreviewModal',
+    components: { BasicModal },
+    emits: ['success', 'register'],
+    setup(_, { emit }) {
+
+
+      return {
+        registerNoticePreviewModal,
+        noticeInfo,
+        noticeTitle,
+        noticeFiles,
+        noticeSubject,
+        formatToDate,
+      };
+    },
+  });*/
+defineExpose(modalApi);
+</script>
 <template>
   <BasicModal class="w-1/2">
-    <div class="notice-wrapper">
+    <div
+      class="notice-wrapper m-auto [&_.notice-red-title]:m-auto [&_.notice-red-title]:h-[80px] [&_.notice-red-title]:w-[800px] [&_.notice-title]:text-center [&_.notice-title]:text-[20px] [&_.notice-title]:font-bold [&_.notice-content]:m-auto [&_.notice-content]:break-words [&_.notice-content]:whitespace-normal [&_.notice-footer]:relative [&_.notice-footer]:clear-both [&_.notice-footer]:float-right [&_.notice-footer]:mt-[80px] [&_.notice-footer]:h-[150px] [&_.notice-footer]:text-center [&_.notice-signatureImg]:relative [&_.notice-signatureImg]:top-[-120px] [&_.notice-signatureImg]:h-[200px] [&_.notice-signatureImg]:w-[200px] [&_.notice-files]:clear-both"
+    >
       <div
         v-if="noticeTitle"
         class="notice-red-title"
@@ -28,126 +107,10 @@
 
       <div class="notice-files">
         附件：
-        <div v-for="item in noticeFiles">
+        <div v-for="item in noticeFiles" :key="item.name || item.url">
           {{ item.name }}
         </div>
       </div>
     </div>
   </BasicModal>
 </template>
-<script lang="ts" setup>
-import { ref, computed, unref } from 'vue';
-import { getNoticeById } from '#/api/portal/cms/notice';
-import { getNoticeTitleById } from '#/api/portal/cms/noticeTitle';
-import { getNoticeSubjectById } from '#/api/portal/cms/noticeSubject';
-import { formatToDate } from '#/utils/dateUtil';
-// import {getAllCommonFile} from "#/api/portal/cms/commonFile";
-import { useVbenModal } from '@vben/common-ui';
-const noticeInfo = ref({});
-const noticeFiles = ref({});
-const noticeTitle = ref({});
-const noticeSubject = ref({});
-
-const [BasicModal, modalApi] = useVbenModal({
-  draggable: true,
-  onCancel() {
-    modalApi.close();
-  },
-  onOpenChange(isOpen: boolean) {
-    if (isOpen) {
-      const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        // formApi.setValues(values);
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
-    }
-  },
-  onConfirm() {
-    // await formApi.submitForm();
-    // handleSubmit();
-  },
-});
-
-/*const [registerNoticePreviewModal, { setModalProps }] = useModalInner(async (data) => {
-    setModalProps({ confirmLoading: false });
-
-    // 临时预览，未保存的时候预览
-    if (data.isTemp) {
-      noticeInfo.value = data.record;
-    } else {
-      // 根据公文ID进行预览
-      // 获取公文数据
-      noticeInfo.value = await getNoticeById({ id: data.record.id });
-      debugger;
-      if (unref(noticeInfo).titleId) {
-        // 获取套头数据
-        noticeTitle.value = await getNoticeTitleById(unref(noticeInfo).titleId);
-      }
-
-      noticeSubject.value = await getNoticeSubjectById(unref(noticeInfo).subjectId);
-
-      // 获取公文文件数据
-
-      // noticeFiles.value = await getAllCommonFile({
-      //   dataId: unref(noticeInfo).id, dataType: 'NOTICE'
-      // });
-    }
-  });*/
-
-/*export default defineComponent({
-    name: 'NoticePreviewModal',
-    components: { BasicModal },
-    emits: ['success', 'register'],
-    setup(_, { emit }) {
-
-
-      return {
-        registerNoticePreviewModal,
-        noticeInfo,
-        noticeTitle,
-        noticeFiles,
-        noticeSubject,
-        formatToDate,
-      };
-    },
-  });*/
-defineExpose(modalApi);
-</script>
-
-<style lang="less" scoped>
-.notice-wrapper {
-  margin: auto;
-  .notice-red-title {
-    width: 800px;
-    height: 80px;
-    margin: auto;
-  }
-  .notice-title {
-    font-size: 20px;
-    font-weight: bold;
-    text-align: center;
-  }
-  .notice-content {
-    margin: auto;
-    overflow-wrap: break-word;
-    white-space: normal;
-  }
-  .notice-footer {
-    clear: both;
-    position: relative;
-    float: right;
-    text-align: center;
-    margin-top: 80px;
-    height: 150px;
-    .notice-signatureImg {
-      position: relative;
-      top: -120px;
-      width: 200px;
-      height: 200px;
-    }
-  }
-  .notice-files {
-    clear: both;
-  }
-}
-</style>

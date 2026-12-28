@@ -1594,3 +1594,13 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `views/components/form/formMaking/FormTemplateSelectorModal.vue`、`views/flowoperation/processInst/ProcessVersionSelectionModal.vue`：删除死样式块；参数网格改为 `grid` + `[grid-template-columns:...]` 与语义色任意值，并修复 `.sort`/`.reduce` lint 债务。
 2. **验证**：`eslint` 0 error、`oxlint` 0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round68.mjs` 亮/暗双模式 4 个受影响页面（实例管理、用户组管理、流程效率、部门流程效率）均 0 console error、0 HTTP 4xx/5xx。
 3. **进度**：全项目非空手写 `<style>` 块由第 62 轮前的 147 个（约 3876 行）降至 102 个（约 1868 行），剩余大头为 `FormAiChat.vue`（195 行）、Vben 验证码组件（232 行）、`AIChat/index.vue`（108 行）。
+
+## 第六十九轮（2026-12-28）：AI 聊天与审批时间线 Tailwind 化 + 暗黑模式回归修复
+
+1. **样式转换（9 个文件、约 492 行手写样式清零）**：
+   - `views/process/components/FormAiChat.vue`、`components/AIChat/index.vue`：悬浮 AI 助手与智能体聊天面板全部 Tailwind 化；`@keyframes form-ai-blink` / `@keyframes ai-chat-bounce` 收敛到 `styles/bpm-pages-extra.css`，Vue `<Transition name="ai-slide">` 改为 Tailwind 过渡类。
+   - `views/process/actions/print.vue`、`views/components/process/ApproveHistoryTimeLine.vue`、`views/components/preview/bpmnMocker/bpmnMockerModal.vue`、`views/portal/cms/notice/NoticePreviewModal.vue`、`views/process/report/efficiency/index.vue`：打印页、审批时间线、BPMN 模拟弹窗、通知预览、流程效率报表排序按钮 Tailwind 化；报表共享 `index.less` 单独保留导入。
+   - 顺带修复 `no-useless-assignment`、未使用 ref、缺 `v-for :key`、`.sort`/`.reduce`、`catch (e)` 等历史 lint 债务。
+2. **真实暗黑模式回归修复**：`index.less`、`index.scss`、`style.css` 中残留的 `html[data-theme='dark']`（Vben2 选择器）在 Vben5 的 `html.dark` 下永不生效，导致流程效率报表暗色模式仍为浅色。将其中的 `html.dark` 设计令牌与 LogicFlow 校验/文本编辑暗黑规则按 Vben5 语义色收敛到 `styles/bpm-pages-dark.css`，避免触碰有大量历史 stylelint 债务的旧样式表。
+3. **验证**：`eslint` 0 error、`oxlint` 0 error、`stylelint` 0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round69.mjs` 亮/暗双模式 4 个受影响页面均 0 console error、0 HTTP 4xx/5xx；流程效率报表暗色背景由 `rgb(242, 246, 251)` 正确切换为 `rgb(15, 23, 36)`。
+4. **进度**：全项目非空手写 `<style>` 块降至 96 个（约 1383 行），其中 232 行属于 Vben5 自带验证码组件（`_core/authentication/Verifition`），非旧项目迁移范围。

@@ -1,13 +1,6 @@
 <script lang="ts" setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { marked } from 'marked';
-import {
-  Button,
-  Input,
-  Modal,
-  Table,
-  message,
-} from 'ant-design-vue';
+
 import {
   CloseOutlined,
   CustomerServiceOutlined,
@@ -16,6 +9,8 @@ import {
   SendOutlined,
   UserOutlined,
 } from '@ant-design/icons-vue';
+import { Button, Input, message, Modal, Table } from 'ant-design-vue';
+import { marked } from 'marked';
 
 import {
   cancelApprove,
@@ -30,7 +25,7 @@ const { TextArea } = Input;
 
 interface ChatMessage {
   id: string;
-  role: 'user' | 'assistant';
+  role: 'assistant' | 'user';
   content: string;
   html?: string;
   tasks?: any[];
@@ -109,10 +104,16 @@ function onDragStart(e: MouseEvent) {
 
 function onDragMove(e: MouseEvent) {
   if (!dragging.value) return;
-  position.value.top = Math.max(0, Math.min(e.clientY - dragOffset.value.y, window.innerHeight - 60));
+  position.value.top = Math.max(
+    0,
+    Math.min(e.clientY - dragOffset.value.y, window.innerHeight - 60),
+  );
   position.value.right = Math.max(
     0,
-    Math.min(window.innerWidth - e.clientX + dragOffset.value.x, window.innerWidth - 60),
+    Math.min(
+      window.innerWidth - e.clientX + dragOffset.value.x,
+      window.innerWidth - 60,
+    ),
   );
 }
 
@@ -146,7 +147,10 @@ function renderMarkdown(text: string) {
 }
 
 function scrollToBottom() {
-  messageListRef.value?.scrollTo({ top: messageListRef.value.scrollHeight, behavior: 'smooth' });
+  messageListRef.value?.scrollTo({
+    top: messageListRef.value.scrollHeight,
+    behavior: 'smooth',
+  });
 }
 
 function resetState() {
@@ -199,7 +203,9 @@ async function doChat(content: string, instruct?: string) {
       onResult: (result) => {
         const msg = messages.value.find((m) => m.id === assistantId);
         if (msg && result.action === 'approve_task') {
-          const tasks = Array.isArray(result.data) ? result.data : result.data?.tasks || [];
+          const tasks = Array.isArray(result.data)
+            ? result.data
+            : result.data?.tasks || [];
           msg.tasks = tasks;
           selectedTaskIds.value = tasks
             .map((t: any) => t.id || t.taskId)
@@ -218,8 +224,8 @@ async function doChat(content: string, instruct?: string) {
         nextTick(scrollToBottom);
       },
     });
-  } catch (e: any) {
-    message.error(e?.message || '请求失败');
+  } catch (error: any) {
+    message.error(error?.message || '请求失败');
   } finally {
     loading.value = false;
     currentAssistantId.value = '';
@@ -264,8 +270,8 @@ async function handleConfirmApprove() {
             selectedTaskIds.value = [];
           },
         });
-      } catch (e: any) {
-        message.error(e?.message || '审批失败');
+      } catch (error: any) {
+        message.error(error?.message || '审批失败');
       }
     },
   });
@@ -288,8 +294,8 @@ async function handleCancelApprove() {
             selectedTaskIds.value = [];
           },
         });
-      } catch (e: any) {
-        message.error(e?.message || '取消失败');
+      } catch (error: any) {
+        message.error(error?.message || '取消失败');
       }
     },
   });
@@ -301,24 +307,50 @@ const taskColumns = [
 </script>
 
 <template>
-  <div class="ai-chat-widget">
-    <Transition name="ai-slide">
-      <div v-if="open" class="ai-chat-panel" :style="panelStyle">
-        <div class="ai-chat-header">
+  <div class="ai-chat-widget relative z-[1000]">
+    <Transition
+      enter-active-class="transition-all duration-250 ease-out"
+      enter-from-class="translate-y-4 opacity-0"
+      leave-active-class="transition-all duration-250 ease-in"
+      leave-to-class="translate-y-4 opacity-0"
+    >
+      <div
+        v-if="open"
+        class="ai-chat-panel fixed flex max-w-[calc(100vw-32px)] flex-col overflow-hidden rounded-[12px] bg-[hsl(var(--card))] shadow-[0_8px_32px_rgba(0,0,0,0.2)] w-[500px]"
+        :style="panelStyle"
+      >
+        <div
+          class="ai-chat-header flex items-center justify-between border-b border-[hsl(var(--border))] p-[12px_16px]"
+        >
           <div class="flex items-center gap-2">
-            <div class="ai-avatar"><CustomerServiceOutlined /></div>
+            <div
+              class="ai-avatar flex h-[36px] w-[36px] items-center justify-center rounded-full bg-[linear-gradient(135deg,#667eea,#764ba2)] text-white [&.small]:h-[28px] [&.small]:w-[28px] [&.small]:text-[12px]"
+            >
+              <CustomerServiceOutlined />
+            </div>
             <div>
               <div class="font-semibold">流程办公智能体</div>
               <div class="text-xs text-green-500">在线</div>
             </div>
           </div>
           <div class="flex gap-3">
-            <DeleteOutlined class="cursor-pointer" title="新建会话" @click="resetState" />
-            <CloseOutlined class="cursor-pointer" title="关闭" @click="toggleChat" />
+            <DeleteOutlined
+              class="cursor-pointer"
+              title="新建会话"
+              @click="resetState"
+            />
+            <CloseOutlined
+              class="cursor-pointer"
+              title="关闭"
+              @click="toggleChat"
+            />
           </div>
         </div>
 
-        <div ref="messageListRef" class="ai-chat-messages">
+        <div
+          ref="messageListRef"
+          class="ai-chat-messages flex-1 overflow-y-auto p-[12px_16px] [&_.ai-msg-user]:flex [&_.ai-msg-user]:items-start [&_.ai-msg-user]:justify-end [&_.ai-msg-user]:gap-[8px] [&_.ai-msg-user]:mb-[12px] [&_.ai-msg-assistant]:flex [&_.ai-msg-assistant]:items-start [&_.ai-msg-assistant]:gap-[8px] [&_.ai-msg-assistant]:mb-[12px] [&_.ai-msg-wrapper]:flex [&_.ai-msg-wrapper]:max-w-[82%] [&_.ai-msg-wrapper]:flex-col [&_.ai-msg-wrapper]:gap-[8px] [&_.ai-msg-bubble]:max-w-[80%] [&_.ai-msg-bubble]:break-words [&_.ai-msg-bubble]:rounded-[12px] [&_.ai-msg-bubble]:px-[12px] [&_.ai-msg-bubble]:py-[8px] [&_.ai-msg-bubble]:leading-[1.6] [&_.ai-msg-bubble.user]:rounded-br-[2px] [&_.ai-msg-bubble.user]:bg-[#667eea] [&_.ai-msg-bubble.user]:text-white [&_.ai-msg-bubble.assistant]:rounded-bl-[2px] [&_.ai-msg-bubble.assistant]:bg-[hsl(var(--muted))] [&_.ai-typing]:flex [&_.ai-typing]:gap-[4px] [&_.ai-typing]:p-[10px] [&_.ai-typing_i]:h-[6px] [&_.ai-typing_i]:w-[6px] [&_.ai-typing_i]:animate-[ai-chat-bounce_1.2s_infinite] [&_.ai-typing_i]:rounded-full [&_.ai-typing_i]:bg-[#999] [&_.ai-typing_i:nth-child(2)]:[animation-delay:0.2s] [&_.ai-typing_i:nth-child(3)]:[animation-delay:0.4s] [&_.ai-quick-questions]:mt-[12px] [&_.ai-quick-questions]:flex [&_.ai-quick-questions]:flex-col [&_.ai-quick-questions]:gap-[6px] [&_.ai-quick-item]:cursor-pointer [&_.ai-quick-item]:rounded-[8px] [&_.ai-quick-item]:border [&_.ai-quick-item]:border-dashed [&_.ai-quick-item]:border-[#667eea] [&_.ai-quick-item]:px-[12px] [&_.ai-quick-item]:py-[8px] [&_.ai-quick-item]:text-[13px] [&_.ai-quick-item]:text-[#667eea] [&_.ai-quick-item:hover]:bg-[#667eea]/8 [&_.ai-task-table]:rounded-[8px] [&_.ai-task-table]:bg-[hsl(var(--card))] [&_.ai-task-table]:p-[8px]"
+        >
           <template v-for="msg in messages" :key="msg.id">
             <div v-if="msg.role === 'user'" class="ai-msg-user">
               <div class="ai-msg-bubble user">{{ msg.content }}</div>
@@ -327,9 +359,16 @@ const taskColumns = [
             <div v-else class="ai-msg-assistant">
               <div class="ai-avatar small"><CustomerServiceOutlined /></div>
               <div class="ai-msg-wrapper">
-                <div v-if="msg.html" class="ai-msg-bubble assistant" v-html="msg.html" />
-                <div v-else-if="loading && msg.id === currentAssistantId" class="ai-typing">
-                  <i /><i /><i />
+                <div
+                  v-if="msg.html"
+                  class="ai-msg-bubble assistant"
+                  v-html="msg.html"
+                ></div>
+                <div
+                  v-else-if="loading && msg.id === currentAssistantId"
+                  class="ai-typing"
+                >
+                  <i></i><i></i><i></i>
                 </div>
                 <div v-if="msg.tasks?.length" class="ai-task-table">
                   <Table
@@ -341,8 +380,14 @@ const taskColumns = [
                     row-key="id"
                   />
                   <div class="mt-2 flex justify-end gap-2">
-                    <Button size="small" @click="handleCancelApprove">取消</Button>
-                    <Button size="small" type="primary" @click="handleConfirmApprove">
+                    <Button size="small" @click="handleCancelApprove">
+取消
+</Button>
+                    <Button
+                      size="small"
+                      type="primary"
+                      @click="handleConfirmApprove"
+                    >
                       确认审批（已选 {{ selectedTaskIds.length }} 项）
                     </Button>
                   </div>
@@ -363,16 +408,33 @@ const taskColumns = [
           </div>
         </div>
 
-        <div v-if="instructionPrompt" class="ai-instruct-box">
+        <div
+          v-if="instructionPrompt"
+          class="ai-instruct-box mx-[16px] mb-[8px] rounded-[8px] bg-[#ffa726]/10 p-[10px]"
+        >
           <div class="flex items-start gap-1 text-sm">
             <InfoCircleOutlined class="mt-1 text-orange-500" />
             <span>{{ instructionPrompt }}</span>
           </div>
-          <TextArea v-model:value="instructionText" :rows="2" placeholder="请输入补充指令" class="mt-2" />
-          <Button type="primary" size="small" class="mt-2" @click="submitInstruction">确认指令</Button>
+          <TextArea
+            v-model:value="instructionText"
+            :rows="2"
+            placeholder="请输入补充指令"
+            class="mt-2"
+          />
+          <Button
+            type="primary"
+            size="small"
+            class="mt-2"
+            @click="submitInstruction"
+            >
+确认指令
+</Button>
         </div>
 
-        <div class="ai-chat-input">
+        <div
+          class="ai-chat-input relative border-t border-[hsl(var(--border))] p-[12px_16px] [&_.ai-send-btn]:absolute [&_.ai-send-btn]:bottom-[20px] [&_.ai-send-btn]:right-[24px]"
+        >
           <TextArea
             v-model:value="inputText"
             :rows="2"
@@ -395,7 +457,7 @@ const taskColumns = [
     </Transition>
 
     <div
-      class="ai-chat-trigger"
+      class="ai-chat-trigger fixed flex h-[48px] w-[48px] cursor-grab select-none items-center justify-center rounded-full bg-[linear-gradient(135deg,#667eea,#764ba2)] text-white shadow-[0_4px_16px_rgba(102,126,234,0.5)] active:cursor-grabbing"
       :style="{ top: `${position.top}px`, right: `${position.right}px` }"
       @mousedown.prevent="onDragStart"
       @click="toggleChat"
@@ -405,114 +467,3 @@ const taskColumns = [
     </div>
   </div>
 </template>
-
-<style scoped lang="scss">
-.ai-chat-widget {
-  position: relative;
-  z-index: 1000;
-}
-.ai-chat-trigger {
-  position: fixed;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: grab;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.5);
-  user-select: none;
-  &:active { cursor: grabbing; }
-}
-.ai-chat-panel {
-  position: fixed;
-  width: 500px;
-  max-width: calc(100vw - 32px);
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-  background: hsl(var(--card));
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
-  overflow: hidden;
-}
-.ai-chat-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  border-bottom: 1px solid hsl(var(--border));
-}
-.ai-avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #667eea, #764ba2);
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  &.small { width: 28px; height: 28px; font-size: 12px; }
-}
-.ai-chat-messages {
-  flex: 1;
-  overflow-y: auto;
-  padding: 12px 16px;
-}
-.ai-msg-user, .ai-msg-assistant {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
-  align-items: flex-start;
-}
-.ai-msg-user { justify-content: flex-end; }
-.ai-msg-bubble {
-  max-width: 80%;
-  padding: 8px 12px;
-  border-radius: 12px;
-  line-height: 1.6;
-  word-break: break-word;
-  &.user { background: #667eea; color: #fff; border-bottom-right-radius: 2px; }
-  &.assistant { background: hsl(var(--muted)); border-bottom-left-radius: 2px; }
-}
-.ai-msg-wrapper { display: flex; flex-direction: column; gap: 8px; max-width: 82%; }
-.ai-typing {
-  display: flex; gap: 4px; padding: 10px;
-  i {
-    width: 6px; height: 6px; border-radius: 50%; background: #999;
-    animation: bounce 1.2s infinite;
-    &:nth-child(2) { animation-delay: 0.2s; }
-    &:nth-child(3) { animation-delay: 0.4s; }
-  }
-}
-@keyframes bounce {
-  0%, 60%, 100% { transform: translateY(0); }
-  30% { transform: translateY(-6px); }
-}
-.ai-quick-questions { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-.ai-quick-item {
-  padding: 8px 12px;
-  border: 1px dashed #667eea;
-  border-radius: 8px;
-  color: #667eea;
-  cursor: pointer;
-  font-size: 13px;
-  &:hover { background: rgba(102, 126, 234, 0.08); }
-}
-.ai-instruct-box {
-  margin: 0 16px 8px;
-  padding: 10px;
-  border-radius: 8px;
-  background: rgba(255, 167, 38, 0.1);
-}
-.ai-chat-input {
-  position: relative;
-  padding: 12px 16px;
-  border-top: 1px solid hsl(var(--border));
-  .ai-send-btn { position: absolute; right: 24px; bottom: 20px; }
-}
-.ai-task-table { padding: 8px; border-radius: 8px; background: hsl(var(--card)); }
-.ai-slide-enter-active, .ai-slide-leave-active { transition: all 0.25s ease; }
-.ai-slide-enter-from, .ai-slide-leave-to { opacity: 0; transform: translateY(16px); }
-</style>

@@ -1,72 +1,10 @@
-<template>
-  <div
-    class="form-ai-chat"
-    :class="{ dragging }"
-    :style="{ left: `${posX}px`, top: `${posY}px` }"
-  >
-    <!-- 悬浮机器人入口：可拖拽，松开若未移动则点击展开 -->
-    <div
-      v-show="!opened"
-      class="ai-launcher"
-      title="AI 填表助手（可拖拽）"
-      @mousedown="onLauncherDown"
-      @click="onLauncherClick"
-    >
-      <RobotOutlined />
-    </div>
-
-    <!-- 对话面板：通过标题栏拖拽 -->
-    <div v-show="opened" class="ai-panel">
-      <div class="ai-panel-header" @mousedown="onHeaderDown">
-        <span class="header-title"><RobotOutlined /> AI 填表助手</span>
-        <CloseOutlined class="header-close" @click="close" @mousedown.stop />
-      </div>
-
-      <div ref="bodyRef" class="ai-panel-body">
-        <div
-          v-for="msg in messages"
-          :key="msg.id"
-          class="msg-row"
-          :class="msg.role"
-        >
-          <div class="bubble" v-html="renderMarkdown(msg.content || '...')"></div>
-        </div>
-        <div v-if="pending" class="msg-row assistant">
-          <div class="bubble typing"><span></span><span></span><span></span></div>
-        </div>
-      </div>
-
-      <div class="ai-panel-footer">
-        <Textarea
-          v-model:value="inputText"
-          :rows="3"
-          placeholder="描述你要办理的内容，例如：帮我填写出差申请，去北京 3 天"
-          @keydown.enter.exact.prevent="send"
-        />
-        <div class="footer-actions">
-          <span class="tip">Enter 发送 / Shift+Enter 换行</span>
-          <Button
-            :disabled="!inputText.trim()"
-            :loading="pending"
-            size="small"
-            type="primary"
-            @click="send"
-          >
-            发送
-          </Button>
-        </div>
-      </div>
-    </div>
-  </div>
-</template>
-
 <script lang="ts" setup>
 import type { PropType } from 'vue';
 
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 
 import { CloseOutlined, RobotOutlined } from '@ant-design/icons-vue';
-import { Button, Textarea, message } from 'ant-design-vue';
+import { Button, message, Textarea } from 'ant-design-vue';
 import { marked } from 'marked';
 
 import { chatStream, genMsgId } from '#/api/flow/chat';
@@ -178,7 +116,12 @@ function onDragEnd() {
 function onLauncherDown(e: MouseEvent) {
   dragging.value = true;
   hasMoved = false;
-  dragStart = { posX: posX.value, posY: posY.value, x: e.clientX, y: e.clientY };
+  dragStart = {
+    posX: posX.value,
+    posY: posY.value,
+    x: e.clientX,
+    y: e.clientY,
+  };
   document.addEventListener('mousemove', onDragMove);
   document.addEventListener('mouseup', onDragEnd);
 }
@@ -191,7 +134,12 @@ function onLauncherClick() {
 function onHeaderDown(e: MouseEvent) {
   dragging.value = true;
   hasMoved = false;
-  dragStart = { posX: posX.value, posY: posY.value, x: e.clientX, y: e.clientY };
+  dragStart = {
+    posX: posX.value,
+    posY: posY.value,
+    x: e.clientX,
+    y: e.clientY,
+  };
   document.addEventListener('mousemove', onDragMove);
   document.addEventListener('mouseup', onDragEnd);
 }
@@ -215,7 +163,8 @@ function open() {
   posY.value = c.y;
   if (messages.value.length === 0) {
     messages.value.push({
-      content: '你好，我是 AI 填表助手。告诉我你要办理的内容，我来帮你填写表单。',
+      content:
+        '你好，我是 AI 填表助手。告诉我你要办理的内容，我来帮你填写表单。',
       id: genMsgId(),
       role: 'assistant',
     });
@@ -259,8 +208,10 @@ async function send() {
   if (!text || pending.value) return;
 
   inputText.value = '';
-  messages.value.push({ content: text, id: genMsgId(), role: 'user' });
-  messages.value.push({ content: '', id: genMsgId(), role: 'assistant' });
+  messages.value.push(
+    { content: text, id: genMsgId(), role: 'user' },
+    { content: '', id: genMsgId(), role: 'assistant' },
+  );
   scrollToBottom();
 
   pending.value = true;
@@ -270,7 +221,7 @@ async function send() {
   }
 
   // 表单当前值（含用户已填），后端拿不到，必须随请求带上
-  let formData: Record<string, any> = {};
+  let formData: Record<string, any>;
   try {
     formData = (await props.getFormData?.()) || {};
   } catch (error) {
@@ -328,200 +279,80 @@ onUnmounted(() => {
 });
 </script>
 
-<style lang="scss" scoped>
-.form-ai-chat {
-  position: fixed;
-  z-index: 1200;
+<template>
+  <div
+    class="form-ai-chat [&.dragging_*]:!transition-none [&.dragging_*]:!select-none fixed z-[1200]"
+    :class="{ dragging }"
+    :style="{ left: `${posX}px`, top: `${posY}px` }"
+  >
+    <!-- 悬浮机器人入口：可拖拽，松开若未移动则点击展开 -->
+    <div
+      v-show="!opened"
+      class="ai-launcher flex h-[52px] w-[52px] cursor-grab items-center justify-center rounded-full bg-[linear-gradient(135deg,#166aff,#7c4dff)] text-[26px] text-white shadow-[0_4px_16px_rgb(22_106_255/40%)] transition-transform duration-200 hover:scale-[1.08] active:cursor-grabbing"
+      title="AI 填表助手（可拖拽）"
+      @mousedown="onLauncherDown"
+      @click="onLauncherClick"
+    >
+      <RobotOutlined />
+    </div>
 
-  &.dragging {
-    * {
-      transition: none !important;
-      user-select: none !important;
-    }
-  }
-}
+    <!-- 对话面板：通过标题栏拖拽 -->
+    <div
+      v-show="opened"
+      class="ai-panel flex h-[520px] w-[380px] flex-col overflow-hidden rounded-[12px] bg-[hsl(var(--card))] text-[hsl(var(--foreground))] shadow-[0_8px_32px_rgb(0_0_0/18%)]"
+    >
+      <div
+        class="ai-panel-header flex cursor-grab select-none items-center justify-between bg-[linear-gradient(135deg,#166aff,#7c4dff)] px-[16px] py-[12px] text-[15px] font-medium text-white active:cursor-move [&_.header-title]:flex [&_.header-title]:items-center [&_.header-title]:gap-[8px] [&_.header-close]:cursor-pointer [&_.header-close]:p-[4px] [&_.header-close]:opacity-85 [&_.header-close:hover]:opacity-100"
+        @mousedown="onHeaderDown"
+      >
+        <span class="header-title"><RobotOutlined /> AI 填表助手</span>
+        <CloseOutlined class="header-close" @click="close" @mousedown.stop />
+      </div>
 
-.ai-launcher {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 52px;
-  height: 52px;
-  font-size: 26px;
-  color: #fff;
-  cursor: grab;
-  background: linear-gradient(135deg, #166aff, #7c4dff);
-  border-radius: 50%;
-  box-shadow: 0 4px 16px rgb(22 106 255 / 40%);
-  transition: transform 0.2s;
+      <div
+        ref="bodyRef"
+        class="ai-panel-body flex-1 overflow-y-auto bg-[hsl(var(--background-deep,0_0%_97%))] p-[12px] [&_.msg-row]:mb-[12px] [&_.msg-row.user]:justify-end [&_.msg-row.assistant]:justify-start [&_.bubble]:max-w-[85%] [&_.bubble]:break-words [&_.bubble]:rounded-[8px] [&_.bubble]:bg-[hsl(var(--card))] [&_.bubble]:px-[12px] [&_.bubble]:py-[8px] [&_.bubble]:text-[13px] [&_.bubble]:leading-[1.6] [&_.bubble]:shadow-[0_1px_4px_rgb(0_0_0/8%)] [&_.bubble_p]:mb-[6px] [&_.bubble_p:last-child]:mb-0 [&_.bubble_pre]:overflow-x-auto [&_.bubble_pre]:rounded-[4px] [&_.bubble_pre]:bg-[hsl(var(--background-deep,0_0%_97%))] [&_.bubble_pre]:p-[8px] [&_.bubble_code]:rounded-[3px] [&_.bubble_code]:bg-[hsl(var(--background-deep,0_0%_97%))] [&_.bubble_code]:px-[4px] [&_.bubble_code]:py-[1px] [&_.msg-row.user_.bubble]:bg-[#166aff] [&_.msg-row.user_.bubble]:text-white [&_.msg-row.user_.bubble_code]:bg-white/20 [&_.msg-row.user_.bubble_pre]:bg-white/20 [&_.typing]:flex [&_.typing]:items-center [&_.typing]:gap-[4px] [&_.typing]:p-[12px] [&_.typing_span]:h-[6px] [&_.typing_span]:w-[6px] [&_.typing_span]:animate-[form-ai-blink_1.4s_infinite_both] [&_.typing_span]:rounded-full [&_.typing_span]:bg-[#166aff] [&_.typing_span:nth-child(2)]:[animation-delay:0.2s] [&_.typing_span:nth-child(3)]:[animation-delay:0.4s]"
+      >
+        <div
+          v-for="msg in messages"
+          :key="msg.id"
+          class="msg-row"
+          :class="msg.role"
+        >
+          <div
+            class="bubble"
+            v-html="renderMarkdown(msg.content || '...')"
+          ></div>
+        </div>
+        <div v-if="pending" class="msg-row assistant">
+          <div class="bubble typing">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+      </div>
 
-  &:hover {
-    transform: scale(1.08);
-  }
-
-  &:active {
-    cursor: grabbing;
-  }
-}
-
-.ai-panel {
-  display: flex;
-  flex-direction: column;
-  width: 380px;
-  height: 520px;
-  overflow: hidden;
-  color: hsl(var(--foreground));
-  background: hsl(var(--card));
-  border-radius: 12px;
-  box-shadow: 0 8px 32px rgb(0 0 0 / 18%);
-}
-
-.ai-panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 16px;
-  font-size: 15px;
-  font-weight: 500;
-  color: #fff;
-  cursor: grab;
-  user-select: none;
-  background: linear-gradient(135deg, #166aff, #7c4dff);
-
-  &:active {
-    cursor: move;
-  }
-
-  .header-title {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-  }
-
-  .header-close {
-    padding: 4px;
-    cursor: pointer;
-    opacity: 0.85;
-
-    &:hover {
-      opacity: 1;
-    }
-  }
-}
-
-.ai-panel-body {
-  flex: 1;
-  padding: 12px;
-  overflow-y: auto;
-  background: hsl(var(--background-deep, 0 0% 97%));
-}
-
-.msg-row {
-  display: flex;
-  margin-bottom: 12px;
-
-  &.user {
-    justify-content: flex-end;
-  }
-
-  &.assistant {
-    justify-content: flex-start;
-  }
-}
-
-.bubble {
-  max-width: 85%;
-  padding: 8px 12px;
-  font-size: 13px;
-  line-height: 1.6;
-  word-break: break-word;
-  white-space: normal;
-  background: hsl(var(--card));
-  border-radius: 8px;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 8%);
-
-  :deep(p) {
-    margin: 0 0 6px;
-  }
-
-  :deep(p:last-child) {
-    margin-bottom: 0;
-  }
-
-  :deep(pre) {
-    padding: 8px;
-    overflow-x: auto;
-    background: hsl(var(--background-deep, 0 0% 97%));
-    border-radius: 4px;
-  }
-
-  :deep(code) {
-    padding: 1px 4px;
-    background: hsl(var(--background-deep, 0 0% 97%));
-    border-radius: 3px;
-  }
-}
-
-.user .bubble {
-  color: #fff;
-  background: #166aff;
-
-  :deep(code),
-  :deep(pre) {
-    background: rgb(255 255 255 / 20%);
-  }
-}
-
-.typing {
-  display: flex;
-  gap: 4px;
-  align-items: center;
-  padding: 12px;
-
-  span {
-    width: 6px;
-    height: 6px;
-    background: #166aff;
-    border-radius: 50%;
-    animation: blink 1.4s infinite both;
-
-    &:nth-child(2) {
-      animation-delay: 0.2s;
-    }
-
-    &:nth-child(3) {
-      animation-delay: 0.4s;
-    }
-  }
-}
-
-@keyframes blink {
-  0%,
-  80%,
-  100% {
-    opacity: 0.3;
-  }
-
-  40% {
-    opacity: 1;
-  }
-}
-
-.ai-panel-footer {
-  padding: 10px 12px;
-  background: hsl(var(--card));
-  border-top: 1px solid hsl(var(--border));
-
-  .footer-actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 8px;
-  }
-
-  .tip {
-    font-size: 12px;
-    color: hsl(var(--muted-foreground));
-  }
-}
-</style>
+      <div
+        class="ai-panel-footer bg-[hsl(var(--card))] p-[10px_12px] border-t border-[hsl(var(--border))] [&_.footer-actions]:mt-[8px] [&_.footer-actions]:flex [&_.footer-actions]:items-center [&_.footer-actions]:justify-between [&_.tip]:text-[12px] [&_.tip]:text-[hsl(var(--muted-foreground))]"
+      >
+        <Textarea
+          v-model:value="inputText"
+          :rows="3"
+          placeholder="描述你要办理的内容，例如：帮我填写出差申请，去北京 3 天"
+          @keydown.enter.exact.prevent="send"
+        />
+        <div class="footer-actions">
+          <span class="tip">Enter 发送 / Shift+Enter 换行</span>
+          <Button
+            :disabled="!inputText.trim()"
+            :loading="pending"
+            size="small"
+            type="primary"
+            @click="send"
+          >
+            发送
+          </Button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
