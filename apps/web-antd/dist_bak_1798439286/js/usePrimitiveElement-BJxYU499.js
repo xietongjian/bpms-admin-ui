@@ -1,0 +1,1 @@
+import{g as e,vn as t}from"./runtime-core.esm-bundler-DmSYDkaZ.js";import{u as n}from"./useId-CJYeNc5b.js";function r(){let r=t();return{primitiveElement:r,currentElement:e(()=>{var e,t;return[`#text`,`#comment`].includes((e=r.value)==null?void 0:e.$el.nodeName)?(t=r.value)==null?void 0:t.$el.nextElementSibling:n(r)})}}export{r as t};

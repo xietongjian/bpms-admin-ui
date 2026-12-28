@@ -10,13 +10,13 @@ import {
   MinusOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
-import { useElementSize } from '@vueuse/core';
+import { useElementSize, useWindowFocus } from '@vueuse/core';
 import { Button, Space } from 'ant-design-vue';
 
 import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
-defineProps({
+const props = defineProps({
   title: {
     type: String,
     default: '流程预览',
@@ -26,6 +26,10 @@ defineProps({
     default: '',
   },
   procInstId: {
+    type: String,
+    default: '',
+  },
+  procDefId: {
     type: String,
     default: '',
   },
@@ -70,6 +74,14 @@ watch(
   },
 );
 
+// 窗口聚焦时自动刷新流程图（对应旧项目 useRequest 的 refreshOnWindowFocus）
+const windowFocused = useWindowFocus();
+watch(windowFocused, (focused) => {
+  if (focused && (props.procInstId || props.procDefId)) {
+    presetViewer.value?.reloadViewerXML('', props.procInstId, props.procDefId);
+  }
+});
+
 function processFitContainer() {
   const canvas = bpmnViewer.value?.get('canvas');
 
@@ -93,7 +105,7 @@ function processFitViewer() {
     canvas.zoom('fit-viewport', { x: 0, y: 0 });
     defaultZoom.value = canvas.zoom();
   } catch {
-  } finally {
+    // 忽略缩放异常，避免预览未初始化时报错
   }
 }
 
@@ -193,13 +205,14 @@ defineExpose({ downloadProcess });
   <div class="bpmn-viewer-container w-full h-full">
     <div class="containers group relative h-full w-full" ref="container">
       <BpmnPresetViewer
-        v-if="modelKey || procInstId"
+        v-if="modelKey || procInstId || procDefId"
         ref="presetViewer"
         :theme="getTheme"
         local="zh-CN"
         translate-prefix="information."
         :proc-inst-id="procInstId"
         :model-key="modelKey"
+        :def-id="procDefId"
         @viewer-init="handleViewerInit"
         @data-change="handleDataChange"
       />
@@ -207,7 +220,7 @@ defineExpose({ downloadProcess });
         class="svg-controller transition-all text-center -bottom-20 group-hover:bottom-0 group-hover:block absolute bottom-0 hidden w-full overflow-hidden"
       >
         <div class="scale-rate">
-          {{ `${Math.floor(defaultZoom * 10 * 10) }%` }}
+          {{ `${Math.floor(defaultZoom * 10 * 10)}%` }}
         </div>
         <Space>
           <Button

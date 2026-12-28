@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { h, nextTick, reactive, ref, unref, watch } from 'vue';
+import { computed, h, nextTick, reactive, ref, unref, watch } from 'vue';
 
 import { useRouter } from 'vue-router';
 
@@ -62,6 +62,9 @@ const isFullScreen = ref(false);
 const userStore = useUserStore();
 
 const currentApproverList = ref([]);
+
+// 当前登录人工号（用于判断“当前待办人是否为自己”，是自己则不允许催办）
+const userNo = computed(() => userStore.userInfo?.userNo);
 
 const MenuItem = Menu.Item;
 
@@ -870,7 +873,12 @@ defineExpose(drawerApi);
               </Popconfirm>
 
               <ReminderAction
-                v-if="reminderAuthPointer != null"
+                v-if="
+                  reminderAuthPointer != null &&
+                  currentApproverList &&
+                  currentApproverList.length > 0 &&
+                  !currentApproverList.map((item) => item.code).includes(userNo)
+                "
                 :proc-inst-id="procInstInfo?.procInstId"
                 :send-to-personal-list="currentApproverList"
               />

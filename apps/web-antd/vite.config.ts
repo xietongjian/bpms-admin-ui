@@ -10,6 +10,13 @@ export default defineConfig(async () => {
     // 详见 theme.css 层序注释与 adapter/component 中 InputNumber 的说明。
     application: {},
     vite: {
+      optimizeDeps: {
+        include: [
+          '@logicflow/core',
+          '@logicflow/extension',
+          '@dragon-x/bpmn-viewer',
+        ],
+      },
       resolve: {
         dedupe: ['vue-router'],
       },

@@ -1,0 +1,1 @@
+import{n as e}from"./request-CDxCJEiv.js";var t=t=>e.post(`/flow/form/task/custom/saveTaskFormInfo`,t),n=t=>e.get(`/flow/form/task/custom/getTaskFormInfoById/`+t.formId);export{t as n,n as t};

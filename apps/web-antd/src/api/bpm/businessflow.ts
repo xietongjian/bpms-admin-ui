@@ -109,3 +109,39 @@ export const deleteBusinessFlowById = (params: any) =>
 
 export const getBusinessFlowDetailById = (params: any) =>
   requestClient.get<any>(Api.GetBusinessFlowDetailById + '/' + params.id);
+
+export const getBusinessFlowOptions = () =>
+  requestClient.get<any>('/flow/bpm/businessFlow/options');
+
+export interface BusinessFlowRelationNode {
+  id: string;
+  name?: string;
+  code?: string;
+  status?: number;
+  processType?: string;
+  processLevel?: string;
+  importance?: string;
+  ownerName?: string;
+  deptName?: string;
+  frameworkId?: string;
+  frameworkName?: string;
+  systemName?: string;
+  publishedVersionId?: string;
+  upstreamFlowIds?: string[];
+  downstreamFlowIds?: string[];
+}
+
+export interface BusinessFlowRelationEdge {
+  source: string;
+  target: string;
+}
+
+export interface BusinessFlowRelationGraph {
+  nodes: BusinessFlowRelationNode[];
+  edges: BusinessFlowRelationEdge[];
+  cycles: string[][];
+  orphanFlowIds: string[];
+}
+
+export const getBusinessFlowRelationGraph = () =>
+  requestClient.get<BusinessFlowRelationGraph>('/flow/bpm/businessFlow/relationGraph');

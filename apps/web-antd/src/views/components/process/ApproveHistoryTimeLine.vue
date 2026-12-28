@@ -14,7 +14,7 @@
       :class="{ close: !approveHistoryVisibility }"
       v-loading="approvalHistoryLoading"
     >
-      <BasicTitle helpMessage="">审批记录</BasicTitle>
+      <div class="mb-2 font-bold">审批记录</div>
       <List
         :loading="approvalHistoryLoading"
         item-layout="horizontal"

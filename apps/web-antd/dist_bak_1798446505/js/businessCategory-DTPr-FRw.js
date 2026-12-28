@@ -1,0 +1,1 @@
+import{n as e}from"./request-DOXBkk_i.js";var t=t=>e.get(`/flow/bpm/businessCategory/tree`,{params:t?{dictType:t}:void 0}),n=t=>e.post(`/flow/bpm/businessCategory/saveOrUpdate`,t),r=t=>e.post(`/flow/bpm/businessCategory/deleteById/${t}`);export{t as n,n as r,r as t};

@@ -12,6 +12,7 @@ enum Api {
   GetSysConfigVersion = '/flow/base/systemConfig/getSysConfigVersion',
   GetVerifyCode = '/flow/verify/getVerifyCode',
   RestSetPassword = '/flow/main/restSetPassword',
+  ExpiredResetPassword = '/flow/main/expiredResetPassword',
 }
 
 /**
@@ -19,6 +20,15 @@ enum Api {
  */
 export function restSetPassword(params: any) {
   return requestClient.post(Api.RestSetPassword, params, { responseReturn: 'body' });
+}
+
+/**
+ * @description: expired change pwd
+ */
+export function expiredResetPassword(params: any) {
+  return requestClient.post(Api.ExpiredResetPassword, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**

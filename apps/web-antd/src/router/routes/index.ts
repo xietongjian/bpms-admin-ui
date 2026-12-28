@@ -18,7 +18,33 @@ const dynamicRoutes: RouteRecordRaw[] = mergeRouteModules(dynamicRouteFiles);
 /** 外部路由列表，访问这些页面可以不需要Layout，可能用于内嵌在别的系统(不会显示在菜单中) */
 // const externalRoutes: RouteRecordRaw[] = mergeRouteModules(externalRouteFiles);
 // const staticRoutes: RouteRecordRaw[] = mergeRouteModules(staticRouteFiles);
-const staticRoutes: RouteRecordRaw[] = [];
+const BasicLayout = () => import('#/layouts/basic.vue');
+
+/** 已发布流程只读详情页（流程全景/总览点击进入，不依赖左侧菜单动态路由） */
+const staticRoutes: RouteRecordRaw[] = [
+  {
+    component: BasicLayout,
+    meta: {
+      title: '流程详情',
+      hideInMenu: true,
+      hideInTab: true,
+    },
+    name: 'FlowOverviewDetailPage',
+    path: '/bpm/flowOverview/detail',
+    children: [
+      {
+        component: () => import('#/views/bpm/flowOverview/FlowOverviewDetailPage.vue'),
+        meta: {
+          title: '流程详情',
+          hideInMenu: true,
+          hideInTab: true,
+        },
+        name: 'FlowOverviewDetailContent',
+        path: '',
+      },
+    ],
+  },
+];
 const externalRoutes: RouteRecordRaw[] = [];
 
 /** 路由列表，由基本路由、外部路由和404兜底路由组成

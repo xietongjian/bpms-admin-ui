@@ -8,6 +8,7 @@ enum Api {
 
   GetInstitutionTree = '/flow/bpmbasic/institutioncat/getLeftTrees',
   GetInstitutionTableData = '/flow/bpmbasic/institutioninfo/getPagerModel',
+  GetInstitutionOptions = '/flow/bpmbasic/institutioninfo/options',
   SaveAndUpdateInstitution = '/flow/bpmbasic/institutioninfo/saveOrUpdate',
   DeleteInstitution = '/flow/bpmbasic/institutioninfo/deleteById',
   UploadInstitutionFile = '/flow/bpmbasic/institutioninfo/upload',
@@ -50,6 +51,50 @@ export const getInstitutionTableData = async (params: any) => {
     row.deptRangeData = JSON.parse(row.deptRange || '[]');
   }
   return { rows, total };
+};
+
+// 可关联制度轻量选项（仅生效中、按权限过滤）
+const institutionOptionCache = new Map<string, { at: number; data: any[] }>();
+const institutionOptionPending = new Map<string, Promise<any[]>>();
+const INSTITUTION_OPTION_CACHE_TTL = 60 * 1000;
+
+export const getInstitutionOptions = async (
+  keyword?: string,
+  categoryId?: string,
+  force = false,
+) => {
+  const keywordText = String(keyword || '').trim();
+  const categoryText = String(categoryId || '').trim();
+  const key = `${categoryText}|${keywordText}`;
+  const cached = institutionOptionCache.get(key);
+  if (!force && cached && Date.now() - cached.at < INSTITUTION_OPTION_CACHE_TTL) {
+    return cached.data;
+  }
+  const pending = institutionOptionPending.get(key);
+  if (pending) return pending;
+  const request = (async () => {
+    try {
+      const params: Record<string, string> = {};
+      if (keywordText) params.keyword = keywordText;
+      if (categoryText) params.categoryId = categoryText;
+      const res: any = await requestClient.get<any>(
+        Api.GetInstitutionOptions,
+        Object.keys(params).length ? { params } : undefined,
+      );
+      const payload = res?.data ?? res;
+      const list = Array.isArray(payload)
+        ? payload
+        : Array.isArray(payload?.data)
+          ? payload.data
+          : [];
+      institutionOptionCache.set(key, { at: Date.now(), data: list });
+      return list;
+    } finally {
+      institutionOptionPending.delete(key);
+    }
+  })();
+  institutionOptionPending.set(key, request);
+  return request;
 };
 
 // 制度管理添加和修改

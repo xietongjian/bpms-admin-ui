@@ -1,8 +1,6 @@
 <script lang="ts" setup>
 import { computed, ref, watch } from 'vue';
 
-import { useUserStore } from '@vben/stores';
-
 import { Button, message, Popconfirm, Popover, Textarea } from 'ant-design-vue';
 
 import { reminderTask } from '#/api/process/process';
@@ -38,18 +36,6 @@ const restApproverCount = computed(() =>
   Math.max((props.sendToPersonalList || []).length - approverDisplayMax, 0),
 );
 
-const userStore = useUserStore();
-
-// 催办按钮显示逻辑：当前待办人列表非空，且当前登录人不在待办人列表中（不允许催办自己）
-const canReminder = computed(() => {
-  const approverList = props.sendToPersonalList || [];
-  const { userNo } = userStore.userInfo ?? {};
-  return (
-    approverList.length > 0 &&
-    !approverList.some((item) => item.code === userNo)
-  );
-});
-
 function handleOpenChange(open: boolean) {
   if (open) {
     reminderMsgStatus.value = '';
@@ -81,7 +67,6 @@ async function handleReminder() {
 
 <template>
   <Popconfirm
-    v-if="canReminder"
     ok-text="确定"
     cancel-text="关闭"
     @confirm="handleReminder"

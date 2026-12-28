@@ -4,18 +4,16 @@ import { computed, ref, shallowRef, unref } from 'vue';
 import { useVbenModal } from '@vben/common-ui';
 
 // import { useRequest } from '@vben/hooks';
-import {
-  DownOutlined,
-  LoadingOutlined,
-} from '@ant-design/icons-vue';
+import { DownOutlined, LoadingOutlined } from '@ant-design/icons-vue';
 import { Button, Dropdown, Menu } from 'ant-design-vue';
 
 // import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
-// import ApproveHistoryTimeLine from '#/views/components/process/ApproveHistoryTimeLine.vue';
+import ApproveHistoryTimeLine from '#/views/components/process/ApproveHistoryTimeLine.vue';
 import BpmnPreviewContainer from './bpmnPreviewContainer.vue';
 const bpmnPreviewContainerRef = ref();
 const modelKey = ref('');
 const procInstId = ref('');
+const procDefId = ref('');
 const MenuItem = Menu.Item;
 
 const bpmnContainerRef = ref(null);
@@ -32,10 +30,12 @@ const [BasicModal, modalApi] = useVbenModal({
       if (values) {
         modelKey.value = values.modelKey;
         procInstId.value = values.procInstId;
+        procDefId.value = values.procDefId;
         modalApi.setState({ loading: false, confirmLoading: false });
       }
     } else {
       modelName.value = '';
+      procDefId.value = '';
     }
   },
   showConfirmButton: false,
@@ -108,15 +108,19 @@ defineExpose(modalApi);
 <template>
   <BasicModal ref="bpmnContainerRef" class="w-[1000px] h-full">
     <template #title>
-      流程图 - {{ modelName ?? '-' }}
+      流程图-{{ modelName ?? '-' }}
       <LoadingOutlined v-if="modelName === ''" />
     </template>
     <BpmnPreviewContainer
       :model-key="modelKey"
       :proc-inst-id="procInstId"
+      :proc-def-id="procDefId"
       ref="bpmnPreviewContainerRef"
       @data-change="handleDataChange"
     />
+    <div class="approve-history-ctrl" v-if="!!procInstId">
+      <ApproveHistoryTimeLine :proc-inst-id="procInstId" />
+    </div>
     <template #prepend-footer>
       <Dropdown>
         <template #overlay>
