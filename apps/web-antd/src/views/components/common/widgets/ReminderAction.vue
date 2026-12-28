@@ -14,6 +14,7 @@ export type SendToPersonalList = {
 const props = defineProps({
   procInstId: {
     type: String,
+    default: '',
   },
   sendToPersonalList: {
     type: Array<SendToPersonalList>,
@@ -77,9 +78,7 @@ async function handleReminder() {
       <div
         class="!text-md font-normal w-full flex flex-row gap-1 flex-wrap items-center"
       >
-        <span v-if="sendToPersonalList && sendToPersonalList.length > 0"
-          >向</span
-        >
+        <span v-if="sendToPersonalList && sendToPersonalList.length > 0">向</span>
         <EmpInfo
           v-for="item in displayApproverList"
           :key="item.code"
@@ -95,7 +94,9 @@ async function handleReminder() {
           :overlay-style="{ zIndex: 3000 }"
         >
           <template #content>
-            <div class="approver-rest-list">
+            <div
+              class="approver-rest-list flex min-w-[120px] max-h-[240px] flex-col gap-[4px] overflow-y-auto pr-[2px] [&::-webkit-scrollbar]:h-[4px] [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-thumb]:rounded-[3px] [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
+            >
               <EmpInfo
                 v-for="item in restApproverList"
                 :key="item.code"
@@ -132,30 +133,3 @@ async function handleReminder() {
     </div>
   </Popconfirm>
 </template>
-
-<style lang="scss">
-// 催办弹窗「等x人」悬浮展示剩余人员列表
-.approver-rest-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 240px;
-  overflow-y: auto;
-  min-width: 120px;
-  padding-right: 2px;
-
-  &::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background-color: transparent;
-  }
-}
-</style>

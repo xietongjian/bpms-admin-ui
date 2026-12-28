@@ -21,17 +21,17 @@ import ApproveSelectorPersonalModal from './ApproveSelectorPersonalModal.vue';
 const props = defineProps({
   authPoints: {
     type: Array,
-    default: [],
+    default: () => [],
   },
   params: {
     type: Object,
-    default: {},
+    default: () => ({}),
   },
 });
 const emit = defineEmits(['success', 'changeLoading', 'approveSaveForm']);
 const approveBackToStepModalRef = ref();
-  const approveCustomApproveSettingRef = ref();
-  const approveSelectorPersonalModalRef = ref();
+const approveCustomApproveSettingRef = ref();
+const approveSelectorPersonalModalRef = ref();
 const approveActionLoading = ref(false);
 
 const [BasicForm, formApi] = useVbenForm({
@@ -42,7 +42,6 @@ const [BasicForm, formApi] = useVbenForm({
     hideRequiredMark: true,
     componentProps: {
       // class: 'w-full',
-
     },
   },
   showDefaultActions: false,
@@ -116,7 +115,6 @@ async function doApprove() {
         message.error(msg);
       }
       approveActionLoading.value = false;
-      return;
     };
     // 如果没有自定义审批配置则直接进行审批操作
 
@@ -274,7 +272,7 @@ defineExpose({
           <Space>
             <!-- "[\"addsign\", \"claim\", \"turn_do\", \"refuse\", \"approve\", \"turn_read\", \"reject\", \"revoke\"]" -->
             <!-- ["approve", "claim", "turn_do", "addsign", "reject", "revoke", "turn_read", "delegate" ] -->
-            <template v-for="item in authPoints">
+            <template v-for="item in authPoints" :key="item.sn">
               <Button
                 type="primary"
                 v-if="item.sn === 'approve'"
@@ -381,29 +379,3 @@ defineExpose({
     @success="closeFormModal"
   />
 </template>
-<style lang="scss">
-.approve-files {
-  .ant-upload-select {
-    position: absolute;
-    right: 12px;
-    bottom: 47px;
-    z-index: 10;
-  }
-
-  .ant-upload-list {
-    display: flex;
-    flex-wrap: wrap;
-
-    &::before {
-      display: none;
-    }
-
-    .ant-upload-list-item-container {
-      height: auto !important;
-      padding: 4px;
-      border-radius: 4px;
-      //min-height: 40px!important;
-    }
-  }
-}
-</style>

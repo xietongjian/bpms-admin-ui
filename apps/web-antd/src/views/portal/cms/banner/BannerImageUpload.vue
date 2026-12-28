@@ -186,27 +186,3 @@ function handleCancel() {
     </div>
   </div>
 </template>
-<style lang="less">
-.banner-img-view {
-  width: 400px !important;
-  height: 200px !important;
-  overflow: hidden;
-
-  .ant-upload-list-item-container,
-  .ant-upload-select-picture-card {
-    width: 100% !important;
-    height: 200px !important;
-  }
-}
-
-.ant-upload-select-picture-card i {
-  color: #999;
-  font-size: 32px;
-}
-
-.ant-upload-select-picture-card .ant-upload-text {
-  margin-top: 8px;
-  color: #666;
-  pointer-events: none;
-}
-</style>

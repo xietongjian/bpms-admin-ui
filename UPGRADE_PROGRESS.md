@@ -1604,3 +1604,22 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 2. **真实暗黑模式回归修复**：`index.less`、`index.scss`、`style.css` 中残留的 `html[data-theme='dark']`（Vben2 选择器）在 Vben5 的 `html.dark` 下永不生效，导致流程效率报表暗色模式仍为浅色。将其中的 `html.dark` 设计令牌与 LogicFlow 校验/文本编辑暗黑规则按 Vben5 语义色收敛到 `styles/bpm-pages-dark.css`，避免触碰有大量历史 stylelint 债务的旧样式表。
 3. **验证**：`eslint` 0 error、`oxlint` 0 error、`stylelint` 0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round69.mjs` 亮/暗双模式 4 个受影响页面均 0 console error、0 HTTP 4xx/5xx；流程效率报表暗色背景由 `rgb(242, 246, 251)` 正确切换为 `rgb(15, 23, 36)`。
 4. **进度**：全项目非空手写 `<style>` 块降至 96 个（约 1383 行），其中 232 行属于 Vben5 自带验证码组件（`_core/authentication/Verifition`），非旧项目迁移范围。
+
+## 第七十轮（2026-12-28）：剩余业务页面/组件 Tailwind 化与历史 lint 债务清理
+
+1. **样式转换（23 个文件）**：
+   - `views/sys/integration/index.vue`、`views/portal/cms/banner/index.vue` 与 `BannerImageUpload.vue`：`.markdown-body`、轮播图标签列表 Tailwind 化并补 `v-for :key`。
+   - `views/flowable/dmn/modelInfo/DmnSimulatorModal.vue`、`views/components/process/DmnDesigner.vue`、`views/components/iframe/index.vue`、`views/components/iframe/processFormIFame.vue`：`dmn-engine-container` 与 `custom-spin-container` 改为容器任意变体（`[&_.ant-spin-container]:h-full`），`iframe.onload` 改为 `addEventListener('load', ...)`，`processFormIFame.vue` 补 `emits: ['onLoad']`。
+   - `layouts/helper.vue`：帮助中心头部/Logo/菜单/页脚与主页背景全部 Tailwind 化，主页背景 `helper-home-bg` 仅在亮色模式挂载（避免暗黑模式上下割裂），删除 `<style lang="scss" scoped>`。
+   - `components/JsonVariables/JsonVariablesEditor.vue`：`.params-grid-table` 改为 `grid` + `[grid-template-columns:repeat(var(--column-num),minmax(0,1fr))]` + `[--column-num:3]` 及子项任意变体，删除手写 `<style>`。
+   - `views/components/common/widgets/ProcessStatus.vue`：动态拼接 `status_bg_color_${statusStyle}` 改为静态 Tailwind 映射表 `STATUS_FILTER_CLASSES`，避免 Tailwind 漏扫描；同时修复 `getApproveStatusIcon()` 对 `const statusStyle` 重复赋值的问题。
+   - `views/components/common/widgets/ReminderAction.vue`、`upload/index.vue`、`views/base/systemConfig/index.vue`、`views/org/role/index.vue`：催办列表、上传工具条、配置图 hover 工具条、角色公司标签列表 Tailwind 化。
+   - 7 个流程效率报表小组件（`efficiency/components/EnterpriseEfficiency.vue`、`DeptQuality.vue`、`DeptEfficiency.vue`、`CompanyEfficiency.vue`，`deptEfficiency/components/DeptQuality.vue`、`ProcessEfficiencyTop10.vue`、`DeptProcessEfficiency.vue`）：根容器、`.chart-content`、`.no-data` 统一改为 `flex h-full min-h-0 w-full flex-col` 等 Tailwind 类。
+   - `views/flowoperation/processTask/components/ProcessNodeSelectionModal.vue`：BPMN 容器与节点选择表单 Tailwind 化，保留旧项目节点绿色语义。
+   - `views/components/preview/processFormPreview/components/ApproveActionButtons.vue`：删除死样式块，修复 `props.authPoints`/`props.params` 默认值函数化与 `v-for :key`。
+2. **历史 lint 债务清理**：合并 6 个报表组件重复导入与 inline type specifier、`.sort`/`.slice().sort()` → `[...arr].toSorted()`、`.length` 显式判零、模板字符串替代字符串拼接、消除嵌套三元、去掉非空断言并补空值保护、移除无用 return、`catch (e)` → `catch (error)`、`String#replace(new RegExp)` → `replaceAll` 等。
+3. **验证**：
+   - `eslint` 0 error（仅 1 条历史 `v-html` warning）、`oxlint` 0 error、`stylelint` 0 error；
+   - `pnpm build:antd` 11/11 通过；
+   - `scripts/verify-round70.mjs` 亮/暗双模式 10 个受影响页面（企业微信集成、轮播图管理、规则引擎、系统变量、系统配置、通用角色、任务管理、流程效率、部门流程效率、帮助中心）均 0 console error、0 HTTP 4xx/5xx；帮助中心暗色头部与暗色背景、流程效率报表暗色背景均视觉核验通过。
+4. **进度**：全项目非空手写 `<style>` 块由第 69 轮后的 96 个（约 1383 行）降至 67 个（约 702 行），其中 232 行仍属 Vben5 自带验证码组件，非旧项目迁移范围。

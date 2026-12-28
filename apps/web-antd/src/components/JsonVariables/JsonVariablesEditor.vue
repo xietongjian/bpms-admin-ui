@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { onMounted, ref, shallowRef } from 'vue';
-import { Button, Empty, Input, InputNumber, Popconfirm, Radio, RadioGroup } from 'ant-design-vue';
+
+import {
+  Button,
+  Empty,
+  Input,
+  InputNumber,
+  Popconfirm,
+  Radio,
+  RadioGroup,
+} from 'ant-design-vue';
 
 import JsonVariableModal from './JsonVariableModal.vue';
 
 defineOptions({ name: 'JsonVariablesEditor' });
-
-interface Props {
-  value?: Record<string, any>[];
-  disabledKeys?: string[];
-  config?: { key: string; value: string };
-}
 
 const props = withDefaults(defineProps<Props>(), {
   value: () => [],
@@ -19,6 +22,12 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const emit = defineEmits(['update:value', 'change']);
+
+interface Props {
+  value?: Record<string, any>[];
+  disabledKeys?: string[];
+  config?: { key: string; value: string };
+}
 
 const presetVariables = ref<any[]>([]);
 const appendVariables = ref<any[]>([]);
@@ -80,7 +89,7 @@ function emitData() {
   emit('update:value', values);
 }
 
-let validateTimer: ReturnType<typeof setTimeout> | null = null;
+let validateTimer: null | ReturnType<typeof setTimeout> = null;
 function doValidate() {
   validateMsg.value = '';
   const keysSet = new Set<string>();
@@ -109,7 +118,12 @@ defineExpose({ updateValues, validate });
 </script>
 
 <template>
-  <div class="params-grid-table" style="--column-num: 3">
+  <div
+    class="params-grid-table grid items-center gap-x-[12px] gap-y-[8px] [grid-template-columns:repeat(var(--column-num),minmax(0,1fr))] [&_.params-grid-header]:pb-[8px] [&_.params-grid-header]:font-semibold [&_.params-grid-header]:border-b [&_.params-grid-header]:border-[hsl(var(--border))] [&_.params-grid-item]:min-w-0 [&_.params-grid-empty]:col-[1_/-1] [&_.params-grid-empty]:py-[24px] [&_.params-grid-empty]:text-center [&_.params-grid-footer]:col-[1_/-1] [&_.params-grid-footer]:mt-[8px] [&_.params-grid-error-msg]:col-[1_/-1] [&_.params-grid-error-msg]:text-[12px] [&_.params-grid-error-msg]:text-[#ff4d4f]"
+    style="
+
+--column-num: 3"
+  >
     <div class="params-grid-item params-grid-header">参数名</div>
     <div class="params-grid-item params-grid-header">参数值</div>
     <div class="params-grid-item params-grid-header"><i></i></div>
@@ -119,16 +133,39 @@ defineExpose({ updateValues, validate });
         <Input :value="p.name" :readonly="p.disabledKey" />
       </div>
       <div class="params-grid-item">
-        <Input v-if="p.type === 'string'" v-model:value="p.value" @input="emitData" />
-        <InputNumber v-if="p.type === 'number'" v-model:value="p.value" @input="emitData" />
-        <RadioGroup v-if="p.type === 'boolean'" v-model:value="p.value" @change="emitData">
+        <Input
+          v-if="p.type === 'string'"
+          v-model:value="p.value"
+          @input="emitData"
+        />
+        <InputNumber
+          v-if="p.type === 'number'"
+          v-model:value="p.value"
+          @input="emitData"
+        />
+        <RadioGroup
+          v-if="p.type === 'boolean'"
+          v-model:value="p.value"
+          @change="emitData"
+        >
           <Radio :value="true">True</Radio>
           <Radio :value="false">False</Radio>
         </RadioGroup>
-        <Input v-if="p.type === 'object'" :value="toJsonString(p.value)" readonly />
+        <Input
+          v-if="p.type === 'object'"
+          :value="toJsonString(p.value)"
+          readonly
+        />
       </div>
       <div class="params-grid-item">
-        <Button v-show="!p.editDirectly" type="link" size="small" @click="handleEditVariable(p)">编辑</Button>
+        <Button
+          v-show="!p.editDirectly"
+          type="link"
+          size="small"
+          @click="handleEditVariable(p)"
+          >
+编辑
+</Button>
       </div>
     </template>
 
@@ -140,13 +177,20 @@ defineExpose({ updateValues, validate });
         <Input v-model:value="p.value" @input="emitData" />
       </div>
       <div class="params-grid-item">
-        <Popconfirm title="确认删除？" :ok-button-props="{ danger: true }" @confirm="handleRemove(idx)">
+        <Popconfirm
+          title="确认删除？"
+          :ok-button-props="{ danger: true }"
+          @confirm="handleRemove(idx)"
+        >
           <Button type="link" size="small" danger>删除</Button>
         </Popconfirm>
       </div>
     </template>
 
-    <div v-show="!appendVariables.length && !presetVariables.length" class="params-grid-empty">
+    <div
+      v-show="!appendVariables.length && !presetVariables.length"
+      class="params-grid-empty"
+    >
       <Empty description="暂无参数" />
     </div>
     <div class="params-grid-footer">
@@ -159,34 +203,3 @@ defineExpose({ updateValues, validate });
     <JsonVariableModal ref="jsonVariableModalRef" @change="handleUpdate" />
   </div>
 </template>
-
-<style scoped lang="scss">
-.params-grid-table {
-  display: grid;
-  grid-template-columns: repeat(var(--column-num), minmax(0, 1fr));
-  gap: 8px 12px;
-  align-items: center;
-}
-.params-grid-header {
-  font-weight: 600;
-  padding-bottom: 8px;
-  border-bottom: 1px solid hsl(var(--border));
-}
-.params-grid-item {
-  min-width: 0;
-}
-.params-grid-empty {
-  grid-column: 1 / -1;
-  padding: 24px 0;
-  text-align: center;
-}
-.params-grid-footer {
-  grid-column: 1 / -1;
-  margin-top: 8px;
-}
-.params-grid-error-msg {
-  grid-column: 1 / -1;
-  color: #ff4d4f;
-  font-size: 12px;
-}
-</style>

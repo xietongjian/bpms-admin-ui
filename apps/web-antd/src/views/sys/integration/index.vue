@@ -1,31 +1,23 @@
-<template>
-  <Page auto-content-height>
-    <div v-if="loading" class="flex h-full items-center justify-center">
-      <Spin size="large" tip="文档加载中..." />
-    </div>
-    <div v-else class="w-full">
-      <div class="markdown-body markdown-content" v-html="docContentHtml"></div>
-    </div>
-  </Page>
-</template>
 <script lang="ts" setup>
-import { computed, ref, unref, onMounted, nextTick, watch } from 'vue';
-import { getIntegrationDoc } from '#/api/sys/integration';
+import { computed, nextTick, onMounted, ref, unref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+
 import { Page } from '@vben/common-ui';
-import { marked } from 'marked';
+import { usePreferences } from '@vben/preferences';
+
 // import Markdown from 'vue3-markdown-it';
 import { Spin } from 'ant-design-vue';
 import hljs from 'highlight.js';
+import { marked } from 'marked';
+
+import { getIntegrationDoc } from '#/api/sys/integration';
+
 import 'highlight.js/styles/dark.css';
 import 'highlight.js/styles/github.css';
-
 // import {Marked} from 'marked'
 // import {markedHighlight} from "marked-highlight";
 // import { VMarkdownView } from 'vue3-markdown'
 import 'highlight.js/styles/atom-one-dark.css';
-
-import { usePreferences } from '@vben/preferences';
 
 // import 'vue3-markdown/dist/vue3-markdown.css'
 
@@ -62,7 +54,7 @@ onMounted(async () => {
   await nextTick();
   await loadDocContent();
 });
-/*const marked = new Marked(
+/* const marked = new Marked(
     markedHighlight({
       langPrefix: 'hljs language-',
       highlight(code, lang) {
@@ -93,8 +85,8 @@ async function loadDocContent() {
     const url = `/docs/integration/${fileName}/index.md`;
     const { data } = await getIntegrationDoc({ url });
     docContent.value = data;
-  } catch (e) {
-    console.error(e);
+  } catch (error) {
+    console.error(error);
   } finally {
     loading.value = false;
   }
@@ -111,53 +103,26 @@ function switchHighlightTheme(newTheme) {
   // 加载新主题样式
   const themeLink = document.createElement('link');
   themeLink.rel = 'stylesheet';
-  themeLink.href = '/highlight.js/styles/' + newTheme + '.css';
-  document.head.appendChild(themeLink);
+  themeLink.href = `/highlight.js/styles/${newTheme}.css`;
+  document.head.append(themeLink);
 
   // 加载新主题样式
   const themeLink2 = document.createElement('link');
   themeLink2.rel = 'stylesheet';
-  themeLink2.href =
-    'node_modules/github-markdown-css/github-markdown-' + newTheme + '.css';
-  document.head.appendChild(themeLink2);
+  themeLink2.href = `node_modules/github-markdown-css/github-markdown-${newTheme}.css`;
+  document.head.append(themeLink2);
 
   // 重新渲染所有高亮代码
   hljs.highlightAll();
 }
 </script>
-
-<style scoped lang="scss">
-//@import 'github-markdown-css/github-markdown.css';
-//@import 'github-markdown-css/github-markdown-dark.css';
-//@import 'github-markdown-css/github-markdown-light.css';
-
-.markdown-body {
-  box-sizing: border-box;
-  min-width: 200px;
-  margin: 0 auto;
-  padding: 45px;
-}
-
-@media (max-width: 767px) {
-  .markdown-body {
-    padding: 15px;
-  }
-}
-
-/*
-.markdown-content table {
-  width: 100%;
-  border-collapse: collapse !important; !* 确保边框合并生效 *!
-  margin: 20px 0;
-  border: 1px solid black !important; !* 设置表格整体边框颜色为黑色 *!
-}
-
-.markdown-content th, .markdown-content td {
-  border: 1px solid black !important; !* 设置表头和单元格边框颜色为黑色 *!
-  padding: 8px;
-}
-
-.markdown-content th {
-  text-align: left;
-}*/
-</style>
+<template>
+  <Page auto-content-height>
+    <div v-if="loading" class="flex h-full items-center justify-center">
+      <Spin size="large" tip="文档加载中..." />
+    </div>
+    <div v-else class="w-full">
+      <div class="markdown-body markdown-content" v-html="docContentHtml"></div>
+    </div>
+  </Page>
+</template>

@@ -271,10 +271,12 @@ function handleSelect(node: any) {
             <Popover
               title="所属公司"
               placement="left"
-              class="companies-details"
+              class="companies-details [&_>.ant-tag]:mr-[4px] [&_>.ant-tag]:cursor-pointer"
             >
               <template #content>
-                <div class="role-companies">
+                <div
+                  class="role-companies max-h-[400px] w-[300px] overflow-auto [&_.split-line]:mb-[2px] [&_.split-line]:h-[1px] [&_.split-line]:bg-[#7cb305] [&_.company-item]:mb-[5px]"
+                >
                   <div class="mb-2" v-if="row.companies.length > 0">
                     <Divider class="split-line" orientation="left" />
                     <Tag
@@ -310,28 +312,3 @@ function handleSelect(node: any) {
     />
   </ColPage>
 </template>
-
-<style lang="scss">
-.companies-details {
-  > .ant-tag {
-    margin-right: 4px;
-    cursor: pointer;
-  }
-}
-
-.role-companies {
-  width: 300px;
-  max-height: 400px;
-  overflow: auto;
-
-  .split-line {
-    height: 1px;
-    margin: 0 0 2px;
-    background-color: #7cb305;
-  }
-
-  .company-item {
-    margin-bottom: 5px;
-  }
-}
-</style>

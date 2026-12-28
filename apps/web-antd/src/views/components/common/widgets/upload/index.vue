@@ -73,33 +73,3 @@ defineExpose({});
     </Upload>
   </div>
 </template>
-<style lang="scss">
-.approve-attachment-form-item {
-  position: initial;
-
-  > div {
-    overflow: visible;
-
-    .approve-attachment-wrapper {
-      position: initial;
-    }
-  }
-
-  .ant-upload-select {
-    position: absolute;
-    right: 20px;
-    bottom: 48px;
-    z-index: 9;
-  }
-
-  .ant-upload-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-
-    &::before {
-      content: none;
-    }
-  }
-}
-</style>

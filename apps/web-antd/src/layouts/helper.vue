@@ -57,10 +57,10 @@ function goSystem() {
 <template>
   <Layout class="helper-layout min-h-screen bg-background text-foreground">
     <Layout.Header
-      class="helper-header fixed top-0 z-20 flex w-full items-center px-6"
+      class="helper-header fixed top-0 z-20 flex h-[64px] w-full items-center bg-[#001529] px-6 leading-[64px]"
     >
       <a
-        class="helper-logo flex shrink-0 items-center gap-2 !text-white"
+        class="helper-logo flex shrink-0 items-center gap-2 !text-white [&_img]:h-[32px]"
         href="/helper/home"
         @click.prevent="goHelperHome"
       >
@@ -69,7 +69,7 @@ function goSystem() {
       </a>
 
       <Menu
-        class="helper-menu min-w-0 flex-1 !justify-start !border-b-0 !bg-transparent"
+        class="helper-menu min-w-0 flex-1 !justify-start !border-b-0 !bg-transparent [&_.ant-menu-item-active]:!bg-white/12! [&_.ant-menu-item-active]:!text-white! [&_.ant-menu-item-selected]:!bg-white/12! [&_.ant-menu-item-selected]:!text-white!"
         :items="helperMenuItems"
         :selected-keys="selectedKeys"
         mode="horizontal"
@@ -85,7 +85,10 @@ function goSystem() {
 
     <Layout.Content
       class="helper-content mt-16 flex-1 overflow-y-auto px-4 sm:px-[50px]"
-      :class="{ 'helper-home-bg': showHomeBg }"
+      :class="{
+        'helper-home-bg bg-[url(\'/resource/img/helper-home-bg.avif\')] bg-top bg-no-repeat bg-[length:100%_auto]':
+          showHomeBg,
+      }"
     >
       <div class="min-h-[400px]">
         <!-- key 用 path 而非 fullPath：帮助页通过 query 记录选中的 docId/apiId，
@@ -97,7 +100,7 @@ function goSystem() {
     </Layout.Content>
 
     <Layout.Footer
-      class="helper-footer border-t border-border bg-card py-4 text-center text-sm text-muted-foreground"
+      class="helper-footer h-[75px] border-t border-border bg-card py-4 text-center text-sm text-muted-foreground"
     >
       Copyright &copy;{{ currentYear }} {{ companyName }}
       <template v-if="icp">
@@ -108,35 +111,3 @@ function goSystem() {
     </Layout.Footer>
   </Layout>
 </template>
-
-<style lang="scss" scoped>
-.helper-header {
-  height: 64px;
-  padding: 0 24px;
-  line-height: 64px;
-  // 帮助中心头部沿用旧项目的深色导航，亮/暗两种主题下保持一致
-  background: #001529;
-}
-
-.helper-logo :deep(img) {
-  height: 32px;
-}
-
-.helper-menu :deep(.ant-menu-item-selected),
-.helper-menu :deep(.ant-menu-item-active) {
-  color: #fff !important;
-  background: rgb(255 255 255 / 12%) !important;
-}
-
-.helper-footer {
-  height: 75px;
-}
-
-// 帮助中心主页顶部背景，与旧项目保持一致；暗黑模式下不挂该 class
-.helper-home-bg {
-  background-image: url('/resource/img/helper-home-bg.avif');
-  background-repeat: no-repeat;
-  background-position: top;
-  background-size: 100% auto;
-}
-</style>

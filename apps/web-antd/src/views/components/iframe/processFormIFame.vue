@@ -30,6 +30,7 @@ export default defineComponent({
       default: () => {},
     },
   },
+  emits: ['onLoad'],
   setup(_, { emit }) {
     const loading = ref(false);
     const topRef = ref(50);
@@ -104,9 +105,9 @@ export default defineComponent({
             hideLoading();
           });
         } else {
-          iframe.onload = () => {
+          iframe.addEventListener('load', () => {
             emit('onLoad');
-          };
+          });
         }
       });
     }
@@ -130,7 +131,7 @@ export default defineComponent({
 <template>
   <div :class="prefixCls">
     <Spin
-      wrapper-class-name="custom-spin-container"
+      wrapper-class-name="custom-spin-container [&_.ant-spin-container]:h-full [&_.ant-spin-container]:w-full [&_.ant-spin-container]:h-full [&_.ant-spin-container]:w-full"
       :spinning="loading"
       size="large"
       :style="getWrapStyle"
@@ -143,44 +144,3 @@ export default defineComponent({
     </Spin>
   </div>
 </template>
-<style lang="scss">
-.custom-spin-container {
-  .ant-spin-container {
-    width: 100%;
-    height: 100%;
-  }
-}
-</style>
-<style lang="scss" scoped>
-/* @prefix-cls: ~'@{namespace}-iframe-page';
-
-  .@{prefix-cls} {
-    .ant-spin-nested-loading {
-      position: relative;
-      height: 100%;
-      .ant-spin-container {
-        width: 100%;
-        height: 100%;
-        padding: 10px;
-        background: red;
-      }
-    }
-
-    &__mask {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    &__main {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: @component-background;
-      border: 0;
-      box-sizing: border-box;
-    }
-  } */
-</style>

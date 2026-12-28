@@ -51,7 +51,10 @@ function handleViewerInit(v: NavigatedViewer) {
 }
 
 function handleSelectElement(element: any) {
-  const selection = navigatedViewer.value!.get('selection');
+  const selection = navigatedViewer.value?.get('selection');
+  if (!selection) {
+    return;
+  }
   const selectedElements = selection.get();
 
   if (!multiple.value) {
@@ -78,8 +81,11 @@ function handleSelectElement(element: any) {
 
 /** 下拉选择节点时同步选中 BPMN 图上的元素 */
 function handleChangeSelect(ids: string | string[]) {
-  const selection = navigatedViewer.value!.get('selection');
-  const elementRegistry = navigatedViewer.value!.get('elementRegistry');
+  const selection = navigatedViewer.value?.get('selection');
+  const elementRegistry = navigatedViewer.value?.get('elementRegistry');
+  if (!selection || !elementRegistry) {
+    return;
+  }
   if (multiple.value) {
     const values = Array.isArray(ids) ? ids : [ids];
     const elements = elementRegistry.filter((e: any) => values.includes(e.id));
@@ -268,7 +274,9 @@ defineExpose(modalApi);
 
 <template>
   <BasicModal>
-    <Row class="bpmn-container-fill">
+    <Row
+      class="bpmn-container-fill relative min-h-[400px] [&_.bpmn-viewer]:absolute [&_.bpmn-viewer]:inset-0 [&_.bpmn-viewer__toolbar]:hidden"
+    >
       <Col :span="16">
         <BpmnViewer
           ref="bpmnViewer"
@@ -278,37 +286,12 @@ defineExpose(modalApi);
           @viewer-init="handleViewerInit"
         />
       </Col>
-      <Col :span="8" class="bpmn-node-select-form">
+      <Col
+        :span="8"
+        class="bpmn-node-select-form max-h-[400px] overflow-y-auto p-[12px] [&_.process-nodes_.ant-select-item[endtime]]:text-[#389e0d]"
+      >
         <BasicForm />
       </Col>
     </Row>
   </BasicModal>
 </template>
-
-<style lang="scss">
-// 对应旧项目 BasicModal 的 minHeight: 400
-.bpmn-container-fill {
-  position: relative;
-  min-height: 400px;
-
-  .bpmn-viewer {
-    position: absolute;
-    inset: 0;
-  }
-
-  .bpmn-viewer__toolbar {
-    display: none;
-  }
-}
-
-.bpmn-node-select-form {
-  max-height: 400px;
-  padding: 12px;
-  overflow-y: auto;
-}
-
-// 已流转过的节点（有 endTime）在下拉里显示为绿色，与旧项目一致
-.process-nodes .ant-select-item[endtime] {
-  color: #389e0d;
-}
-</style>

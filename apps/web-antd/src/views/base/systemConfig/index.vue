@@ -190,16 +190,19 @@ function handleSuccess() {
           v-access:code="PerPrefix + PerEnum.ADD"
           type="primary"
           @click="handleCreate"
-          >
-新增
-</Button>
+        >
+          新增
+        </Button>
       </template>
       <template #action="{ row }">
         <VbenTableAction :actions="createActions(row)" />
       </template>
 
       <template #image="{ row }">
-        <div v-if="showUploadBtn(row)" class="view-img-wrapper">
+        <div
+          v-if="showUploadBtn(row)"
+          class="view-img-wrapper relative overflow-hidden [&_.config-img-tool]:bottom-[-30px] [&_.config-img-tool]:w-full [&:hover_.config-img-tool]:bottom-0 [&_.img-tool-btn]:cursor-pointer [&_.img-tool-btn]:text-[18px]"
+        >
           <!--          <TableImg :size="80" :simpleShow="true" :imgList="[row.imageBase64]"/>-->
           <div
             class="size-20 flex items-center justify-center m-auto"
@@ -244,29 +247,3 @@ function handleSuccess() {
     <SystemConfigModal ref="systemConfigModalRef" @success="handleSuccess" />
   </Page>
 </template>
-
-<style lang="scss" scoped>
-.view-img-wrapper {
-  position: relative;
-  overflow: hidden;
-
-  .config-img-tool {
-    position: absolute;
-    bottom: -30px;
-    width: 100%;
-  }
-
-  &:hover {
-    .config-img-tool {
-      bottom: 0;
-    }
-  }
-}
-
-.config-img-tool {
-  .img-tool-btn {
-    font-size: 18px;
-    cursor: pointer;
-  }
-}
-</style>
