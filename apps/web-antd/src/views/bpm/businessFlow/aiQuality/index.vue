@@ -1,20 +1,29 @@
 <script lang="ts" setup>
+import type { EchartsUIType } from '@vben/plugins/echarts';
+
 import { computed, ref, watch } from 'vue';
 
 import { Page } from '@vben/common-ui';
-import { usePreferences } from '@vben/preferences';
 import { EchartsUI, useEcharts } from '@vben/plugins/echarts';
-import type { EchartsUIType } from '@vben/plugins/echarts';
+import { usePreferences } from '@vben/preferences';
 
 import {
   CheckCircleOutlined,
   ReloadOutlined,
   WarningOutlined,
 } from '@ant-design/icons-vue';
-import { Button, Empty, Progress, Select, Spin, Table, Tag } from 'ant-design-vue';
+import {
+  Button,
+  Empty,
+  Progress,
+  Select,
+  Spin,
+  Table,
+  Tag,
+} from 'ant-design-vue';
 
-import { getBusinessFlowAiHistory } from '#/api/bpm/businessFlowAi';
 import { getBusinessFlowRelationGraph } from '#/api/bpm/businessflow';
+import { getBusinessFlowAiHistory } from '#/api/bpm/businessFlowAi';
 import { getFlowOverview } from '#/api/bpm/flowOverview';
 
 defineOptions({ name: 'AiQualityDashboardPage' });
@@ -52,9 +61,10 @@ interface EvalCase {
   messages?: string[];
 }
 
-const actionTypes = computed(
-  () =>
-    Array.from(new Set(records.value.map((r) => r.actionType).filter(Boolean))).sort(),
+const actionTypes = computed(() =>
+  [
+    ...new Set(records.value.map((r) => r.actionType).filter(Boolean)),
+  ].toSorted(),
 );
 
 const filteredRecords = computed(() =>
@@ -137,7 +147,7 @@ const aiStats = computed(() => {
 
 const evalStats = computed(() => {
   const list = evaluationCases.value;
-  if (!list.length) {
+  if (list.length === 0) {
     return {
       count: 0,
       avgScore: 0,
@@ -151,12 +161,16 @@ const evalStats = computed(() => {
     };
   }
   const avg = (fn: (c: EvalCase) => number) =>
-    Math.round((list.reduce((s, c) => s + (fn(c) || 0), 0) / list.length) * 10) / 10;
+    Math.round(
+      (list.reduce((s, c) => s + (fn(c) || 0), 0) / list.length) * 10,
+    ) / 10;
   return {
     count: list.length,
     avgScore: avg((c) => Number(c.score) || 0),
     structurePassRate:
-      Math.round((list.filter((c) => c.schemaPass).length / list.length) * 1000) / 10,
+      Math.round(
+        (list.filter((c) => c.schemaPass).length / list.length) * 1000,
+      ) / 10,
     elementCompleteness: avg((c) => (c.elementCompleteness || 0) * 100),
     typeCoverage: avg((c) => (c.typeCoverage || 0) * 100),
     keywordCoverage: avg((c) => (c.keywordCoverage || 0) * 100),
@@ -173,7 +187,10 @@ const governanceStats = computed(() => {
   return {
     publishRate: safeRate(st.publishedCount || 0, st.businessFlowCount || 0),
     linkRate: safeRate(st.linkedFlowCount || 0, st.businessFlowCount || 0),
-    ownerRate: safeRate(st.ownerCoveredFlowCount || 0, st.businessFlowCount || 0),
+    ownerRate: safeRate(
+      st.ownerCoveredFlowCount || 0,
+      st.businessFlowCount || 0,
+    ),
     diagramReadyRate:
       st.businessFlowCount > 0
         ? Math.round(
@@ -248,7 +265,12 @@ const caseColumns = [
 
 const historyColumns = [
   { title: '动作类型', dataIndex: 'actionType', key: 'actionType', width: 170 },
-  { title: '输入摘要', dataIndex: 'inputSummary', key: 'inputSummary', ellipsis: true },
+  {
+    title: '输入摘要',
+    dataIndex: 'inputSummary',
+    key: 'inputSummary',
+    ellipsis: true,
+  },
   { title: '成功', dataIndex: 'success', key: 'success', width: 80 },
   { title: '耗时(ms)', dataIndex: 'durationMs', key: 'durationMs', width: 110 },
   { title: '创建时间', dataIndex: 'createTime', key: 'createTime', width: 170 },
@@ -256,7 +278,7 @@ const historyColumns = [
 
 function renderCharts() {
   const cases = evaluationCases.value;
-  if (cases.length) {
+  if (cases.length > 0) {
     void renderScore({
       tooltip: { trigger: 'axis' },
       grid: { left: 12, right: 20, top: 24, bottom: 36, containLabel: true },
@@ -268,7 +290,9 @@ function renderCharts() {
           fontSize: 11,
           rotate: cases.length > 5 ? 20 : 0,
         },
-        axisLine: { lineStyle: { color: isDark.value ? '#303030' : '#e5e8ef' } },
+        axisLine: {
+          lineStyle: { color: isDark.value ? '#303030' : '#e5e8ef' },
+        },
       },
       yAxis: {
         type: 'value',
@@ -302,7 +326,9 @@ function renderCharts() {
           { name: '无问题率', max: 100 },
         ],
         axisName: { color: isDark.value ? '#c9cdd4' : '#4e5969' },
-        splitLine: { lineStyle: { color: isDark.value ? '#303030' : '#e5e8ef' } },
+        splitLine: {
+          lineStyle: { color: isDark.value ? '#303030' : '#e5e8ef' },
+        },
         splitArea: { areaStyle: { color: 'transparent' } },
       },
       series: [
@@ -372,14 +398,23 @@ void loadData();
 </script>
 
 <template>
-  <Page contentClass="ai-quality-page">
+  <Page content-class="ai-quality-page">
     <div class="aq-shell max-w-[1600px] m-[0_auto]">
-      <div class="aq-hero flex items-center justify-between border gap-[16px] p-[22px_24px] mb-[16px] border-[#d6e9ff] rounded-[10px] bg-[linear-gradient(120deg,#eaf5ff_0%,#f7fbff_65%,#ffffff_100%)]">
+      <div
+        class="aq-hero flex items-center justify-between border gap-[16px] p-[22px_24px] mb-[16px] border-[#d6e9ff] rounded-[10px] bg-[linear-gradient(120deg,#eaf5ff_0%,#f7fbff_65%,#ffffff_100%)]"
+      >
         <div>
-          <div class="aq-badge inline-block font-semibold px-[8px] py-[2px] rounded-[10px] bg-[#e6f4ff] text-[#0958d9] text-[11px] mb-[6px]">AI 建模 · 质量度量</div>
-          <h1 class="aq-title font-bold m-0 text-[22px] text-[#1d2129]">AI 质量看板</h1>
+          <div
+            class="aq-badge inline-block font-semibold px-[8px] py-[2px] rounded-[10px] bg-[#e6f4ff] text-[#0958d9] text-[11px] mb-[6px]"
+          >
+            AI 建模 · 质量度量
+          </div>
+          <h1 class="aq-title font-bold m-0 text-[22px] text-[#1d2129]">
+            AI 质量看板
+          </h1>
           <p class="aq-desc mt-[6px] text-[13px] text-[#4e5969]">
-            汇总 AI 流程建模评测用例、规则问题与流程治理指标，持续监控生成质量与流程资产健康度
+            汇总 AI
+            流程建模评测用例、规则问题与流程治理指标，持续监控生成质量与流程资产健康度
           </p>
         </div>
         <Button @click="loadData">
@@ -389,73 +424,174 @@ void loadData();
       </div>
 
       <Spin :spinning="loading">
-        <div class="aq-kpi-grid grid grid-cols-[repeat(6,minmax(0,1fr))] gap-[12px] mb-[16px] max-[1200px]:grid-cols-[repeat(3,minmax(0,1fr))]">
-          <div class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]">
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">AI 评测用例</div>
-            <div class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]">{{ evalStats.count }}</div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">来自最近评测批次</div>
-          </div>
-          <div class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]">
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">平均质量分</div>
-            <div class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]">{{ evalStats.avgScore }}</div>
-            <Progress :percent="evalStats.avgScore" :show-info="false" :stroke-width="4" />
-          </div>
-          <div class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]">
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">结构合规率</div>
-            <div class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]">{{ evalStats.structurePassRate }}%</div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">要素完整 {{ evalStats.elementCompleteness }}%</div>
-          </div>
-          <div class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]">
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">规则问题</div>
-            <div class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]">{{ evalStats.issueCount }}</div>
+        <div
+          class="aq-kpi-grid grid grid-cols-[repeat(6,minmax(0,1fr))] gap-[12px] mb-[16px] max-[1200px]:grid-cols-[repeat(3,minmax(0,1fr))]"
+        >
+          <div
+            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+          >
+            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+              AI 评测用例
+            </div>
+            <div
+              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+            >
+              {{ evalStats.count }}
+            </div>
             <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
-              错误 {{ evalStats.errorCount }} · 警告 {{ evalStats.warningCount }}
+              来自最近评测批次
             </div>
           </div>
-          <div class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]">
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">AI 调用成功率</div>
-            <div class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]">{{ aiStats.successRate }}%</div>
+          <div
+            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+          >
+            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+              平均质量分
+            </div>
+            <div
+              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+            >
+              {{ evalStats.avgScore }}
+            </div>
+            <Progress
+              :percent="evalStats.avgScore"
+              :show-info="false"
+              :stroke-width="4"
+            />
+          </div>
+          <div
+            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+          >
+            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+              结构合规率
+            </div>
+            <div
+              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+            >
+              {{ evalStats.structurePassRate }}%
+            </div>
+            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+              要素完整 {{ evalStats.elementCompleteness }}%
+            </div>
+          </div>
+          <div
+            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+          >
+            <div class="aq-kpi-label text-[12px] text-[#86909c]">规则问题</div>
+            <div
+              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+            >
+              {{ evalStats.issueCount }}
+            </div>
+            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+              错误 {{ evalStats.errorCount }} · 警告
+              {{ evalStats.warningCount }}
+            </div>
+          </div>
+          <div
+            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+          >
+            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+              AI 调用成功率
+            </div>
+            <div
+              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+            >
+              {{ aiStats.successRate }}%
+            </div>
             <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
               {{ aiStats.success }} / {{ aiStats.total }} 次调用
             </div>
           </div>
-          <div class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]">
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">平均响应耗时</div>
-            <div class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]">{{ formatDuration(aiStats.avgDuration) }}</div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">{{ aiStats.actionTypes }} 种 AI 动作</div>
+          <div
+            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+          >
+            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+              平均响应耗时
+            </div>
+            <div
+              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+            >
+              {{ formatDuration(aiStats.avgDuration) }}
+            </div>
+            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+              {{ aiStats.actionTypes }} 种 AI 动作
+            </div>
           </div>
         </div>
 
-        <div class="aq-chart-grid grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[12px] mb-[16px] max-[1200px]:grid-cols-1">
-          <div class="aq-card bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px]">
-            <div class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]">评测用例质量分</div>
+        <div
+          class="aq-chart-grid grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[12px] mb-[16px] max-[1200px]:grid-cols-1"
+        >
+          <div
+            class="aq-card bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px]"
+          >
+            <div
+              class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+            >
+              评测用例质量分
+            </div>
             <EchartsUI ref="scoreChartRef" height="280px" width="100%" />
           </div>
-          <div class="aq-card bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px]">
-            <div class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]">质量维度均值</div>
+          <div
+            class="aq-card bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px]"
+          >
+            <div
+              class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+            >
+              质量维度均值
+            </div>
             <EchartsUI ref="radarChartRef" height="280px" width="100%" />
           </div>
         </div>
 
-        <div class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]">
-          <div class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]">流程资产治理健康度</div>
-          <div class="aq-gov-grid grid grid-cols-[repeat(5,minmax(0,1fr))] gap-[16px] max-[1200px]:grid-cols-[repeat(2,minmax(0,1fr))]">
-            <div class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]">
+        <div
+          class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]"
+        >
+          <div
+            class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+          >
+            流程资产治理健康度
+          </div>
+          <div
+            class="aq-gov-grid grid grid-cols-[repeat(5,minmax(0,1fr))] gap-[16px] max-[1200px]:grid-cols-[repeat(2,minmax(0,1fr))]"
+          >
+            <div
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+            >
               <span>发布率</span>
               <strong>{{ governanceStats.publishRate }}%</strong>
-              <Progress :percent="governanceStats.publishRate" :show-info="false" :stroke-width="6" />
+              <Progress
+                :percent="governanceStats.publishRate"
+                :show-info="false"
+                :stroke-width="6"
+              />
             </div>
-            <div class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]">
+            <div
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+            >
               <span>审批关联率</span>
               <strong>{{ governanceStats.linkRate }}%</strong>
-              <Progress :percent="governanceStats.linkRate" :show-info="false" :stroke-width="6" />
+              <Progress
+                :percent="governanceStats.linkRate"
+                :show-info="false"
+                :stroke-width="6"
+              />
             </div>
-            <div class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]">
+            <div
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+            >
               <span>负责人覆盖率</span>
               <strong>{{ governanceStats.ownerRate }}%</strong>
-              <Progress :percent="governanceStats.ownerRate" :show-info="false" :stroke-width="6" />
+              <Progress
+                :percent="governanceStats.ownerRate"
+                :show-info="false"
+                :stroke-width="6"
+              />
             </div>
-            <div class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]">
+            <div
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+            >
               <span>流程图就绪率</span>
               <strong>{{ governanceStats.diagramReadyRate }}%</strong>
               <Progress
@@ -464,20 +600,32 @@ void loadData();
                 :stroke-width="6"
               />
             </div>
-            <div class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]">
+            <div
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+            >
               <span>业务流程总数</span>
               <strong>{{ governanceStats.flowCount }} 条</strong>
               <div class="aq-gov-hint text-[11px] text-[#86909c]">
-                <CheckCircleOutlined /> 链路循环 {{ governanceStats.cycleCount }} · 孤立流程
+                <CheckCircleOutlined /> 链路循环
+                {{ governanceStats.cycleCount }} · 孤立流程
                 {{ governanceStats.orphanCount }}
               </div>
             </div>
           </div>
         </div>
 
-        <div class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]">
-          <div class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]">AI 评测用例明细</div>
-          <div v-if="evaluationCases.length === 0" class="aq-empty text-center py-[40px]">
+        <div
+          class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]"
+        >
+          <div
+            class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+          >
+            AI 评测用例明细
+          </div>
+          <div
+            v-if="evaluationCases.length === 0"
+            class="aq-empty text-center py-[40px]"
+          >
             <Empty description="暂无 AI 评测用例数据" />
           </div>
           <Table
@@ -491,7 +639,9 @@ void loadData();
           >
             <template #bodyCell="{ column, record }">
               <template v-if="column.key === 'score'">
-                <Tag :color="scoreColor(record.score || 0)">{{ record.score ?? '-' }}</Tag>
+                <Tag :color="scoreColor(record.score || 0)">
+                  {{ record.score ?? '-' }}
+                </Tag>
               </template>
               <template v-else-if="column.key === 'ruleIssueCount'">
                 <Tag v-if="!record.ruleIssueCount" color="success">0 问题</Tag>
@@ -503,9 +653,17 @@ void loadData();
           </Table>
         </div>
 
-        <div class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]">
-          <div class="aq-card-head flex items-center justify-between gap-[12px] mb-[10px]">
-            <div class="aq-card-title text-[14px] font-semibold text-[#1d2129] mb-[10px]">AI 调用记录</div>
+        <div
+          class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]"
+        >
+          <div
+            class="aq-card-head flex items-center justify-between gap-[12px] mb-[10px]"
+          >
+            <div
+              class="aq-card-title text-[14px] font-semibold text-[#1d2129] mb-[10px]"
+            >
+              AI 调用记录
+            </div>
             <Select
               v-model:value="actionFilter"
               allow-clear
@@ -534,7 +692,7 @@ void loadData();
             </template>
           </Table>
         </div>
-      </div>
-    </Spin>
+      </Spin>
+    </div>
   </Page>
 </template>

@@ -65,3 +65,6 @@ datalog
 
 # 升级过程产物（截图、日志）
 upgrade-logs/
+
+# 鏋勫缓澶囦唤鐩綍
+dist_bak_*/

@@ -1469,3 +1469,57 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - 文档内容按旧项目集成 Vditor Markdown 编辑器（sv 模式、高度 500、zh_CN、图片上传走 `requestClient.upload` 并 `insertValue` 插入 Markdown 图片），通过字段插槽 `#content` 渲染；只绑定 `modelValue` 与 `update:modelValue`，避免 `v-bind="componentField"` 把原生 DOM `input/change` Event 写入表单导致编辑器出现 `[object Event]`。
 6. **列宽/文案/危险色**：列宽按旧项目（标题 300、排序号 120、时间 180、操作 150）；搜索 placeholder「请输入关键字」；操作列外层 `<div @click.stop>`；列表删除、启停与分类删除的二次确认按钮均为危险色（`rgb(255, 56, 96)`）。
 7. Playwright 严格实测（`fc_tmp/qa/verify-docmanage.mjs`、`verify-docmanage-extra.mjs`）：树 25 节点且三类操作图标带权限；新增分类 payload `{"cateName":"QA测试分类","orderNo":100}`；编辑分类回显「产品入门与导览 / 1」；新建子分类回显父级分类；点击树节点过滤 `entity.docCateId` 正确；抽屉 1120px（70%）/最大化 1600px，Vditor 渲染并回显已有 Markdown 内容；编辑保存 payload 6 字段含 2121 字符 `content`；预览打开 `/helper/docs?docId=...`；启停 `{"id":...,"status":0}`、文档删除 `POST /deleteById/{id}`、分类删除 `POST /docCate/deleteById/{id}`、Markdown 图片上传插入 `![qa-md.png](url)` 均正常；无 console error、无 4xx/5xx。写操作全部通过 `page.route` 拦截，未留脏数据。
+
+## 第六十轮（2026-12-28）：补齐后端 7 个未迁移菜单组件（按旧项目功能升级迁移到 Vben5）
+
+背景：通过 `/flow/main/getLoginModules` 审计后端 133 个菜单、107 个去重组件，确认新项目仍缺 7 个组件：`/base/job/index`、`/bpm/businessFlow/dict/index`、`/bpm/businessFlow/relation/index`、`/bpm/businessFlow/template/index`、`/bpm/businessFlow/aiQuality/index`、`/bpm/flowOverview/index`、`/bpm/flowOverview/panorama/index`。本轮全部补齐，旧项目全程只读。
+
+1. **定时任务配置 `/base/job/index`**（Vben5 `Page` + `useVbenVxeGrid` + `useVbenModal` + `useVbenDrawer`）：迁移 `api/base/job.ts`（含 Spring 6 位 Cron 设计器 `CronDesigner.vue`）、`JobFormModal.vue`、`JobLogDrawer.vue`；支持启停、手动触发、执行记录分页、Cron 快捷模板，暗黑模式适配。
+2. **业务字典 `/bpm/businessFlow/dict/index`**：迁移 `api/bpm/businessCategory.ts`、`api/bpm/businessDict.ts` 与 8 个 Tab（表单/单据、交付物、绩效/KPI、系统/应用、部门、岗位、角色、人员）、分类树、分类管理弹窗、新增/编辑抽屉与 CSV 导出；主数据请求统一 `{ query, entity }`，动态列切换使用 `tableApi.grid.reloadColumn(activeColumns)`，修复 8 个 Tab 500 与列不更新。
+3. **流程链路 `/bpm/businessFlow/relation/index`**：迁移 `api/bpm/businessflow.ts` 的 `getBusinessFlowOptions`/`getBusinessFlowRelationGraph`，`relationImpact.ts`、`BusinessFlowSelectorModal.vue`（`useVbenModal`）；支持单流程链路/全局关系、影响分析、导出关系清单；实测 66 业务流程、79 流程关系、98% 覆盖率、1 孤立流程。移植旧项目 `design/dark/bpm-pages.less` 为 `styles/bpm-pages-dark.css`（`html[data-theme='dark']` → `html.dark`），在 `bootstrap.ts` 全局导入。
+4. **流程总览与业务全景 `/bpm/flowOverview`、`/bpm/flowOverview/panorama`**：
+   - 安装 `@logicflow/core@^2.2.5`、`@logicflow/extension@^2.3.1`，在 `vite.config.ts` 预置 `optimizeDeps.include` 避免运行时重复优化。
+   - 迁移 `api/bpm/flowOverview.ts`、`api/bpm/nodeAttachment.ts`、`hooks/web/useECharts.ts`（基于 `@vben/plugins/echarts` + `usePreferences`）、`components/LogicFlowDesigner/*`（12.8k 行 IntegralDesigner 及配套元素/模板/样式）、`views/bpm/components/{BpmnPreviewViewer,NodeAttachmentSummary}.vue`、`businessFlowKpi.ts`、`BusinessFlowControlMatrix.vue`、4 个业务选择器（BusinessDict/Institution/Role/System，其中 `RoleSelectorModal` 按 `useVbenModal` 重写），以及 `bpmSplitLayout.less` 与 `api/institution/institution.ts` 的 `getInstitutionOptions`。
+   - 迁移 `views/bpm/flowOverview/{index,FlowOverviewDetailPage}.vue`、`components/{FlowStatisticsCharts,RelatedFlowPreviewModal}.vue`、`panorama/index.vue`、`panorama/components/PublishedInstitutionPreviewModal.vue`；把 `PageWrapper`→`Page`、`useGo`→`useRouter`、`createMessage`→`message`、`useDarkModeTheme`→`usePreferences`、`ComponentInstance`→`InstanceType`、Less 别名导入改相对路径；在 `router/routes/index.ts` 增加静态路由 `/bpm/flowOverview/detail`。
+   - 实测：10 体系、31 架构、66 业务流程、4 已发布、8 个治理缺口 Tab、体系抽屉、LogicFlow 只读图 21 节点、关联审批预览、相关制度预览弹窗均正常；统计图表暗黑配色随主题切换。
+5. **流程资产中心 `/bpm/businessFlow/template` 与 AI质量看板 `/bpm/businessFlow/aiQuality`**（后端新增菜单，旧项目无对应页面，按后端 AI 接口以 Vben5 实现）：迁移 `api/bpm/businessFlowAi.ts`。资产中心展示 120 个 AI 流程模板 + 10 个参考架构，支持多维筛选、智能推荐与 IntegralDesigner 只读流程图预览；AI质量看板汇总评测用例（兼容后端 1000 字符截断 JSON 的容错解析）、ECharts 柱状/雷达图、治理健康度与 AI 调用记录。
+6. **构建修复**：`api/sys/user.ts` 补齐 `expiredResetPassword`（`/flow/main/expiredResetPassword`，`responseReturn: 'body'`），修复 `store/resetPwdLock.ts` 构建期 `MISSING_EXPORT`。
+7. **全量验证**：`scripts/audit-missing.mjs` 确认后端 107 个组件在新项目缺失 0 个；`scripts/verify-all-missing.mjs` 对 7 个补齐页面在亮/暗双模式下逐一实测，均 0 console error、0 HTTP 4xx/5xx；`pnpm build:antd` 生产构建通过。详见 `upgrade-logs/TEST_REPORT_MISSING_MENUS_2026-12-28.md`。
+
+## 第六十一轮（2026-12-28）：本轮迁移页面样式全面 Tailwind 化（消除手写 <style> 块）
+
+要求：功能迁移后的样式必须转换为 Tailwind CSS 方案，尽可能少写 `<style></style>`。本轮对第六十轮迁移涉及的 13 个文件做样式改造，共消除约 3200 行手写样式，仅保留 11 行（全部为第三方 CSS / 共享布局 less 的 `@import`，无手写规则）。旧项目全程只读。
+
+1. **完全消除 `<style>` 的文件（0 行残留）**：
+   - `views/bpm/flowOverview/index.vue`（原 596 行样式）：静态规则全部转为模板 Tailwind 工具类；`::before` 顶部色条用 `before:` 变体、hover/过渡用 `hover:`+`transition-*`、媒体查询用 `max-[1500px]:`/`max-[1200px]:`/`max-[768px]:` 任意断点；保留语义类名（`stat-card`、`panel-card`、`gap-item` 等）作为 `styles/bpm-pages-dark.css` 全局暗黑规则的钩子。
+   - `views/bpm/flowOverview/FlowOverviewDetailPage.vue`（原 359 行）：同上；`:deep(.ant-descriptions-item-label/content)` 改为 `[&_.ant-descriptions-item-label]:w-24` 等任意变体。
+   - `views/bpm/flowOverview/panorama/index.vue`（原 841 行）：手写样式全部转 Tailwind；LogicFlowDesigner/style.css、hilight-js css、bpmn-viewer css 三个第三方导入移入 `<script setup>`；仅保留 `@import '../../components/bpmSplitLayout.less'`（树面板/拖拽手柄/折叠栏共享布局）；删除模板未引用的死样式（`overview-card`、`entity-card`、`flow-card`、`preview-empty`、`detail-section-title`、`section-count` 等约 200 行）。
+   - `views/bpm/flowOverview/components/FlowStatisticsCharts.vue`（原 38 行）：顺带修复隐藏 bug——脚本引用了未定义的 `colors`/`isDark`（此前暗黑 patch 未写入定义，图表组件挂载即抛错）。现用 `usePreferences().isDark` + `computed` 提供亮/暗两套 ECharts 配色，并 `watch(isDark)` 重绘。
+   - `views/bpm/flowOverview/components/RelatedFlowPreviewModal.vue`（原 31 行）：仅保留 bpmn-viewer css 导入。
+   - `views/bpm/flowOverview/panorama/components/PublishedInstitutionPreviewModal.vue`（原 234 行）。
+   - `views/bpm/components/NodeAttachmentSummary.vue`（原 203 行，含 12 处旧 `html[data-theme='dark']` 死规则）：全部转 Tailwind `dark:` 变体（勾选悬停用 `group`/`group-hover:`、分组分隔线用 `[&:not(:first-child)]:border-t`）。
+   - `views/bpm/components/BpmnPreviewViewer.vue`（原 41 行）：布局转 Tailwind 任意变体；暗黑下 BPMN SVG 文字/连线色规则迁至 `bpm-pages-dark.css`（`html.dark .bpmn-preview-viewer .djs-*`）。
+   - `views/bpm/businessFlow/components/BusinessFlowControlMatrix.vue`（原 57 行）。
+   - 选择器弹窗 3 个：`BusinessDictSelectorModal.vue`（原 368 行，含失效的 `body[arco-theme='dark']` 死规则）、`InstitutionPickerModal.vue`（原 231 行）、`SystemPickerModal.vue`（原 194 行）：亮色转 Tailwind，暗黑由全局 CSS / `dark:` 变体接管；单选/多选圆点勾标记用 `after:` 变体实现（`after:content-['']` 必须写在静态 class，不能放进 `:class` 的 JS 表达式，否则模板解析报错——本轮踩坑已记录）。
+   - `RoleSelectorModal.vue`：删除从旧项目复制的 88 行 `index.less`（绝大多数是针对旧 vben2 结构的死规则），唯一在用的 `selected-items` 转 Tailwind（虚线框、`max-h-[62px]` 滚动、`[&_.ant-tag]:mb-1`）；`selector.data.ts` 精简为仅保留在用的 `getRoleColumns`。
+
+2. **验证**：Vite 编译 13 个模块全部 200；`verify-all-missing.mjs` 7 页面亮/暗双模式 0 console error、0 HTTP 4xx/5xx（首次暗色出现 1 次 `getSysConfigVersion` 502 为后端瞬时抖动，重跑干净）；`verify-flow-overview.mjs` 交互回归（统计卡 20、缺口 Tab 8、体系抽屉、全景树 23 节点、LogicFlow 21 节点、5 个信息 Tab、关联审批/相关制度）亮/暗均 0 错误；生产构建通过。
+
+## 第六十二轮（2026-12-28）：第六十一轮 Tailwind 化收尾 + 暗黑样式泄漏修复 + 全量回归复核
+
+承接第六十一轮遗留的 4 个主文件与 3 个选择器小组件，清除全部手写 `<style lang="less" scoped>`，并对已迁移页面做对照回归与规范修复。旧项目全程只读。
+
+1. **4 个主文件/组件 Tailwind 化（共消除约 1800 行手写 Less）**：
+   - `views/bpm/businessFlow/aiQuality/index.vue`（原 ~159 行）：`aq-*` 静态样式全部转模板 Tailwind 工具类（渐变 hero、6 列 KPI 网格 `grid-cols-[repeat(6,minmax(0,1fr))]` + `max-[1200px]:` 断点、卡片/表格/图表容器）。
+   - `views/bpm/businessFlow/template/index.vue`（原 ~358 行）：`ft-*` 转 Tailwind，含 `max-[1100px]:` 响应式、卡片 hover 过渡与任意变体。
+   - `views/bpm/businessFlow/relation/index.vue`（原 ~966 行）：`fr-*` 转 Tailwind，含全屏固定定位 `[&.is-fullscreen]:fixed`、当前/上下游节点状态变体、点阵画布 `bg-[radial-gradient(...)]`；保留语义类名作为全局暗黑规则钩子。
+   - `views/bpm/businessFlow/components/BusinessFlowSelectorModal.vue`（原 ~276 行）：`bfs-*` 转 Tailwind，单选/多选圆点勾标记用 `after:` 变体，清理无效嵌套变体 `[&.is-active]:[&.bfs-tree-count]:text-[#0096f5]`。
+2. **3 个选择器小组件**：`components/selector/{business-dict-selector,system-selector,institution-selector}/index.vue` 删除手写样式，根元素补 `w-full`，Ant Select 深度选择器改 `[&_.ant-select-selector]:cursor-pointer`、`[&.is-multiple_...]:!h-auto` 等任意变体。
+3. **全局样式边界**：新建 `styles/bpm-pages-extra.css`（47 行）在 `bootstrap.ts` 引入，承接 10 条跨元素/兄弟节点亮色规则；暗黑规则统一收敛到 `styles/bpm-pages-dark.css`。
+4. **暗黑选择器泄漏修复**：`bpm-pages-dark.css` 追加段中逗号分隔选择器仅首项带 `html.dark` 前缀，导致亮色模式下 `.aq-card`、`.aq-kpi-card` 等变黑；统一为 30 个选择器补全 `html.dark`，亮/暗截图复核均正常。
+5. **编译产物还原与规范修复**：转换脚本偏移切片曾损坏 4 个 Vue 文件尾部，依据 `dist/js` 编译产物还原 `aiQuality` 表格 `bodyCell`、`template` 预览弹窗 `flowMeta`、`relation` watchers/onMounted/onBeforeUnmount、`BusinessFlowSelectorModal` 的 `useVbenModal` 与数据加载逻辑，并补齐 `aiQuality` 缺失的 `</div>`；`eslint --fix` 修复 55 项 block-order / import 排序 / union type 排序 / 属性连字符 / define-macros-order，复检 0 error。
+6. **验证**：
+   - `pnpm build:antd` 生产构建通过（Tasks: 11 successful, 11 total）。
+   - `verify-all-missing.mjs` 7 个补齐页面亮/暗双模式均 0 console error、0 HTTP 4xx/5xx；截图核对 AI 质量看板亮色卡片为白底、暗色为 `#1d1d1d`，流程链路图亮色渲染正常。
+   - `fulltest-pages.mjs` 全量 93 菜单路由回归：0 控制台错误、0 网络错误，90 页首轮通过；3 个 `BLANK` 复核为检测误判——`/dashboard/workbench`（首屏懒加载约 6s，延长等待后 2027 字符、0 错误）、`/flowsetting/companyMatrixRolePersonal`（约 7.5s，延长等待后 1235 字符、0 错误）、`/ai/formComponentInfo`（当前登录用户 `getLoginModules` 133 条菜单未下发该组件，404 属权限预期）。
+7. **后续范围说明**：本轮完成第六十/六十一轮新增与迁移页面的 Tailwind 化；早期轮次遗留的历史页面仍有 147 个非空手写 `<style>` 块（约 3876 行），需在后续轮次分批按同一方案转换。

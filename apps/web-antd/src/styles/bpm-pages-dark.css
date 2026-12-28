@@ -15,10 +15,7 @@ html.dark {
   --bpm-primary-bg: #132f45;
   --bpm-primary-border: #2b6f9c;
   --bpm-designer-bg: #151515;
-}
 
-/* 流程梳理模块暗黑模式适配：体系架构 / 业务建模 / 业务关联 / 流程全景 / 制度管理 */
-html.dark {
   /* ==================== 公共分栏与预览 ==================== */
   .framework-split-body {
     background: #141414 !important;
@@ -94,13 +91,13 @@ html.dark {
   }
 
   .preview-empty-icon {
-    background: linear-gradient(135deg, #132f45 0%, #24344f 100%) !important;
     color: #4db8ff !important;
+    background: linear-gradient(135deg, #132f45 0%, #24344f 100%) !important;
     box-shadow: none !important;
   }
 
   .preview-empty-title {
-    color: #e5e6eb !important;
+    color: #c9cdd4 !important;
   }
 
   .preview-empty-desc {
@@ -114,6 +111,7 @@ html.dark {
 
   .base-info-header {
     color: #e5e6eb !important;
+    background: #1d1d1d !important;
     border-bottom-color: #2e2e2e !important;
   }
 
@@ -130,13 +128,14 @@ html.dark {
 
   .child-flow-empty,
   .linked-empty {
-    background: #232323 !important;
     color: #86909c !important;
+    background: #232323 !important;
   }
 
   .child-flow-item:hover,
   .linked-item:hover {
     background: #132f45 !important;
+    border-color: #2b6f9c !important;
   }
 
   .child-flow-name,
@@ -156,10 +155,10 @@ html.dark {
   .framework-tree-card,
   .company-tree,
   .institution-category-tree-card {
+    color: #e5e6eb !important;
     background: #1d1d1d !important;
     border-color: #2e2e2e !important;
     box-shadow: none !important;
-    color: #e5e6eb !important;
   }
 
   .framework-tree-header,
@@ -178,9 +177,9 @@ html.dark {
     .ant-input-affix-wrapper,
     .ant-input-affix-wrapper:hover,
     .ant-input-affix-wrapper-focused {
+      color: #e5e6eb !important;
       background: #141414 !important;
       border-color: #3d3d3d !important;
-      color: #e5e6eb !important;
     }
 
     .ant-input-affix-wrapper:hover,
@@ -191,8 +190,8 @@ html.dark {
     .ant-input,
     .ant-input:hover,
     .ant-input:focus {
-      background: transparent !important;
       color: #e5e6eb !important;
+      background: transparent !important;
     }
 
     .ant-input::placeholder {
@@ -200,9 +199,9 @@ html.dark {
     }
 
     .ant-input-search-button {
+      color: #c9cdd4 !important;
       background: #232323 !important;
       border-color: #3d3d3d !important;
-      color: #c9cdd4 !important;
     }
 
     .ant-input-search-button:hover {
@@ -253,13 +252,13 @@ html.dark {
     }
 
     .tree-node-count {
-      background: #2b2b2b !important;
       color: #c9cdd4 !important;
+      background: #2b2b2b !important;
     }
 
     .tree-node-level {
-      background: #17364d !important;
       color: #4db8ff !important;
+      background: #17364d !important;
     }
 
     .n-tree-node--selected .tree-node-label,
@@ -269,8 +268,8 @@ html.dark {
 
     .n-tree-node--selected .tree-node-count,
     .n-tree-node--selected .tree-node-level {
-      background: #123b5c !important;
       color: #4db8ff !important;
+      background: #123b5c !important;
     }
   }
 
@@ -282,8 +281,8 @@ html.dark {
     }
 
     &.is-active {
-      background: #132f45 !important;
       color: #4db8ff !important;
+      background: #132f45 !important;
     }
   }
 
@@ -300,8 +299,8 @@ html.dark {
   }
 
   .category-path-tag {
-    background: #2b2b2b !important;
     color: #86909c !important;
+    background: #2b2b2b !important;
   }
 
   .n-tree-node--selected .category-label {
@@ -369,7 +368,7 @@ html.dark {
 
   .system-card:hover {
     border-color: #4db8ff !important;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 35%) !important;
   }
 
   .system-card-pending {
@@ -433,19 +432,19 @@ html.dark {
     }
 
     .ant-table {
-      background: transparent !important;
       color: #c9cdd4 !important;
+      background: transparent !important;
     }
 
     .ant-table-thead > tr > th {
-      background: #232323 !important;
       color: #c9cdd4 !important;
+      background: #232323 !important;
       border-color: #2e2e2e !important;
     }
 
     .ant-table-tbody > tr > td {
-      border-color: #2e2e2e !important;
       background: transparent !important;
+      border-color: #2e2e2e !important;
     }
 
     .ant-table-tbody > tr:hover > td {
@@ -549,8 +548,8 @@ html.dark {
 
   .file-icon-wrap,
   .permission-card-icon {
-    background: #132f45 !important;
     color: #4db8ff !important;
+    background: #132f45 !important;
   }
 
   .file-action-btn {
@@ -578,13 +577,13 @@ html.dark {
     border-color: #2e2e2e !important;
 
     &:hover {
-      border-color: #4db8ff !important;
       background: #1a1f2b !important;
+      border-color: #4db8ff !important;
     }
 
     &.is-active {
-      border-color: #4db8ff !important;
       background: #132f45 !important;
+      border-color: #4db8ff !important;
     }
   }
 
@@ -594,18 +593,18 @@ html.dark {
   }
 
   .scope-summary {
-    background: #132f45 !important;
     color: #4db8ff !important;
+    background: #132f45 !important;
   }
 
   .scope-summary.is-empty {
-    background: #2b1e0e !important;
     color: #ffb65c !important;
+    background: #2b1e0e !important;
   }
 
   .permission-public-tip {
-    background: #1f2430 !important;
     color: #c9cdd4 !important;
+    background: #1f2430 !important;
   }
 
   .relation-tab-item {
@@ -639,8 +638,8 @@ html.dark {
   }
 
   .preview-tip {
-    background: #202020 !important;
     color: #86909c !important;
+    background: #202020 !important;
   }
 
   .preview-body {
@@ -649,10 +648,6 @@ html.dark {
 
   .preview-frame {
     background: #1d1d1d !important;
-  }
-
-  .preview-empty-title {
-    color: #c9cdd4 !important;
   }
 
   /* ==================== 制度关联面板 ==================== */
@@ -683,8 +678,8 @@ html.dark {
     }
 
     .rel-clause {
-      background: #232323 !important;
       color: #c9cdd4 !important;
+      background: #232323 !important;
     }
 
     .rel-summary,
@@ -693,14 +688,14 @@ html.dark {
     }
 
     .rel-meta-code {
-      background: #2b2b2b !important;
       color: #c9cdd4 !important;
+      background: #2b2b2b !important;
     }
 
     .rel-warning-box {
+      color: #ffb65c !important;
       background: #2b1e0e !important;
       border-color: #7a4b12 !important;
-      color: #ffb65c !important;
     }
 
     .rel-picker-trigger {
@@ -717,8 +712,8 @@ html.dark {
     }
 
     .rel-edit-tip {
-      background: #132f45 !important;
       color: #c9cdd4 !important;
+      background: #132f45 !important;
     }
 
     .rel-edit-form .ant-form-item-label > label,
@@ -748,8 +743,8 @@ html.dark {
   .institution-relation-edit-modal,
   .institution-relation-detail-modal {
     .rel-edit-tip {
-      background: #132f45 !important;
       color: #c9cdd4 !important;
+      background: #132f45 !important;
     }
 
     .rel-edit-form .ant-form-item-label > label,
@@ -810,8 +805,8 @@ html.dark {
       }
 
       &.is-active {
-        background: #132f45 !important;
         color: #4db8ff !important;
+        background: #132f45 !important;
       }
     }
 
@@ -834,12 +829,7 @@ html.dark {
     .picker-selected-name {
       color: #e5e6eb !important;
     }
-  }
-}
 
-/* 补充：弹窗内被 teleport 的元素与制度分类权限配置 */
-html.dark {
-  .institution-picker-modal {
     .picker-footer {
       border-top-color: #2e2e2e !important;
     }
@@ -864,8 +854,8 @@ html.dark {
   }
 
   .permission-tip {
-    background: #1f2430 !important;
     color: #c9cdd4 !important;
+    background: #1f2430 !important;
   }
 
   .permission-tip-strong {
@@ -875,10 +865,7 @@ html.dark {
   .permission-field-label {
     color: #c9cdd4 !important;
   }
-}
 
-/* ==================== 流程梳理：业务建模 / 业务关联 / 体系架构 公共信息卡与设计器容器 ==================== */
-html.dark {
   .business-dict-page,
   .flow-inventory-panel {
     background: #141414 !important;
@@ -894,8 +881,8 @@ html.dark {
   }
 
   .bpm-split-empty-icon {
-    background: linear-gradient(135deg, #132f45 0%, #24344f 100%) !important;
     color: #4db8ff !important;
+    background: linear-gradient(135deg, #132f45 0%, #24344f 100%) !important;
   }
 
   .bpm-split-empty-title {
@@ -914,9 +901,9 @@ html.dark {
   /* 业务流程弹窗（发起变更 / 废止流程）提示框与表单标签 */
   .change-modal-body {
     .change-modal-tip {
-      border: 1px solid #2b6f9c !important;
-      background: #132f45 !important;
       color: #c9cdd4 !important;
+      background: #132f45 !important;
+      border: 1px solid #2b6f9c !important;
     }
 
     .change-modal-label {
@@ -982,9 +969,9 @@ html.dark {
 
   .inventory-filters .ant-input,
   .inventory-filters .ant-select-selector {
+    color: #e5e6eb !important;
     background: #141414 !important;
     border-color: #3d3d3d !important;
-    color: #e5e6eb !important;
   }
 
   .inventory-flow-link {
@@ -1030,8 +1017,8 @@ html.dark {
   }
 
   .bfcm-label {
-    background: #2b2b2b !important;
     color: #9aa3b2 !important;
+    background: #2b2b2b !important;
   }
 
   .bfcm-card,
@@ -1049,13 +1036,10 @@ html.dark {
   .bfcm-empty {
     color: #9aa3b2 !important;
   }
-}
 
-/* ==================== 流程链路 ==================== */
-html.dark {
   .fr-shell {
-    background: #141414 !important;
     color: #c9cdd4 !important;
+    background: #141414 !important;
   }
 
   .fr-header,
@@ -1100,8 +1084,8 @@ html.dark {
 
   .fr-view-btn.is-active,
   .fr-level-btn.is-active {
-    background: #132f45 !important;
     color: #4db8ff !important;
+    background: #132f45 !important;
   }
 
   .fr-flow-picker,
@@ -1142,8 +1126,8 @@ html.dark {
   }
 
   .fr-col-header {
-    border-bottom-color: #2e2e2e !important;
     color: #9aa3b2 !important;
+    border-bottom-color: #2e2e2e !important;
   }
 
   .fr-col-header.is-current {
@@ -1151,9 +1135,9 @@ html.dark {
   }
 
   .fr-group-header {
+    color: #c9cdd4 !important;
     background: #202020 !important;
     border-color: #2e2e2e !important;
-    color: #c9cdd4 !important;
   }
 
   .fr-group-header span {
@@ -1168,7 +1152,7 @@ html.dark {
 
   .fr-node:hover {
     border-color: #4db8ff !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 35%) !important;
   }
 
   .fr-node.is-up {
@@ -1184,7 +1168,7 @@ html.dark {
   .fr-node.is-current {
     background: #166fb8 !important;
     border-color: #4db8ff !important;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 35%) !important;
   }
 
   .fr-node-code,
@@ -1198,7 +1182,7 @@ html.dark {
 
   .fr-node.is-current .fr-node-code,
   .fr-node.is-current .fr-node-sub {
-    color: rgba(255, 255, 255, 0.82) !important;
+    color: rgb(255 255 255 / 82%) !important;
   }
 
   .fr-node.is-current .fr-node-title {
@@ -1206,26 +1190,26 @@ html.dark {
   }
 
   .fr-collapsed-card {
+    color: #c9cdd4 !important;
     background: #202020 !important;
     border-color: #3d3d3d !important;
-    color: #c9cdd4 !important;
   }
 
   .fr-collapsed-card:hover {
+    color: #4db8ff !important;
     background: #132f45 !important;
     border-color: #4db8ff !important;
-    color: #4db8ff !important;
   }
 
   .fr-ctrl-btn {
-    background: rgba(29, 29, 29, 0.92) !important;
-    border-color: #3d3d3d !important;
     color: #c9cdd4 !important;
+    background: rgb(29 29 29 / 92%) !important;
+    border-color: #3d3d3d !important;
   }
 
   .fr-ctrl-btn:hover {
-    border-color: #4db8ff !important;
     color: #4db8ff !important;
+    border-color: #4db8ff !important;
   }
 
   .fr-ctrl-scale {
@@ -1233,7 +1217,7 @@ html.dark {
   }
 
   .fr-canvas-hint {
-    background: rgba(29, 29, 29, 0.9) !important;
+    background: rgb(29 29 29 / 90%) !important;
     border-color: #2e2e2e !important;
   }
 
@@ -1284,14 +1268,11 @@ html.dark {
 
   .fr-orphan-search .ant-input-affix-wrapper,
   .fr-orphan-search input {
+    color: #e5e6eb !important;
     background: #141414 !important;
     border-color: #3d3d3d !important;
-    color: #e5e6eb !important;
   }
-}
 
-/* ==================== 业务统计 / 业务全景 / 流程详情 ==================== */
-html.dark {
   .overview-shell,
   .flow-detail-shell {
     background: #141414 !important;
@@ -1313,9 +1294,9 @@ html.dark {
   .gap-filters .ant-input,
   .gap-filters .ant-select-selector,
   .gap-keyword-input .ant-input {
+    color: #e5e6eb !important;
     background: #141414 !important;
     border-color: #3d3d3d !important;
-    color: #e5e6eb !important;
   }
 
   .preview-breadcrumb,
@@ -1471,10 +1452,7 @@ html.dark {
   .permission-desc {
     color: #9aa3b2 !important;
   }
-}
 
-/* ==================== 流程链路补充 ==================== */
-html.dark {
   .fr-legend {
     background: #1d1d1d !important;
     border-color: #2e2e2e !important;
@@ -1508,23 +1486,23 @@ html.dark {
   }
 
   .fr-indirect-toggle {
+    color: #c9cdd4 !important;
     background: #232323 !important;
     border-color: #3d3d3d !important;
-    color: #c9cdd4 !important;
   }
 
   .fr-indirect-toggle:hover {
-    border-color: #4db8ff !important;
     color: #4db8ff !important;
+    border-color: #4db8ff !important;
   }
 
   .fr-flow-picker-code {
-    background: #2b2b2b !important;
     color: #c9cdd4 !important;
+    background: #2b2b2b !important;
   }
 
   .fr-canvas-controls {
-    background: rgba(29, 29, 29, 0.94) !important;
+    background: rgb(29 29 29 / 94%) !important;
     border-color: #3d3d3d !important;
   }
 
@@ -1540,40 +1518,33 @@ html.dark {
 
   .fr-impact-card .ant-btn-default,
   .fr-open-actions .ant-btn-default {
+    color: #c9cdd4 !important;
     background: #1d1d1d !important;
     border-color: #3d3d3d !important;
-    color: #c9cdd4 !important;
   }
 
   .fr-impact-card .ant-btn-default:hover,
   .fr-open-actions .ant-btn-default:hover {
-    border-color: #4db8ff !important;
     color: #4db8ff !important;
+    border-color: #4db8ff !important;
   }
 
   .fr-tag {
+    color: #c9cdd4 !important;
     background: #2b2b2b !important;
     border-color: #3d3d3d !important;
-    color: #c9cdd4 !important;
-  }
-}
-
-/* ==================== 通用信息面板补充 ==================== */
-html.dark {
-  .base-info-header {
-    background: #1d1d1d !important;
   }
 
   .base-info-collapsed {
+    color: #c9cdd4 !important;
     background: #1d1d1d !important;
     border-color: #2e2e2e !important;
-    color: #c9cdd4 !important;
   }
 
   .detail-empty-text {
+    color: #9aa3b2 !important;
     background: #232323 !important;
     border-color: #2e2e2e !important;
-    color: #9aa3b2 !important;
   }
 
   .base-info-title,
@@ -1581,30 +1552,17 @@ html.dark {
   .base-info-title-text {
     color: #e5e6eb !important;
   }
-}
 
-html.dark {
   .child-flow-item,
   .linked-item {
     background: #232323 !important;
     border-color: #2e2e2e !important;
   }
 
-  .child-flow-item:hover,
-  .linked-item:hover {
-    background: #132f45 !important;
-    border-color: #2b6f9c !important;
-  }
-
   .linked-name-wrap {
     color: #e5e6eb !important;
   }
-}
 
-
-/* ==================== 业务字典与分类组件统一暗黑样式 ==================== */
-/* ===== moved from src/views/bpm/businessFlow/dict/index.vue ===== */
-  html.dark {
     .business-dict-page {
       background: #141414;
     }
@@ -1755,10 +1713,7 @@ html.dark {
     .dict-form .ant-picker-input > input {
       color: #c9cdd4;
     }
-  }
 
-/* ===== moved from src/views/bpm/businessFlow/dict/components/CategoryTree.vue ===== */
-  html.dark {
     .bp-category-row {
       color: #c9cdd4;
     }
@@ -1779,8 +1734,8 @@ html.dark {
     .bp-category-row.is-active,
     .bp-category-row.is-root.is-active,
     .bp-category-row.is-parent.is-active {
-      background: #132f45;
       color: #4db8ff;
+      background: #132f45;
     }
 
     .bp-category-caret {
@@ -1792,23 +1747,20 @@ html.dark {
     }
 
     .bp-category-count {
-      background: #2b2b2b;
       color: #9aa3b2;
+      background: #2b2b2b;
     }
 
     .bp-category-row.is-root .bp-category-count {
-      background: #333;
       color: #c9cdd4;
+      background: #333;
     }
 
     .bp-category-row.is-active .bp-category-count {
-      background: rgb(77 184 255 / 18%);
       color: #4db8ff;
+      background: rgb(77 184 255 / 18%);
     }
-  }
 
-/* ===== moved from src/views/bpm/businessFlow/dict/components/BusinessCategoryManageModal.vue ===== */
-  html.dark {
     .category-manage-tree {
       background: #1d1d1d;
       border-color: #2e2e2e;
@@ -1885,10 +1837,7 @@ html.dark {
     .category-manage-form .ant-select-arrow {
       color: #9aa3b2;
     }
-  }
 
-/* ===== moved from src/views/bpm/businessFlow/dict/components/BusinessCategorySelector.vue ===== */
-  html.dark {
     .business-category-selector .ant-select-selector {
       color: #e5e6eb;
       background: #141414;
@@ -1903,10 +1852,7 @@ html.dark {
     .business-category-selector .ant-select-clear {
       color: #9aa3b2;
     }
-  }
 
-/* ===== moved from src/components/Selector/src/BusinessDictSelectorModal.vue ===== */
-  html.dark {
     .bdp-category-pane {
       border-right-color: #2e2e2e;
     }
@@ -1993,10 +1939,7 @@ html.dark {
     .bdp-footer {
       border-top-color: #2e2e2e;
     }
-  }
 
-/* ==================== 流程建模 / 表单流程等通用模型列表（BasicTable + model-table） ==================== */
-html.dark {
   .vben-basic-table-form-container {
     .ant-form {
       background-color: var(--bpm-surface) !important;
@@ -2019,20 +1962,20 @@ html.dark {
   .model-table .ant-table-container,
   .model-table .ant-table-content,
   .model-table .ant-table-body {
-    background: transparent !important;
     color: var(--bpm-text-secondary) !important;
+    background: transparent !important;
   }
 
   .model-table .ant-table-thead > tr > th {
+    color: var(--bpm-text-secondary) !important;
     background: var(--bpm-surface-elevated) !important;
     border-color: var(--bpm-border) !important;
-    color: var(--bpm-text-secondary) !important;
   }
 
   .model-table .ant-table-tbody > tr > td {
+    color: var(--bpm-text-secondary) !important;
     background: transparent !important;
     border-color: var(--bpm-border) !important;
-    color: var(--bpm-text-secondary) !important;
   }
 
   .model-table .ant-table-tbody > tr:hover > td,
@@ -2047,8 +1990,8 @@ html.dark {
   .model-table .ant-table-placeholder,
   .model-table .ant-table-placeholder .ant-table-cell,
   .model-table .ant-empty-description {
-    background: transparent !important;
     color: var(--bpm-text-muted) !important;
+    background: transparent !important;
   }
 
   .model-table .ant-table-tbody > tr.ant-table-placeholder:hover > td {
@@ -2063,8 +2006,8 @@ html.dark {
   }
 
   .model-avatar {
-    background: var(--bpm-primary-bg) !important;
     color: var(--bpm-primary) !important;
+    background: var(--bpm-primary-bg) !important;
   }
 
   .model-name {
@@ -2072,14 +2015,10 @@ html.dark {
   }
 
   .model-key {
-    background: #2b2b2b !important;
     color: var(--bpm-text-secondary) !important;
+    background: #2b2b2b !important;
   }
-}
 
-
-/* ==================== 体系架构编辑弹窗：下级流程信息块 ==================== */
-html.dark {
   .framework-designer-container {
     .framework-children-box {
       background: var(--bpm-surface-elevated) !important;
@@ -2087,9 +2026,9 @@ html.dark {
     }
 
     .framework-children-tags .ant-tag {
+      color: var(--bpm-primary) !important;
       background: var(--bpm-primary-bg) !important;
       border-color: var(--bpm-primary-border) !important;
-      color: var(--bpm-primary) !important;
     }
 
     .framework-children-empty,
@@ -2106,11 +2045,11 @@ html.dark {
       color: var(--bpm-text-muted) !important;
     }
   }
-}
 
-/* ==================== 业务流程选择弹窗（业务建模等页面共用） ==================== */
-html.dark {
   .business-flow-selector-modal {
+    color: #c9cdd4 !important;
+    background: #1d1d1d !important;
+
     .ant-modal-content,
     .ant-modal-header {
       background: #1d1d1d;
@@ -2136,8 +2075,8 @@ html.dark {
 
     .bfs-tree-item:hover,
     .bfs-tree-item.is-active {
-      background: #132f45;
       color: #4db8ff;
+      background: #132f45;
     }
 
     .bfs-tree-count,
@@ -2182,13 +2121,13 @@ html.dark {
     }
 
     .bfs-item.is-selected {
-      border-color: #2b6f9c;
       background: #132f45;
+      border-color: #2b6f9c;
     }
 
     .bfs-item-code {
-      background: #2b2b2b;
       color: #c9cdd4;
+      background: #2b2b2b;
     }
 
     .bfs-item-name {
@@ -2216,15 +2155,15 @@ html.dark {
     .ant-input-affix-wrapper,
     .bfs-keyword.ant-input-affix-wrapper,
     .bfs-tree-search .ant-input-affix-wrapper {
+      color: #e5e6eb !important;
       background: #141414 !important;
       border-color: #3d3d3d !important;
-      color: #e5e6eb !important;
     }
 
     .ant-input-affix-wrapper .ant-input,
     .ant-input {
-      background: transparent !important;
       color: #e5e6eb !important;
+      background: transparent !important;
     }
 
     .ant-input-affix-wrapper .ant-input::placeholder {
@@ -2254,21 +2193,18 @@ html.dark {
 
     .bfs-footer .ant-btn-default,
     .bfs-pager .ant-btn-default {
+      color: #c9cdd4 !important;
       background: #1d1d1d !important;
       border-color: #3d3d3d !important;
-      color: #c9cdd4 !important;
     }
 
     .bfs-footer .ant-btn-default:hover,
     .bfs-pager .ant-btn-default:hover {
-      border-color: #4db8ff !important;
       color: #4db8ff !important;
+      border-color: #4db8ff !important;
     }
   }
-}
 
-/* ==================== 系统管理 / 定时任务 ==================== */
-html.dark {
   .job-page {
     .job-title {
       color: var(--bpm-text) !important;
@@ -2284,9 +2220,9 @@ html.dark {
     .ant-input-number,
     .ant-input-number-input,
     .ant-select-selector {
+      color: var(--bpm-text) !important;
       background: var(--bpm-input-bg) !important;
       border-color: var(--bpm-border-strong) !important;
-      color: var(--bpm-text) !important;
     }
 
     .ant-select-selection-item {
@@ -2304,14 +2240,14 @@ html.dark {
     .job-table-card .ant-table-body,
     .job-table-card .ant-table-tbody > tr > td,
     .job-table-card .ant-table-thead > tr > th {
+      color: var(--bpm-text-secondary) !important;
       background: var(--bpm-surface) !important;
       border-color: var(--bpm-border) !important;
-      color: var(--bpm-text-secondary) !important;
     }
 
     .job-table-card .ant-table-thead > tr > th {
-      background: var(--bpm-surface-elevated) !important;
       color: var(--bpm-text-muted) !important;
+      background: var(--bpm-surface-elevated) !important;
     }
 
     .job-table-card .ant-table-tbody > tr:hover > td {
@@ -2320,8 +2256,8 @@ html.dark {
 
     .job-table-card .ant-table-placeholder,
     .job-table-card .ant-table-placeholder .ant-table-cell {
-      background: var(--bpm-surface) !important;
       color: var(--bpm-text-muted) !important;
+      background: var(--bpm-surface) !important;
     }
 
     .job-table-card .ant-pagination-item,
@@ -2345,8 +2281,8 @@ html.dark {
 
     .job-code,
     .job-cron {
-      background: var(--bpm-primary-bg) !important;
       color: var(--bpm-primary) !important;
+      background: var(--bpm-primary-bg) !important;
     }
   }
 
@@ -2379,9 +2315,9 @@ html.dark {
     .ant-input-number-input,
     .ant-select-selector,
     .ant-picker {
+      color: var(--bpm-text) !important;
       background: var(--bpm-input-bg) !important;
       border-color: var(--bpm-border-strong) !important;
-      color: var(--bpm-text) !important;
     }
 
     .ant-input::placeholder,
@@ -2390,15 +2326,15 @@ html.dark {
     }
 
     .ant-radio-button-wrapper {
+      color: var(--bpm-text-secondary) !important;
       background: var(--bpm-surface-elevated) !important;
       border-color: var(--bpm-border-strong) !important;
-      color: var(--bpm-text-secondary) !important;
     }
 
     .ant-radio-button-wrapper-checked {
+      color: var(--bpm-primary) !important;
       background: var(--bpm-primary-bg) !important;
       border-color: var(--bpm-primary-border) !important;
-      color: var(--bpm-primary) !important;
     }
 
     .ant-checkbox-wrapper {
@@ -2415,8 +2351,8 @@ html.dark {
     }
 
     .cron-result code {
-      background: var(--bpm-primary-bg) !important;
       color: var(--bpm-primary) !important;
+      background: var(--bpm-primary-bg) !important;
     }
   }
 
@@ -2437,15 +2373,15 @@ html.dark {
     }
 
     .ant-radio-button-wrapper {
+      color: var(--bpm-text-secondary) !important;
       background: var(--bpm-surface-elevated) !important;
       border-color: var(--bpm-border-strong) !important;
-      color: var(--bpm-text-secondary) !important;
     }
 
     .ant-radio-button-wrapper-checked {
+      color: var(--bpm-primary) !important;
       background: var(--bpm-primary-bg) !important;
       border-color: var(--bpm-primary-border) !important;
-      color: var(--bpm-primary) !important;
     }
 
     .ant-table,
@@ -2454,14 +2390,14 @@ html.dark {
     .ant-table-body,
     .ant-table-tbody > tr > td,
     .ant-table-thead > tr > th {
+      color: var(--bpm-text-secondary) !important;
       background: var(--bpm-surface) !important;
       border-color: var(--bpm-border) !important;
-      color: var(--bpm-text-secondary) !important;
     }
 
     .ant-table-thead > tr > th {
-      background: var(--bpm-surface-elevated) !important;
       color: var(--bpm-text-muted) !important;
+      background: var(--bpm-surface-elevated) !important;
     }
 
     .ant-table-tbody > tr:hover > td {
@@ -2469,19 +2405,16 @@ html.dark {
     }
 
     .job-instance {
-      background: var(--bpm-surface-elevated) !important;
       color: var(--bpm-text-secondary) !important;
+      background: var(--bpm-surface-elevated) !important;
     }
   }
-}
 
-/* 流程治理弹窗暗黑模式 */
-html.dark {
   .bf-gov-modal {
     .bf-gov-form-card,
     .bf-gov-summary-card {
-      border-color: #3d3d3d !important;
       background: #1d1d1d !important;
+      border-color: #3d3d3d !important;
     }
 
     .bf-gov-tip,
@@ -2499,8 +2432,8 @@ html.dark {
 
     .bf-gov-change-item,
     .bf-gov-list-row {
-      background: #252525 !important;
       color: #c9cdd4 !important;
+      background: #252525 !important;
     }
 
     .bf-gov-change-label {
@@ -2516,24 +2449,19 @@ html.dark {
     }
 
     .bf-gov-success-tip {
-      border: 1px solid #2b5a2b;
-      background: #17321e !important;
       color: #73d13d !important;
+      background: #17321e !important;
+      border: 1px solid #2b5a2b;
     }
 
     .bf-gov-loading,
     .bf-gov-empty {
       color: #9aa3b2 !important;
     }
-  }
-}
 
-/* 流程治理弹窗新增卡片与筛选暗黑适配 */
-html.dark {
-  .bf-gov-modal {
     .bf-gov-kpi-card {
-      border-color: #3d3d3d !important;
       background: #1d1d1d !important;
+      border-color: #3d3d3d !important;
     }
 
     .bf-gov-kpi-card-name {
@@ -2545,19 +2473,19 @@ html.dark {
     }
 
     .bf-gov-warning-tip {
-      border-color: #5c4a1f !important;
-      background: #332b15 !important;
       color: #ffd666 !important;
+      background: #332b15 !important;
+      border-color: #5c4a1f !important;
     }
 
     .bf-gov-tab-count {
-      background: #132f45 !important;
       color: #4db8ff !important;
+      background: #132f45 !important;
     }
 
     .bf-gov-tab-count.is-danger {
-      background: #3a1d1d !important;
       color: #ff7875 !important;
+      background: #3a1d1d !important;
     }
 
     .bf-gov-summary-card strong.is-high {
@@ -2572,10 +2500,7 @@ html.dark {
       color: #73d13d !important;
     }
   }
-}
 
-/* ==================== 流程详情 / 流程全景：描述列表与信息面板暗黑修复 ==================== */
-html.dark {
   .info-desc,
   .flow-detail-desc {
     .ant-descriptions-view {
@@ -2589,14 +2514,14 @@ html.dark {
     }
 
     .ant-descriptions-item-label {
-      background: #232323 !important;
       color: #9aa3b2 !important;
+      background: #232323 !important;
       border-color: #2e2e2e !important;
     }
 
     .ant-descriptions-item-content {
-      background: #1d1d1d !important;
       color: #e5e6eb !important;
+      background: #1d1d1d !important;
       border-color: #2e2e2e !important;
     }
   }
@@ -2608,15 +2533,15 @@ html.dark {
 
   .detail-empty-text,
   .flow-detail-empty-text {
-    background: #232323 !important;
     color: #9aa3b2 !important;
+    background: #232323 !important;
   }
 
   .section-count,
   .flow-detail-section-count,
   .tab-count {
-    background: #132f45 !important;
     color: #4db8ff !important;
+    background: #132f45 !important;
   }
 
   .flow-detail-card-header {
@@ -2628,10 +2553,7 @@ html.dark {
   .flow-detail-card {
     background: #1d1d1d !important;
   }
-}
 
-/* ==================== 深色主题下后台基础布局与侧边菜单兜底 ==================== */
-html.dark {
   .vben-default-layout {
     background-color: #141414 !important;
   }
@@ -2643,8 +2565,8 @@ html.dark {
   .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-menu-item-active:not(.vben-menu-submenu),
   .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-menu-item-selected:not(.vben-menu-submenu),
   .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-simple-menu__parent.vben-menu-item-active {
-    background-color: #132f45 !important;
     color: #4db8ff !important;
+    background-color: #132f45 !important;
   }
 
   .vben-default-layout .vben-simple-menu__parent.vben-menu-item-active .app-iconify,
@@ -2653,44 +2575,38 @@ html.dark {
   .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-menu-item-selected:not(.vben-menu-submenu) .app-iconify {
     color: #4db8ff !important;
   }
-}
 
-/* ==================== 深色主题下输入框前后缀与搜索按钮 ==================== */
-html.dark {
   .ant-input-group-addon {
+    color: #c9cdd4 !important;
     background: #232323 !important;
     border-color: #3d3d3d !important;
-    color: #c9cdd4 !important;
   }
 
   .ant-input-group-addon .ant-btn {
+    color: #c9cdd4 !important;
     background: transparent !important;
     border-color: transparent !important;
-    color: #c9cdd4 !important;
   }
 
   .ant-input-group-addon .ant-btn:hover {
     color: #4db8ff !important;
   }
-}
 
-/* ==================== 业务流程 AI 助手 ==================== */
-html.dark {
   .bf-ai-assistant {
     .bf-ai-launcher {
-      border-color: var(--bpm-primary-border) !important;
-      background: var(--bpm-primary-bg) !important;
       color: var(--bpm-primary) !important;
+      background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
     }
 
     .bf-ai-panel {
-      border-color: var(--bpm-border) !important;
       background: var(--bpm-surface) !important;
+      border-color: var(--bpm-border) !important;
     }
 
     .bf-ai-header {
-      border-bottom-color: var(--bpm-border) !important;
       background: var(--bpm-surface-elevated) !important;
+      border-bottom-color: var(--bpm-border) !important;
     }
 
     .bf-ai-title {
@@ -2720,27 +2636,27 @@ html.dark {
     .bf-ai-template-card,
     .bf-ai-architecture-card,
     .bf-ai-history-item {
-      border-color: var(--bpm-border) !important;
-      background: var(--bpm-surface-elevated) !important;
       color: var(--bpm-text-secondary) !important;
+      background: var(--bpm-surface-elevated) !important;
+      border-color: var(--bpm-border) !important;
     }
 
     .bf-ai-feedback-btn {
-      border-color: var(--bpm-border-strong) !important;
       color: var(--bpm-text-secondary) !important;
       background: transparent !important;
+      border-color: var(--bpm-border-strong) !important;
     }
 
     .bf-ai-feedback-btn.is-active {
-      border-color: var(--bpm-primary-border) !important;
-      background: var(--bpm-primary-bg) !important;
       color: var(--bpm-primary) !important;
+      background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
     }
 
     .bf-ai-node-link {
-      border-color: var(--bpm-primary-border) !important;
-      background: var(--bpm-primary-bg) !important;
       color: var(--bpm-primary) !important;
+      background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
     }
 
     .bf-ai-history-title,
@@ -2759,38 +2675,38 @@ html.dark {
     }
 
     .bf-ai-diff-row {
-      background: var(--bpm-surface-elevated) !important;
       color: var(--bpm-text-secondary) !important;
+      background: var(--bpm-surface-elevated) !important;
     }
 
     .bf-ai-diff-row.is-add {
-      background: rgba(0, 180, 42, 0.14) !important;
+      background: rgb(0 180 42 / 14%) !important;
     }
 
     .bf-ai-diff-row.is-update {
-      background: rgba(250, 140, 22, 0.14) !important;
+      background: rgb(250 140 22 / 14%) !important;
     }
 
     .bf-ai-diff-row.is-remove {
-      background: rgba(245, 63, 63, 0.14) !important;
+      background: rgb(245 63 63 / 14%) !important;
     }
 
     .bf-ai-risk-alert {
-      border-color: rgba(0, 180, 42, 0.4) !important;
-      background: rgba(0, 180, 42, 0.12) !important;
       color: #95de64 !important;
+      background: rgb(0 180 42 / 12%) !important;
+      border-color: rgb(0 180 42 / 40%) !important;
     }
 
     .bf-ai-risk-alert.is-medium {
-      border-color: rgba(250, 140, 22, 0.4) !important;
-      background: rgba(250, 140, 22, 0.12) !important;
       color: #ffc069 !important;
+      background: rgb(250 140 22 / 12%) !important;
+      border-color: rgb(250 140 22 / 40%) !important;
     }
 
     .bf-ai-risk-alert.is-high {
-      border-color: rgba(245, 63, 63, 0.45) !important;
-      background: rgba(245, 63, 63, 0.14) !important;
       color: #ff7875 !important;
+      background: rgb(245 63 63 / 14%) !important;
+      border-color: rgb(245 63 63 / 45%) !important;
     }
 
     .bf-ai-diff-title,
@@ -2804,19 +2720,19 @@ html.dark {
     }
 
     .bf-ai-selected-box {
-      border-color: var(--bpm-primary-border) !important;
       background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
     }
 
     .bf-ai-selected-node {
-      border-color: var(--bpm-primary-border) !important;
-      background: var(--bpm-surface) !important;
       color: var(--bpm-text) !important;
+      background: var(--bpm-surface) !important;
+      border-color: var(--bpm-primary-border) !important;
     }
 
     .bf-ai-selected-empty {
-      border-color: var(--bpm-border-strong) !important;
       color: var(--bpm-text-muted) !important;
+      border-color: var(--bpm-border-strong) !important;
     }
 
     .bf-ai-patch-modal .ant-modal-content {
@@ -2824,9 +2740,9 @@ html.dark {
     }
 
     .bf-ai-scope-btn.is-active {
-      border-color: var(--bpm-primary-border) !important;
-      background: var(--bpm-primary-bg) !important;
       color: var(--bpm-primary) !important;
+      background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
     }
 
     .bf-ai-meta-value,
@@ -2853,9 +2769,9 @@ html.dark {
 
     .ant-input,
     .ant-input-affix-wrapper {
+      color: var(--bpm-text) !important;
       background: var(--bpm-input-bg) !important;
       border-color: var(--bpm-border-strong) !important;
-      color: var(--bpm-text) !important;
     }
 
     .ant-input::placeholder {
@@ -2863,28 +2779,21 @@ html.dark {
     }
 
     .ant-btn-default {
+      color: var(--bpm-text-secondary) !important;
       background: var(--bpm-surface-elevated) !important;
       border-color: var(--bpm-border-strong) !important;
-      color: var(--bpm-text-secondary) !important;
     }
 
     .ant-btn-default:hover {
-      border-color: var(--bpm-primary-border) !important;
       color: var(--bpm-primary) !important;
+      border-color: var(--bpm-primary-border) !important;
     }
 
     .ant-tag {
       border-color: var(--bpm-border-strong);
     }
   }
-}
 
-/* Vben5 Modal 容器补充：业务流程选择弹窗 */
-html.dark {
-  .business-flow-selector-modal {
-    background: #1d1d1d !important;
-    color: #c9cdd4 !important;
-  }
   .business-flow-selector-modal .bfs-main,
   .business-flow-selector-modal .bfs-list,
   .business-flow-selector-modal .bfs-toolbar,
@@ -2893,6 +2802,56 @@ html.dark {
     background: transparent !important;
   }
 }
+
+/* 流程梳理模块暗黑模式适配：体系架构 / 业务建模 / 业务关联 / 流程全景 / 制度管理 */
+
+/* 补充：弹窗内被 teleport 的元素与制度分类权限配置 */
+
+/* ==================== 流程梳理：业务建模 / 业务关联 / 体系架构 公共信息卡与设计器容器 ==================== */
+
+/* ==================== 流程链路 ==================== */
+
+/* ==================== 业务统计 / 业务全景 / 流程详情 ==================== */
+
+/* ==================== 流程链路补充 ==================== */
+
+/* ==================== 通用信息面板补充 ==================== */
+
+
+/* ==================== 业务字典与分类组件统一暗黑样式 ==================== */
+
+/* ===== moved from src/views/bpm/businessFlow/dict/index.vue ===== */
+
+/* ===== moved from src/views/bpm/businessFlow/dict/components/CategoryTree.vue ===== */
+
+/* ===== moved from src/views/bpm/businessFlow/dict/components/BusinessCategoryManageModal.vue ===== */
+
+/* ===== moved from src/views/bpm/businessFlow/dict/components/BusinessCategorySelector.vue ===== */
+
+/* ===== moved from src/components/Selector/src/BusinessDictSelectorModal.vue ===== */
+
+/* ==================== 流程建模 / 表单流程等通用模型列表（BasicTable + model-table） ==================== */
+
+
+/* ==================== 体系架构编辑弹窗：下级流程信息块 ==================== */
+
+/* ==================== 业务流程选择弹窗（业务建模等页面共用） ==================== */
+
+/* ==================== 系统管理 / 定时任务 ==================== */
+
+/* 流程治理弹窗暗黑模式 */
+
+/* 流程治理弹窗新增卡片与筛选暗黑适配 */
+
+/* ==================== 流程详情 / 流程全景：描述列表与信息面板暗黑修复 ==================== */
+
+/* ==================== 深色主题下后台基础布局与侧边菜单兜底 ==================== */
+
+/* ==================== 深色主题下输入框前后缀与搜索按钮 ==================== */
+
+/* ==================== 业务流程 AI 助手 ==================== */
+
+/* Vben5 Modal 容器补充：业务流程选择弹窗 */
 
 
 /* ==================== BPMN 只读预览（BpmnPreviewViewer）暗黑适配 ==================== */
@@ -2919,127 +2878,149 @@ html.dark .bpmn-preview-viewer .djs-container .djs-visual > path[fill='none'] {
 
 /* ===== migrated from aiQuality/index.vue ===== */
   html.dark .aq-hero {
-    border-color: #2a4260;
     background: linear-gradient(120deg, #16263a 0%, #1b1b1b 70%, #1d1d1d 100%);
+    border-color: #2a4260;
   }
+
   html.dark .aq-badge {
-    background: #112b47;
     color: #69b1ff;
+    background: #112b47;
   }
+
   html.dark .aq-title,
-  .aq-kpi-value,
-  .aq-card-title,
-  .aq-gov-item strong {
+  html.dark .aq-kpi-value,
+  html.dark .aq-card-title,
+  html.dark .aq-gov-item strong {
     color: #e5e7eb;
   }
+
   html.dark .aq-desc,
-  .aq-gov-item {
+  html.dark .aq-gov-item {
     color: #c9cdd4;
   }
+
   html.dark .aq-kpi-label,
-  .aq-kpi-sub,
-  .aq-gov-hint {
+  html.dark .aq-kpi-sub,
+  html.dark .aq-gov-hint {
     color: #8c8c8c;
   }
+
   html.dark .aq-kpi-card,
-  .aq-card {
+  html.dark .aq-card {
     background: #1d1d1d;
     border-color: #303030;
   }
 
 /* ===== migrated from template/index.vue ===== */
   html.dark .ft-hero {
-    border-color: #2a4260;
     background: linear-gradient(120deg, #16263a 0%, #1b1b1b 70%, #1d1d1d 100%);
+    border-color: #2a4260;
   }
+
   html.dark .ft-badge {
-    background: #112b47;
     color: #69b1ff;
+    background: #112b47;
   }
+
   html.dark .ft-title,
-  .ft-stat-value,
-  .ft-tpl-name,
-  .ft-arch-name,
-  .ft-arch-group-title {
+  html.dark .ft-stat-value,
+  html.dark .ft-tpl-name,
+  html.dark .ft-arch-name,
+  html.dark .ft-arch-group-title {
     color: #e5e7eb;
   }
+
   html.dark .ft-desc,
-  .ft-stat-sub,
-  .ft-tpl-desc,
-  .ft-arch-desc,
-  .ft-arch-group-items,
-  .ft-preview-desc,
-  .ft-preview-info {
+  html.dark .ft-stat-sub,
+  html.dark .ft-tpl-desc,
+  html.dark .ft-arch-desc,
+  html.dark .ft-arch-group-items,
+  html.dark .ft-preview-desc,
+  html.dark .ft-preview-info {
     color: #c9cdd4;
   }
+
   html.dark .ft-stat-label,
-  .ft-tpl-code,
-  .ft-tpl-meta,
-  .ft-arch-code,
-  .ft-tpl-footer,
-  .ft-arch-footer,
-  .ft-preview-code {
+  html.dark .ft-tpl-code,
+  html.dark .ft-tpl-meta,
+  html.dark .ft-arch-code,
+  html.dark .ft-tpl-footer,
+  html.dark .ft-arch-footer,
+  html.dark .ft-preview-code {
     color: #8c8c8c;
   }
+
   html.dark .ft-stat-card,
-  .ft-main-card,
-  .ft-tpl-card,
-  .ft-arch-card {
+  html.dark .ft-main-card,
+  html.dark .ft-tpl-card,
+  html.dark .ft-arch-card {
     background: #1d1d1d;
     border-color: #303030;
   }
+
   html.dark .ft-tag,
-  .ft-arch-group {
-    background: #27272a;
+  html.dark .ft-arch-group {
     color: #c9cdd4;
+    background: #27272a;
   }
+
   html.dark .ft-arch-group-items span {
+    color: #c9cdd4;
     background: #1d1d1d;
     border-color: #303030;
-    color: #c9cdd4;
   }
+
   html.dark .ft-tpl-footer,
-  .ft-arch-footer,
-  .ft-preview-meta,
-  .ft-preview-info {
+  html.dark .ft-arch-footer,
+  html.dark .ft-preview-meta,
+  html.dark .ft-preview-info {
     border-color: #303030;
   }
+
   html.dark .ft-rec-banner {
-    background: #112b47;
     color: #69b1ff;
+    background: #112b47;
   }
 
 /* ===== migrated from relation/index.vue ===== */
   html.dark .fr-empty {
-    background: rgba(29, 29, 29, 0.96) !important;
+    background: rgb(29 29 29 / 96%) !important;
   }
+
   html.dark .fr-cycle-item.is-clickable:hover {
     color: #ffb65c;
   }
+
   html.dark .fr-dot {
     background: #2b2b2b;
     border-color: #4e5969;
   }
+
   html.dark .fr-dot.is-up {
     background: #162433;
     border-color: #4db8ff;
   }
+
   html.dark .fr-dot.is-down {
     background: #3a2a17;
     border-color: #ffb65c;
   }
+
   html.dark .fr-dot.is-published {
     background: #17321e;
     border-color: #73d13d;
   }
+
   html.dark .fr-dot.is-draft {
     background: #2b2b2b;
     border-color: #6b7280;
   }
+
   html.dark .fr-dot.is-review {
     background: #132f45;
     border-color: #4db8ff;
   }
+
   html.dark .fr-dot.is-rejected {
     background: #3b1b1c;
     border-color: #ff7875;

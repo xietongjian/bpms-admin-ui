@@ -266,6 +266,7 @@ catalog:
   vuedraggable: ^4.1.0
 
 allowBuilds:
+  '@logicflow/core': false
   '@parcel/watcher': true
   core-js: true
   esbuild: true
