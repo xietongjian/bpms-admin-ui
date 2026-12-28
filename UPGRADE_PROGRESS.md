@@ -1573,3 +1573,13 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `eslint` 0 error（仅 2 条历史 `v-html` warning）、`oxlint` 0 error；
    - `pnpm build:antd` 11/11 通过，并确认 `before:bg-[linear-gradient(...)]` 等任意值类已正确编译进 CSS；
    - `scripts/verify-round66.mjs` 亮/暗双模式 5 个受影响页面 0 console error、0 HTTP 4xx/5xx；`scripts/diag-company-matrix.mjs` 复核公司矩阵人员页 5s 时正常渲染 1231 字符、人员标签与「设置人员」居中布局正常（此前 0 字符为 Vite 懒加载检测窗口误判）。
+
+## 第六十七轮（2026-12-28）：审批历史与流程预览组件 Tailwind 化
+
+1. **样式转换（6 个文件、约 447 行手写样式清零）**：
+   - `views/components/process/ApproveHistoryList.vue`：删除 `<style lang="less" scoped>`，审批记录卡片的 SPZ/WSP 亮暗双态背景与边框改用 `dark:` 变体；删除/编辑圆按钮、上传列表与上传选择器布局改为根容器 Tailwind 任意变体。
+   - `views/components/preview/dmnPreview/index.vue`：DMN 画布控制器 hover 显隐、模拟器遮罩与引擎盒子样式全部改为任意变体与 `[&:hover_.svg-controller]`。
+   - `views/components/preview/processFormPreview/ProcessFormPreviewModal.vue`：全屏 Modal 布局、表单错误遮罩（含 `::after` 模糊层）、催办「等 x 人」悬浮列表滚动条全部 Tailwind 化；顺带修复 `Promise.reject`、字符串 throw、字符串拼接与调试 `console.log` 等 12 项历史 lint 债务。
+   - `views/components/preview/bpmnPreview/index.vue`、`bpmnPreviewModal.vue`：BPMN 预览容器样式 Tailwind 化，移除死样式块与未使用 ref；全局 `.bjs-powered-by`/`.bjs-breadcrumbs` 隐藏规则收敛为容器任意变体。
+   - `views/process/report/deptEfficiency/components/ProcessVolume.vue`：排序按钮、图例页脚与空态 Tailwind 化，并修复同模块重复导入、`.sort`、非空断言等历史 lint 债务。
+2. **验证**：`eslint` 0 error、`oxlint` 0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round67.mjs` 亮/暗双模式 4 个受影响页面（规则引擎、模板管理、表单管理、部门流程效率）均 0 console error、0 HTTP 4xx/5xx。

@@ -9,6 +9,7 @@ import { Button, Dropdown, Menu } from 'ant-design-vue';
 
 // import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
 import ApproveHistoryTimeLine from '#/views/components/process/ApproveHistoryTimeLine.vue';
+
 import BpmnPreviewContainer from './bpmnPreviewContainer.vue';
 const bpmnPreviewContainerRef = ref();
 const modelKey = ref('');
@@ -106,7 +107,10 @@ defineExpose(modalApi);
 </script>
 
 <template>
-  <BasicModal ref="bpmnContainerRef" class="w-[1000px] h-full">
+  <BasicModal
+    ref="bpmnContainerRef"
+    class="w-[1000px] h-full [&_.bpmn-viewer__toolbar]:hidden [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+  >
     <template #title>
       流程图-{{ modelName ?? '-' }}
       <LoadingOutlined v-if="modelName === ''" />
@@ -139,77 +143,3 @@ defineExpose(modalApi);
     </template>
   </BasicModal>
 </template>
-
-<style lang="scss">
-.bpmn-viewer-container {
-  overflow: visible;
-
-  .bpmn-viewer__toolbar {
-    display: none;
-  }
-
-  .ant-modal {
-    .ant-modal-content {
-      .ant-modal-body {
-        .scroll-container {
-          padding: 0;
-          overflow: visible;
-        }
-
-        .scrollbar__wrap {
-          overflow: visible;
-        }
-
-        &:hover {
-          .svg-controller {
-            bottom: 5px;
-            z-index: 9;
-            opacity: 1;
-          }
-        }
-      }
-    }
-  }
-
-  .bpmn-container {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0 10px;
-    overflow: visible;
-
-    .svg-controller {
-      position: absolute;
-      bottom: -5px;
-      z-index: 99;
-      width: 100%;
-      margin: auto;
-      text-align: center;
-      opacity: 0;
-      transition: 0.8s;
-
-      .scale-rate {
-        font-size: 14px;
-        line-height: 20px;
-      }
-    }
-
-    .svg-container {
-      height: 100%;
-      cursor: move;
-    }
-
-    g.layer-djs-grid-line rect {
-      fill: transparent !important;
-    }
-  }
-}
-
-.bjs-powered-by,
-.bjs-breadcrumbs {
-  display: none;
-}
-</style>

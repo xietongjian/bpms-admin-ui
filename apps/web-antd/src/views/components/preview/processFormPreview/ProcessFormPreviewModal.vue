@@ -294,7 +294,7 @@ async function handleRevoke() {
     }
   } catch (error) {
     console.error(error);
-    message.error('撤回流程异常！' + error.message);
+    message.error(`撤回流程异常！${error.message}`);
   }
 }
 
@@ -330,7 +330,6 @@ async function loadCurrTaskApplyersByBusinessKey() {
           const haveApprovePrivilege = res.some(
             (item) => item.code === username,
           );
-          console.log('是否有权限审批', haveApprovePrivilege);
           // if(!haveApprovePrivilege){
           //   goBack('');
           // }
@@ -605,7 +604,7 @@ function getFormData(validate) {
       if (typeof error === 'string') {
         formValidateMsg(error);
       }
-      return Promise.reject(error);
+      throw error;
     });
 }
 
@@ -621,15 +620,10 @@ function formValidateMsg(msg) {
 function approveSaveFormData(callback) {
   return saveFormData()
     .then((res) => {
-      console.log(
-        '》》》》》》》》》》》》》》》》》》》》保存表单数据结果：',
-        res,
-      );
       callback(res);
     })
     .catch((error) => {
       callback(error);
-      console.log('保存数据结果异常：', error);
     });
 }
 
@@ -643,76 +637,81 @@ function saveFormData() {
     });
   }
   // 判断表单类型
-  if (formType.value === 0) {
-    return getFormData(true)
-      .then((res) => {
-        const formData = {
-          defaultFormDataVo: { code: bizId },
-          makFormDataVo: res,
-        };
-        const data = { dataJson: {}, procInstId: '', modelKey: '' };
-        // 只保存可编辑的字段
-        const tempFormData = {};
-        editFormFields.value.forEach((item) => {
-          tempFormData[item] = res[item];
-        });
-        formData.makFormDataVo = tempFormData;
-        data.dataJson = JSON.stringify(formData);
-        data.procInstId = procInstId;
-        data.modelKey = modelKey;
-        data.taskId = taskId;
-        return updateCustomFormData(data).then((res) => {
-          return res.data;
-        });
-      })
-      .catch((error) => {
-        return Promise.reject('表单验证失败' + error);
-      });
-  } else {
-    // 如果是业务表单，则调用业务表单里面的方法-这里需指定方法名
-    return getFormData(true)
-      .then((res) => {
-        const formData = {
-          defaultFormDataVo: { bizId },
-          makFormDataVo: {},
-        };
-        const data = { dataJson: {}, procInstId: '', modelKey: '' };
-        // 只保存可编辑的字段
-        const tempFormData = {};
-        editFormFields.value.forEach((item) => {
-          tempFormData[item] = res[item];
-        });
-        formData.makFormDataVo = tempFormData;
-        data.dataJson = formData;
-        data.procInstId = procInstId;
-        data.modelKey = modelKey;
+  return formType.value === 0
+    ? getFormData(true)
+        .then((res) => {
+          const formData = {
+            defaultFormDataVo: { code: bizId },
+            makFormDataVo: res,
+          };
+          const data = { dataJson: {}, procInstId: '', modelKey: '' };
+          // 只保存可编辑的字段
+          const tempFormData = {};
+          editFormFields.value.forEach((item) => {
+            tempFormData[item] = res[item];
+          });
+          formData.makFormDataVo = tempFormData;
+          data.dataJson = JSON.stringify(formData);
+          data.procInstId = procInstId;
+          data.modelKey = modelKey;
+          data.taskId = taskId;
+          return updateCustomFormData(data).then((res) => {
+            return res.data;
+          });
+        })
+        .catch((error) => {
+          throw new Error(`表单验证失败${error}`);
+        })
+    : // 如果是业务表单，则调用业务表单里面的方法-这里需指定方法名
+      getFormData(true)
+        .then((res) => {
+          const formData = {
+            defaultFormDataVo: { bizId },
+            makFormDataVo: {},
+          };
+          const data = { dataJson: {}, procInstId: '', modelKey: '' };
+          // 只保存可编辑的字段
+          const tempFormData = {};
+          editFormFields.value.forEach((item) => {
+            tempFormData[item] = res[item];
+          });
+          formData.makFormDataVo = tempFormData;
+          data.dataJson = formData;
+          data.procInstId = procInstId;
+          data.modelKey = modelKey;
 
-        // 判断是否有doSaveForm事件
-        const eventExists = validEventExists('doSaveForm');
-        if (!eventExists) {
-          message.error('未找到动作【doSaveForm】');
-          throw "未找到动作【doSaveForm】。\n提示：\n1、请在表单中添加【doSaveForm】动作；\n2、该动作需要返回【Promise.resolve({success: true, msg: '保存成功', code: '100'})】对象。";
-        }
-        const doSaveResult = unref(generateFormRef).triggerEvent(
-          'doSaveForm',
-          data,
-        );
-        if (doSaveResult instanceof Promise) {
-          return doSaveResult;
-        } else {
-          throw "调用自定义表单中的动作，需要返回【Promise.resolve({success: true, msg: '提交成功', code: ''})】";
-        }
-      })
-      .catch((error) => {
-        return Promise.reject(error);
-      });
-  }
+          // 判断是否有doSaveForm事件
+          const eventExists = validEventExists('doSaveForm');
+          if (!eventExists) {
+            message.error('未找到动作【doSaveForm】');
+            throw new Error(
+              "未找到动作【doSaveForm】。\n提示：\n1、请在表单中添加【doSaveForm】动作；\n2、该动作需要返回【Promise.resolve({success: true, msg: '保存成功', code: '100'})】对象。",
+            );
+          }
+          const doSaveResult = unref(generateFormRef).triggerEvent(
+            'doSaveForm',
+            data,
+          );
+          if (doSaveResult instanceof Promise) {
+            return doSaveResult;
+          } else {
+            throw new TypeError(
+              "调用自定义表单中的动作，需要返回【Promise.resolve({success: true, msg: '提交成功', code: ''})】",
+            );
+          }
+        })
+        .catch((error) => {
+          throw error;
+        });
 }
 
 defineExpose(modalApi);
 </script>
 <template>
-  <BasicModal class="w-[1000px]" wrap-class-name="process-form-full-modal ">
+  <BasicModal
+    class="w-[1000px]"
+    wrap-class-name="process-form-full-modal [&_.ant-modal]:!top-0 [&_.ant-modal]:!m-0 [&_.ant-modal]:!pb-0 [&_.ant-modal-body]:flex-1 [&_.ant-modal-body_.scroll-container]:!pt-0 [&_.ant-modal-body_.scroll-container]:!pb-0 [&_.ant-modal-content]:flex [&_.ant-modal-content]:flex-col [&_.ant-modal-footer]:!mt-0 [&_.ant-modal-footer]:!p-[6px_16px]"
+  >
     <div>
       <div ref="allInfoId">
         <Tabs v-model:active-key="activeViewKey" size="small">
@@ -730,7 +729,7 @@ defineExpose(modalApi);
                 </template>
                 <div
                   v-if="formGeneratePropsInfo.modelKey"
-                  class="generate-form-container"
+                  class="generate-form-container relative [&_.show-error-tip]:absolute [&_.show-error-tip]:inset-0 [&_.show-error-tip]:z-[9] [&_.show-error-tip]:h-full [&_.show-error-tip]:w-full [&_.show-error-tip]:text-center [&_.show-error-tip]:text-[24px] [&_.show-error-tip]:leading-[140px] [&_.show-error-tip]:text-[#ffbb00] [&_.show-error-tip::after]:absolute [&_.show-error-tip::after]:inset-0 [&_.show-error-tip::after]:z-[9999] [&_.show-error-tip::after]:h-full [&_.show-error-tip::after]:w-full [&_.show-error-tip::after]:bg-black/10 [&_.show-error-tip::after]:content-[''] [&_.show-error-tip::after]:blur-[20px]"
                   style="height: auto"
                 >
                   <GenerateForm
@@ -750,7 +749,9 @@ defineExpose(modalApi);
             </div>
           </TabPane>
           <TabPane key="viewFlow" tab="查看流程图">
-            <div class="form-bpmn-container"></div>
+            <div
+              class="form-bpmn-container relative h-[400px] w-full overflow-visible p-0 [&_.containers:hover_.svg-controller]:top-0 [&_.containers:hover_.svg-controller]:z-[9] [&_.containers:hover_.svg-controller]:opacity-100 [&_.svg-controller]:absolute [&_.svg-controller]:top-[-20px] [&_.svg-controller]:z-[9999] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&_.scale-rate]:text-[14px] [&_.scale-rate]:leading-[20px] [&_.svg-container]:h-full [&_.svg-container]:cursor-move [&_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bpmn-viewer__toolbar_.arco-btn-group]:hidden [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+            ></div>
           </TabPane>
           <template #rightExtra>
             <!-- 转阅按钮的显示逻辑 -->
@@ -796,7 +797,9 @@ defineExpose(modalApi);
                       placement="top"
                     >
                       <template #content>
-                        <div class="approver-rest-list">
+                        <div
+                          class="approver-rest-list flex min-w-[120px] flex-col gap-[4px] overflow-y-auto pr-[2px] max-h-[240px] [&::-webkit-scrollbar]:h-[4px] [&::-webkit-scrollbar]:w-[4px] [&::-webkit-scrollbar-thumb]:rounded-[3px] [&::-webkit-scrollbar-thumb]:bg-black/20 [&::-webkit-scrollbar-track]:bg-transparent"
+                        >
                           <EmpInfo
                             v-for="item in restApproverList"
                             :key="item.code"
@@ -890,144 +893,3 @@ defineExpose(modalApi);
     />
   </BasicModal>
 </template>
-
-<style lang="scss">
-.process-form-full-modal {
-  .ant-modal {
-    top: 0;
-    padding-bottom: 0;
-    margin: 0;
-
-    .ant-modal-body {
-      flex: 1;
-
-      .scroll-container {
-        padding-top: 0;
-        padding-bottom: 0;
-      }
-    }
-  }
-
-  .ant-modal-content {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .ant-modal-footer {
-    padding: 6px 16px;
-    margin-top: 0;
-  }
-}
-
-.generate-form-container {
-  position: relative;
-
-  .show-error-tip {
-    position: absolute;
-    inset: 0;
-    z-index: 9;
-    width: 100%;
-    height: 100%;
-    font-size: 24px;
-    line-height: 140px;
-    color: #fb0;
-    text-align: center;
-
-    &::after {
-      position: absolute;
-      inset: 0;
-      z-index: 9999;
-      width: 100%;
-      height: 100%;
-      content: '';
-      background: rgb(0 0 0 / 10%);
-      filter: blur(20px);
-      filter: blur(20px);
-      transform: scale(0.95);
-      transform: scale(0.95);
-    }
-  }
-}
-
-// 催办弹窗「等x人」悬浮展示剩余人员列表
-.approver-rest-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  max-height: 240px;
-  overflow-y: auto;
-  min-width: 120px;
-  padding-right: 2px;
-
-  &::-webkit-scrollbar {
-    width: 4px;
-    height: 4px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background-color: rgba(0, 0, 0, 0.2);
-    border-radius: 3px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background-color: transparent;
-  }
-}
-</style>
-
-<style lang="scss">
-//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-.form-bpmn-container {
-  position: relative;
-  width: 100%;
-  height: 400px;
-  padding: 0;
-  overflow: visible;
-
-  .containers {
-    &:hover {
-      .svg-controller {
-        top: 0;
-        z-index: 9;
-        opacity: 1;
-      }
-    }
-  }
-
-  .svg-controller {
-    position: absolute;
-    top: -20px;
-    z-index: 9999;
-    width: 100%;
-    margin: auto;
-    text-align: center;
-    opacity: 0;
-    transition: 0.8s;
-
-    .scale-rate {
-      font-size: 14px;
-      line-height: 20px;
-    }
-  }
-
-  .svg-container {
-    height: 100%;
-    cursor: move;
-  }
-
-  g.layer-djs-grid-line rect {
-    fill: transparent !important;
-  }
-
-  .bpmn-viewer__toolbar {
-    .arco-btn-group {
-      display: none;
-    }
-  }
-}
-
-.bjs-powered-by,
-.bjs-breadcrumbs {
-  display: none;
-}
-</style>

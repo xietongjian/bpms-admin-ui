@@ -310,7 +310,9 @@ defineExpose(modalApi);
 </script>
 <template>
   <BasicModal class="w-[800px]">
-    <div class="dmn-container">
+    <div
+      class="dmn-container relative h-[400px] w-full px-[10px] [&_.containers]:relative [&_.containers]:z-[4] [&_.containers]:h-full [&_.containers]:w-full [&_.canvas]:h-full [&_.canvas]:w-full [&_.bjs-powered-by]:hidden [&_.svg-controller]:absolute [&_.svg-controller]:bottom-[-5px] [&_.svg-controller]:z-[9] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&:hover_.svg-controller]:bottom-[5px] [&:hover_.svg-controller]:opacity-100 [&_.dmn-simulator-container]:absolute [&_.dmn-simulator-container]:inset-x-[10px] [&_.dmn-simulator-container]:top-0 [&_.dmn-simulator-container]:z-[1] [&_.dmn-simulator-container]:h-full [&_.dmn-simulator-container]:border-[3px] [&_.dmn-simulator-container]:border-[#00be00] [&_.dmn-simulator-container]:bg-[var(--component-background-color)] [&_.dmn-simulator-container]:p-[20px] [&_.dmn-simulator-container]:opacity-0 [&_.dmn-simulator-container]:transition-all [&_.dmn-simulator-container]:duration-800 [&_.dmn-simulator-container.simulator]:z-[5] [&_.dmn-simulator-container.simulator]:opacity-100 [&_.dmn-engine-container_.dmn-engine-result]:min-h-[200px] [&_.dmn-engine-container_.dmn-engine-result]:rounded-[8px] [&_.dmn-engine-container_.dmn-engine-result]:border [&_.dmn-engine-container_.dmn-engine-result]:border-[#eee] [&_.dmn-engine-container_.dmn-engine-result]:p-[20px] [&_.dmn-engine]:flex [&_.dmn-engine]:text-[#03471bb3] [&_.dmn-engine-arrow]:m-auto [&_.dmn-engine-arrow]:w-[40px] [&_.dmn-engine-arrow]:text-[30px] [&_.dmn-engine-arrow]:text-[#ccc] [&_.dmn-engine-box]:m-auto [&_.dmn-engine-box]:w-[80px] [&_.dmn-engine-box]:cursor-pointer [&_.dmn-engine-box]:rounded-[8px] [&_.dmn-engine-box]:border [&_.dmn-engine-box]:border-[#eee] [&_.dmn-engine-box]:p-[10px] [&_.dmn-engine-box:hover]:border-[#ccc] [&_.dmn-engine-box:hover]:text-[#03471be6]"
+    >
       <div v-if="controllerBtnVisibility" class="svg-controller">
         <Tooltip :title="simulatorMode ? '退出模拟' : '模拟'">
           <Button
@@ -392,96 +394,3 @@ defineExpose(modalApi);
     </div>
   </BasicModal>
 </template>
-
-<style lang="scss">
-.dmn-container {
-  position: relative;
-  width: 100%;
-  height: 400px;
-  padding: 0 10px;
-
-  .containers {
-    position: relative;
-    z-index: 4;
-    width: 100%;
-    height: 100%;
-
-    .canvas {
-      width: 100%;
-      height: 100%;
-    }
-
-    .bjs-powered-by {
-      display: none;
-    }
-  }
-
-  .svg-controller {
-    position: absolute;
-    bottom: -5px;
-    z-index: 9;
-    width: 100%;
-    margin: auto;
-    text-align: center;
-    opacity: 0;
-    transition: 0.8s;
-  }
-
-  &:hover .svg-controller {
-    bottom: 5px;
-    opacity: 1;
-  }
-
-  .dmn-simulator-container {
-    position: absolute;
-    top: 0;
-    right: 10px;
-    left: 10px;
-    z-index: 1;
-    height: 100%;
-    padding: 20px;
-    background: var(--component-background-color);
-    border: 3px solid #00be00;
-    opacity: 0;
-    transition: 0.8s;
-
-    &.simulator {
-      z-index: 5;
-      opacity: 1;
-    }
-
-    .dmn-engine-container .dmn-engine-result {
-      min-height: 200px;
-      padding: 20px;
-      border: 1px solid #eee;
-      border-radius: 8px;
-    }
-
-    .dmn-engine {
-      display: flex;
-      color: rgb(3 71 27 / 70%);
-
-      .dmn-engine-arrow {
-        width: 40px;
-        margin: auto;
-        font-size: 30px;
-        color: #ccc;
-      }
-
-      .dmn-engine-box {
-        width: 80px;
-        padding: 10px;
-        margin: auto;
-        cursor: pointer;
-        border: 1px solid #eee;
-        border-radius: 8px;
-
-        &:hover {
-          color: rgb(3 71 27 / 90%);
-          border: 1px solid #ccc;
-        }
-      }
-    }
-  }
-}
-</style>

@@ -240,12 +240,20 @@ function handleCancelMessage(item: any) {
 }
 </script>
 <template>
-  <div class="history mt-2" v-loading="approvalHistoryLoading">
+  <div
+    class="history mt-2 [&_.del]:absolute [&_.del]:top-[-6px] [&_.del]:flex [&_.del]:h-[24px] [&_.del]:w-[24px] [&_.del]:cursor-pointer [&_.del]:items-center [&_.del]:justify-center [&_.del]:rounded-full [&_.del]:border [&_.del]:border-[#ddd] [&_.del]:bg-white [&_.del]:text-center [&_.del:hover]:border-[#ff7c99] [&_.edit]:absolute [&_.edit]:top-[-6px] [&_.edit]:flex [&_.edit]:h-[24px] [&_.edit]:w-[24px] [&_.edit]:cursor-pointer [&_.edit]:items-center [&_.edit]:justify-center [&_.edit]:rounded-full [&_.edit]:border [&_.edit]:border-[#ddd] [&_.edit]:bg-white [&_.edit]:text-center [&_.edit:hover]:border-[#1890ff] [&_.message-ipt]:ml-[48px] [&_.message-ipt]:w-[80%] [&_.message-ipt_.ant-upload-list]:mb-[5px] [&_.message-ipt_.ant-upload-list]:flex [&_.message-ipt_.ant-upload-list]:flex-wrap [&_.message-ipt_.ant-upload-list-item-container]:mr-[8px] [&_.message-ipt_.ant-upload-list-item-container]:mb-[8px] [&_.message-ipt_.ant-upload-list-item-container]:h-auto! [&_.message-ipt_.ant-upload-list-item-container]:rounded-[4px] [&_.message-ipt_.ant-upload-list-item-container]:border [&_.message-ipt_.ant-upload-list-item-container]:border-black/15 [&_.message-ipt_.ant-upload-list-item-container]:p-[2px] [&_.message-ipt_.ant-upload-select]:absolute [&_.message-ipt_.ant-upload-select]:bottom-[40px] [&_.message-ipt_.ant-upload-select]:right-[8px] [&_.message-ipt_.ant-upload-select]:z-[9]"
+    v-loading="approvalHistoryLoading"
+  >
     <div
       v-for="item in displayHistoryList"
       :key="item.id"
       class="history-wrapper1 relative mb-2 rounded-md border border-gray-500/30 p-3"
-      :class="{ spz: item.type === 'SPZ', wsp: item.type === 'WSP' }"
+      :class="{
+        'bg-[#e6f4ff] border-[#91caff] dark:bg-[#1890ff26] dark:border-[#1890ff66]':
+          item.type === 'SPZ',
+        'bg-black/5 border-black/15 dark:bg-white/5 dark:border-white/15':
+          item.type === 'WSP',
+      }"
     >
       <ActivityMarker :marker="item.activityMarker" />
       <div class="history-item flex">
@@ -558,91 +566,3 @@ function handleCancelMessage(item: any) {
     <FilePreviewDrawer ref="filePreviewDrawerRef" />
   </div>
 </template>
-<style lang="less" scoped>
-.history {
-  &-wrapper1 {
-    &.spz {
-      background-color: #e6f4ff;
-      border: 1px solid #91caff;
-    }
-
-    &.wsp {
-      background-color: rgba(0, 0, 0, 0.05);
-      border: 1px solid rgba(0, 0, 0, 0.15);
-    }
-  }
-
-  .del,
-  .edit {
-    position: absolute;
-    top: -6px;
-    cursor: pointer;
-    display: flex;
-    width: 24px;
-    height: 24px;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #ddd;
-    border-radius: 50%;
-    background-color: #fff;
-    text-align: center;
-  }
-
-  .del {
-    right: -6px;
-
-    &:hover {
-      border-color: #ff7c99;
-    }
-  }
-
-  .edit {
-    right: 23px;
-
-    &:hover {
-      border-color: #1890ff;
-    }
-  }
-
-  .message-ipt {
-    margin-left: 48px;
-    width: 80%;
-
-    :deep(.ant-upload-list) {
-      display: flex;
-      flex-wrap: wrap;
-      margin-bottom: 5px;
-
-      .ant-upload-list-item-container {
-        margin-right: 8px;
-        margin-bottom: 8px;
-        border: 1px solid rgba(0, 0, 0, 0.15);
-        padding: 2px;
-        height: auto !important;
-        border-radius: 4px;
-      }
-    }
-
-    :deep(.ant-upload-select) {
-      z-index: 9;
-      position: absolute;
-      bottom: 40px;
-      right: 8px;
-    }
-  }
-}
-
-html[data-theme='dark'] {
-  .history-wrapper1 {
-    &.spz {
-      background-color: rgba(24, 144, 255, 0.15);
-      border: 1px solid rgba(24, 144, 255, 0.4);
-    }
-
-    &.wsp {
-      background-color: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-  }
-}
-</style>

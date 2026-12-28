@@ -9,9 +9,8 @@ import {
   MinusOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
-import { Button, Space } from 'ant-design-vue';
-
 import { BpmnPresetViewer } from '@dragon-x/bpmn-viewer';
+import { Button, Space } from 'ant-design-vue';
 
 import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
@@ -156,8 +155,10 @@ async function init(modelKey, procInstId) {
 </script>
 
 <template>
-  <div ref="bpmnContainerRef" class="bpmn-container w-full h-full">
-    <div class="containers" ref="container">
+  <div
+    class="bpmn-container h-full w-full overflow-visible px-[10px] [&_.bpmn-viewer__toolbar]:hidden [&_.bpmn-viewer__toolbar_.arco-btn-group]:hidden [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:p-0 [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scrollbar__wrap]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:bottom-[5px] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:z-[9] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:opacity-100 [&_.svg-controller]:absolute [&_.svg-controller]:bottom-[-5px] [&_.svg-controller]:z-[99] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&_.scale-rate]:text-[14px] [&_.scale-rate]:leading-[20px] [&_.svg-container]:h-full [&_.svg-container]:cursor-move [&_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+  >
+    <div class="containers">
       <BpmnPresetViewer
         v-if="processInstanceId || processModelKey"
         ref="presetViewer"
@@ -171,7 +172,7 @@ async function init(modelKey, procInstId) {
       />
       <div class="svg-controller">
         <div class="scale-rate">
-          {{ `${Math.floor(defaultZoom * 10 * 10) }%` }}
+          {{ `${Math.floor(defaultZoom * 10 * 10)}%` }}
         </div>
         <Space>
           <Button
@@ -207,78 +208,3 @@ async function init(modelKey, procInstId) {
     </div>
   </div>
 </template>
-
-<style lang="scss">
-//@import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
-.bpmn-viewer-container {
-  overflow: visible;
-
-  .bpmn-viewer__toolbar {
-    display: none;
-  }
-
-  .ant-modal {
-    .ant-modal-content {
-      .ant-modal-body {
-        .scroll-container {
-          padding: 0;
-          overflow: visible;
-        }
-
-        .scrollbar__wrap {
-          overflow: visible;
-        }
-
-        &:hover {
-          .svg-controller {
-            bottom: 5px;
-            z-index: 9;
-            opacity: 1;
-          }
-        }
-      }
-    }
-  }
-
-  .bpmn-container {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    padding: 0 10px;
-    overflow: visible;
-
-    .svg-controller {
-      position: absolute;
-      bottom: -5px;
-      z-index: 99;
-      width: 100%;
-      margin: auto;
-      text-align: center;
-      opacity: 0;
-      transition: 0.8s;
-
-      .scale-rate {
-        font-size: 14px;
-        line-height: 20px;
-      }
-    }
-
-    .svg-container {
-      height: 100%;
-      cursor: move;
-    }
-
-    g.layer-djs-grid-line rect {
-      fill: transparent !important;
-    }
-  }
-}
-
-.bjs-powered-by,
-.bjs-breadcrumbs {
-  display: none;
-}
-</style>
