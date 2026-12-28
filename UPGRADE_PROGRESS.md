@@ -1636,3 +1636,11 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `pnpm build:antd` 11/11 通过；
    - `scripts/verify-round71.mjs` 亮/暗双模式 25 个受影响页面 0 console error、0 HTTP 4xx/5xx（`/flowoperation/processModel`、`/flowoperation/copyModel` 未在当前账号菜单下发，属权限预期，已从回归清单移除）；另 `/process/report/efficiency`、`/process/report/deptEfficiency`、`/portal/cms/banner`、`/base/systemConfig`、`/org/role` 等已在第 70 轮回归覆盖。
 4. **进度**：全项目剩余手写 `<style>` 规则仅 237 行 / 3 个文件，全部位于 `_core/authentication/components/Verifition`（Vben5 自带验证码组件 211 行）与 `demo/coding/index.vue`（26 行），**旧项目迁移范围内的业务手写样式已全部清零**；保留的 `<style>` 块均为外部 CSS/SCSS/Less 导入（如 `index.less`、`index.scss`、`bpmSplitLayout.less`、`bpmn-viewer.css`）。
+
+## 第七十二轮（2026-12-28）：第 70/71 轮全量回归复核
+
+1. **93 菜单页全量回归**（`fulltest-pages.mjs`，结果 `upgrade-logs/fulltest-pages-result-r71.json`）：91 页 OK；2 个 `BLANK`（`/report/processInstanceCount`、`/flowsetting/companyMatrixRolePersonal`）为 Vite 懒加载检测窗口误判，延长等待后均正常渲染；1 条控制台 404 为 `/ai/formComponentInfo` 当前账号菜单未下发所致，网络错误 0。
+2. **核心业务链路 10 项**（`fulltest-business.mjs`）：10/10 ok，0 异常。
+3. **31 页交互回归**（`fulltest-interact.mjs`）：0 `pageerror`、0 控制台异常；18 处 `no-dialog` 为通用脚本选择器与 Vben5 弹窗/抽屉结构差异，非功能缺陷。
+4. **Vben2 风格残留扫描**：源码中已无活跃的 `@/components`、`@/hooks`、`useGo`、`PageWrapper`、`html[data-theme='dark']` 依赖（仅保留兼容组件与注释代码）。
+5. **已知遗留（非本轮回归缺陷）**：`views/bpm/businessFlow/ApplyForm.vue` 与 `BusinessFlowApplyFormModal.vue` 仍引用旧打包 `#/assets/business-designer/business-designer`（bpmn-js XML 接口），而旧项目 `BusinessFlowApplyFormModal.vue`（1753 行）已改用 LogicFlow `IntegralDesigner` 并依赖 `BusinessFlowAiAssistant`、`KpiListEditor`、`InstitutionRelationPanel`、`InfoPanelCollapseHandle`、`businessFlowKpi`、`businessFlowGovernance` 等尚未迁移的组件/接口；当前页面无控制台报错，完整对齐需作为独立专项迁移。
