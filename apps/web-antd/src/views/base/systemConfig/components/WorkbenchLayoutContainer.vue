@@ -116,7 +116,7 @@ const componentList = ref([
   },
 ]);
 
-console.log('==================', preferences);
+void preferences;
 // const appStore = useAppConfig();
 
 const layout = ref<any>([
@@ -168,8 +168,11 @@ function selectCurrentDragItem(e) {
       }
     }
     const currentSection = e.target.closest('section.vgl-item');
-    currentSection.classList.add('!outline-2', '!outline-solid');
-    currentSection.classList.add('!outline-blue-600');
+    currentSection.classList.add(
+      '!outline-2',
+      '!outline-solid',
+      '!outline-blue-600',
+    );
   }
 }
 
@@ -227,7 +230,7 @@ const drag = useThrottleFn(
       mouseAt.y > parentRect.top &&
       mouseAt.y < parentRect.bottom;
 
-    if (mouseInGrid && !layout.value.find((item) => item.i === dropId)) {
+    if (mouseInGrid && !layout.value.some((item) => item.i === dropId)) {
       layout.value.push({
         x: (layout.value.length * 2) % 12,
         y: layout.value.length + 12, // puts it at the bottom
@@ -315,9 +318,6 @@ function dragEnd() {
     mouseAt.y < parentRect.bottom;
 
   if (mouseInGrid) {
-    console.log(
-      `Dropped element props:\n${JSON.stringify(dragItem, ['x', 'y', 'w', 'h'], 2)}`,
-    );
     // alert(`Dropped element props:\n${JSON.stringify(dragItem, ['x', 'y', 'w', 'h'], 2)}`)
     gridLayout.value.dragEvent(
       'dragend',
@@ -363,7 +363,6 @@ function dragEnd() {
 async function doSave() {
   try {
     dataLoading.value = true;
-    console.log('save...', JSON.stringify(layout.value));
     // SYS_COM_WORKBENCH_LAYOUT
     let configObj = {
       configSn: 'SYS_COM_WORKBENCH_LAYOUT',
@@ -405,6 +404,7 @@ defineExpose({
         <div
           :data-drag-item="JSON.stringify(item)"
           v-for="item in componentList"
+          :key="item.id || item.title"
           :style="{ backgroundImage: `url(${item.widgetThumb})` }"
           class="w-full group !h-20 bg-no-repeat bg-cover border text-red-600/80 border-blue/50 cursor-move active:!bg-red-500/30 text-center flex items-center justify-center text-lg overflow-hidden"
           draggable="true"
@@ -438,7 +438,7 @@ defineExpose({
         class="flex-1 w-full h-full !relative overflow-x-hidden"
       >
         <GridLayout
-          class="bg-slate/10"
+          class="bg-slate/10 h-full overflow-y-auto border border-[#ff00004d] before:absolute before:z-0 before:m-[5px] before:h-[calc(100%_-_5px)] before:w-[calc(100%_-_5px)] before:content-[''] before:bg-repeat before:bg-[linear-gradient(to_right,rgb(211_211_211/50%)_1px,transparent_1px),linear-gradient(to_bottom,rgb(211_211_211/50%)_1px,transparent_1px)] before:bg-[length:calc(calc(100%_-_5px)/24)_40px] after:absolute after:z-0 after:m-[5px] after:h-[calc(100%_-_5px)] after:w-[calc(100%_-_5px)] after:content-[''] after:bg-repeat after:bg-[linear-gradient(to_right,rgb(211_211_211)_1px,transparent_1px)] after:bg-[length:calc(calc(100%_-_5px)/12)_40px] [&_.vgl-item]:z-[9] [&_.vgl-item:not(.vgl-item--placeholder)]:outline [&_.vgl-item:not(.vgl-item--placeholder)]:outline-1 [&_.vgl-item:not(.vgl-item--placeholder)]:outline-dotted [&_.vgl-item:not(.vgl-item--placeholder)]:outline-green-600 [&_.vgl-item:not(.vgl-item--placeholder)]:bg-transparent [&_.vgl-item--resizing]:opacity-90 [&_.vgl-item--static]:bg-[#cce]"
           ref="gridLayout"
           :is-bounded="true"
           v-model:layout="layout"
@@ -446,7 +446,7 @@ defineExpose({
           :col-num="24"
         >
           <GridItem
-            class="component-item overflow-hidden [&_span.vgl-item__resizer]:!z-50 group"
+            class="component-item overflow-hidden [&_span.vgl-item__resizer]:!z-[199] group"
             v-for="item in layout"
             :key="item.i"
             :x="item.x"
@@ -495,67 +495,3 @@ defineExpose({
     </div>
   </div>
 </template>
-<style lang="scss" scoped>
-.vgl-layout {
-  height: 100%;
-  overflow-y: auto;
-  //background-color: #eee;
-  border: 1px solid rgb(255 0 0 / 30%);
-}
-
-.vgl-layout {
-  &::before,
-  &::after {
-    position: absolute;
-    z-index: 0;
-    width: calc(100% - 5px);
-    height: calc(100% - 5px);
-    margin: 5px;
-    content: '';
-    background-repeat: repeat;
-  }
-
-  &::before {
-    background-image:
-      linear-gradient(to right, rgb(211 211 211 / 50%) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(211 211 211 / 50%) 1px, transparent 1px);
-    background-size: calc(calc(100% - 5px) / 24) 40px;
-  }
-
-  &::after {
-    background-image: linear-gradient(
-      to right,
-      rgb(211 211 211) 1px,
-      transparent 1px
-    );
-    background-size: calc(calc(100% - 5px) / 12) 40px;
-  }
-
-  .vgl-item {
-    z-index: 9;
-  }
-}
-
-.component-item {
-  :deep(.vgl-item__resizer) {
-    z-index: 199 !important;
-  }
-}
-
-:deep(.vgl-item:not(.vgl-item--placeholder)) {
-  outline: 1px dotted green;
-  background-color: transparent;
-}
-
-:deep(.vgl-item--resizing) {
-  opacity: 0.9;
-}
-
-:deep(.vgl-item--static) {
-  background-color: #cce;
-}
-
-.columns {
-  columns: 200px;
-}
-</style>

@@ -300,7 +300,7 @@ async function handleSelect(node: any) {
     <BasicTable
       table-title="部门矩阵角色列表"
       table-title-help="点击单元格给角色设置人员"
-      class="matrix-list !pt-0 !pl-0 !pr-0 !pb-0 !h-full"
+      class="matrix-list !pt-0 !pl-0 !pr-0 !pb-0 !h-full [&_.personal-items]:relative [&_.personal-items]:h-full [&_.personal-items]:overflow-hidden [&_.personal-items]:indent-[2px] [&_.personal-items]:cursor-pointer [&_.personal-items_.ant-space]:!gap-[2px_6px] [&_.personal-items_.ant-space-align-center]:flex-wrap [&_.personal-items_.ant-space-item]:z-[1] [&_.personal-items_.ant-space-item]:my-[2px] [&_.personal-items_.empty]:text-center [&_.vxe-body--row_td:nth-child(n+2)]:relative [&_.vxe-body--row_td:nth-child(n+2)]:!p-0 [&_.vxe-body--row_td:nth-child(n+2):hover_.personal-items_.empty]:text-[#666] [&_.vxe-body--row_td:nth-child(n+2):hover_.options]:block [&_.vxe-body--row_td:nth-child(n+2):hover::after]:absolute [&_.vxe-body--row_td:nth-child(n+2):hover::after]:inset-0 [&_.vxe-body--row_td:nth-child(n+2):hover::after]:cursor-pointer [&_.vxe-body--row_td:nth-child(n+2):hover::after]:bg-[#646464]/10 [&_.vxe-body--row_td:nth-child(n+2):hover::after]:content-['']"
     >
       <template #name="{ row }">
         <Tooltip placement="top" :mouse-enter-delay="0.3">
@@ -368,61 +368,3 @@ async function handleSelect(node: any) {
     />
   </ColPage>
 </template>
-
-<style lang="scss">
-.matrix-list {
-  .personal-items {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    text-indent: 2px;
-    cursor: pointer;
-
-    .ant-space {
-      gap: 2px 6px !important;
-    }
-
-    .ant-space-align-center {
-      flex-flow: wrap;
-
-      .ant-space-item {
-        z-index: 1;
-        margin: 2px 0;
-      }
-    }
-
-    .empty {
-      color: transparent;
-      text-align: center;
-    }
-  }
-
-  .vxe-body--row td:nth-child(n + 2) {
-    position: relative;
-    padding: 0 !important;
-
-    &:hover {
-      .personal-items {
-        .empty {
-          color: #666;
-        }
-
-        .options {
-          display: block;
-        }
-      }
-
-      &::after {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        cursor: pointer;
-        content: '';
-        background: rgb(100 100 100 / 10%);
-      }
-    }
-  }
-}
-</style>

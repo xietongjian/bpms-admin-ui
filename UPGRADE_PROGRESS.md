@@ -1559,3 +1559,17 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `scripts/fulltest-interact.mjs` 31 个页面新增弹窗/查询/分页/行点击回归，发现 1 处真实 `pageerror`，其余 `no-dialog` 为通用脚本选择器与 Vben5 弹窗/抽屉结构不匹配所致。
 2. **真实缺陷修复**：`views/base/motivateInfo/motivate.data.ts` 的 `author` 字段 `dependencies.show` / `dependencies.rules` 直接访问 `values.type`，Vben5 `resolveLegacyDependencies` 在弹窗初始化时以 `values === undefined` 调用，导致点击「新增」抛 `Cannot read properties of undefined (reading 'type')`。改为 `values?.type === 2` 后复测弹窗打开/关闭/搜索/翻页 0 报错。
 3. **验证**：`oxlint` / `eslint` 复检 0 error；`scripts/diag-motivate2.mjs` 交互复测通过。
+
+## 第六十六轮（2026-12-28）：矩阵人员/工作台布局/文档与 LogicFlow 组件 Tailwind 化
+
+1. **样式转换（6 个文件、约 359 行手写样式清零）**：
+   - `views/flowsetting/companyMatrixRolePersonal/index.vue`、`views/flowsetting/deptMatrixRolePersonal/index.vue`：VXE 单元格 hover 遮罩、`personal-items`、Space/Tag 布局全部改为 Tailwind 任意变体（如 `[&_.vxe-body--row_td:nth-child(n+2):hover::after]:bg-[#646464]/10`、`[&_.vxe-body--row_td:nth-child(n+2):hover_.options]:block`）。
+   - `views/base/systemConfig/components/WorkbenchLayoutContainer.vue`：`.vgl-layout` 的网格背景 `::before`/`::after` 与 `.vgl-item` 系列规则改为 `before:bg-[linear-gradient(...)]`、`before:bg-[length:calc(...)]`、任意变体 `[&_.vgl-item:not(.vgl-item--placeholder)]:outline-dotted` 等；保留 `.component-item`/`.vgl-layout` 语义类供运行时 DOM 查询。
+   - `views/sys/helper/docs.vue`：Markdown 正文深选择器改为 `[&_h1]`/`[&_pre]`/`[&_table]` 等任意变体，保留 `hsl(var(--border))` 等语义色以兼容暗黑模式。
+   - `components/LogicFlowDesigner/NodeAttachmentPreviewModal.vue`：预览工具栏/空态/iframe 布局 Tailwind 化，保留 `preview-*` 语义类供 `styles/bpm-pages-dark.css` 暗黑钩子使用。
+   - `components/LogicFlowDesigner/PaletteIcon.vue`：色板图标大小与 svg 填充 Tailwind 化；`tone-*` 动态类改为静态 Tailwind 色值映射表 `TONE_CLASSES`，保留 `lf-palette-icon` 供 `style.css` 上下文尺寸覆盖。
+2. **顺带修复历史 lint 债务**：`docs.vue` `Array.reduce` → `for`；`NodeAttachmentPreviewModal.vue` 合并重复 import、catch 参数改名 `error`；`WorkbenchLayoutContainer.vue` 补 `v-for :key`、移除调试 `console.log`、合并 `classList.add`、`.find` → `.some`。
+3. **验证**：
+   - `eslint` 0 error（仅 2 条历史 `v-html` warning）、`oxlint` 0 error；
+   - `pnpm build:antd` 11/11 通过，并确认 `before:bg-[linear-gradient(...)]` 等任意值类已正确编译进 CSS；
+   - `scripts/verify-round66.mjs` 亮/暗双模式 5 个受影响页面 0 console error、0 HTTP 4xx/5xx；`scripts/diag-company-matrix.mjs` 复核公司矩阵人员页 5s 时正常渲染 1231 字符、人员标签与「设置人员」居中布局正常（此前 0 字符为 Vite 懒加载检测窗口误判）。

@@ -392,7 +392,7 @@ async function defaultHeader(params: { selectedRows: any[] }) {
     <BasicTable
       table-title="公司矩阵角色列表"
       table-title-help="点击单元格给角色设置人员"
-      class="matrix-list"
+      class="matrix-list [&_.personal-items]:relative [&_.personal-items]:h-full [&_.personal-items]:overflow-hidden [&_.personal-items]:indent-[2px] [&_.personal-items]:cursor-pointer [&_.personal-items_.ant-space]:!gap-[2px_6px] [&_.personal-items_.ant-space-align-center]:flex-wrap [&_.personal-items_.ant-space-item]:z-[1] [&_.personal-items_.ant-space-item]:my-[2px] [&_.personal-items_.empty]:text-center [&_.vxe-body--column.col--custom-column]:!p-0 [&_.vxe-body--row_td:nth-child(n+2)]:relative [&_.vxe-body--row_td:nth-child(n+2)]:!p-0 [&_.vxe-body--row_td:nth-child(n+2):hover_.personal-items_.empty]:text-[#666] [&_.vxe-body--row_td:nth-child(n+2):hover::after]:absolute [&_.vxe-body--row_td:nth-child(n+2):hover::after]:inset-0 [&_.vxe-body--row_td:nth-child(n+2):hover::after]:cursor-pointer [&_.vxe-body--row_td:nth-child(n+2):hover::after]:bg-[#646464]/10 [&_.vxe-body--row_td:nth-child(n+2):hover::after]:content-['']"
     >
       <template #toolbar-tools>
         <Button
@@ -466,67 +466,3 @@ async function defaultHeader(params: { selectedRows: any[] }) {
     />
   </Page>
 </template>
-
-<style lang="scss">
-.word-light {
-  font-weight: bold !important;
-  color: red !important;
-  transition:
-    transform 0.5s,
-    background-color 0.5s !important;
-}
-
-.matrix-list {
-  .personal-items {
-    position: relative;
-    height: 100%;
-    overflow: hidden;
-    text-indent: 2px;
-    cursor: pointer;
-
-    .ant-space {
-      gap: 2px 6px !important;
-    }
-
-    .ant-space-align-center {
-      flex-flow: wrap;
-
-      .ant-space-item {
-        z-index: 1;
-        margin: 2px 0;
-      }
-    }
-
-    .empty {
-      color: transparent;
-      text-align: center;
-    }
-  }
-
-  .vxe-body--column.col--custom-column,
-  .vxe-body--row td:nth-child(n + 2) {
-    padding: 0 !important;
-  }
-
-  .vxe-body--row td:nth-child(n + 2) {
-    position: relative;
-
-    &:hover {
-      .personal-items .empty {
-        color: #666;
-      }
-
-      &::after {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        cursor: pointer;
-        content: '';
-        background: rgb(100 100 100 / 10%);
-      }
-    }
-  }
-}
-</style>

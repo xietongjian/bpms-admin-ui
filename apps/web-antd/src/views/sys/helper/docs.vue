@@ -31,14 +31,16 @@ const docContentHtml = computed(
 const displayTreeData = computed(() => {
   const keyword = searchValue.value.trim();
   if (!keyword) return treeData.value;
-  const filter = (nodes: any[]): any[] =>
-    nodes.reduce((acc: any[], node) => {
+  const filter = (nodes: any[]): any[] => {
+    const result: any[] = [];
+    for (const node of nodes) {
       const children = node.children ? filter(node.children) : [];
       if (node.name?.includes(keyword) || children.length > 0) {
-        acc.push({ ...node, children });
+        result.push({ ...node, children });
       }
-      return acc;
-    }, []);
+    }
+    return result;
+  };
   return filter(treeData.value);
 });
 
@@ -110,7 +112,9 @@ onMounted(async () => {
   <div class="mt-4 flex flex-row p-2">
     <div class="w-80 min-h-50 shrink-0 bg-card">
       <Affix :offset-top="77">
-        <div class="helper-tree-panel">
+        <div
+          class="helper-tree-panel rounded-[6px] border border-[hsl(var(--border))] p-[12px]"
+        >
           <Input.Search
             v-model:value="searchValue"
             allow-clear
@@ -125,7 +129,7 @@ onMounted(async () => {
               :field-names="fieldNames"
               :expanded-keys="expandedKeys"
               :selected-keys="selectedKeys"
-              class="helper-tree"
+              class="helper-tree max-h-[calc(100vh-235px)] overflow-y-auto"
               @select="handleSelect"
             >
               <template #icon="item">
@@ -144,81 +148,12 @@ onMounted(async () => {
 
     <div class="ml-4 min-w-0 flex-1 overflow-x-auto bg-card p-4">
       <Spin v-if="detail?.content" :spinning="detailLoading">
-        <div class="markdown-body min-h-100" v-html="docContentHtml"></div>
+        <div
+          class="markdown-body min-h-100 box-border m-[0_auto] min-w-[200px] text-[hsl(var(--foreground))] [&_h1]:m-[1em_0_0.5em] [&_h1]:font-semibold [&_h1]:leading-[1.4] [&_h2]:m-[1em_0_0.5em] [&_h2]:font-semibold [&_h2]:leading-[1.4] [&_h3]:m-[1em_0_0.5em] [&_h3]:font-semibold [&_h3]:leading-[1.4] [&_h4]:m-[1em_0_0.5em] [&_h4]:font-semibold [&_h4]:leading-[1.4] [&_p]:leading-[1.8] [&_li]:leading-[1.8] [&_a]:text-[hsl(var(--primary))] [&_pre]:overflow-x-auto [&_pre]:rounded-[6px] [&_pre]:bg-[hsl(var(--muted))] [&_pre]:p-[12px] [&_code]:rounded-[4px] [&_code]:bg-[hsl(var(--muted))] [&_code]:p-[2px_4px] [&_code]:font-mono [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_table]:w-full [&_table]:border-collapse [&_th]:border [&_th]:border-[hsl(var(--border))] [&_th]:p-[8px] [&_td]:border [&_td]:border-[hsl(var(--border))] [&_td]:p-[8px] [&_img]:max-w-full"
+          v-html="docContentHtml"
+        ></div>
       </Spin>
       <Empty v-else-if="!detailLoading" description="请选择左侧文档" />
     </div>
   </div>
 </template>
-
-<style lang="scss" scoped>
-.helper-tree-panel {
-  padding: 12px;
-  border: 1px solid hsl(var(--border));
-  border-radius: 6px;
-}
-
-.helper-tree {
-  max-height: calc(100vh - 235px);
-  overflow-y: auto;
-}
-
-.markdown-body {
-  box-sizing: border-box;
-  min-width: 200px;
-  margin: 0 auto;
-  color: hsl(var(--foreground));
-
-  :deep(h1),
-  :deep(h2),
-  :deep(h3),
-  :deep(h4) {
-    margin: 1em 0 0.5em;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-
-  :deep(p),
-  :deep(li) {
-    line-height: 1.8;
-  }
-
-  :deep(a) {
-    color: hsl(var(--primary));
-  }
-
-  :deep(pre) {
-    padding: 12px;
-    overflow-x: auto;
-    background: hsl(var(--muted));
-    border-radius: 6px;
-  }
-
-  :deep(code) {
-    padding: 2px 4px;
-    font-family: monospace;
-    background: hsl(var(--muted));
-    border-radius: 4px;
-  }
-
-  :deep(pre code) {
-    padding: 0;
-    background: transparent;
-  }
-
-  :deep(table) {
-    width: 100%;
-    border-collapse: collapse;
-
-    th,
-    td {
-      padding: 8px;
-      border: 1px solid hsl(var(--border));
-    }
-  }
-
-  :deep(img) {
-    max-width: 100%;
-  }
-}
-</style>
