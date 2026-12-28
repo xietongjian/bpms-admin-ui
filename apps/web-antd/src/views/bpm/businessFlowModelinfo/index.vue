@@ -29,7 +29,7 @@ import { getBpmnFlowById } from '#/api/bpm/businessflow';
 import { getBusinessFlowById } from '#/api/bpm/businessFlowApply';
 import { deleteByIds, saveOrUpdate } from '#/api/bpm/businessFlowModelinfo';
 import { getById } from '#/api/bpm/framework';
-import { IntegralDesigner } from '#/assets/logicflow/lf-designer';
+import { IntegralDesigner } from '#/components/LogicFlowDesigner';
 // import { useModal } from '@/components/Modal';
 // import ModelInfoSelectorModal from '#/components/Selector/src/ModelInfoSelectorModal.vue';
 import FlowModelSelectorModal from '#/components/selector/flow-model-selector/SelectorModal.vue';
@@ -46,7 +46,6 @@ import {
 } from '#/views/bpm/framework/framework.data';
 
 import '#/assets/hilight-js/index.css';
-import '#/assets/logicflow/style.css';
 import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 // import { usePermission } from '@/hooks/web/usePermission';
 // import { useDarkModeTheme } from '@/hooks/setting/useDarkModeTheme';

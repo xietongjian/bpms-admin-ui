@@ -40,8 +40,8 @@ import {
   publishProcess,
 } from '#/api/bpm/businessFlowApply';
 import { getById } from '#/api/bpm/framework';
-import { IntegralDesigner } from '#/assets/logicflow/lf-designer';
 import { Icon } from '#/components/icon';
+import { IntegralDesigner } from '#/components/LogicFlowDesigner';
 // import { detailSchema } from '#/views/bpm/businessFlow/businessFlowApply.data';
 import { PerEnum } from '#/enums/perEnum';
 import BpmFrameWorkTree from '#/views/bpm/components/BpmFrameWorkTree.vue';
@@ -54,7 +54,6 @@ import AuthSettingModal from './AuthSettingModal.vue';
 import BusinessFlowApplyFormModal from './BusinessFlowApplyFormModal.vue';
 
 import '#/assets/hilight-js/index.css';
-import '#/assets/logicflow/style.css';
 import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 const PerPrefix = 'BusinessFlow:';

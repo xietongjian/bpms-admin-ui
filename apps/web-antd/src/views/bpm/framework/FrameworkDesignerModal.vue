@@ -24,7 +24,7 @@ import { getAllParentsById, getById, saveOrUpdate } from '#/api/bpm/framework';
 import {
   getLfLocalStorage,
   IntegralDesigner,
-} from '#/assets/logicflow/lf-designer';
+} from '#/components/LogicFlowDesigner';
 
 import {
   flowFrameworkFormSchema,
@@ -34,7 +34,6 @@ import {
 
 // import { useMessage } from '@/hooks/web/useMessage';
 import '#/assets/hilight-js/index.css';
-import '#/assets/logicflow/style.css';
 const emit = defineEmits(['success', 'register']);
 
 // import { BasicForm, useForm } from '@/components/Form';

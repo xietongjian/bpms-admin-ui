@@ -36,7 +36,7 @@ import {
   getById,
   moveFramework,
 } from '#/api/bpm/framework';
-import { IntegralDesigner } from '#/assets/logicflow/lf-designer';
+import { IntegralDesigner } from '#/components/LogicFlowDesigner';
 import { PerEnum } from '#/enums/perEnum';
 import { downloadByUrl } from '#/utils/file/download';
 import BpmFrameWorkTree from '#/views/bpm/components/BpmFrameWorkTree.vue';
@@ -46,7 +46,6 @@ import FrameworkUploadModal from '#/views/bpm/framework/FrameworkUploadModal.vue
 import { detailSystemViewSchema, detailViewSchema } from './framework.data';
 
 import '#/assets/hilight-js/index.css';
-import '#/assets/logicflow/style.css';
 import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 const { isDark } = usePreferences();

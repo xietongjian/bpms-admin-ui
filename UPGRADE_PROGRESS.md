@@ -1540,3 +1540,14 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 3. **顺带清理历史 lint 债务**：本批文件原有 `debugger` 语句、缺失 `v-for :key`、`v-if` 与 `v-for` 同元素、`Promise.reject(string)`、非空断言、`==`、无用赋值等共 110+ 项 ESLint/Oxlint 问题一并修复；`eslint` 与 `oxlint` 复检均 0 error。
 4. **验证**：`pnpm build:antd` 通过（11/11）；`verify-round63.mjs` 对 `/dashboard/workbench`、`/dashboard/analysis`、`/bpm/framework`、`/bpm/businessFlow`、`/bpm/businessFlowModelinfo` 亮/暗双模式回归均 0 console error、0 HTTP 4xx/5xx；交互实测体系树点击后基本信息栏宽度 50px ↔ 600px 折叠切换正常。
 5. **新发现的遗留缺口**：交互验证点击体系树节点加载流程图时，`#/assets/logicflow/lf-designer` 旧打包设计器抛 `找不到biz:activity对应的节点`；旧项目对应页面使用 `components/LogicFlowDesigner/IntegralDesigner.vue`（已注册 `biz:*` 节点），留待第六十四轮替换。
+
+## 第六十四轮（2026-12-28）：修复旧打包设计器 biz:activity 节点注册报错
+
+承接第六十三轮交互验证发现的遗留缺口，对照旧项目把 4 个仍引用旧版打包设计器 `#/assets/logicflow/lf-designer` 的页面切换到新版 `#/components/LogicFlowDesigner`（`IntegralDesigner.vue`，`businessElements.ts` 已注册全部 `biz:*` 节点）。旧项目全程只读。
+
+1. **替换文件**：`views/bpm/framework/index.vue`、`views/bpm/businessFlow/index.vue`、`views/bpm/businessFlowModelinfo/index.vue`、`views/bpm/framework/FrameworkDesignerModal.vue`。
+   - 导入路径由 `#/assets/logicflow/lf-designer` 改为 `#/components/LogicFlowDesigner`（导出签名一致，均提供 `IntegralDesigner`、`getLfLocalStorage`）。
+   - 移除旧版 `#/assets/logicflow/style.css` 导入，新版 `IntegralDesigner.vue` 内部已导入自身 `style.css`。
+   - 页面调用的方法 `importNewData`、`exportNewData`、`togglePanel` 在新版 `defineExpose` 中全部具备，模板属性 `translate-prefix`/`editable`/`theme`/`minimap`/`panel`/`file-name`/`@data-changed` 均兼容。
+2. **验证**：`scripts/verify-round64.mjs` 交互实测 `/bpm/framework`、`/bpm/businessFlow`、`/bpm/businessFlowModelinfo` 点击体系树节点后，三个页面均渲染出 6 个 LogicFlow 节点，控制台 0 报错（此前必现 `找不到biz:activity对应的节点`）；体系架构页截图可见 3 个架构节点正常绘制。
+3. **其余已知缺口**：`views/bpm/businessFlow/ApplyForm.vue` 与 `BusinessFlowApplyFormModal.vue` 仍使用 `#/assets/business-designer/business-designer`（bpmn-js XML 语义接口 `provideModeler.importXML/saveXML`），旧项目 `BusinessFlowApplyFormModal.vue` 已改用 LogicFlow `IntegralDesigner`；该两页当前无控制台报错，接口层改造较大，留待后续专项迁移。
