@@ -1,0 +1,47 @@
+/* 亮色补充规则（由组件 <style> 迁移） */
+
+/* ===== migrated from D:\workspace\xtj\bpms-admin-ui\apps\web-antd\src\views/bpm/businessFlow/aiQuality/index.vue ===== */
+  .aq-card-head .aq-card-title {
+    margin-bottom: 0;
+  }
+  .aq-gov-item strong {
+    font-size: 18px;
+    color: #1d2129;
+  }
+
+/* ===== migrated from D:\workspace\xtj\bpms-admin-ui\apps\web-antd\src\views/bpm/businessFlow/template/index.vue ===== */
+  .ft-rec-banner a {
+    margin-left: auto;
+    cursor: pointer;
+  }
+  .ft-arch-group-items span {
+    padding: 1px 6px;
+    background: #fff;
+    border: 1px solid #e5e8ef;
+    border-radius: 4px;
+  }
+  .ft-preview-meta strong {
+    margin-right: 8px;
+  }
+
+/* ===== migrated from D:\workspace\xtj\bpms-admin-ui\apps\web-antd\src\views/bpm/businessFlow/relation/index.vue ===== */
+  .fr-group-header span {
+    margin-left: 8px;
+    color: #86909c;
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .fr-impact-group + .fr-impact-group {
+    margin-top: 8px;
+  }
+  .fr-orphan-group + .fr-orphan-group {
+    margin-top: 12px;
+  }
+  .fr-orphan-group-title span {
+    color: #86909c;
+    font-size: 11px;
+    font-weight: 400;
+  }
+  .fr-orphan-item + .fr-orphan-item {
+    margin-top: 6px;
+  }

@@ -1,0 +1,3046 @@
+/* 流程梳理统一暗黑设计令牌 */
+html.dark {
+  --bpm-page-bg: #141414;
+  --bpm-surface: #1d1d1d;
+  --bpm-surface-elevated: #232323;
+  --bpm-surface-hover: #242424;
+  --bpm-input-bg: #141414;
+  --bpm-border: #2e2e2e;
+  --bpm-border-strong: #3d3d3d;
+  --bpm-text: #e5e6eb;
+  --bpm-text-secondary: #c9cdd4;
+  --bpm-text-muted: #9aa3b2;
+  --bpm-text-placeholder: #6b7280;
+  --bpm-primary: #4db8ff;
+  --bpm-primary-bg: #132f45;
+  --bpm-primary-border: #2b6f9c;
+  --bpm-designer-bg: #151515;
+}
+
+/* 流程梳理模块暗黑模式适配：体系架构 / 业务建模 / 业务关联 / 流程全景 / 制度管理 */
+html.dark {
+  /* ==================== 公共分栏与预览 ==================== */
+  .framework-split-body {
+    background: #141414 !important;
+  }
+
+  .tree-collapsed-rail {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+    box-shadow: none !important;
+  }
+
+  .tree-expand-btn {
+    color: #c9cdd4 !important;
+  }
+
+  .tree-expand-btn:hover {
+    color: #4db8ff !important;
+    background: #132f45 !important;
+  }
+
+  .tree-resizer::after {
+    background: #4e5969;
+  }
+
+  .tree-resizer:hover::after,
+  .tree-resizer.is-dragging::after {
+    background: #4db8ff;
+  }
+
+  .tree-nav-btn,
+  .tree-icon-btn,
+  .tree-icon-btn--muted {
+    color: #c9cdd4 !important;
+  }
+
+  .tree-nav-btn:hover,
+  .tree-icon-btn--muted:hover {
+    color: #4db8ff !important;
+    background: #132f45 !important;
+  }
+
+  .preview-wrap.is-fullscreen {
+    background: #141414 !important;
+  }
+
+  .preview-shell {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+    box-shadow: none !important;
+  }
+
+  .preview-header {
+    background: #1d1d1d !important;
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .preview-title {
+    color: #e5e6eb !important;
+  }
+
+  .preview-meta-row {
+    color: #9aa3b2 !important;
+  }
+
+  .preview-link {
+    color: #4db8ff !important;
+  }
+
+  .preview-empty {
+    background: radial-gradient(circle at 50% 38%, #1f2b42 0, #1d1d1d 48%, #1d1d1d 100%) !important;
+    border-color: #2e2e2e !important;
+    box-shadow: none !important;
+  }
+
+  .preview-empty-icon {
+    background: linear-gradient(135deg, #132f45 0%, #24344f 100%) !important;
+    color: #4db8ff !important;
+    box-shadow: none !important;
+  }
+
+  .preview-empty-title {
+    color: #e5e6eb !important;
+  }
+
+  .preview-empty-desc {
+    color: #86909c !important;
+  }
+
+  .base-info-box {
+    background: #1d1d1d !important;
+    border-left-color: #2e2e2e !important;
+  }
+
+  .base-info-header {
+    color: #e5e6eb !important;
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .base-info-body {
+    background: #1d1d1d !important;
+  }
+
+  .child-flow-header,
+  .child-flow-header-top,
+  .linked-header {
+    color: #e5e6eb !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .child-flow-empty,
+  .linked-empty {
+    background: #232323 !important;
+    color: #86909c !important;
+  }
+
+  .child-flow-item:hover,
+  .linked-item:hover {
+    background: #132f45 !important;
+  }
+
+  .child-flow-name,
+  .linked-name {
+    color: #c9cdd4 !important;
+  }
+
+  .linked-sub {
+    color: #86909c !important;
+  }
+
+  .assoc-stats {
+    color: #9aa3b2 !important;
+  }
+
+  /* ==================== 流程树 / 制度分类树 ==================== */
+  .framework-tree-card,
+  .company-tree,
+  .institution-category-tree-card {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+    box-shadow: none !important;
+    color: #e5e6eb !important;
+  }
+
+  .framework-tree-header,
+  .category-tree-header {
+    background: #1d1d1d !important;
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .framework-tree-header__title,
+  .category-tree-title {
+    color: #e5e6eb !important;
+  }
+
+  .framework-tree-search,
+  .category-tree-search {
+    .ant-input-affix-wrapper,
+    .ant-input-affix-wrapper:hover,
+    .ant-input-affix-wrapper-focused {
+      background: #141414 !important;
+      border-color: #3d3d3d !important;
+      color: #e5e6eb !important;
+    }
+
+    .ant-input-affix-wrapper:hover,
+    .ant-input-affix-wrapper-focused {
+      border-color: #4db8ff !important;
+    }
+
+    .ant-input,
+    .ant-input:hover,
+    .ant-input:focus {
+      background: transparent !important;
+      color: #e5e6eb !important;
+    }
+
+    .ant-input::placeholder {
+      color: #6b7280 !important;
+    }
+
+    .ant-input-search-button {
+      background: #232323 !important;
+      border-color: #3d3d3d !important;
+      color: #c9cdd4 !important;
+    }
+
+    .ant-input-search-button:hover {
+      color: #4db8ff !important;
+      border-color: #4db8ff !important;
+    }
+  }
+
+  .framework-tree-header__tool-btns,
+  .category-tree-tool-btns {
+    background: #232323 !important;
+  }
+
+  .tree-tool-btn,
+  .category-tool-btn {
+    color: #c9cdd4 !important;
+  }
+
+  .tree-tool-btn:hover,
+  .category-tool-btn:hover {
+    color: #4db8ff !important;
+    background: #132f45 !important;
+  }
+
+  .framework-tree-scroll,
+  .category-tree-scroll {
+    &::-webkit-scrollbar-thumb {
+      background: #3d3d3d !important;
+    }
+  }
+
+  .n-naive-framework-tree {
+    .n-tree-node-content:hover {
+      background-color: #1b2a35 !important;
+    }
+
+    .n-tree-node--selected .n-tree-node-content {
+      background-color: #132f45 !important;
+      box-shadow: inset 3px 0 0 #0096F5 !important;
+    }
+
+    .tree-node-label {
+      color: #c9cdd4 !important;
+    }
+
+    .tree-node-label.is-system {
+      color: #e5e6eb !important;
+    }
+
+    .tree-node-count {
+      background: #2b2b2b !important;
+      color: #c9cdd4 !important;
+    }
+
+    .tree-node-level {
+      background: #17364d !important;
+      color: #4db8ff !important;
+    }
+
+    .n-tree-node--selected .tree-node-label,
+    .n-tree-node--selected .tree-node-label.is-system {
+      color: #4db8ff !important;
+    }
+
+    .n-tree-node--selected .tree-node-count,
+    .n-tree-node--selected .tree-node-level {
+      background: #123b5c !important;
+      color: #4db8ff !important;
+    }
+  }
+
+  .category-all-item {
+    color: #c9cdd4 !important;
+
+    &:hover {
+      background: #262626 !important;
+    }
+
+    &.is-active {
+      background: #132f45 !important;
+      color: #4db8ff !important;
+    }
+  }
+
+  .category-all-icon {
+    color: #0096F5 !important;
+  }
+
+  .category-label {
+    color: #c9cdd4 !important;
+  }
+
+  .category-label.is-path-only {
+    color: #6b7280 !important;
+  }
+
+  .category-path-tag {
+    background: #2b2b2b !important;
+    color: #86909c !important;
+  }
+
+  .n-tree-node--selected .category-label {
+    color: #4db8ff !important;
+  }
+
+  /* ==================== 流程全景 ==================== */
+  .flow-overview-page {
+    background: #141414 !important;
+  }
+
+  .overview-hero {
+    background: linear-gradient(120deg, #1d1d1d 0%, #1b2638 58%, #172238 100%) !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .hero-badge {
+    color: #4db8ff !important;
+    background: #132f45 !important;
+  }
+
+  .hero-title,
+  .panel-title,
+  .stat-value,
+  .system-name,
+  .metric-value,
+  .progress-label-row b,
+  .gap-item-title,
+  .drawer-stat b,
+  .drawer-section-title,
+  .arch-name {
+    color: #e5e6eb !important;
+  }
+
+  .hero-subtitle,
+  .panel-desc,
+  .stat-label,
+  .stat-unit,
+  .stat-sub,
+  .system-code,
+  .metric-label,
+  .progress-label-row,
+  .gap-item-sub,
+  .drawer-system-code,
+  .drawer-stat span,
+  .arch-sub {
+    color: #9aa3b2 !important;
+  }
+
+  .stat-card,
+  .panel-card {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .stat-icon {
+    color: #4db8ff !important;
+    background: #132f45 !important;
+  }
+
+  .system-card {
+    background: #202020 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .system-card:hover {
+    border-color: #4db8ff !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .system-card-pending {
+    background: #1d1d1d !important;
+  }
+
+  .system-index {
+    color: #4db8ff !important;
+    background: #132f45 !important;
+  }
+
+  .system-desc {
+    color: #c9cdd4 !important;
+  }
+
+  .system-metrics {
+    border-color: #2e2e2e !important;
+  }
+
+  .tab-count {
+    color: #c9cdd4 !important;
+    background: #2b2b2b !important;
+  }
+
+  .gap-item {
+    background: #232323 !important;
+  }
+
+  .gap-item:hover {
+    background: #132f45 !important;
+    border-color: #0096F5 !important;
+  }
+
+  .drawer-summary {
+    background: #202020 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .drawer-system-desc {
+    color: #c9cdd4 !important;
+  }
+
+  .drawer-stat-row {
+    border-top-color: #333 !important;
+  }
+
+  .arch-row {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .arch-row:hover {
+    background: #132f45 !important;
+    border-color: #4db8ff !important;
+  }
+
+  /* ==================== 制度管理列表 ==================== */
+  .institution-table {
+    .ant-table-wrapper {
+      background: #1d1d1d !important;
+    }
+
+    .ant-table {
+      background: transparent !important;
+      color: #c9cdd4 !important;
+    }
+
+    .ant-table-thead > tr > th {
+      background: #232323 !important;
+      color: #c9cdd4 !important;
+      border-color: #2e2e2e !important;
+    }
+
+    .ant-table-tbody > tr > td {
+      border-color: #2e2e2e !important;
+      background: transparent !important;
+    }
+
+    .ant-table-tbody > tr:hover > td {
+      background: #262626 !important;
+    }
+
+    .ant-pagination {
+      color: #c9cdd4;
+    }
+  }
+
+  .cell-placeholder {
+    color: #6b7280 !important;
+  }
+
+  .version-text {
+    color: #e5e6eb !important;
+  }
+
+  .effective-line,
+  .relation-count-cell {
+    color: #c9cdd4 !important;
+  }
+
+  .effective-line.is-muted,
+  .relation-count-cell .is-zero,
+  .relation-count-divider {
+    color: #6b7280 !important;
+  }
+
+  .file-cell-name {
+    color: #c9cdd4 !important;
+
+    &:hover {
+      color: #4db8ff !important;
+    }
+  }
+
+  .file-cell-icon {
+    color: #4db8ff !important;
+  }
+
+  /* ==================== 制度编辑弹窗 / 版本历史 ==================== */
+  .institution-form {
+    .ant-form-item-label > label {
+      color: #c9cdd4 !important;
+    }
+  }
+
+  .form-block-title,
+  .upload-dragger-title,
+  .file-name,
+  .permission-card-title,
+  .scope-panel-title,
+  .relation-tab-item-name,
+  .version-name {
+    color: #e5e6eb !important;
+  }
+
+  .form-block-desc,
+  .upload-dragger-desc,
+  .file-meta,
+  .permission-card-desc,
+  .footer-tip,
+  .relation-tab-empty,
+  .relation-tab-empty-desc,
+  .relation-tab-item-path,
+  .relation-tab-item-meta,
+  .version-empty,
+  .cell-sub {
+    color: #86909c !important;
+  }
+
+  .institution-upload-dragger {
+    .ant-upload {
+      background: #202020 !important;
+      border-color: #3d3d3d !important;
+    }
+
+    &:hover .ant-upload {
+      background: #132f45 !important;
+      border-color: #4db8ff !important;
+    }
+  }
+
+  .upload-dragger-icon {
+    color: #4db8ff !important;
+  }
+
+  .file-list {
+    border-color: #2e2e2e !important;
+  }
+
+  .file-item {
+    border-bottom-color: #2e2e2e !important;
+
+    &:hover {
+      background: #232323 !important;
+    }
+  }
+
+  .file-icon-wrap,
+  .permission-card-icon {
+    background: #132f45 !important;
+    color: #4db8ff !important;
+  }
+
+  .file-action-btn {
+    color: #c9cdd4 !important;
+
+    &:hover {
+      color: #4db8ff !important;
+      background: #132f45 !important;
+    }
+
+    &.is-danger:hover {
+      color: #ff7875 !important;
+      background: #3a1a1a !important;
+    }
+  }
+
+  .file-empty {
+    color: #86909c !important;
+    background: #202020 !important;
+    border-color: #3d3d3d !important;
+  }
+
+  .permission-card {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+
+    &:hover {
+      border-color: #4db8ff !important;
+      background: #1a1f2b !important;
+    }
+
+    &.is-active {
+      border-color: #4db8ff !important;
+      background: #132f45 !important;
+    }
+  }
+
+  .scope-panel {
+    background: #202020 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .scope-summary {
+    background: #132f45 !important;
+    color: #4db8ff !important;
+  }
+
+  .scope-summary.is-empty {
+    background: #2b1e0e !important;
+    color: #ffb65c !important;
+  }
+
+  .permission-public-tip {
+    background: #1f2430 !important;
+    color: #c9cdd4 !important;
+  }
+
+  .relation-tab-item {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .relation-tab-item-desc {
+    color: #c9cdd4 !important;
+  }
+
+  .relation-tab-empty-title {
+    color: #c9cdd4 !important;
+  }
+
+  .relation-tab-empty-icon {
+    color: #6b7280 !important;
+  }
+
+  .version-current-tag {
+    color: #52c41a !important;
+  }
+
+  /* ==================== 制度文件预览 ==================== */
+  .preview-toolbar {
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .preview-file-name {
+    color: #e5e6eb !important;
+  }
+
+  .preview-tip {
+    background: #202020 !important;
+    color: #86909c !important;
+  }
+
+  .preview-body {
+    background: #141414 !important;
+  }
+
+  .preview-frame {
+    background: #1d1d1d !important;
+  }
+
+  .preview-empty-title {
+    color: #c9cdd4 !important;
+  }
+
+  /* ==================== 制度关联面板 ==================== */
+  .institution-relation-panel {
+    .rel-panel-header {
+      border-top-color: #2e2e2e !important;
+    }
+
+    .rel-panel-title,
+    .rel-card-name,
+    .rel-empty-title {
+      color: #e5e6eb !important;
+    }
+
+    .rel-card {
+      background: #1d1d1d !important;
+      border-color: #2e2e2e !important;
+    }
+
+    .rel-card.is-inherited {
+      background: #171b22 !important;
+    }
+
+    .rel-empty,
+    .rel-loading,
+    .rel-load-error {
+      background: #232323 !important;
+    }
+
+    .rel-clause {
+      background: #232323 !important;
+      color: #c9cdd4 !important;
+    }
+
+    .rel-summary,
+    .rel-meta-version {
+      color: #c9cdd4 !important;
+    }
+
+    .rel-meta-code {
+      background: #2b2b2b !important;
+      color: #c9cdd4 !important;
+    }
+
+    .rel-warning-box {
+      background: #2b1e0e !important;
+      border-color: #7a4b12 !important;
+      color: #ffb65c !important;
+    }
+
+    .rel-picker-trigger {
+      background: #141414 !important;
+      border-color: #3d3d3d !important;
+    }
+
+    .rel-trigger-name {
+      color: #e5e6eb !important;
+    }
+
+    .rel-trigger-code {
+      color: #86909c !important;
+    }
+
+    .rel-edit-tip {
+      background: #132f45 !important;
+      color: #c9cdd4 !important;
+    }
+
+    .rel-edit-form .ant-form-item-label > label,
+    .rel-inherit-switch {
+      color: #c9cdd4 !important;
+    }
+
+    .rel-detail-head,
+    .rel-detail-summary,
+    .rel-detail-files {
+      border-color: #2e2e2e !important;
+    }
+
+    .rel-detail-name {
+      color: #e5e6eb !important;
+    }
+
+    .rel-detail-summary-text {
+      color: #c9cdd4 !important;
+    }
+
+    .rel-file-item {
+      border-color: #2e2e2e !important;
+    }
+  }
+
+  .institution-relation-edit-modal,
+  .institution-relation-detail-modal {
+    .rel-edit-tip {
+      background: #132f45 !important;
+      color: #c9cdd4 !important;
+    }
+
+    .rel-edit-form .ant-form-item-label > label,
+    .rel-inherit-switch {
+      color: #c9cdd4 !important;
+    }
+
+    .rel-field-hint {
+      color: #86909c !important;
+    }
+
+    .rel-picker-trigger {
+      background: #141414 !important;
+      border-color: #3d3d3d !important;
+    }
+
+    .rel-picker-trigger.is-error {
+      border-color: #f53f3f !important;
+    }
+
+    .rel-trigger-name {
+      color: #e5e6eb !important;
+    }
+
+    .rel-trigger-code {
+      color: #86909c !important;
+    }
+
+    .rel-detail-head,
+    .rel-detail-summary,
+    .rel-detail-files {
+      border-color: #2e2e2e !important;
+    }
+
+    .rel-detail-name {
+      color: #e5e6eb !important;
+    }
+
+    .rel-detail-summary-text {
+      color: #c9cdd4 !important;
+    }
+
+    .rel-file-item {
+      border-color: #2e2e2e !important;
+    }
+  }
+
+  .institution-picker-modal {
+    .picker-tree-pane {
+      border-right-color: #2e2e2e !important;
+    }
+
+    .picker-all-item {
+      color: #c9cdd4 !important;
+
+      &:hover {
+        background: #262626 !important;
+      }
+
+      &.is-active {
+        background: #132f45 !important;
+        color: #4db8ff !important;
+      }
+    }
+
+    .picker-item {
+      background: #1d1d1d !important;
+      border-color: #2e2e2e !important;
+
+      &:hover {
+        background: #202733 !important;
+        border-color: #4db8ff !important;
+      }
+
+      &.is-selected {
+        background: #132f45 !important;
+        border-color: #4db8ff !important;
+      }
+    }
+
+    .picker-item-name,
+    .picker-selected-name {
+      color: #e5e6eb !important;
+    }
+  }
+}
+
+/* 补充：弹窗内被 teleport 的元素与制度分类权限配置 */
+html.dark {
+  .institution-picker-modal {
+    .picker-footer {
+      border-top-color: #2e2e2e !important;
+    }
+
+    .picker-list-meta,
+    .picker-selected-text,
+    .picker-pane-title {
+      color: #9aa3b2 !important;
+    }
+
+    .picker-empty {
+      color: #86909c !important;
+    }
+  }
+
+  .category-permission-block {
+    border-top-color: #2e2e2e !important;
+  }
+
+  .category-permission-title {
+    color: #e5e6eb !important;
+  }
+
+  .permission-tip {
+    background: #1f2430 !important;
+    color: #c9cdd4 !important;
+  }
+
+  .permission-tip-strong {
+    color: #4db8ff !important;
+  }
+
+  .permission-field-label {
+    color: #c9cdd4 !important;
+  }
+}
+
+/* ==================== 流程梳理：业务建模 / 业务关联 / 体系架构 公共信息卡与设计器容器 ==================== */
+html.dark {
+  .business-dict-page,
+  .flow-inventory-panel {
+    background: #141414 !important;
+  }
+
+  .canvas-area {
+    background: #151515 !important;
+  }
+
+  .bpm-split-empty {
+    background: radial-gradient(circle at 50% 38%, #1f2b42 0, #1d1d1d 48%, #1d1d1d 100%) !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .bpm-split-empty-icon {
+    background: linear-gradient(135deg, #132f45 0%, #24344f 100%) !important;
+    color: #4db8ff !important;
+  }
+
+  .bpm-split-empty-title {
+    color: #e5e6eb !important;
+  }
+
+  .bpm-split-empty-desc {
+    color: #9aa3b2 !important;
+  }
+
+  .bf-info-card {
+    background: #1f1f1f !important;
+    border-color: #2e2e2e !important;
+  }
+
+  /* 业务流程弹窗（发起变更 / 废止流程）提示框与表单标签 */
+  .change-modal-body {
+    .change-modal-tip {
+      border: 1px solid #2b6f9c !important;
+      background: #132f45 !important;
+      color: #c9cdd4 !important;
+    }
+
+    .change-modal-label {
+      color: #c9cdd4 !important;
+    }
+
+    .change-modal-label .required {
+      color: #ff7875 !important;
+    }
+  }
+
+  .bf-info-card-title {
+    color: #e5e6eb !important;
+  }
+
+  .bf-info-kv-label {
+    color: #9aa3b2 !important;
+  }
+
+  .bf-info-kv-value {
+    color: #e5e6eb !important;
+  }
+
+  .bf-info-kv-value.is-empty,
+  .bf-info-text-item p.is-empty {
+    color: #6b7280 !important;
+  }
+
+  .bf-info-text-item p {
+    color: #c9cdd4 !important;
+  }
+
+  .bf-child-flow-card .child-flow-item {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .bf-child-flow-card .child-flow-item:hover {
+    background: #132f45 !important;
+    border-color: #2b6f9c !important;
+  }
+
+  .related-flow-link {
+    color: #4db8ff !important;
+  }
+
+  .preview-icon-btn {
+    color: #c9cdd4 !important;
+  }
+
+  .preview-icon-btn:hover {
+    color: #4db8ff !important;
+    background: #132f45 !important;
+  }
+
+  .inventory-title {
+    color: #e5e6eb !important;
+  }
+
+  .inventory-subtitle {
+    color: #9aa3b2 !important;
+  }
+
+  .inventory-filters .ant-input,
+  .inventory-filters .ant-select-selector {
+    background: #141414 !important;
+    border-color: #3d3d3d !important;
+    color: #e5e6eb !important;
+  }
+
+  .inventory-flow-link {
+    color: #4db8ff !important;
+  }
+
+  .flow-summary-panel {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .flow-summary-title,
+  .flow-summary-item-name {
+    color: #e5e6eb !important;
+  }
+
+  .flow-summary-count,
+  .flow-summary-item-meta,
+  .flow-summary-empty,
+  .flow-summary-extra-item span {
+    color: #9aa3b2 !important;
+  }
+
+  .flow-summary-list,
+  .flow-summary-extra {
+    border-top-color: #2e2e2e !important;
+  }
+
+  .flow-summary-item {
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .flow-summary-extra-item b {
+    color: #c9cdd4 !important;
+  }
+
+  .flow-summary-toggle {
+    color: #4db8ff !important;
+  }
+
+  .bfcm-wrap {
+    color: #c9cdd4 !important;
+  }
+
+  .bfcm-label {
+    background: #2b2b2b !important;
+    color: #9aa3b2 !important;
+  }
+
+  .bfcm-card,
+  .bfcm-unset,
+  .bfcm-empty {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .bfcm-card-name {
+    color: #e5e6eb !important;
+  }
+
+  .bfcm-card-meta,
+  .bfcm-empty {
+    color: #9aa3b2 !important;
+  }
+}
+
+/* ==================== 流程链路 ==================== */
+html.dark {
+  .fr-shell {
+    background: #141414 !important;
+    color: #c9cdd4 !important;
+  }
+
+  .fr-header,
+  .fr-stats .fr-stat,
+  .fr-chart-card {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-title,
+  .fr-stat-value {
+    color: #e5e6eb !important;
+  }
+
+  .fr-subtitle,
+  .fr-stat-label,
+  .fr-toolbar-tip,
+  .fr-scope-hint,
+  .fr-legend-item,
+  .fr-canvas-hint {
+    color: #9aa3b2 !important;
+  }
+
+  .fr-toolbar {
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .fr-view-switch,
+  .fr-level-switch {
+    background: #141414 !important;
+  }
+
+  .fr-view-btn,
+  .fr-level-btn {
+    color: #c9cdd4 !important;
+  }
+
+  .fr-view-btn:hover,
+  .fr-level-btn:hover {
+    color: #4db8ff !important;
+  }
+
+  .fr-view-btn.is-active,
+  .fr-level-btn.is-active {
+    background: #132f45 !important;
+    color: #4db8ff !important;
+  }
+
+  .fr-flow-picker,
+  .fr-flow-picker:hover,
+  .fr-flow-picker-clear {
+    background: #141414 !important;
+    border-color: #3d3d3d !important;
+  }
+
+  .fr-flow-picker:hover {
+    border-color: #4db8ff !important;
+  }
+
+  .fr-flow-picker-name,
+  .fr-flow-picker-action {
+    color: #e5e6eb !important;
+  }
+
+  .fr-flow-picker-path,
+  .fr-flow-picker-code,
+  .fr-flow-picker-placeholder,
+  .fr-flow-picker-top {
+    color: #9aa3b2 !important;
+  }
+
+  .fr-scope-hint {
+    background: #1f2430 !important;
+    border-color: #2e3b4e !important;
+  }
+
+  .fr-chart-wrap {
+    background: #181818 !important;
+  }
+
+  .fr-canvas-viewport {
+    background-color: #181818 !important;
+    background-image: radial-gradient(#2e2e2e 1px, transparent 1px) !important;
+  }
+
+  .fr-col-header {
+    border-bottom-color: #2e2e2e !important;
+    color: #9aa3b2 !important;
+  }
+
+  .fr-col-header.is-current {
+    color: #4db8ff !important;
+  }
+
+  .fr-group-header {
+    background: #202020 !important;
+    border-color: #2e2e2e !important;
+    color: #c9cdd4 !important;
+  }
+
+  .fr-group-header span {
+    color: #86909c !important;
+  }
+
+  .fr-node {
+    background: #1f2a37 !important;
+    border-color: #3a4a5c !important;
+    box-shadow: none !important;
+  }
+
+  .fr-node:hover {
+    border-color: #4db8ff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .fr-node.is-up {
+    background: #132f45 !important;
+    border-color: #2b6f9c !important;
+  }
+
+  .fr-node.is-down {
+    background: #33240f !important;
+    border-color: #b86e12 !important;
+  }
+
+  .fr-node.is-current {
+    background: #166fb8 !important;
+    border-color: #4db8ff !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35) !important;
+  }
+
+  .fr-node-code,
+  .fr-node-sub {
+    color: #9aa3b2 !important;
+  }
+
+  .fr-node-title {
+    color: #e5e6eb !important;
+  }
+
+  .fr-node.is-current .fr-node-code,
+  .fr-node.is-current .fr-node-sub {
+    color: rgba(255, 255, 255, 0.82) !important;
+  }
+
+  .fr-node.is-current .fr-node-title {
+    color: #fff !important;
+  }
+
+  .fr-collapsed-card {
+    background: #202020 !important;
+    border-color: #3d3d3d !important;
+    color: #c9cdd4 !important;
+  }
+
+  .fr-collapsed-card:hover {
+    background: #132f45 !important;
+    border-color: #4db8ff !important;
+    color: #4db8ff !important;
+  }
+
+  .fr-ctrl-btn {
+    background: rgba(29, 29, 29, 0.92) !important;
+    border-color: #3d3d3d !important;
+    color: #c9cdd4 !important;
+  }
+
+  .fr-ctrl-btn:hover {
+    border-color: #4db8ff !important;
+    color: #4db8ff !important;
+  }
+
+  .fr-ctrl-scale {
+    color: #c9cdd4 !important;
+  }
+
+  .fr-canvas-hint {
+    background: rgba(29, 29, 29, 0.9) !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-line.is-default {
+    background: #5c6370 !important;
+  }
+
+  .fr-empty-desc {
+    color: #9aa3b2 !important;
+  }
+
+  .fr-impact-card,
+  .fr-impact-overview,
+  .fr-impact-section,
+  .fr-orphan-group {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-impact-title,
+  .fr-impact-name,
+  .fr-orphan-name,
+  .fr-impact-metric-value,
+  .fr-impact-section-title,
+  .fr-impact-group-title,
+  .fr-orphan-group-title {
+    color: #e5e6eb !important;
+  }
+
+  .fr-impact-code,
+  .fr-impact-hint,
+  .fr-impact-metric-label,
+  .fr-impact-empty,
+  .fr-orphan-meta,
+  .fr-orphan-tip {
+    color: #9aa3b2 !important;
+  }
+
+  .fr-impact-item,
+  .fr-orphan-item {
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-impact-item:hover,
+  .fr-orphan-item:hover {
+    background: #242424 !important;
+  }
+
+  .fr-orphan-search .ant-input-affix-wrapper,
+  .fr-orphan-search input {
+    background: #141414 !important;
+    border-color: #3d3d3d !important;
+    color: #e5e6eb !important;
+  }
+}
+
+/* ==================== 业务统计 / 业务全景 / 流程详情 ==================== */
+html.dark {
+  .overview-shell,
+  .flow-detail-shell {
+    background: #141414 !important;
+  }
+
+  .panel-header {
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .panel-empty,
+  .gap-empty {
+    color: #86909c !important;
+  }
+
+  .stat-link {
+    color: #4db8ff !important;
+  }
+
+  .gap-filters .ant-input,
+  .gap-filters .ant-select-selector,
+  .gap-keyword-input .ant-input {
+    background: #141414 !important;
+    border-color: #3d3d3d !important;
+    color: #e5e6eb !important;
+  }
+
+  .preview-breadcrumb,
+  .breadcrumb-link,
+  .breadcrumb-sep,
+  .breadcrumb-current,
+  .flow-detail-path,
+  .flow-detail-meta {
+    color: #9aa3b2 !important;
+  }
+
+  .breadcrumb-link:hover,
+  .flow-detail-path a:hover {
+    color: #4db8ff !important;
+  }
+
+  .info-desc,
+  .detail-empty-text,
+  .version-meta,
+  .entity-list-sub,
+  .flow-list-meta,
+  .related-model-meta,
+  .institution-sub,
+  .institution-summary,
+  .flow-relation-node-meta,
+  .flow-relation-tip,
+  .flow-detail-desc,
+  .flow-detail-card-desc {
+    color: #9aa3b2 !important;
+  }
+
+  .entity-list-item,
+  .flow-list-item,
+  .related-model-item,
+  .institution-item,
+  .version-item,
+  .flow-relation-node {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .entity-list-item:hover,
+  .flow-list-item:hover,
+  .related-model-item:hover,
+  .institution-item:hover,
+  .version-item:hover,
+  .flow-relation-node.is-clickable:hover {
+    background: #132f45 !important;
+    border-color: #2b6f9c !important;
+  }
+
+  .flow-list-item.is-current,
+  .version-item.is-current {
+    background: #132f45 !important;
+    border-color: #4db8ff !important;
+  }
+
+  .entity-list-name,
+  .flow-list-name,
+  .flow-list-title,
+  .related-model-name,
+  .related-model-title,
+  .institution-name,
+  .version-no,
+  .flow-relation-node-name,
+  .flow-relation-col-title,
+  .flow-detail-title,
+  .flow-detail-card-title,
+  .flow-detail-card-header,
+  .flow-detail-section-title,
+  .flow-detail-version-no,
+  .flow-detail-related-model-name,
+  .flow-detail-institution-name {
+    color: #e5e6eb !important;
+  }
+
+  .flow-relation-board {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .flow-relation-current .flow-relation-col-title,
+  .flow-relation-arrow {
+    color: #9aa3b2 !important;
+  }
+
+  .flow-relation-node.is-current {
+    background: #132f45 !important;
+    border-color: #4db8ff !important;
+  }
+
+  .flow-detail-header,
+  .flow-detail-card,
+  .flow-detail-canvas-card,
+  .flow-detail-info-card {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .flow-detail-info-scroll {
+    background: #1d1d1d !important;
+  }
+
+  .flow-detail-back {
+    color: #4db8ff !important;
+  }
+
+  .flow-detail-version-meta,
+  .flow-detail-related-model-meta,
+  .flow-detail-institution-sub,
+  .flow-detail-institution-summary {
+    color: #9aa3b2 !important;
+  }
+
+  .flow-detail-version-item,
+  .flow-detail-related-model-item,
+  .flow-detail-institution-item {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .flow-detail-version-item:hover,
+  .flow-detail-related-model-item:hover,
+  .flow-detail-institution-item:hover {
+    background: #132f45 !important;
+  }
+
+  .approval-info-panel {
+    color: #c9cdd4 !important;
+  }
+
+  .info-tabs .ant-tabs-tab {
+    color: #9aa3b2 !important;
+  }
+
+  .info-tabs .ant-tabs-tab-active .ant-tabs-tab-btn {
+    color: #4db8ff !important;
+  }
+
+  .info-tabs .ant-tabs-nav::before {
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .institution-classification-page {
+    background: #141414 !important;
+  }
+
+  .institution-classification-table {
+    background: #1d1d1d !important;
+  }
+
+  .permission-cell,
+  .permission-desc {
+    color: #9aa3b2 !important;
+  }
+}
+
+/* ==================== 流程链路补充 ==================== */
+html.dark {
+  .fr-legend {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-node-card {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-node-name {
+    color: #e5e6eb !important;
+  }
+
+  .fr-node-meta,
+  .fr-cross-meta {
+    color: #9aa3b2 !important;
+  }
+
+  .fr-impact-metric {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-impact-metric.is-up {
+    border-color: #2b6f9c !important;
+  }
+
+  .fr-impact-metric.is-down {
+    border-color: #8a5410 !important;
+  }
+
+  .fr-indirect-toggle {
+    background: #232323 !important;
+    border-color: #3d3d3d !important;
+    color: #c9cdd4 !important;
+  }
+
+  .fr-indirect-toggle:hover {
+    border-color: #4db8ff !important;
+    color: #4db8ff !important;
+  }
+
+  .fr-flow-picker-code {
+    background: #2b2b2b !important;
+    color: #c9cdd4 !important;
+  }
+
+  .fr-canvas-controls {
+    background: rgba(29, 29, 29, 0.94) !important;
+    border-color: #3d3d3d !important;
+  }
+
+  .fr-cycle-box,
+  .fr-cycle-item {
+    background: #1f1f1f !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .fr-cycle-title {
+    color: #e5e6eb !important;
+  }
+
+  .fr-impact-card .ant-btn-default,
+  .fr-open-actions .ant-btn-default {
+    background: #1d1d1d !important;
+    border-color: #3d3d3d !important;
+    color: #c9cdd4 !important;
+  }
+
+  .fr-impact-card .ant-btn-default:hover,
+  .fr-open-actions .ant-btn-default:hover {
+    border-color: #4db8ff !important;
+    color: #4db8ff !important;
+  }
+
+  .fr-tag {
+    background: #2b2b2b !important;
+    border-color: #3d3d3d !important;
+    color: #c9cdd4 !important;
+  }
+}
+
+/* ==================== 通用信息面板补充 ==================== */
+html.dark {
+  .base-info-header {
+    background: #1d1d1d !important;
+  }
+
+  .base-info-collapsed {
+    background: #1d1d1d !important;
+    border-color: #2e2e2e !important;
+    color: #c9cdd4 !important;
+  }
+
+  .detail-empty-text {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+    color: #9aa3b2 !important;
+  }
+
+  .base-info-title,
+  .base-info-collapsed-icon,
+  .base-info-title-text {
+    color: #e5e6eb !important;
+  }
+}
+
+html.dark {
+  .child-flow-item,
+  .linked-item {
+    background: #232323 !important;
+    border-color: #2e2e2e !important;
+  }
+
+  .child-flow-item:hover,
+  .linked-item:hover {
+    background: #132f45 !important;
+    border-color: #2b6f9c !important;
+  }
+
+  .linked-name-wrap {
+    color: #e5e6eb !important;
+  }
+}
+
+
+/* ==================== 业务字典与分类组件统一暗黑样式 ==================== */
+/* ===== moved from src/views/bpm/businessFlow/dict/index.vue ===== */
+  html.dark {
+    .business-dict-page {
+      background: #141414;
+    }
+
+    .dict-shell {
+      background: #1d1d1d;
+    }
+
+    .dict-header {
+      border-bottom-color: #2e2e2e;
+    }
+
+    .dict-title,
+    .dict-form-section-title {
+      color: #e5e6eb;
+    }
+
+    .dict-subtitle,
+    .dict-tab-group-label,
+    .dict-category-title,
+    .dict-category-empty {
+      color: #9aa3b2;
+    }
+
+    .dict-tab {
+      color: #c9cdd4;
+      background: #242424;
+      border-color: #2e2e2e;
+    }
+
+    .dict-tab:hover {
+      color: #4db8ff;
+      background: #132f45;
+      border-color: #2b6f9c;
+    }
+
+    .dict-tab.is-active {
+      color: #4db8ff;
+      background: #132f45;
+      border-color: #2b6f9c;
+    }
+
+    .dict-tab-count {
+      color: #9aa3b2;
+      background: #141414;
+    }
+
+    .dict-tab.is-active .dict-tab-count {
+      color: #4db8ff;
+    }
+
+    .dict-master-tip {
+      color: #c9cdd4;
+      background: #1f2430;
+      border-color: #2e3b4e;
+    }
+
+    .dict-category-panel {
+      background: #1d1d1d;
+      border-color: #2e2e2e;
+    }
+
+    .dict-category-manage-btn {
+      color: #4db8ff;
+    }
+
+    .dict-category-all {
+      color: #c9cdd4;
+    }
+
+    .dict-category-all:hover {
+      color: #e5e6eb;
+      background: #242424;
+    }
+
+    .dict-category-all.is-active {
+      color: #4db8ff;
+      background: #132f45;
+    }
+
+    .dict-category-count {
+      color: #9aa3b2;
+      background: #2b2b2b;
+    }
+
+    .dict-category-all.is-active .dict-category-count {
+      color: #4db8ff;
+      background: rgb(77 184 255 / 18%);
+    }
+
+    .dict-shell .ant-btn-default {
+      color: #c9cdd4;
+      background: #1d1d1d;
+      border-color: #3d3d3d;
+    }
+
+    .dict-shell .ant-btn-default:hover {
+      color: #4db8ff;
+      background: #242424;
+      border-color: #4db8ff;
+    }
+
+    .dict-choice-cards {
+      background: #141414;
+    }
+
+    .dict-choice-card {
+      color: #c9cdd4;
+    }
+
+    .dict-choice-card:hover {
+      color: #e5e6eb;
+      background: #242424;
+    }
+
+    .dict-choice-card.is-active {
+      color: #4db8ff;
+      background: #132f45;
+      box-shadow: inset 0 0 0 1px #2b6f9c;
+    }
+
+    .dict-form-item label {
+      color: #c9cdd4;
+    }
+
+    .dict-form-section-title {
+      border-left-color: #4db8ff;
+    }
+
+    .dict-form .ant-input,
+    .dict-form .ant-input-number,
+    .dict-form .ant-input-number-input,
+    .dict-form .ant-picker,
+    .dict-form .ant-select-selector {
+      color: #e5e6eb;
+      background: #141414;
+      border-color: #3d3d3d;
+    }
+
+    .dict-form .ant-input::placeholder,
+    .dict-form .ant-picker-input > input::placeholder,
+    .dict-form .ant-select-selection-placeholder {
+      color: #6b7280;
+    }
+
+    .dict-form .ant-select-arrow,
+    .dict-form .ant-picker-suffix,
+    .dict-form .ant-picker-input > input {
+      color: #c9cdd4;
+    }
+  }
+
+/* ===== moved from src/views/bpm/businessFlow/dict/components/CategoryTree.vue ===== */
+  html.dark {
+    .bp-category-row {
+      color: #c9cdd4;
+    }
+
+    .bp-category-row.is-root,
+    .bp-category-row.is-parent:not(.is-root) {
+      color: #e5e6eb;
+    }
+
+    .bp-category-row:hover {
+      background: #242424;
+    }
+
+    .bp-category-row.is-root:hover {
+      background: #242424;
+    }
+
+    .bp-category-row.is-active,
+    .bp-category-row.is-root.is-active,
+    .bp-category-row.is-parent.is-active {
+      background: #132f45;
+      color: #4db8ff;
+    }
+
+    .bp-category-caret {
+      color: #9aa3b2;
+    }
+
+    .bp-category-caret:hover {
+      color: #4db8ff;
+    }
+
+    .bp-category-count {
+      background: #2b2b2b;
+      color: #9aa3b2;
+    }
+
+    .bp-category-row.is-root .bp-category-count {
+      background: #333;
+      color: #c9cdd4;
+    }
+
+    .bp-category-row.is-active .bp-category-count {
+      background: rgb(77 184 255 / 18%);
+      color: #4db8ff;
+    }
+  }
+
+/* ===== moved from src/views/bpm/businessFlow/dict/components/BusinessCategoryManageModal.vue ===== */
+  html.dark {
+    .category-manage-tree {
+      background: #1d1d1d;
+      border-color: #2e2e2e;
+    }
+
+    .category-manage-tree-head {
+      background: #181818;
+      border-bottom-color: #2e2e2e;
+    }
+
+    .category-tree-heading-title,
+    .category-form-title {
+      color: #e5e6eb;
+    }
+
+    .category-tree-heading-sub,
+    .category-tree-footnote,
+    .category-form-hint,
+    .category-manage-empty,
+    .category-manage-empty-sub {
+      color: #86909c;
+    }
+
+    .category-tree-footnote {
+      border-top-color: #2e2e2e;
+    }
+
+    .category-form-type-tag {
+      color: #c9cdd4;
+      background: #2b2b2b;
+    }
+
+    .category-form-item label {
+      color: #c9cdd4;
+    }
+
+    .category-form-actions {
+      border-top-color: #2e2e2e;
+    }
+
+    .category-form-tip {
+      color: #9aa3b2;
+    }
+
+    .category-form-tip .anticon {
+      color: #4db8ff;
+    }
+
+    .category-manage-body .ant-btn-default {
+      color: #c9cdd4;
+      background: #1d1d1d;
+      border-color: #3d3d3d;
+    }
+
+    .category-manage-body .ant-btn-default:hover {
+      color: #4db8ff;
+      background: #242424;
+      border-color: #4db8ff;
+    }
+
+    .category-manage-form .ant-input,
+    .category-manage-form .ant-input-number,
+    .category-manage-form .ant-select-selector {
+      color: #e5e6eb;
+      background: #141414;
+      border-color: #3d3d3d;
+    }
+
+    .category-manage-form .ant-input::placeholder,
+    .category-manage-form .ant-select-selection-placeholder {
+      color: #6b7280;
+    }
+
+    .category-manage-form .ant-select-arrow {
+      color: #9aa3b2;
+    }
+  }
+
+/* ===== moved from src/views/bpm/businessFlow/dict/components/BusinessCategorySelector.vue ===== */
+  html.dark {
+    .business-category-selector .ant-select-selector {
+      color: #e5e6eb;
+      background: #141414;
+      border-color: #3d3d3d;
+    }
+
+    .business-category-selector .ant-select-selection-placeholder {
+      color: #6b7280;
+    }
+
+    .business-category-selector .ant-select-arrow,
+    .business-category-selector .ant-select-clear {
+      color: #9aa3b2;
+    }
+  }
+
+/* ===== moved from src/components/Selector/src/BusinessDictSelectorModal.vue ===== */
+  html.dark {
+    .bdp-category-pane {
+      border-right-color: #2e2e2e;
+    }
+
+    .bdp-pane-title,
+    .bdp-category-count,
+    .bdp-list-meta,
+    .bdp-item-meta,
+    .bdp-selected-empty,
+    .bdp-category-empty {
+      color: #86909c;
+    }
+
+    .bdp-category-toggle {
+      color: #9aa3b2;
+    }
+
+    .bdp-category-toggle:hover {
+      color: #4db8ff;
+    }
+
+    .bdp-category-item {
+      color: #c9cdd4;
+    }
+
+    .bdp-category-item:hover {
+      color: #4db8ff;
+      background: #132f45;
+    }
+
+    .bdp-category-item.is-active {
+      color: #4db8ff;
+      background: #132f45;
+    }
+
+    .bdp-category-item.is-active .bdp-category-count {
+      color: #4db8ff;
+    }
+
+    .bdp-list {
+      color: #c9cdd4;
+    }
+
+    .bdp-item {
+      background: #1d1d1d;
+      border-color: #2e2e2e;
+    }
+
+    .bdp-item:hover {
+      background: #132f45;
+      border-color: #2b6f9c;
+    }
+
+    .bdp-item.is-selected {
+      background: #132f45;
+      border-color: #4db8ff;
+    }
+
+    .bdp-check {
+      background: #141414;
+      border-color: #4e5969;
+    }
+
+    .bdp-check.is-checked {
+      background: #4db8ff;
+      border-color: #4db8ff;
+    }
+
+    .bdp-item-name,
+    .bdp-selected-text {
+      color: #e5e6eb;
+    }
+
+    .bdp-item-code {
+      color: #c9cdd4;
+      background: #141414;
+      border-color: #3d3d3d;
+    }
+
+    .bdp-item-category {
+      color: #c9cdd4;
+    }
+
+    .bdp-footer {
+      border-top-color: #2e2e2e;
+    }
+  }
+
+/* ==================== 流程建模 / 表单流程等通用模型列表（BasicTable + model-table） ==================== */
+html.dark {
+  .vben-basic-table-form-container {
+    .ant-form {
+      background-color: var(--bpm-surface) !important;
+    }
+  }
+
+  .vben-basic-table {
+    .ant-table-wrapper {
+      background-color: var(--bpm-surface) !important;
+    }
+  }
+
+  .model-table {
+    background: var(--bpm-surface) !important;
+    border-color: var(--bpm-border) !important;
+    box-shadow: none !important;
+  }
+
+  .model-table .ant-table,
+  .model-table .ant-table-container,
+  .model-table .ant-table-content,
+  .model-table .ant-table-body {
+    background: transparent !important;
+    color: var(--bpm-text-secondary) !important;
+  }
+
+  .model-table .ant-table-thead > tr > th {
+    background: var(--bpm-surface-elevated) !important;
+    border-color: var(--bpm-border) !important;
+    color: var(--bpm-text-secondary) !important;
+  }
+
+  .model-table .ant-table-tbody > tr > td {
+    background: transparent !important;
+    border-color: var(--bpm-border) !important;
+    color: var(--bpm-text-secondary) !important;
+  }
+
+  .model-table .ant-table-tbody > tr:hover > td,
+  .model-table .ant-table-tbody > tr > td.ant-table-cell-row-hover {
+    background: var(--bpm-surface-hover) !important;
+  }
+
+  .model-table .ant-table-tbody > tr.ant-table-row-selected > td {
+    background: var(--bpm-primary-bg) !important;
+  }
+
+  .model-table .ant-table-placeholder,
+  .model-table .ant-table-placeholder .ant-table-cell,
+  .model-table .ant-empty-description {
+    background: transparent !important;
+    color: var(--bpm-text-muted) !important;
+  }
+
+  .model-table .ant-table-tbody > tr.ant-table-placeholder:hover > td {
+    background: transparent !important;
+  }
+
+  .model-table .ant-pagination .ant-pagination-total-text,
+  .model-table .ant-pagination-item a,
+  .model-table .ant-pagination-prev .ant-pagination-item-link,
+  .model-table .ant-pagination-next .ant-pagination-item-link {
+    color: var(--bpm-text-secondary) !important;
+  }
+
+  .model-avatar {
+    background: var(--bpm-primary-bg) !important;
+    color: var(--bpm-primary) !important;
+  }
+
+  .model-name {
+    color: var(--bpm-text) !important;
+  }
+
+  .model-key {
+    background: #2b2b2b !important;
+    color: var(--bpm-text-secondary) !important;
+  }
+}
+
+
+/* ==================== 体系架构编辑弹窗：下级流程信息块 ==================== */
+html.dark {
+  .framework-designer-container {
+    .framework-children-box {
+      background: var(--bpm-surface-elevated) !important;
+      border-color: var(--bpm-border-strong) !important;
+    }
+
+    .framework-children-tags .ant-tag {
+      background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .framework-children-empty,
+    .framework-children-tip {
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .base-info-body .ant-form-item-label > label {
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .base-info-body .ant-form-item-extra,
+    .base-info-body .ant-form-item-explain {
+      color: var(--bpm-text-muted) !important;
+    }
+  }
+}
+
+/* ==================== 业务流程选择弹窗（业务建模等页面共用） ==================== */
+html.dark {
+  .business-flow-selector-modal {
+    .ant-modal-content,
+    .ant-modal-header {
+      background: #1d1d1d;
+      border-bottom-color: #2e2e2e;
+    }
+
+    .ant-modal-title {
+      color: #e5e6eb;
+    }
+
+    .ant-modal-close {
+      color: #c9cdd4;
+    }
+
+    .bfs-tree-pane {
+      background: #181818 !important;
+      border-color: #2e2e2e !important;
+    }
+
+    .bfs-tree-item {
+      color: #c9cdd4;
+    }
+
+    .bfs-tree-item:hover,
+    .bfs-tree-item.is-active {
+      background: #132f45;
+      color: #4db8ff;
+    }
+
+    .bfs-tree-count,
+    .bfs-tree-arrow {
+      color: #9aa3b2;
+    }
+
+    .bfs-tree-item.is-active .bfs-tree-count {
+      color: #4db8ff;
+    }
+
+    .bfs-tree-fw {
+      color: #c9cdd4;
+    }
+
+    .bfs-main {
+      background: #1d1d1d !important;
+      border-color: #2e2e2e !important;
+    }
+
+    .bfs-toolbar {
+      border-bottom-color: #2e2e2e;
+    }
+
+    .bfs-list-head {
+      background: #181818;
+      border-bottom-color: #2e2e2e;
+    }
+
+    .bfs-list-head-tip,
+    .bfs-empty,
+    .bfs-pager,
+    .bfs-selected-label,
+    .bfs-selected-empty,
+    .bfs-footer-tip,
+    .bfs-item-meta {
+      color: #9aa3b2;
+    }
+
+    .bfs-item:hover {
+      background: #242424;
+    }
+
+    .bfs-item.is-selected {
+      border-color: #2b6f9c;
+      background: #132f45;
+    }
+
+    .bfs-item-code {
+      background: #2b2b2b;
+      color: #c9cdd4;
+    }
+
+    .bfs-item-name {
+      color: #e5e6eb;
+    }
+
+    .bfs-pager {
+      border-top-color: #2e2e2e;
+    }
+
+    .bfs-selected {
+      background: #181818;
+      border-top-color: #2e2e2e;
+    }
+
+    .bfs-selected-empty {
+      color: #86909c;
+    }
+
+    .bfs-footer {
+      background: #1d1d1d;
+      border-top-color: #2e2e2e;
+    }
+
+    .ant-input-affix-wrapper,
+    .bfs-keyword.ant-input-affix-wrapper,
+    .bfs-tree-search .ant-input-affix-wrapper {
+      background: #141414 !important;
+      border-color: #3d3d3d !important;
+      color: #e5e6eb !important;
+    }
+
+    .ant-input-affix-wrapper .ant-input,
+    .ant-input {
+      background: transparent !important;
+      color: #e5e6eb !important;
+    }
+
+    .ant-input-affix-wrapper .ant-input::placeholder {
+      color: #6b7280 !important;
+    }
+
+    .bfs-select .ant-select-selector {
+      background: #141414 !important;
+      border-color: #3d3d3d !important;
+    }
+
+    .bfs-select .ant-select-selection-item {
+      color: #e5e6eb !important;
+    }
+
+    .bfs-select .ant-select-selection-placeholder {
+      color: #6b7280 !important;
+    }
+
+    .bfs-select .ant-select-arrow {
+      color: #9aa3b2 !important;
+    }
+
+    .ant-checkbox-wrapper {
+      color: #c9cdd4;
+    }
+
+    .bfs-footer .ant-btn-default,
+    .bfs-pager .ant-btn-default {
+      background: #1d1d1d !important;
+      border-color: #3d3d3d !important;
+      color: #c9cdd4 !important;
+    }
+
+    .bfs-footer .ant-btn-default:hover,
+    .bfs-pager .ant-btn-default:hover {
+      border-color: #4db8ff !important;
+      color: #4db8ff !important;
+    }
+  }
+}
+
+/* ==================== 系统管理 / 定时任务 ==================== */
+html.dark {
+  .job-page {
+    .job-title {
+      color: var(--bpm-text) !important;
+    }
+
+    .job-table-card {
+      background: var(--bpm-surface) !important;
+      border-color: var(--bpm-border) !important;
+    }
+
+    .ant-input,
+    .ant-input-affix-wrapper,
+    .ant-input-number,
+    .ant-input-number-input,
+    .ant-select-selector {
+      background: var(--bpm-input-bg) !important;
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text) !important;
+    }
+
+    .ant-select-selection-item {
+      color: var(--bpm-text) !important;
+    }
+
+    .ant-select-selection-placeholder,
+    .ant-input::placeholder {
+      color: var(--bpm-text-placeholder) !important;
+    }
+
+    .job-table-card .ant-table,
+    .job-table-card .ant-table-container,
+    .job-table-card .ant-table-content,
+    .job-table-card .ant-table-body,
+    .job-table-card .ant-table-tbody > tr > td,
+    .job-table-card .ant-table-thead > tr > th {
+      background: var(--bpm-surface) !important;
+      border-color: var(--bpm-border) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .job-table-card .ant-table-thead > tr > th {
+      background: var(--bpm-surface-elevated) !important;
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .job-table-card .ant-table-tbody > tr:hover > td {
+      background: var(--bpm-surface-hover) !important;
+    }
+
+    .job-table-card .ant-table-placeholder,
+    .job-table-card .ant-table-placeholder .ant-table-cell {
+      background: var(--bpm-surface) !important;
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .job-table-card .ant-pagination-item,
+    .job-table-card .ant-pagination-prev .ant-pagination-item-link,
+    .job-table-card .ant-pagination-next .ant-pagination-item-link {
+      background: var(--bpm-surface) !important;
+      border-color: var(--bpm-border-strong) !important;
+    }
+
+    .job-table-card .ant-pagination-item a {
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .job-table-card .ant-pagination-item-active {
+      border-color: var(--bpm-primary) !important;
+
+      a {
+        color: var(--bpm-primary) !important;
+      }
+    }
+
+    .job-code,
+    .job-cron {
+      background: var(--bpm-primary-bg) !important;
+      color: var(--bpm-primary) !important;
+    }
+  }
+
+  .job-modal {
+    .ant-modal-content,
+    .ant-modal-header {
+      background: var(--bpm-surface) !important;
+      border-bottom-color: var(--bpm-border) !important;
+    }
+
+    .ant-modal-title {
+      color: var(--bpm-text) !important;
+    }
+
+    .ant-modal-close {
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .ant-modal-footer {
+      border-top-color: var(--bpm-border) !important;
+    }
+
+    .ant-form-item-label > label {
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .ant-input,
+    .ant-input-affix-wrapper,
+    .ant-input-number,
+    .ant-input-number-input,
+    .ant-select-selector,
+    .ant-picker {
+      background: var(--bpm-input-bg) !important;
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text) !important;
+    }
+
+    .ant-input::placeholder,
+    .ant-select-selection-placeholder {
+      color: var(--bpm-text-placeholder) !important;
+    }
+
+    .ant-radio-button-wrapper {
+      background: var(--bpm-surface-elevated) !important;
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .ant-radio-button-wrapper-checked {
+      background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .ant-checkbox-wrapper {
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .cron-designer {
+      background: var(--bpm-surface-elevated) !important;
+      border-color: var(--bpm-border) !important;
+    }
+
+    .cron-row {
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .cron-result code {
+      background: var(--bpm-primary-bg) !important;
+      color: var(--bpm-primary) !important;
+    }
+  }
+
+  .job-log-drawer {
+    .ant-drawer-content,
+    .ant-drawer-body,
+    .ant-drawer-header {
+      background: var(--bpm-surface) !important;
+      border-color: var(--bpm-border) !important;
+    }
+
+    .ant-drawer-title {
+      color: var(--bpm-text) !important;
+    }
+
+    .ant-drawer-close {
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .ant-radio-button-wrapper {
+      background: var(--bpm-surface-elevated) !important;
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .ant-radio-button-wrapper-checked {
+      background: var(--bpm-primary-bg) !important;
+      border-color: var(--bpm-primary-border) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .ant-table,
+    .ant-table-container,
+    .ant-table-content,
+    .ant-table-body,
+    .ant-table-tbody > tr > td,
+    .ant-table-thead > tr > th {
+      background: var(--bpm-surface) !important;
+      border-color: var(--bpm-border) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .ant-table-thead > tr > th {
+      background: var(--bpm-surface-elevated) !important;
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .ant-table-tbody > tr:hover > td {
+      background: var(--bpm-surface-hover) !important;
+    }
+
+    .job-instance {
+      background: var(--bpm-surface-elevated) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+  }
+}
+
+/* 流程治理弹窗暗黑模式 */
+html.dark {
+  .bf-gov-modal {
+    .bf-gov-form-card,
+    .bf-gov-summary-card {
+      border-color: #3d3d3d !important;
+      background: #1d1d1d !important;
+    }
+
+    .bf-gov-tip,
+    .bf-gov-muted,
+    .bf-gov-summary-card span,
+    .bf-gov-field label {
+      color: #9aa3b2 !important;
+    }
+
+    .bf-gov-summary-card strong,
+    .bf-gov-section-title,
+    .bf-gov-list-main {
+      color: #e5e6eb !important;
+    }
+
+    .bf-gov-change-item,
+    .bf-gov-list-row {
+      background: #252525 !important;
+      color: #c9cdd4 !important;
+    }
+
+    .bf-gov-change-label {
+      color: #c9cdd4 !important;
+    }
+
+    .bf-gov-change-old {
+      color: #86909c !important;
+    }
+
+    .bf-gov-change-new {
+      color: #4db8ff !important;
+    }
+
+    .bf-gov-success-tip {
+      border: 1px solid #2b5a2b;
+      background: #17321e !important;
+      color: #73d13d !important;
+    }
+
+    .bf-gov-loading,
+    .bf-gov-empty {
+      color: #9aa3b2 !important;
+    }
+  }
+}
+
+/* 流程治理弹窗新增卡片与筛选暗黑适配 */
+html.dark {
+  .bf-gov-modal {
+    .bf-gov-kpi-card {
+      border-color: #3d3d3d !important;
+      background: #1d1d1d !important;
+    }
+
+    .bf-gov-kpi-card-name {
+      color: #e5e6eb !important;
+    }
+
+    .bf-gov-kpi-card-body {
+      color: #c9cdd4 !important;
+    }
+
+    .bf-gov-warning-tip {
+      border-color: #5c4a1f !important;
+      background: #332b15 !important;
+      color: #ffd666 !important;
+    }
+
+    .bf-gov-tab-count {
+      background: #132f45 !important;
+      color: #4db8ff !important;
+    }
+
+    .bf-gov-tab-count.is-danger {
+      background: #3a1d1d !important;
+      color: #ff7875 !important;
+    }
+
+    .bf-gov-summary-card strong.is-high {
+      color: #ff7875 !important;
+    }
+
+    .bf-gov-summary-card strong.is-medium {
+      color: #ffb65c !important;
+    }
+
+    .bf-gov-summary-card strong.is-low {
+      color: #73d13d !important;
+    }
+  }
+}
+
+/* ==================== 流程详情 / 流程全景：描述列表与信息面板暗黑修复 ==================== */
+html.dark {
+  .info-desc,
+  .flow-detail-desc {
+    .ant-descriptions-view {
+      background: #1d1d1d !important;
+      border-color: #2e2e2e !important;
+    }
+
+    .ant-descriptions-row > th,
+    .ant-descriptions-row > td {
+      border-color: #2e2e2e !important;
+    }
+
+    .ant-descriptions-item-label {
+      background: #232323 !important;
+      color: #9aa3b2 !important;
+      border-color: #2e2e2e !important;
+    }
+
+    .ant-descriptions-item-content {
+      background: #1d1d1d !important;
+      color: #e5e6eb !important;
+      border-color: #2e2e2e !important;
+    }
+  }
+
+  .detail-section-title,
+  .flow-detail-section-title {
+    color: #e5e6eb !important;
+  }
+
+  .detail-empty-text,
+  .flow-detail-empty-text {
+    background: #232323 !important;
+    color: #9aa3b2 !important;
+  }
+
+  .section-count,
+  .flow-detail-section-count,
+  .tab-count {
+    background: #132f45 !important;
+    color: #4db8ff !important;
+  }
+
+  .flow-detail-card-header {
+    border-bottom-color: #2e2e2e !important;
+  }
+
+  .flow-detail-info-scroll,
+  .flow-detail-info-card,
+  .flow-detail-card {
+    background: #1d1d1d !important;
+  }
+}
+
+/* ==================== 深色主题下后台基础布局与侧边菜单兜底 ==================== */
+html.dark {
+  .vben-default-layout {
+    background-color: #141414 !important;
+  }
+
+  .vben-default-layout .vben-simple-menu__parent.vben-menu-item-active,
+  .vben-default-layout .vben-simple-menu__parent.vben-menu-item-selected,
+  .vben-default-layout .vben-simple-menu .vben-menu-item-active,
+  .vben-default-layout .vben-simple-menu .vben-menu-item-selected,
+  .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-menu-item-active:not(.vben-menu-submenu),
+  .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-menu-item-selected:not(.vben-menu-submenu),
+  .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-simple-menu__parent.vben-menu-item-active {
+    background-color: #132f45 !important;
+    color: #4db8ff !important;
+  }
+
+  .vben-default-layout .vben-simple-menu__parent.vben-menu-item-active .app-iconify,
+  .vben-default-layout .vben-simple-menu__parent.vben-menu-item-selected .app-iconify,
+  .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-menu-item-active:not(.vben-menu-submenu) .app-iconify,
+  .vben-default-layout .scrollbar .vben-menu-dark.vben-menu-vertical .vben-menu-item-selected:not(.vben-menu-submenu) .app-iconify {
+    color: #4db8ff !important;
+  }
+}
+
+/* ==================== 深色主题下输入框前后缀与搜索按钮 ==================== */
+html.dark {
+  .ant-input-group-addon {
+    background: #232323 !important;
+    border-color: #3d3d3d !important;
+    color: #c9cdd4 !important;
+  }
+
+  .ant-input-group-addon .ant-btn {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: #c9cdd4 !important;
+  }
+
+  .ant-input-group-addon .ant-btn:hover {
+    color: #4db8ff !important;
+  }
+}
+
+/* ==================== 业务流程 AI 助手 ==================== */
+html.dark {
+  .bf-ai-assistant {
+    .bf-ai-launcher {
+      border-color: var(--bpm-primary-border) !important;
+      background: var(--bpm-primary-bg) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .bf-ai-panel {
+      border-color: var(--bpm-border) !important;
+      background: var(--bpm-surface) !important;
+    }
+
+    .bf-ai-header {
+      border-bottom-color: var(--bpm-border) !important;
+      background: var(--bpm-surface-elevated) !important;
+    }
+
+    .bf-ai-title {
+      color: var(--bpm-text) !important;
+    }
+
+    .bf-ai-tabs {
+      border-bottom-color: var(--bpm-border) !important;
+    }
+
+    .bf-ai-tab {
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .bf-ai-tab.is-active {
+      color: var(--bpm-primary) !important;
+      border-bottom-color: var(--bpm-primary) !important;
+    }
+
+    .bf-ai-chip,
+    .bf-ai-scope-btn,
+    .bf-ai-meta-item,
+    .bf-ai-issue-card,
+    .bf-ai-suggestion-card,
+    .bf-ai-clause-card,
+    .bf-ai-relation-card,
+    .bf-ai-template-card,
+    .bf-ai-architecture-card,
+    .bf-ai-history-item {
+      border-color: var(--bpm-border) !important;
+      background: var(--bpm-surface-elevated) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .bf-ai-feedback-btn {
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text-secondary) !important;
+      background: transparent !important;
+    }
+
+    .bf-ai-feedback-btn.is-active {
+      border-color: var(--bpm-primary-border) !important;
+      background: var(--bpm-primary-bg) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .bf-ai-node-link {
+      border-color: var(--bpm-primary-border) !important;
+      background: var(--bpm-primary-bg) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .bf-ai-history-title,
+    .bf-ai-template-title,
+    .bf-ai-clause-title {
+      color: var(--bpm-text) !important;
+    }
+
+    .bf-ai-history-meta,
+    .bf-ai-basis,
+    .bf-ai-inline-label,
+    .bf-ai-inline-hint,
+    .bf-ai-feedback-label,
+    .bf-ai-modal-tip {
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .bf-ai-diff-row {
+      background: var(--bpm-surface-elevated) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .bf-ai-diff-row.is-add {
+      background: rgba(0, 180, 42, 0.14) !important;
+    }
+
+    .bf-ai-diff-row.is-update {
+      background: rgba(250, 140, 22, 0.14) !important;
+    }
+
+    .bf-ai-diff-row.is-remove {
+      background: rgba(245, 63, 63, 0.14) !important;
+    }
+
+    .bf-ai-risk-alert {
+      border-color: rgba(0, 180, 42, 0.4) !important;
+      background: rgba(0, 180, 42, 0.12) !important;
+      color: #95de64 !important;
+    }
+
+    .bf-ai-risk-alert.is-medium {
+      border-color: rgba(250, 140, 22, 0.4) !important;
+      background: rgba(250, 140, 22, 0.12) !important;
+      color: #ffc069 !important;
+    }
+
+    .bf-ai-risk-alert.is-high {
+      border-color: rgba(245, 63, 63, 0.45) !important;
+      background: rgba(245, 63, 63, 0.14) !important;
+      color: #ff7875 !important;
+    }
+
+    .bf-ai-diff-title,
+    .bf-ai-section-title {
+      color: var(--bpm-text) !important;
+    }
+
+    .bf-ai-high-confirm,
+    .bf-ai-manual-tag {
+      color: #ff7875 !important;
+    }
+
+    .bf-ai-selected-box {
+      border-color: var(--bpm-primary-border) !important;
+      background: var(--bpm-primary-bg) !important;
+    }
+
+    .bf-ai-selected-node {
+      border-color: var(--bpm-primary-border) !important;
+      background: var(--bpm-surface) !important;
+      color: var(--bpm-text) !important;
+    }
+
+    .bf-ai-selected-empty {
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text-muted) !important;
+    }
+
+    .bf-ai-patch-modal .ant-modal-content {
+      background: var(--bpm-surface) !important;
+    }
+
+    .bf-ai-scope-btn.is-active {
+      border-color: var(--bpm-primary-border) !important;
+      background: var(--bpm-primary-bg) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .bf-ai-meta-value,
+    .bf-ai-issue-title,
+    .bf-ai-suggestion-title,
+    .bf-ai-section-title {
+      color: var(--bpm-text) !important;
+    }
+
+    .bf-ai-summary,
+    .bf-ai-issue-desc,
+    .bf-ai-check,
+    .bf-ai-issue {
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .bf-ai-issue-suggestion {
+      color: var(--bpm-primary) !important;
+    }
+
+    .bf-ai-issue-risk {
+      color: #ff7875 !important;
+    }
+
+    .ant-input,
+    .ant-input-affix-wrapper {
+      background: var(--bpm-input-bg) !important;
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text) !important;
+    }
+
+    .ant-input::placeholder {
+      color: var(--bpm-text-placeholder) !important;
+    }
+
+    .ant-btn-default {
+      background: var(--bpm-surface-elevated) !important;
+      border-color: var(--bpm-border-strong) !important;
+      color: var(--bpm-text-secondary) !important;
+    }
+
+    .ant-btn-default:hover {
+      border-color: var(--bpm-primary-border) !important;
+      color: var(--bpm-primary) !important;
+    }
+
+    .ant-tag {
+      border-color: var(--bpm-border-strong);
+    }
+  }
+}
+
+/* Vben5 Modal 容器补充：业务流程选择弹窗 */
+html.dark {
+  .business-flow-selector-modal {
+    background: #1d1d1d !important;
+    color: #c9cdd4 !important;
+  }
+  .business-flow-selector-modal .bfs-main,
+  .business-flow-selector-modal .bfs-list,
+  .business-flow-selector-modal .bfs-toolbar,
+  .business-flow-selector-modal .bfs-selected,
+  .business-flow-selector-modal .bfs-footer {
+    background: transparent !important;
+  }
+}
+
+
+/* ==================== BPMN 只读预览（BpmnPreviewViewer）暗黑适配 ==================== */
+html.dark .bpmn-preview-viewer .djs-container svg text,
+html.dark .bpmn-preview-viewer .djs-label,
+html.dark .bpmn-preview-viewer .djs-label tspan {
+  fill: #e5e6eb !important;
+}
+
+html.dark .bpmn-preview-viewer .djs-connection .djs-visual,
+html.dark .bpmn-preview-viewer .djs-connection .djs-visual path {
+  stroke: #9aa3b2 !important;
+}
+
+html.dark .bpmn-preview-viewer .djs-element.selected .djs-visual > :nth-child(1) {
+  stroke: #4db8ff !important;
+}
+
+html.dark .bpmn-preview-viewer .djs-container .djs-visual > path,
+html.dark .bpmn-preview-viewer .djs-container .djs-visual > path[fill='none'] {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ===== migrated from aiQuality/index.vue ===== */
+  html.dark .aq-hero {
+    border-color: #2a4260;
+    background: linear-gradient(120deg, #16263a 0%, #1b1b1b 70%, #1d1d1d 100%);
+  }
+  html.dark .aq-badge {
+    background: #112b47;
+    color: #69b1ff;
+  }
+  html.dark .aq-title,
+  .aq-kpi-value,
+  .aq-card-title,
+  .aq-gov-item strong {
+    color: #e5e7eb;
+  }
+  html.dark .aq-desc,
+  .aq-gov-item {
+    color: #c9cdd4;
+  }
+  html.dark .aq-kpi-label,
+  .aq-kpi-sub,
+  .aq-gov-hint {
+    color: #8c8c8c;
+  }
+  html.dark .aq-kpi-card,
+  .aq-card {
+    background: #1d1d1d;
+    border-color: #303030;
+  }
+
+/* ===== migrated from template/index.vue ===== */
+  html.dark .ft-hero {
+    border-color: #2a4260;
+    background: linear-gradient(120deg, #16263a 0%, #1b1b1b 70%, #1d1d1d 100%);
+  }
+  html.dark .ft-badge {
+    background: #112b47;
+    color: #69b1ff;
+  }
+  html.dark .ft-title,
+  .ft-stat-value,
+  .ft-tpl-name,
+  .ft-arch-name,
+  .ft-arch-group-title {
+    color: #e5e7eb;
+  }
+  html.dark .ft-desc,
+  .ft-stat-sub,
+  .ft-tpl-desc,
+  .ft-arch-desc,
+  .ft-arch-group-items,
+  .ft-preview-desc,
+  .ft-preview-info {
+    color: #c9cdd4;
+  }
+  html.dark .ft-stat-label,
+  .ft-tpl-code,
+  .ft-tpl-meta,
+  .ft-arch-code,
+  .ft-tpl-footer,
+  .ft-arch-footer,
+  .ft-preview-code {
+    color: #8c8c8c;
+  }
+  html.dark .ft-stat-card,
+  .ft-main-card,
+  .ft-tpl-card,
+  .ft-arch-card {
+    background: #1d1d1d;
+    border-color: #303030;
+  }
+  html.dark .ft-tag,
+  .ft-arch-group {
+    background: #27272a;
+    color: #c9cdd4;
+  }
+  html.dark .ft-arch-group-items span {
+    background: #1d1d1d;
+    border-color: #303030;
+    color: #c9cdd4;
+  }
+  html.dark .ft-tpl-footer,
+  .ft-arch-footer,
+  .ft-preview-meta,
+  .ft-preview-info {
+    border-color: #303030;
+  }
+  html.dark .ft-rec-banner {
+    background: #112b47;
+    color: #69b1ff;
+  }
+
+/* ===== migrated from relation/index.vue ===== */
+  html.dark .fr-empty {
+    background: rgba(29, 29, 29, 0.96) !important;
+  }
+  html.dark .fr-cycle-item.is-clickable:hover {
+    color: #ffb65c;
+  }
+  html.dark .fr-dot {
+    background: #2b2b2b;
+    border-color: #4e5969;
+  }
+  html.dark .fr-dot.is-up {
+    background: #162433;
+    border-color: #4db8ff;
+  }
+  html.dark .fr-dot.is-down {
+    background: #3a2a17;
+    border-color: #ffb65c;
+  }
+  html.dark .fr-dot.is-published {
+    background: #17321e;
+    border-color: #73d13d;
+  }
+  html.dark .fr-dot.is-draft {
+    background: #2b2b2b;
+    border-color: #6b7280;
+  }
+  html.dark .fr-dot.is-review {
+    background: #132f45;
+    border-color: #4db8ff;
+  }
+  html.dark .fr-dot.is-rejected {
+    background: #3b1b1c;
+    border-color: #ff7875;
+  }
