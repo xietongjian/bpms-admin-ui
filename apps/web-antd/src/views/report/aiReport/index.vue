@@ -68,8 +68,8 @@ const gridOptions: VxeGridProps = {
         // 左侧列表禁用分页，vxe-table 按 response.list 解析或直接接收数组，
         // 而接口返回的是 { rows, total }，需取出 rows 才能渲染
         const result = await getReportSqlPagerModel({
-          pageNum: 1,
-          pageSize: 100,
+          query: { pageNum: 1, pageSize: 100 },
+          entity: {},
         });
         return result?.rows ?? [];
       },

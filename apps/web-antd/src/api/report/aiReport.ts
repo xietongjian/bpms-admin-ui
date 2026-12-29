@@ -32,16 +32,9 @@ export interface SqlResult {
   tables?: string[];
 }
 
-/** AI 报表 SQL 分页列表 */
+/** AI 报表 SQL 分页列表（调用方已组装 { query, entity }） */
 export const getReportSqlPagerModel = (params: any) => {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = { ...params };
-  delete entity.pageNum;
-  delete entity.pageSize;
-  return requestClient.post<any>(Api.GetReportSqlPagerModel, { entity, query });
+  return requestClient.post(Api.GetReportSqlPagerModel, params);
 };
 
 /** AI 根据用户自然语言生成 SQL */
@@ -74,12 +67,12 @@ export const aiReportSaveOrUpdate = (params: {
   name: string;
   sql: string;
 }) => {
-  return requestClient.post<any>(Api.AiReportSaveOrUpdate, params);
+  return requestClient.post(Api.AiReportSaveOrUpdate, params);
 };
 
 /** 删除报表 */
 export const deleteAiReportSqlById = (id: string) => {
-  return requestClient.post<any>(`${Api.AiReportSqlDeleteById}/${id}`, {});
+  return requestClient.post(`${Api.AiReportSqlDeleteById}/${id}`, {});
 };
 
 /** 导出报表数据为 Excel（后端返回二进制流） */
@@ -87,7 +80,7 @@ export const exportAiReportExcel = async (
   sql: string,
   fileName: string = '报表',
 ) => {
-  const blob = await requestClient.post<any>(
+  const blob = await requestClient.post(
     Api.AiReportExportExcel,
     { sql },
     { responseReturn: 'body', responseType: 'blob' },

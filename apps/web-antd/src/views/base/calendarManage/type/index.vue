@@ -1,19 +1,25 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
 import { Page } from '@vben/common-ui';
+
 import { Button, message } from 'ant-design-vue';
-import { PerEnum } from '#/enums/perEnum';
+
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { calendarTypeColumns, searchFormSchema } from './calendarType.data';
-import CalendarTypeModal from './CalendarTypeModal.vue';
-import CalendarTypeRemarkModal from './CalendarTypeRemarkModal.vue';
 import {
   deleteCalendarTypeById,
   getCalendarTypePage,
 } from '#/api/base/calendarManage/calendarType.api';
+import { PerEnum } from '#/enums/perEnum';
+
+import { calendarTypeColumns, searchFormSchema } from './calendarType.data';
+import CalendarTypeModal from './CalendarTypeModal.vue';
+import CalendarTypeRemarkModal from './CalendarTypeRemarkModal.vue';
 
 const PerPrefix = 'CalendarType:';
 
@@ -48,8 +54,10 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getCalendarTypePage({
-          pageIndex: page.currentPage - 1,
-          pageSize: page.pageSize,
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
           entity: formValues || {},
         });
       },
@@ -148,10 +156,10 @@ function handleSuccess() {
         <VbenTableAction align="center" :actions="createActions(row)" />
       </template>
     </BasicTable>
-    <CalendarTypeModal ref="calendarTypeModalRef" @onSuccess="handleSuccess" />
+    <CalendarTypeModal ref="calendarTypeModalRef" @on-success="handleSuccess" />
     <CalendarTypeRemarkModal
       ref="calendarTypeRemarkModalRef"
-      @onSuccess="handleSuccess"
+      @on-success="handleSuccess"
     />
   </Page>
 </template>

@@ -1,30 +1,6 @@
-<template>
-  <Page auto-content-height>
-    <Grid table-title="流程实例查询">
-      <template #processStatus="{ row }">
-        <Tag :color="processStatusMap[row.processStatus]?.color">
-          {{
-            processStatusMap[row.processStatus]?.label ||
-            row.processStatus ||
-            '-'
-          }}
-        </Tag>
-      </template>
-      <template #processCategory="{ row }">
-        <Tag :color="processCategoryMap[row.processCategory]?.color">
-          {{
-            processCategoryMap[row.processCategory]?.label ||
-            row.processCategory ||
-            '-'
-          }}
-        </Tag>
-      </template>
-    </Grid>
-  </Page>
-</template>
-
 <script lang="ts" setup>
 import type { VbenFormProps } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { Page } from '@vben/common-ui';
@@ -67,9 +43,11 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getListByPage({
-          ...(formValues || {}),
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity: formValues || {},
         });
       },
     },
@@ -79,3 +57,28 @@ const gridOptions: VxeGridProps = {
 
 const [Grid] = useVbenVxeGrid({ formOptions, gridOptions });
 </script>
+
+<template>
+  <Page auto-content-height>
+    <Grid table-title="流程实例查询">
+      <template #processStatus="{ row }">
+        <Tag :color="processStatusMap[row.processStatus]?.color">
+          {{
+            processStatusMap[row.processStatus]?.label ||
+            row.processStatus ||
+            '-'
+          }}
+        </Tag>
+      </template>
+      <template #processCategory="{ row }">
+        <Tag :color="processCategoryMap[row.processCategory]?.color">
+          {{
+            processCategoryMap[row.processCategory]?.label ||
+            row.processCategory ||
+            '-'
+          }}
+        </Tag>
+      </template>
+    </Grid>
+  </Page>
+</template>

@@ -60,35 +60,33 @@ export const getCustomColumnsByFormId = (params: any) => {
 
 // 根据表单编码查询表单列
 export const getCustomColumnsByFormCode = (params: any) => {
-  return requestClient.get(`${Api.GetCustomColumnsByFormCode}/${params.formCode}`);
+  return requestClient.get(
+    `${Api.GetCustomColumnsByFormCode}/${params.formCode}`,
+  );
 };
 
-// 查询自定义表单报表数据列表
+// 查询自定义表单报表数据列表（调用方已组装 { query, entity }）
 export const getPagerModelCustomData = (params: any) => {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = { ...params };
-  delete entity.pageNum;
-  delete entity.pageSize;
-  const queryParam = { entity, query };
-  return requestClient.post(Api.GetPagerModelCustomData, queryParam);
+  return requestClient.post(Api.GetPagerModelCustomData, params);
 };
 
 // 下载Excel待办，已办 taskFinishFlag： true已办  false待办
 export const downloadTaskProcessDetail = (params: any) => {
-  const entity = params || {};
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-  }
-  // FIXME 未引入 qs，暂时拼空参数
-  const comValue = '';
+  const entity = { ...params };
+  delete entity.pageNum;
+  delete entity.pageSize;
+  const search = new URLSearchParams();
+  Object.entries(entity).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    search.append(
+      key,
+      typeof value === 'string' ? value : (JSON.stringify(value) ?? ''),
+    );
+  });
 
   const downUrl = `${
     import.meta.env.VITE_GLOB_API_URL + Api.DownloadTaskProcessDetail
-  }?${comValue}`;
+  }?${search.toString()}`;
 
   doDownload(downUrl);
 

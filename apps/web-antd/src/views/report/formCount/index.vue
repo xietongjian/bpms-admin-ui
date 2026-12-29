@@ -105,14 +105,18 @@ const gridOptions: VxeGridProps = {
         delete values.uidSelector;
 
         return await getPagerModelCustomData({
-          ...values,
-          formId,
-          launchCompanyId,
-          launchDepartmentId,
-          superDepartmentId,
-          uid,
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity: {
+            ...values,
+            formId,
+            launchCompanyId,
+            launchDepartmentId,
+            superDepartmentId,
+            uid,
+          },
         });
       },
     },

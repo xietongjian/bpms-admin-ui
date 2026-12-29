@@ -52,7 +52,7 @@ const [YearModal, yearModalApi] = useVbenModal({
     if (isOpen) {
       const data = yearModalApi.getData() as
         | undefined
-        | { currentType: any; isUpdate: boolean; record: any; };
+        | { currentType: any; isUpdate: boolean; record: any };
       await yearFormApi.resetForm();
       if (data?.record) {
         await yearFormApi.setValues(data.record);
@@ -162,10 +162,14 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getCalendarYearPage({
-          ...formValues,
-          typeCode: selectedType.value?.type,
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity: {
+            ...formValues,
+            typeCode: selectedType.value?.type,
+          },
         });
       },
     },
@@ -190,7 +194,10 @@ async function reload() {
 async function fetchCalendarTypes() {
   typeLoading.value = true;
   try {
-    const res = await getCalendarTypePage({ pageNum: 1, pageSize: 999 });
+    const res = await getCalendarTypePage({
+      query: { pageNum: 1, pageSize: 999 },
+      entity: {},
+    });
     calendarTypes.value = res?.rows || res?.result?.items || [];
     if (calendarTypes.value.length > 0) {
       selectedType.value = calendarTypes.value[0];
@@ -261,7 +268,11 @@ onMounted(() => {
     <div class="h-full bg-card">
       <BasicTable table-title="日历维护">
         <template #toolbar-tools>
-          <Button type="primary" :disabled="!selectedType" @click="handleCreate">
+          <Button
+            type="primary"
+            :disabled="!selectedType"
+            @click="handleCreate"
+          >
             新建日历
           </Button>
         </template>

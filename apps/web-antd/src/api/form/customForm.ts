@@ -28,17 +28,14 @@ export const getCustomPagerModel = (params: any) => {
   return requestClient.post(Api.GetCustomPagerModel, params);
 };
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const pageList = (params: any) => {
-  const { query, entity } = params || {};
-  const queryParam = { query: query || {}, entity: entity || {} };
-  return requestClient.post(Api.GetCustomPagerModel, queryParam);
+  return requestClient.post(Api.GetCustomPagerModel, params);
 };
 
-// 加载自定义 - 表单定义数据
+// 加载自定义 - 表单定义数据（调用方已组装 { query, entity }）
 export const getFormInfoDefPagerModel = (params: any) => {
-  const { query, entity } = params || {};
-  const queryParam = { query: query || {}, entity: entity || {} };
-  return requestClient.post(Api.GetFormInfoDefPagerModel, queryParam);
+  return requestClient.post(Api.GetFormInfoDefPagerModel, params);
 };
 
 // 根据表单定义id获取数据

@@ -1684,3 +1684,17 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 3. **制度管理逻辑修复**：`api/institution/institution.ts` 补 `publishInstitutionVersion` / `revokeInstitution` / `deleteInstitutionDraft` / `getInstitutionRelationsByInstitution`，列表接口按新规范直接透传 `{ query, entity }` 并加 JSON 解析容错；`views/institution/institutionManagement/index.vue` 按原项目补齐「发布 / 废止 / 删除草稿」操作与关联架构/流程影响提示、按状态与权限控制操作项。
 4. **报表导出修复**：`api/report/flowCount.ts` 恢复 `downloadMyProcessDetail` / `downloadTaskProcessDetail` 的筛选条件 URL 序列化（原项目 `qs.stringify(entity)`；新项目未安装 `qs`，改用原生 `URLSearchParams` 等价实现）。
 5. **验证**：`eslint` 0 error；`vue-tsc` 本次改动文件 0 类型错误（历史遗留错误未纳入）；`pnpm build:antd` 通过；`scripts/verify-round75.mjs` 亮暗双模式回归 0 console error / 0 HTTP 4xx/5xx，已办台账切换请求 `flow/form/record/getApprovedTaskInstVoPagerModel` 与原项目一致。
+
+## 第七十六轮（2026-12-29）：新旧 API 端点/方法运行时核验与已迁移功能缺口补齐
+
+1. **端点与方法差异核验**：通过 `scripts/audit-api-gaps.mjs`、`scripts/audit-api-methods.mjs` 比对新旧项目 816 / 781 个端点，并对 `/dragon-api` 真实后端做只读探测，锁定并修复真实缺陷：
+   - `api/process/process.ts`：`StopProcess` 由 `/flow/front/operate/stopProcess`（404）修正为原项目 `/flow/operate/stopProcess`；`DelFormDraftById` 由 `/flow/front/form/process/delFormDraftById`（404）修正为 `/flow/operate/delFormDraftById`，恢复终止流程与删除草稿功能。
+   - `api/base/calendarManage/calendarMaintain.api.ts`：`deleteCalendarYear` 由 POST（405）改为原项目 GET；同步修正日历类型/日历分配/日历维护三页 `pageIndex` 误传导致的分页失效，调用处统一组装 `{ query: { pageNum, pageSize }, entity }`，API 层直接透传。
+   - 未照搬旧项目差异：门户看板 `update`/`delete` 新项目 POST 与当前后端一致（旧项目 PUT/DELETE 返回 405），保留新实现。
+2. **按原项目逻辑补齐已迁移页面功能（Vben5 写法）**：
+   - `api/org/personal.ts` 补 `saveSignatureImg`；`views/privilege/account/setting/BaseSetting.vue` + `data.ts` 清除 Vben2 demo 测试字段与假数据，按原项目改为只读展示姓名/工号/联系电话/邮箱/所属公司/所属部门，复用已迁移的 `Esign` 组件实现手写签名即时保存（避免挂载回填重复提交）。
+   - `api/bpm/businessFlowModelinfo.ts` 补 `getBusinessFlowModelinfoStats`（GET）；`views/bpm/businessFlowModelinfo/index.vue` 树头按原项目补「已关联 X/Y」统计徽标与 Tooltip，使用 `bg-primary/10 text-primary` 语义色。
+   - `api/flowoperation/MongoManagement.ts` 补 `syncFlowFileInfo`，`views/flowoperation/mongoManagement/index.vue` 补「系统附件管理」同步项（value 9）。
+   - `api/report/formCount.ts` 修复 `downloadTaskProcessDetail` 的 `FIXME` 空参数导出，改用原生 `URLSearchParams` 等价序列化筛选条件。
+3. **调用链参数组装收敛（延续第 75 轮规范）**：清理 `api/form/bizForm.ts`、`api/form/customForm.ts` 中 4 处已组装 `{ query, entity }` 后的二次组装；将 `api/ai/formComponentInfo.ts`、`api/flow/externalDatabase.ts`、`api/flow/externalSystem.ts`、`api/report/aiReport.ts`、`api/report/formCount.ts`、`api/search/task.ts`、`api/search/execution.ts` 及对应 10 个调用处收敛为「调用处组装 `{ query, entity }`，API 层仅透传或做必要字段归一化」。
+4. **验证**：`oxlint` 0 error、`eslint` 0 error、`stylelint` 0 error；`vue-tsc` 本轮新增代码 0 类型错误（历史遗留未纳入）；`pnpm build:antd` 11/11 通过；`scripts/verify-round76.mjs` 17 个受影响页面亮/暗双模式共 34 项全部 0 console error / 0 HTTP 4xx/5xx，统计徽标「已关联 4/66」、账号设置字段与附件同步项断言通过（冷启动首屏延迟经 `scripts/verify-r76-modelinfo.mjs` 单独复核通过）。

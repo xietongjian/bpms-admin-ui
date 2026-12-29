@@ -9,25 +9,11 @@ enum Api {
 }
 
 /**
- * 组装分页参数：后端要求 { query, entity }
- */
-function buildPageParams(params: any) {
-  const query = {
-    pageNum: params?.pageNum || 1,
-    pageSize: params?.pageSize || 10,
-  };
-  const entity = { ...(params || {}) };
-  delete entity.pageNum;
-  delete entity.pageSize;
-  return { entity, query };
-}
-
-/**
- * 日历类型分页
+ * 日历类型分页（调用方已组装 { query, entity }）
  * @param params
  */
 export async function getCalendarTypePage(params: any) {
-  return requestClient.post<any>(Api.Page, buildPageParams(params));
+  return requestClient.post(Api.Page, params);
 }
 
 /**
@@ -35,7 +21,9 @@ export async function getCalendarTypePage(params: any) {
  * @param params
  */
 export async function saveOrUpdateCalendarType(params: any) {
-  return requestClient.post<any>(Api.SaveOrUpdate, params, { responseReturn: 'body' });
+  return requestClient.post(Api.SaveOrUpdate, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -43,7 +31,9 @@ export async function saveOrUpdateCalendarType(params: any) {
  * @param params
  */
 export async function updateCalendarTypeRemark(params: any) {
-  return requestClient.post<any>(Api.UpdateRemark, params, { responseReturn: 'body' });
+  return requestClient.post(Api.UpdateRemark, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -51,7 +41,11 @@ export async function updateCalendarTypeRemark(params: any) {
  * @param id
  */
 export async function deleteCalendarTypeById(id: string) {
-  return requestClient.post<any>(`${Api.DeleteById}${id}`, {}, { responseReturn: 'body' });
+  return requestClient.post(
+    `${Api.DeleteById}${id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }
 
 /**
@@ -59,5 +53,5 @@ export async function deleteCalendarTypeById(id: string) {
  * @param ids
  */
 export async function deleteCalendarTypeBatch(ids: string[]) {
-  return requestClient.post<any>(Api.DeleteBatch, ids, { responseReturn: 'body' });
+  return requestClient.post(Api.DeleteBatch, ids, { responseReturn: 'body' });
 }

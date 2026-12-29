@@ -1,20 +1,24 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-import type { Recordable } from '@vben/types';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
-import { ColPage } from '@vben/common-ui';
-import { Button, message } from 'ant-design-vue';
-import { PerEnum } from '#/enums/perEnum';
-import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import type { Recordable } from '@vben/types';
 
-import { assignmentColumns, searchFormSchema } from './calendarAssign.data';
-import AssignCalendarModal from './AssignCalendarModal.vue';
-import OrgTree from '#/views/components/leftTree/OrgTree.vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { ref } from 'vue';
+
+import { ColPage } from '@vben/common-ui';
+
+import { Button, message } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deleteCalendarYearOrgById,
   getCalendarYearOrgPage,
 } from '#/api/base/calendarManage/calendarAssign.api';
+import OrgTree from '#/views/components/leftTree/OrgTree.vue';
+
+import AssignCalendarModal from './AssignCalendarModal.vue';
+import { assignmentColumns, searchFormSchema } from './calendarAssign.data';
 
 const PerPrefix = 'CalendarAssign:';
 
@@ -48,15 +52,17 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
-        const params: any = {
-          ...formValues,
-          pageIndex: page.currentPage - 1,
-          pageSize: page.pageSize,
-        };
+        const entity: any = { ...formValues };
         if (selectedOrg.value?.id) {
-          params.orgId = selectedOrg.value.id;
+          entity.orgId = selectedOrg.value.id;
         }
-        return await getCalendarYearOrgPage(params);
+        return await getCalendarYearOrgPage({
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity,
+        });
       },
     },
   },
@@ -93,8 +99,8 @@ async function handleDelete(record: Recordable<any>) {
     await deleteCalendarYearOrgById(record.id);
     message.success('删除成功');
     await tableApi.reload();
-  } catch (e: any) {
-    message.error(e?.message || '删除失败');
+  } catch (error: any) {
+    message.error(error?.message || '删除失败');
   }
 }
 
@@ -138,13 +144,21 @@ function handleSuccess() {
   >
     <template #left>
       <div class="mr-2 h-full bg-card">
-        <OrgTree class="h-full" :need-select-node="true" @select="handleOrgSelect" />
+        <OrgTree
+          class="h-full"
+          :need-select-node="true"
+          @select="handleOrgSelect"
+        />
       </div>
     </template>
     <div class="h-full bg-card">
       <BasicTable table-title="日历分配">
         <template #toolbar-tools>
-          <Button type="primary" :disabled="!selectedOrg?.id" @click="handleAssign">
+          <Button
+            type="primary"
+            :disabled="!selectedOrg?.id"
+            @click="handleAssign"
+          >
             分配日历
           </Button>
         </template>

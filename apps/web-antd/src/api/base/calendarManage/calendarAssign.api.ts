@@ -10,25 +10,11 @@ enum Api {
 }
 
 /**
- * 组装分页参数：后端要求 { query, entity }
- */
-function buildPageParams(params: any) {
-  const query = {
-    pageNum: params?.pageNum || 1,
-    pageSize: params?.pageSize || 10,
-  };
-  const entity = { ...(params || {}) };
-  delete entity.pageNum;
-  delete entity.pageSize;
-  return { entity, query };
-}
-
-/**
- * 日历分配分页
+ * 日历分配分页（调用方已组装 { query, entity }）
  * @param params
  */
 export async function getCalendarYearOrgPage(params: any) {
-  return requestClient.post<any>(Api.CalendarYearOrgPage, buildPageParams(params));
+  return requestClient.post(Api.CalendarYearOrgPage, params);
 }
 
 /**
@@ -36,7 +22,9 @@ export async function getCalendarYearOrgPage(params: any) {
  * @param params
  */
 export async function saveCalendarYearOrg(params: any) {
-  return requestClient.post<any>(Api.CalendarYearOrgSaveOrUpdate, params, { responseReturn: 'body' });
+  return requestClient.post(Api.CalendarYearOrgSaveOrUpdate, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -44,7 +32,9 @@ export async function saveCalendarYearOrg(params: any) {
  * @param params
  */
 export async function updateCalendarYearOrgRemark(params: any) {
-  return requestClient.post<any>(Api.CalendarYearOrgUpdateRemark, params, { responseReturn: 'body' });
+  return requestClient.post(Api.CalendarYearOrgUpdateRemark, params, {
+    responseReturn: 'body',
+  });
 }
 
 /**
@@ -52,19 +42,23 @@ export async function updateCalendarYearOrgRemark(params: any) {
  * @param id
  */
 export async function deleteCalendarYearOrgById(id: string) {
-  return requestClient.post<any>(`${Api.CalendarYearOrgDeleteById}${id}`, {}, { responseReturn: 'body' });
+  return requestClient.post(
+    `${Api.CalendarYearOrgDeleteById}${id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 }
 
 /**
  * 获取日历类型列表
  */
 export async function getCalendarTypeList() {
-  return requestClient.post<any>(Api.CalendarTypeList, {});
+  return requestClient.post(Api.CalendarTypeList, {});
 }
 
 /**
  * 获取可用日历列表
  */
 export async function getAvailableCalendarList() {
-  return requestClient.post<any>(Api.CalendarYearList, {});
+  return requestClient.post(Api.CalendarYearList, {});
 }

@@ -5,9 +5,18 @@ enum Api {
   SaveOrUpdate = '/flow/bpm/businessFlowModelinfo/saveOrUpdate',
   Delete = '/flow/bpm/businessFlowModelinfo/delete',
   ListAll = '/flow/bpm/businessFlowModelinfo/listAll',
+  Stats = '/flow/bpm/businessFlowModelinfo/stats',
 }
 
 export const getAllBusinessFlowModelinfo = () => requestClient.get(Api.ListAll);
+
+export const getBusinessFlowModelinfoStats = () =>
+  requestClient.get<{
+    linkedFlows: number;
+    totalAssociations: number;
+    totalFlows: number;
+    unlinkedFlows: number;
+  }>(Api.Stats);
 
 // 获取子表单列表数据
 export function getBusinessModelInfoByBusinessFlowId(params: any) {

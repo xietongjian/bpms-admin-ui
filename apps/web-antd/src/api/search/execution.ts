@@ -16,12 +16,8 @@ function normalizeApprover(entity: Record<string, any>) {
  * 流程实例查询（全局搜索-执行）
  */
 export const getListByPage = (params?: Record<string, any>) => {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = normalizeApprover({ ...params });
-  delete entity.pageNum;
-  delete entity.pageSize;
-  return requestClient.post<any>(Api.PageList, { entity, query });
+  return requestClient.post(Api.PageList, {
+    ...params,
+    entity: normalizeApprover({ ...params?.entity }),
+  });
 };

@@ -9,7 +9,7 @@ enum Api {
   GetAppingTasksPagerModel = '/flow/query/getAppingTasksPagerModel',
   GetApps = '/flow/base/app/getApps',
   Complete = '/flow/front/operate/complete', // 审批
-  StopProcess = '/flow/front/operate/stopProcess', // 终止
+  StopProcess = '/flow/operate/stopProcess', // 终止
   UnClaimTask = '/flow/front/operate/unClaimTask', // 反签收
   ClaimTask = '/flow/front/operate/claimTask', // 签收
   HoldTask = '/flow/front/operate/holdTask', // 暂存
@@ -39,7 +39,7 @@ enum Api {
   // /flow/form/biz/getBizInfoByModelKey
   GetDraftPageList = '/flow/query/getFormDraftPagerModelByQuery',
   GetMyCommonlyList = '/flow/query/getMyCommonlyProcess',
-  DelFormDraftById = '/flow/front/form/process/delFormDraftById',
+  DelFormDraftById = '/flow/operate/delFormDraftById',
   GetCustomApproveSettings = '/flow/front/query/getUserTaskNextSequenceUser',
   CheckFetchBack = '/flow/front/query/checkFetchBack',
   GetCommentInfoByTaskId = '/flow/front/query/getCommentInfoByTaskId',

@@ -47,9 +47,11 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getFormComponentInfoPage({
-          ...formValues,
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity: formValues || {},
         });
       },
     },

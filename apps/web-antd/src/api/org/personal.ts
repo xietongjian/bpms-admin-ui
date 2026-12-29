@@ -17,6 +17,7 @@ enum Api {
   PersonalPageListShowRows = '/flow/org/prodPersonal/getPagerModelShowRoles',
   ResetPassword = '/flow/org/personal/resetPassword',
   SaveOrUpdate = '/flow/org/personal/saveOrUpdate',
+  SaveSignatureImg = '/flow/org/personal/saveSignatureImg',
   SetLeaderCode = '/flow/org/personal/setLeaderCode',
   SyncAllPersonal = '/flow/sync/personal/syncAllPersonal',
   SyncPersonalById = '/flow/sync/personal/syncPersonalById',
@@ -73,6 +74,9 @@ export const getByCodes = (params: Array<string>) =>
 
 export const getCurrUserSignatureImg = () =>
   requestClient.get(Api.GetCurrUserSignatureImg);
+
+export const saveSignatureImg = (params: { signatureImg: string }) =>
+  requestClient.post(Api.SaveSignatureImg, params, { responseReturn: 'body' });
 
 export const syncPersonalById = (params: any) =>
   requestClient.post(

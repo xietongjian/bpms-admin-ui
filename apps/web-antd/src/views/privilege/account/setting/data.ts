@@ -1,5 +1,9 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import { markRaw } from 'vue';
+
 import { z } from '#/adapter/form';
+import Esign from '#/views/components/common/widgets/esign/index.vue';
 
 export interface ListItem {
   key: string;
@@ -22,7 +26,7 @@ export const settingList = [
     name: '安全设置',
     component: 'SecureSetting',
   },
-/*  {
+  /*  {
     key: '3',
     name: '账号绑定',
     component: 'AccountBind',
@@ -34,128 +38,59 @@ export const settingList = [
   },*/
 ];
 
-// 基础设置 form
-export const baseSetSchemas: FormSchema[] = [
-  {
-    fieldName: 'realName',
-    component: 'Input',
-    label: '姓名',
-    formItemClass: 'col-span-2',
-  },
-/*  {
-    fieldName: 'introduction',
-    component: 'Textarea',
-    label: '个人简介',
-    colProps: { span: 18 },
-  },*/
-  {
-    fieldName: 'tel',
-    component: 'Input',
-    label: '联系电话',
-    formItemClass: 'col-span-2',
-  },
-  {
-    fieldName: 'email',
-    component: 'Input',
-    label: '邮箱',
-    formItemClass: 'col-span-2',
-  },
-  {
-    fieldName: 'address',
-    component: 'Input',
-    label: '所在地区',
-    formItemClass: 'col-span-2',
-  },
-  {
-    fieldName: 'address',
-    component: 'Divider',
-    label: '组件测试',
-    componentProps: {
-      class: 'border-red-500/20 ',
+// 基础设置 form（按原项目逻辑：只读展示登录用户信息 + 手写签名即时保存）
+export function createBaseSetSchemas(
+  onSignatureChange: (value: string) => void,
+): FormSchema[] {
+  return [
+    {
+      fieldName: 'realName',
+      component: 'Input',
+      label: '姓名',
+      componentProps: { disabled: true },
     },
-    formItemClass: 'col-span-3',
-  },
-  {
-    fieldName: 'testCompanySelector',
-    component: 'OrgSelector',
-    label: '公司选择-下拉-单选',
-    componentProps: {
-      placeholder: '请选择组织',
-      multiple: false,
-      type: 'company',
-      selectOnModal: false,
+    {
+      fieldName: 'userNo',
+      component: 'Input',
+      label: '工号',
+      componentProps: { disabled: true },
     },
-    formItemClass: '',
-  },
-  {
-    fieldName: 'testCompanySelector1',
-    component: 'OrgSelector',
-    label: '公司选择-下拉-多选',
-    componentProps: {
-      placeholder: '请选择组织',
-      multiple: true,
-      type: 'company',
-      modelValue: [{
-        id: '1', value: '1', type: 'company',
-      },{
-        id: '2', value: '2', type: 'company',
-      }]
+    {
+      fieldName: 'tel',
+      component: 'Input',
+      label: '联系电话',
+      componentProps: { disabled: true },
     },
-    formItemClass: '',
-  },
-  {
-    fieldName: 'testCompanySelectorModal',
-    component: 'OrgSelector',
-    label: '公司选择-弹窗',
-    componentProps: {
-      placeholder: '请选择组织',
-      multiple: true,
-      type: 'company',
-      modelValue: [{
-        id: '1', value: '1', type: 'company',
-      },{
-        id: '2', value: '2', type: 'company',
-      }]
+    {
+      fieldName: 'email',
+      component: 'Input',
+      label: '邮箱',
+      componentProps: { disabled: true },
     },
-    formItemClass: '',
-  },
-  {
-    fieldName: 'testOrgSelectorModal',
-    component: 'OrgSelector',
-    label: '组织选择-弹窗',
-    componentProps: {
-      placeholder: '请选择组织',
-      multiple: true,
-      type: 'org',
-      closeOnSelect: false,
-      selectOnModal: true,
-      modelValue: [{
-        id: '001', value: '1', type: 'company',
-      },{
-        id: '002', value: '2', type: 'company',
-      }]
-    }
-  },
-  {
-    fieldName: 'personalSelector',
-    component: 'PersonalSelector',
-    label: '测试人员选择',
-    componentProps: {
-      placeholder: '请选择人员',
-      multiple: true,
-      type: 'personal',
-      closeOnSelect: false,
-      selectOnModal: true,
+    {
+      fieldName: 'companyName',
+      component: 'Input',
+      label: '所属公司',
+      componentProps: { disabled: true },
     },
-    rules: 'selectRequired'
-  },
-  {
-    fieldName: 'iconSelector',
-    component: 'IconPicker',
-    label: '人员选择',
-    // value: 'ant-design:link-outlined'
-  },
-];
+    {
+      fieldName: 'deptName',
+      component: 'Input',
+      label: '所属部门',
+      componentProps: { disabled: true },
+    },
+    {
+      fieldName: 'signatureImg',
+      label: '手写签名',
+      component: markRaw(Esign),
+      componentProps: {
+        onChange: onSignatureChange,
+      },
+      help: '点击编辑签名，保存后立即生效',
+      formItemClass: 'col-span-2',
+    },
+  ];
+}
 
 // 安全设置 list
 export const secureSettingList: ListItem[] = [
@@ -165,7 +100,7 @@ export const secureSettingList: ListItem[] = [
     description: '当前密码强度：：强',
     extra: '修改',
   },
-  /*{
+  /* {
     key: '2',
     title: '密保手机',
     description: '已绑定手机：：138****8293',
@@ -247,12 +182,12 @@ export const passwordFormSchema: FormSchema[] = [
       placeholder: '当前密码',
     },
     rules: z
-        .string({
-          required_error: '密码不能为空！'
-        })
-        .min(6, "长度必需在6-32之间！")
-        .max(32, "长度必需在6-32之间！")
-        .regex(new RegExp('[^\\u4e00-\\u9fa5]+'), "密码不能输入汉字！"),
+      .string({
+        required_error: '密码不能为空！',
+      })
+      .min(6, '长度必需在6-32之间！')
+      .max(32, '长度必需在6-32之间！')
+      .regex(/[^\u4E00-\u9FA5]+/, '密码不能输入汉字！'),
   },
   {
     fieldName: 'passwordNew',
@@ -262,12 +197,12 @@ export const passwordFormSchema: FormSchema[] = [
       placeholder: '新密码',
     },
     rules: z
-        .string({
-          required_error: '密码不能为空！'
-        })
-        .min(6, "长度必需在6-32之间！")
-        .max(32, "长度必需在6-32之间！")
-        .regex(new RegExp('[^\\u4e00-\\u9fa5]+'), "密码不能输入汉字！"),
+      .string({
+        required_error: '密码不能为空！',
+      })
+      .min(6, '长度必需在6-32之间！')
+      .max(32, '长度必需在6-32之间！')
+      .regex(/[^\u4E00-\u9FA5]+/, '密码不能输入汉字！'),
   },
   {
     fieldName: 'confirmPassword',
@@ -277,14 +212,14 @@ export const passwordFormSchema: FormSchema[] = [
       rules(values) {
         const { passwordNew } = values;
         return z
-            .string({
-              required_error: "确认密码不能为空"
-            })
-            .min(1, "长度必需在6-32之间！")
-            .max(32, '长度必需在6-32之间！')
-            .refine((value) => value === passwordNew, {
-              message: '两次输入的密码不一致！',
-            });
+          .string({
+            required_error: '确认密码不能为空',
+          })
+          .min(1, '长度必需在6-32之间！')
+          .max(32, '长度必需在6-32之间！')
+          .refine((value) => value === passwordNew, {
+            message: '两次输入的密码不一致！',
+          });
       },
       triggerFields: ['confirmPassword', 'passwordNew'],
     },

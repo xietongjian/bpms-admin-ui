@@ -1,7 +1,14 @@
 <script lang="ts" setup>
 import type { Recordable } from '@vben/types';
 
-import { computed, createVNode, nextTick, ref, shallowRef } from 'vue';
+import {
+  computed,
+  createVNode,
+  nextTick,
+  onMounted,
+  ref,
+  shallowRef,
+} from 'vue';
 
 import { useAccess } from '@vben/access';
 import { ColPage } from '@vben/common-ui';
@@ -32,6 +39,7 @@ import { getBusinessFlowById } from '#/api/bpm/businessFlowApply';
 import {
   deleteByIds,
   getAllBusinessFlowModelinfo,
+  getBusinessFlowModelinfoStats,
   saveOrUpdate,
 } from '#/api/bpm/businessFlowModelinfo';
 import { getById } from '#/api/bpm/framework';
@@ -120,6 +128,29 @@ async function handleExportAssociations() {
 const modelInfoSelectorModalRef = ref();
 const pageLoading = ref(false);
 const frameWorkTree = shallowRef<any>();
+const stats = ref({
+  linkedFlows: 0,
+  totalAssociations: 0,
+  totalFlows: 0,
+  unlinkedFlows: 0,
+});
+
+async function loadStats() {
+  try {
+    const res: any = await getBusinessFlowModelinfoStats();
+    const data = res?.data ?? res ?? {};
+    stats.value = {
+      linkedFlows: Number(data.linkedFlows || 0),
+      totalAssociations: Number(data.totalAssociations || 0),
+      totalFlows: Number(data.totalFlows || 0),
+      unlinkedFlows: Number(data.unlinkedFlows || 0),
+    };
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+onMounted(loadStats);
 const framePageRef = shallowRef<any>();
 const viewerRef = shallowRef<any>();
 
@@ -292,6 +323,15 @@ async function handleDetails(node: Recordable<any>) {
       >
         <template #header>
           <Space :size="4">
+            <Tooltip
+              :title="`业务流程 ${stats.totalFlows} 个，已关联审批流程 ${stats.linkedFlows} 个，未关联 ${stats.unlinkedFlows} 个`"
+            >
+              <span
+                class="cursor-help rounded bg-primary/10 px-2 py-0.5 text-xs text-primary"
+              >
+                已关联 {{ stats.linkedFlows }}/{{ stats.totalFlows }}
+              </span>
+            </Tooltip>
             <Tooltip title="导出全部业务流程与审批流程关联清单">
               <Button
                 size="small"

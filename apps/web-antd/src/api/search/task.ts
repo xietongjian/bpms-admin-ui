@@ -16,12 +16,8 @@ function normalizeAssignee(entity: Record<string, any>) {
  * 任务查询（全局搜索-任务）
  */
 export const getListByPage = (params?: Record<string, any>) => {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = normalizeAssignee({ ...params });
-  delete entity.pageNum;
-  delete entity.pageSize;
-  return requestClient.post<any>(Api.PageList, { entity, query });
+  return requestClient.post(Api.PageList, {
+    ...params,
+    entity: normalizeAssignee({ ...params?.entity }),
+  });
 };

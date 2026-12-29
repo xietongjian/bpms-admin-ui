@@ -1,23 +1,24 @@
 <script lang="ts" setup>
-import { ref } from 'vue';
-import type { VxeGridProps } from '#/adapter/vxe-table';
 import type { VbenFormProps } from '@vben/common-ui';
-import { useVbenModal } from '@vben/common-ui';
-import { Page } from '@vben/common-ui';
-import { useVbenVxeGrid } from '#/adapter/vxe-table';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { Page, useVbenForm, useVbenModal } from '@vben/common-ui';
+
 import { Button, message } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
+import {
+  deleteExternalDatabaseById,
+  pagerExternalDatabase,
+  saveOrUpdateExternalDatabase,
+} from '#/api/flow/externalDatabase';
+
 import {
   databaseSearchFormSchema,
   externalDatabaseColumns,
   externalDatabaseFormSchema,
 } from './externalDatabase.data';
-import {
-  pagerExternalDatabase,
-  deleteExternalDatabaseById,
-  saveOrUpdateExternalDatabase,
-} from '#/api/flow/externalDatabase';
-import { useVbenForm } from '@vben/common-ui';
-import { VbenTableAction } from '#/adapter/vxe-table';
 
 const [Form, formApi] = useVbenForm({
   commonConfig: { labelWidth: 100 },
@@ -32,8 +33,8 @@ const [Modal, modalApi] = useVbenModal({
   onOpenChange: async (isOpen) => {
     if (isOpen) {
       const data = modalApi.getData() as
-        | { isUpdate: boolean; record: any }
-        | undefined;
+        | undefined
+        | { isUpdate: boolean; record: any };
       await formApi.resetForm();
       if (data?.record) {
         formApi.setValues(data.record);
@@ -83,9 +84,11 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await pagerExternalDatabase({
-          ...formValues,
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity: formValues || {},
         });
       },
     },

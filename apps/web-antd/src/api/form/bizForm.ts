@@ -1,5 +1,6 @@
-import { requestClient } from '#/api/request';
 import { Base64 } from 'js-base64';
+
+import { requestClient } from '#/api/request';
 
 enum Api {
   GetPagerModel = '/flow/form/biz/getPagerModel',
@@ -24,31 +25,28 @@ enum Api {
 
 // 下载业务表单 zip
 export const downloadFormBiz = (modelKey: string) =>
-  requestClient.get<any>(`${Api.DownloadFormBiz}/${modelKey}`, {
+  requestClient.get(`${Api.DownloadFormBiz}/${modelKey}`, {
     responseType: 'blob',
     responseReturn: 'raw',
   });
 
 export const getPagerModel = (params: any) => {
-  return requestClient.post<any>(Api.GetPagerModel, params);
+  return requestClient.post(Api.GetPagerModel, params);
 };
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const pageList = (params: any) => {
-  const { query, entity } = params || {};
-  const queryParam = { query: query || {}, entity: entity || {} };
-  return requestClient.post(Api.GetPagerModel, queryParam);
+  return requestClient.post(Api.GetPagerModel, params);
 };
 
-// 加载业务 - 表单定义数据
+// 加载业务 - 表单定义数据（调用方已组装 { query, entity }）
 export const getBizFormInfoDefPagerModel = (params: any) => {
-  const { query, entity } = params || {};
-  const queryParam = { query: query || {}, entity: entity || {} };
-  return requestClient.post(Api.GetBizFormInfoDefPagerModel, queryParam);
+  return requestClient.post(Api.GetBizFormInfoDefPagerModel, params);
 };
 
 // 根据表单定义ID获取表单结构数据
 export function getBizFormInfoDefByDefId(params: any) {
-  return requestClient.get(Api.GetBizInfoByDefId + '/' + params.defId);
+  return requestClient.get(`${Api.GetBizInfoByDefId}/${params.defId}`);
 }
 
 export const updateBizFormInfoDef = (params: any) => {
@@ -62,13 +60,13 @@ export const updateBizFormInfoDef = (params: any) => {
 
 // 加载XML
 export function getBpmnByModelKey(params: any) {
-  return requestClient.get(Api.GetBpmnByModelKey + '/' + params.modelKey, {});
+  return requestClient.get(`${Api.GetBpmnByModelKey}/${params.modelKey}`, {});
 }
 
 // 根据流程模板Key和业务表单Key获取业务流程数据
 export function getBizDataInfoByBusinessKeyAndModelKey(params: any) {
   return requestClient.get(
-      Api.GetBizDataInfoByBusinessKeyAndModelKey + '/' + params.modelKey + '/' + params.businessKey
+    `${Api.GetBizDataInfoByBusinessKeyAndModelKey}/${params.modelKey}/${params.businessKey}`,
   );
 }
 
@@ -80,26 +78,38 @@ export const saveFormInfo = (params: any) => {
 };
 
 export const deployForm = (params: any) =>
-  requestClient.post(Api.DeployForm + '/' + params, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.DeployForm}/${params}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
 export const stopForm = (params: any) =>
-  requestClient.post(Api.StopForm + '/' + params, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.StopForm}/${params}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
 export const copyBizForm = (params: any) =>
   requestClient.post(Api.CopyForm, params, { responseReturn: 'body' });
 
-export const getById = (params: any) => requestClient.get(Api.GetById + '/' + params);
+export const getById = (params: any) =>
+  requestClient.get(`${Api.GetById}/${params}`);
 
 export const getFormInfoById = (params: any) =>
-  requestClient.get(Api.GetFormInfoById + '/' + params);
+  requestClient.get(`${Api.GetFormInfoById}/${params}`);
 
-export const deleteByIds = (params: Array<string>) => requestClient.post(Api.Delete, params);
+export const deleteByIds = (params: Array<string>) =>
+  requestClient.post(Api.Delete, params);
 
 export const checkEntityExist = (params: any) =>
   requestClient.post<boolean>(Api.CheckEntityExist, params);
 
 export const getBizInfoByModelKey = (params: any) => {
-  return requestClient.get(Api.GetBizInfoByModelKey + '/' + params.modelKey + '?formType=biz&formId=' + params.formId);
+  return requestClient.get(
+    `${Api.GetBizInfoByModelKey}/${params.modelKey}?formType=biz&formId=${params.formId}`,
+  );
 };
 
 export const saveBizInfo = (params: any) => {

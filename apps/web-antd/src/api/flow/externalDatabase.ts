@@ -12,14 +12,7 @@ export function getAllExternalDatabase() {
 }
 
 export function pagerExternalDatabase(params: any) {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-  }
-  const queryParam = { query, entity };
-  return requestClient.post(Api.PagerExternalDatabase, queryParam);
+  return requestClient.post(Api.PagerExternalDatabase, params);
 }
 
 export function deleteExternalDatabaseById(id: number) {

@@ -1,25 +1,7 @@
-<template>
-  <Page auto-content-height>
-    <Grid>
-      <template #toolbar-tools>
-        <Button type="primary" @click="handleLaunch"> 发起表单 </Button>
-        <Button @click="handleExport"> 导出Excel </Button>
-      </template>
-
-      <template #action="{ row }">
-        <VbenTableAction :actions="createActions(row)" />
-      </template>
-    </Grid>
-    <BpmnPreviewModal ref="bpmnPreviewModalRef" />
-    <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
-    <LaunchModal ref="launchModalRef" @success="handleSuccess" />
-  </Page>
-</template>
-
 <script lang="ts" setup>
+import type { VbenFormProps } from '@vben/common-ui';
 import type { Recordable } from '@vben/types';
 
-import type { VbenFormProps } from '@vben/common-ui';
 import type { VxeGridProps } from '#/adapter/vxe-table';
 
 import { onMounted, ref } from 'vue';
@@ -35,7 +17,6 @@ import {
   getCustomColumnsByFormCode,
   getPagerModelCustomData,
 } from '#/api/report/formCount';
-
 import { useLoading } from '#/hooks/useLoading';
 import { downloadBlob } from '#/utils/file/download';
 import {
@@ -82,10 +63,14 @@ const gridOptions: VxeGridProps = {
     ajax: {
       query: async ({ page }, formValues) => {
         return await getPagerModelCustomData({
-          ...(formValues || {}),
-          code: formCode.value,
-          pageNum: page.currentPage,
-          pageSize: page.pageSize,
+          query: {
+            pageNum: page.currentPage,
+            pageSize: page.pageSize,
+          },
+          entity: {
+            ...formValues,
+            code: formCode.value,
+          },
         });
       },
     },
@@ -194,3 +179,21 @@ onMounted(() => {
   loadColumns();
 });
 </script>
+
+<template>
+  <Page auto-content-height>
+    <Grid>
+      <template #toolbar-tools>
+        <Button type="primary" @click="handleLaunch"> 发起表单 </Button>
+        <Button @click="handleExport"> 导出Excel </Button>
+      </template>
+
+      <template #action="{ row }">
+        <VbenTableAction :actions="createActions(row)" />
+      </template>
+    </Grid>
+    <BpmnPreviewModal ref="bpmnPreviewModalRef" />
+    <ProcessFormPreviewDrawer ref="processFormPreviewDrawerRef" />
+    <LaunchModal ref="launchModalRef" @success="handleSuccess" />
+  </Page>
+</template>
