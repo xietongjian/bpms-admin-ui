@@ -16,18 +16,24 @@ import {
 } from '@ant-design/icons-vue';
 import { BpmnViewer } from '@dragon-x/bpmn-viewer';
 import {
+  Button,
   Descriptions,
   DescriptionsItem,
   Empty,
   message,
   Modal,
+  Space,
   Spin,
   Tooltip,
 } from 'ant-design-vue';
 
 import { getBpmnFlowById } from '#/api/bpm/businessflow';
 import { getBusinessFlowById } from '#/api/bpm/businessFlowApply';
-import { deleteByIds, saveOrUpdate } from '#/api/bpm/businessFlowModelinfo';
+import {
+  deleteByIds,
+  getAllBusinessFlowModelinfo,
+  saveOrUpdate,
+} from '#/api/bpm/businessFlowModelinfo';
 import { getById } from '#/api/bpm/framework';
 import { IntegralDesigner } from '#/components/LogicFlowDesigner';
 // import { useModal } from '@/components/Modal';
@@ -55,6 +61,61 @@ const PerPrefix = 'BusinessFlowModelinfo:';
 // const { createMessage } = useMessage();
 // const { hasPermission } = usePermission();
 const { hasAccessByCodes } = useAccess();
+
+const MODEL_STATUS_LABELS: Record<string, string> = {
+  '1': '已发布',
+  '2': '审批中',
+  '3': '已停用',
+  '4': '草稿',
+};
+
+function escapeCsv(cell: unknown) {
+  const text = String(cell ?? '');
+  return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+async function handleExportAssociations() {
+  try {
+    pageLoading.value = true;
+    const res = await getAllBusinessFlowModelinfo();
+    const payload = res?.data ?? res;
+    const list: any[] = payload?.data ?? payload ?? [];
+    const headers = [
+      '业务流程',
+      '审批流程',
+      '模型标识(modelKey)',
+      '审批流程状态',
+      '关联人',
+      '关联时间',
+    ];
+    const rows = list.map((item: any) => [
+      item.businessFlowName || '',
+      item.modelName || '',
+      item.modelKey || '',
+      MODEL_STATUS_LABELS[String(item.modelStatus)] ?? item.modelStatus ?? '',
+      item.creator || '',
+      item.createTime || '',
+    ]);
+    const csv = [headers, ...rows]
+      .map((row) => row.map((cell) => escapeCsv(cell)).join(','))
+      .join('\r\n');
+    const url = URL.createObjectURL(
+      new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }),
+    );
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = '业务流程与审批流程关联清单.csv';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    console.error(error);
+    message.error('导出关联清单失败');
+  } finally {
+    pageLoading.value = false;
+  }
+}
 
 const modelInfoSelectorModalRef = ref();
 const pageLoading = ref(false);
@@ -229,6 +290,19 @@ async function handleDetails(node: Recordable<any>) {
         :max-level="4"
         @select="handleDetails"
       >
+        <template #header>
+          <Space :size="4">
+            <Tooltip title="导出全部业务流程与审批流程关联清单">
+              <Button
+                size="small"
+                :loading="pageLoading"
+                @click="handleExportAssociations"
+              >
+                导出清单
+              </Button>
+            </Tooltip>
+          </Space>
+        </template>
         <template #actions="{ node }">
           <Tooltip
             v-if="

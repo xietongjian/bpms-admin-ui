@@ -1,20 +1,25 @@
 import { requestClient } from '#/api/request';
 
-
 enum Api {
   GetBusinessModelInfoByBusinessFlowId = '/flow/bpm/businessFlowModelinfo/getBusinessModelInfoByBusinessFlowId',
   SaveOrUpdate = '/flow/bpm/businessFlowModelinfo/saveOrUpdate',
   Delete = '/flow/bpm/businessFlowModelinfo/delete',
+  ListAll = '/flow/bpm/businessFlowModelinfo/listAll',
 }
+
+export const getAllBusinessFlowModelinfo = () => requestClient.get(Api.ListAll);
 
 // 获取子表单列表数据
 export function getBusinessModelInfoByBusinessFlowId(params: any) {
-  return requestClient.get(Api.GetBusinessModelInfoByBusinessFlowId + '/' + params.businessFlowId);
+  return requestClient.get(
+    `${Api.GetBusinessModelInfoByBusinessFlowId}/${params.businessFlowId}`,
+  );
 }
 
 export const saveOrUpdate = (params: any) => {
-  return requestClient.post<any>(Api.SaveOrUpdate + '/' + params.businessFlowId,
-      params.modelInfoIds,
+  return requestClient.post(
+    `${Api.SaveOrUpdate}/${params.businessFlowId}`,
+    params.modelInfoIds,
     {
       responseReturn: 'body',
     },
@@ -22,4 +27,4 @@ export const saveOrUpdate = (params: any) => {
 };
 
 export const deleteByIds = (params?: Array<string>) =>
-  requestClient.post<any>(Api.Delete, params, {responseReturn: 'body'});
+  requestClient.post(Api.Delete, params, { responseReturn: 'body' });

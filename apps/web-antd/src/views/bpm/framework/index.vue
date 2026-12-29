@@ -2,6 +2,7 @@
 import type { Recordable } from '@vben/types';
 
 import { createVNode, nextTick, ref, shallowRef, unref } from 'vue';
+import { useRouter } from 'vue-router';
 
 import { useAccess } from '@vben/access';
 import { ColPage } from '@vben/common-ui';
@@ -15,17 +16,18 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MoreOutlined,
+  NodeIndexOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
 import {
   Button,
   Descriptions,
   Dropdown,
-  Empty,
   Menu,
   MenuItem,
   message,
   Modal,
+  Space,
   Spin,
   Tooltip,
 } from 'ant-design-vue';
@@ -49,6 +51,7 @@ import '#/assets/hilight-js/index.css';
 import '@dragon-x/bpmn-viewer/lib/bpmn-viewer.css';
 
 const { isDark } = usePreferences();
+const router = useRouter();
 
 const DescriptionsItem = Descriptions.Item;
 const PerPrefix = 'ProcessFramework:';
@@ -81,6 +84,12 @@ async function handleFrameworkDesignerModalSuccess(data) {
 function handleCreateSystem() {
   frameworkDesignerModalRef.value.setData({ type: 'system' }).open();
   setModalBaseProps();
+}
+function goBusinessModeling() {
+  void router.push({ path: '/bpm/businessFlow' });
+}
+function goOverview() {
+  void router.push({ path: '/bpm/flowOverview' });
 }
 // 模板下载
 function handleDownloadTemplate() {
@@ -306,7 +315,7 @@ function handleCollapseBaseInfo() {
             :title="node.extra.type === '1' ? '新增架构' : '新增子架构'"
           >
             <PlusOutlined
-              style="color: #536dfe; cursor: pointer"
+              class="cursor-pointer text-[#536dfe]"
               @click.stop="handleCreateChild(node)"
             />
           </Tooltip>
@@ -321,27 +330,20 @@ function handleCollapseBaseInfo() {
                   v-access:code="PerPrefix + PerEnum.ADD"
                 >
                   <div @click.stop="handleUploadFramework(node)">
-                    <PlusOutlined
-                      class="mr-2"
-                      style="color: #536dfe; cursor: pointer"
-                    />
+                    <PlusOutlined class="mr-2 cursor-pointer text-[#536dfe]" />
                     <span>批量导入</span>
                   </div>
                 </MenuItem>
                 <MenuItem v-access:code="PerPrefix + PerEnum.UPDATE">
                   <div @click.stop="handleEditFramework(node)">
-                    <FormOutlined
-                      class="mr-2"
-                      style="color: #536dfe; cursor: pointer"
-                    />
+                    <FormOutlined class="mr-2 cursor-pointer text-[#536dfe]" />
                     <span>编辑</span>
                   </div>
                 </MenuItem>
                 <MenuItem v-access:code="PerPrefix + PerEnum.DELETE">
                   <span @click="handleDeleteFramework(node)">
                     <DeleteOutlined
-                      class="mr-2"
-                      style="color: #ed6f6f; cursor: pointer"
+                      class="mr-2 cursor-pointer text-[#ed6f6f]"
                     />
                     <span>删除</span>
                   </span>
@@ -354,8 +356,36 @@ function handleCollapseBaseInfo() {
     </template>
     <div class="h-full">
       <div class="shrink-0 h-full" v-loading="previewLoading">
-        <div v-if="!frameworkInfo.id" class="p-4 h-full bg-card">
-          <Empty description="请选择左侧体系/架构进行预览！" />
+        <div
+          v-if="!frameworkInfo.id"
+          class="flex h-full flex-col items-center justify-center bg-card p-6 text-center"
+        >
+          <div
+            class="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10 text-2xl text-primary"
+          >
+            <NodeIndexOutlined />
+          </div>
+          <div class="text-base font-semibold text-foreground">
+            请选择左侧体系/架构进行预览
+          </div>
+          <div class="mt-1 max-w-[480px] text-xs text-muted-foreground">
+            选择左侧体系或架构后，可查看架构图、流程图与基本信息；也可以直接新建体系或进入业务建模。
+          </div>
+          <Space :size="8" class="mt-4" wrap>
+            <Button
+              v-access:code="PerPrefix + PerEnum.ADD"
+              type="primary"
+              size="small"
+              @click="handleCreateSystem"
+            >
+              <template #icon><PlusOutlined /></template>
+              新建体系
+            </Button>
+            <Button size="small" @click="goBusinessModeling">
+进入业务建模
+</Button>
+            <Button size="small" @click="goOverview">查看业务全景</Button>
+          </Space>
         </div>
         <div v-if="frameworkInfo.id" class="flex h-full">
           <div class="relative h-full w-full overflow-hidden bg-card p-[10px]">
@@ -365,7 +395,7 @@ function handleCollapseBaseInfo() {
               :editable="false"
               :theme="isDark ? 'dark' : 'light'"
             />
-            <div style="line-height: 200px; text-align: center">
+            <div class="text-center leading-[200px]">
               <Spin tip="加载中..." />
             </div>
           </div>
@@ -378,7 +408,7 @@ function handleCollapseBaseInfo() {
               :title="collapseBaseInfo ? '展开' : '收起'"
               @click="handleCollapseBaseInfo"
             >
-              <span style="cursor: pointer" class="font-bold text-md">
+              <span class="cursor-pointer text-md font-bold">
                 <MenuFoldOutlined v-show="collapseBaseInfo" /><!-- 左箭头 -->
                 <MenuUnfoldOutlined v-show="!collapseBaseInfo" /><!-- 右箭头 -->
                 基本信息

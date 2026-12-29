@@ -1644,3 +1644,14 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 3. **31 页交互回归**（`fulltest-interact.mjs`）：0 `pageerror`、0 控制台异常；18 处 `no-dialog` 为通用脚本选择器与 Vben5 弹窗/抽屉结构差异，非功能缺陷。
 4. **Vben2 风格残留扫描**：源码中已无活跃的 `@/components`、`@/hooks`、`useGo`、`PageWrapper`、`html[data-theme='dark']` 依赖（仅保留兼容组件与注释代码）。
 5. **已知遗留（非本轮回归缺陷）**：`views/bpm/businessFlow/ApplyForm.vue` 与 `BusinessFlowApplyFormModal.vue` 仍引用旧打包 `#/assets/business-designer/business-designer`（bpmn-js XML 接口），而旧项目 `BusinessFlowApplyFormModal.vue`（1753 行）已改用 LogicFlow `IntegralDesigner` 并依赖 `BusinessFlowAiAssistant`、`KpiListEditor`、`InstitutionRelationPanel`、`InfoPanelCollapseHandle`、`businessFlowKpi`、`businessFlowGovernance` 等尚未迁移的组件/接口；当前页面无控制台报错，完整对齐需作为独立专项迁移。
+
+## 第七十三轮（2026-12-29）：新旧项目运行态对比测试与真实功能差异修复
+
+1. **搭建真实运行态对比链路**：旧项目（`5667` 端口，只读源码基准）与新项目（`5666` 端口）共用后端代理 `/dragon-api` 与 `flowtoken` 登录态；仅在运行环境补齐旧项目缺失的 `@dragon-x/bpmn-viewer` 私有包与登录态缓存结构，未修改旧项目任何源码。通过 `scripts/compare-old-new.mjs` 对 14 个代表性页面采集按钮、表头、报错与截图逐项比对。
+2. **发现并修复的真实迁移缺陷**（此前全量回归仅检查空白/报错，未发现错页与按钮缺失）：
+   - `views/bpm/bpmHome/index.vue`：原文件照搬了 Vben2 demo 工作台（`BpmInfo` + `QuickNav`），与旧项目「流程治理工作台」完全不符。按旧项目功能逻辑重写为 Vben5 `Page` + Tailwind 语义色实现，复用 `#/api/bpm/flowOverview` 的 `getFlowOverview`，恢复 4 张治理 KPI 卡、6 个治理入口与「查看业务统计 / 进入业务全景」按钮，亮/暗双模式自动适配，0 控制台错误。
+   - `views/bpm/framework/index.vue`：空态仅显示 `<Empty>`，缺失旧项目「新建体系 / 进入业务建模 / 查看业务全景」引导按钮与说明文案；已补齐并改用 Vben5 语义色卡片布局，同时清理 6 处内联 `style`。
+   - `views/bpm/businessFlowModelinfo/index.vue` + `api/bpm/businessFlowModelinfo.ts`：补齐旧项目「导出清单」功能（新增 `getAllBusinessFlowModelinfo` 接口与 CSV 导出），修复后对比缺按钮数归零。
+3. **Vben5 风格优化（不照搬旧色值）**：`views/bpm/flowOverview/index.vue` 将约 80 处旧项目硬编码色值（`bg-[#f5f7fa]`、`text-[#1d2129]`、`text-[#86909c]`、`border-[#e5e8ef]` 等）统一改为 Vben5 语义令牌（`bg-muted/40`、`bg-card`、`text-foreground`、`text-muted-foreground`、`border-border`、`text-primary`、`bg-primary/10`）；随之删除 `styles/bpm-pages-dark.css` 中 120 行对应暗黑补丁，亮/暗模式截图核验均正确。顺带清理该文件的 34 项历史 oxlint 债务。
+4. **验证**：`eslint` 0 error（仅 1 条历史 `v-html` warning）、`oxlint` 0 error、`stylelint` 0 error；`pnpm build:antd` 11/11 通过；修复后 `/bpm/bpmHome`、`/bpm/framework`、`/bpm/businessFlowModelinfo` 新旧对比按钮/功能对齐，亮/暗双模式均 0 console error。
+5. **待后续专项对齐（非缺陷，属大模块迁移）**：`/bpm/businessFlow` 的「流程清单」列表模式（旧项目含筛选、分页、CSV 导出约 2000 行逻辑）尚未迁移，需按 Vben5 抽屉/表格风格重新设计，不建议整块照搬。
