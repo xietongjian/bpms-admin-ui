@@ -102,7 +102,7 @@ function handleShowDetail(item) {
         <Button
           type="link"
           size="small"
-          class="!px-1 !text-[#1b67e1] whitespace-nowrap dark:!text-blue-400"
+          class="!px-1 !text-primary whitespace-nowrap dark:!text-blue-400"
           @click="handleToMore"
         >
           更多

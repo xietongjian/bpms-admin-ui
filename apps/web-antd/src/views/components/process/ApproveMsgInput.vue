@@ -184,7 +184,7 @@ async function doDelete(item: any) {
   <Popover v-model:open="open" trigger="focus" placement="top">
     <template #content>
       <div
-        class="opinion-box relative w-[54vw] pt-[15px] pb-[30px] [&_.opinion-list]:max-h-[200px] [&_.opinion-list]:min-h-[50px] [&_.opinion-list]:overflow-y-auto [&_.opinion-item]:flex [&_.opinion-item]:h-[37px] [&_.opinion-item]:w-full [&_.opinion-item]:items-center [&_.opinion-item]:justify-between [&_.opinion-item]:px-[12px] [&_.opinion-item]:py-[2px] [&_.opinion-item]:text-[12px] [&_.opinion-item]:border-b [&_.opinion-item]:border-[#f0f0f0] [&_.opinion-item:last-child]:border-b-0 [&_.opinion-item_div:first-child]:block [&_.opinion-item_div:first-child]:flex-1 [&_.opinion-item_div:first-child]:cursor-pointer [&_.add-opinion-btn]:absolute [&_.add-opinion-btn]:bottom-[-5px] [&_.add-opinion-btn]:w-full [&_.add-opinion-btn]:text-center [&_.add-opinion-btn]:text-[12px] [&_.close]:absolute [&_.close]:right-[-3px] [&_.close]:top-[-8px] [&_.close]:cursor-pointer [&_.close:hover]:text-[hsl(var(--primary-1))]"
+        class="opinion-box relative w-[54vw] pt-[15px] pb-[30px] [&_.opinion-list]:max-h-[200px] [&_.opinion-list]:min-h-[50px] [&_.opinion-list]:overflow-y-auto [&_.opinion-item]:flex [&_.opinion-item]:h-[37px] [&_.opinion-item]:w-full [&_.opinion-item]:items-center [&_.opinion-item]:justify-between [&_.opinion-item]:px-[12px] [&_.opinion-item]:py-[2px] [&_.opinion-item]:text-[12px] [&_.opinion-item]:border-b [&_.opinion-item]:border-border [&_.opinion-item:last-child]:border-b-0 [&_.opinion-item_div:first-child]:block [&_.opinion-item_div:first-child]:flex-1 [&_.opinion-item_div:first-child]:cursor-pointer [&_.add-opinion-btn]:absolute [&_.add-opinion-btn]:bottom-[-5px] [&_.add-opinion-btn]:w-full [&_.add-opinion-btn]:text-center [&_.add-opinion-btn]:text-[12px] [&_.close]:absolute [&_.close]:right-[-3px] [&_.close]:top-[-8px] [&_.close]:cursor-pointer [&_.close:hover]:text-[hsl(var(--primary-1))]"
       >
         <div class="opinion-list" v-loading="approvalMessageListLoading">
           <div
@@ -247,7 +247,7 @@ async function doDelete(item: any) {
         </TypographyLink>
       </div>
     </template>
-    <div class="ant-input-affix-wrapper rounded-1 bg-white w-full">
+    <div class="ant-input-affix-wrapper rounded-1 bg-card w-full">
       <Textarea
         v-model:value="messageText"
         placeholder="请输入审批意见"

@@ -26,7 +26,7 @@ export const columns: VxeGridProps['columns'] = [
     align: 'left',
   },
   {
-    title: '用户',
+    title: '用户名',
     field: 'users',
     align: 'left',
     minWidth: 200,

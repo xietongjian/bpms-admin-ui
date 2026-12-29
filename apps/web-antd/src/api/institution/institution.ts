@@ -12,40 +12,46 @@ enum Api {
   SaveAndUpdateInstitution = '/flow/bpmbasic/institutioninfo/saveOrUpdate',
   DeleteInstitution = '/flow/bpmbasic/institutioninfo/deleteById',
   UploadInstitutionFile = '/flow/bpmbasic/institutioninfo/upload',
+  DownloadInstitutionFile = '/flow/bpmbasic/institutioninfo/file/download',
 }
 
 // 制度分类列表
 export const getInstitutionClassification = async (params: any) => {
-  return await requestClient.get<any>(Api.GetClassificationList,  params);
+  return await requestClient.get(Api.GetClassificationList, params);
   // return processTreeNodes(res, 'pid', false);
 };
 
 // 制度分类添加或修改
 export const saveOrUpdateClassification = (params: any) => {
-  return requestClient.post<any>( Api.SaveAndUpdateClassification, params, {responseReturn: 'body'});
+  return requestClient.post(Api.SaveAndUpdateClassification, params, {
+    responseReturn: 'body',
+  });
 };
 
 // 制度分类删除
 export const deleteClassificationById = (id: string) => {
-  return requestClient.post<any>(Api.DeleteClassification + '/' + id);
+  return requestClient.post(`${Api.DeleteClassification}/${id}`);
 };
 
 // 制度管理树
 export const getInstitutionTree = async () => {
-  const res = await requestClient.get<any>(Api.GetInstitutionTree);
+  const res = await requestClient.get(Api.GetInstitutionTree);
   return processTreeNodes(res, 'parentId', false);
 };
 
 // 制度管理详细列表
 export const getInstitutionTableData = async (params: any) => {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  const queryParam = { query, entity };
-  const { rows = [], total } = await requestClient.post<any>(Api.GetInstitutionTableData, params);
+  const query = {
+    pageNum: params?.pageNum,
+    pageSize: params?.pageSize,
+  };
+  const entity = { ...params };
+  delete entity.pageNum;
+  delete entity.pageSize;
+  const { rows = [], total } = await requestClient.post(
+    Api.GetInstitutionTableData,
+    { query, entity },
+  );
   for (const row of rows) {
     row.positionRangeData = JSON.parse(row.positionRange || '[]');
     row.deptRangeData = JSON.parse(row.deptRange || '[]');
@@ -63,11 +69,15 @@ export const getInstitutionOptions = async (
   categoryId?: string,
   force = false,
 ) => {
-  const keywordText = String(keyword || '').trim();
-  const categoryText = String(categoryId || '').trim();
+  const keywordText = (keyword || '').trim();
+  const categoryText = (categoryId || '').trim();
   const key = `${categoryText}|${keywordText}`;
   const cached = institutionOptionCache.get(key);
-  if (!force && cached && Date.now() - cached.at < INSTITUTION_OPTION_CACHE_TTL) {
+  if (
+    !force &&
+    cached &&
+    Date.now() - cached.at < INSTITUTION_OPTION_CACHE_TTL
+  ) {
     return cached.data;
   }
   const pending = institutionOptionPending.get(key);
@@ -77,16 +87,17 @@ export const getInstitutionOptions = async (
       const params: Record<string, string> = {};
       if (keywordText) params.keyword = keywordText;
       if (categoryText) params.categoryId = categoryText;
-      const res: any = await requestClient.get<any>(
+      const res: any = await requestClient.get(
         Api.GetInstitutionOptions,
-        Object.keys(params).length ? { params } : undefined,
+        Object.keys(params).length > 0 ? { params } : undefined,
       );
       const payload = res?.data ?? res;
-      const list = Array.isArray(payload)
-        ? payload
-        : Array.isArray(payload?.data)
-          ? payload.data
-          : [];
+      let list: any[] = [];
+      if (Array.isArray(payload)) {
+        list = payload;
+      } else if (Array.isArray(payload?.data)) {
+        list = payload.data;
+      }
       institutionOptionCache.set(key, { at: Date.now(), data: list });
       return list;
     } finally {
@@ -99,15 +110,25 @@ export const getInstitutionOptions = async (
 
 // 制度管理添加和修改
 export const saveOrUpdateInstitution = async (params: any) => {
-  return await requestClient.post<any>(Api.SaveAndUpdateInstitution, params, { responseReturn: 'body'});
+  return await requestClient.post(Api.SaveAndUpdateInstitution, params, {
+    responseReturn: 'body',
+  });
 };
 
 // 制度管理详细列表
 export const deleteInstitutionById = async (id: any) => {
-  return await requestClient.post<any>(Api.DeleteInstitution + '/' + id);
+  return await requestClient.post(`${Api.DeleteInstitution}/${id}`);
 };
 
 //
 export const uploadInstitutionFile = async (data: any) => {
-  return requestClient.uploadFile(Api.UploadInstitutionFile, data, {responseReturn: 'body'});
+  return requestClient.uploadFile(Api.UploadInstitutionFile, data, {
+    responseReturn: 'body',
+  });
 };
+
+export const downloadInstitutionFile = (fileId: string) =>
+  requestClient.get(`${Api.DownloadInstitutionFile}/${fileId}`, {
+    responseReturn: 'raw',
+    responseType: 'blob',
+  });

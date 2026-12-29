@@ -10,10 +10,7 @@ import {
   NodeExpandOutlined,
   RetweetOutlined,
 } from '@ant-design/icons-vue';
-import {
-  DirectoryTree,
-  Menu,
-} from 'ant-design-vue';
+import { DirectoryTree, Menu } from 'ant-design-vue';
 
 import {
   getChildrenBpmnFlow,
@@ -47,6 +44,7 @@ const prop = defineProps({
 });
 const emit = defineEmits([
   'select',
+  'dblclick',
   'contextmenu',
   'bind',
   'unbind',
@@ -303,7 +301,7 @@ function handleOpen(node) {
   if (!node.children) {
     return handleReload(node);
   }
-  const idx = expandedKeys.value.findIndex((id) => id === node.id);
+  const idx = expandedKeys.value.indexOf(node.id);
   if (idx === -1) {
     expandedKeys.value.push(node.id);
   }
@@ -342,7 +340,7 @@ defineExpose({
       >
         <div class="flex-1 text-md font-bold">流程体系/架构</div>
         <div class="">
-          <slot name="header" />
+          <slot name="header"></slot>
         </div>
       </div>
       <div
@@ -368,13 +366,13 @@ defineExpose({
           @dragstart="$emit('dragstart', $event)"
           @drop="$emit('drop', $event)"
         >
-          <template #icon="record">
+          <template #icon>
             <!--            {{record.extra.type}}-->
           </template>
           <template #title="record">
             <div class="flex items-start group relative leading-7 gap-1">
               <span class="w-4">
-                <ApartmentOutlined class="text-[#1890ff]" />
+                <ApartmentOutlined class="text-primary" />
               </span>
               <span class="flex-1 !break-all" :title="record.name">
                 {{ record.name }}

@@ -291,7 +291,7 @@ function doApproveSelectPersonal(actionType, multiple) {
       class="approve-options-panel h-auto min-h-[140px] [&_.ant-affix]:!h-auto [&_.approve-msg-form_.ant-form-item]:mb-0"
     >
       <div
-        class="approve-options min-h-[140px] border-t-4 border-[#1890ff] bg-[#e1edff] p-[10px] pt-2"
+        class="approve-options min-h-[140px] border-t-4 border-primary bg-[#e1edff] p-[10px] pt-2"
       >
         <BasicForm />
         <Spin :spinning="authPoints.length <= 0">

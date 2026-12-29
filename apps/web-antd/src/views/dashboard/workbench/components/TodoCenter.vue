@@ -258,7 +258,7 @@ const onTabChange = (value: string) => {
       <div class="ml-auto flex-none whitespace-nowrap">
         <Button
           type="link"
-          class="!px-1 !text-[#1b67e1] whitespace-nowrap dark:!text-blue-400"
+          class="!px-1 !text-primary whitespace-nowrap dark:!text-blue-400"
           size="small"
           @click="handleToMore()"
         >
@@ -424,7 +424,10 @@ const onTabChange = (value: string) => {
                     <div class="text-[12px] [&_*]:text-[12px]">
                       <div v-if="item.endTime">
                         待办人：
-                        <template v-for="itm in item.currentAssignees">
+                        <template
+                          v-for="itm in item.currentAssignees"
+                          :key="itm.code || itm.name"
+                        >
                           <EmpInfo
                             v-if="itm.type === 'user'"
                             :no="itm.code"

@@ -1512,17 +1512,17 @@ onBeforeUnmount(() => {
   <Page class="flow-relation-page">
     <div
       v-loading="loading"
-      class="fr-shell flex flex-col box-border [&.is-fullscreen]:fixed [&.is-fullscreen]:inset-[0] [&.is-fullscreen]:z-[2000] [&.is-fullscreen]:p-[0] [&.is-fullscreen]:bg-[#fff] [&.is-fullscreen]:[&.fr-header]:hidden [&.is-fullscreen]:[&.fr-stats]:hidden [&.is-fullscreen]:[&.fr-main]:gap-[0] [&.is-fullscreen]:[&.fr-chart-card]:rounded-[0] [&.is-fullscreen]:[&.fr-chart-wrap]:min-h-[0] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:absolute [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:top-[62px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:right-[16px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:bottom-[16px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:z-[30] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:w-[340px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:max-h-[none] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:border [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:border-[#eef0f4] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:shadow-[0_8px_28px_rgba(0,0,0,0.18)] h-full [&.is-fullscreen]:inset-0 [&.is-fullscreen]:p-0 [&.is-fullscreen]:bg-white [&.is-fullscreen_.fr-header]:hidden [&.is-fullscreen_.fr-stats]:hidden [&.is-fullscreen_.fr-main]:gap-0 [&.is-fullscreen_.fr-chart-card]:rounded-none [&.is-fullscreen_.fr-chart-wrap]:min-h-0 [&.is-fullscreen_.fr-impact-card.is-overlay]:absolute [&.is-fullscreen_.fr-impact-card.is-overlay]:top-[62px] [&.is-fullscreen_.fr-impact-card.is-overlay]:right-[16px] [&.is-fullscreen_.fr-impact-card.is-overlay]:bottom-[16px] [&.is-fullscreen_.fr-impact-card.is-overlay]:z-[30] [&.is-fullscreen_.fr-impact-card.is-overlay]:w-[340px] [&.is-fullscreen_.fr-impact-card.is-overlay]:max-h-none [&.is-fullscreen_.fr-impact-card.is-overlay]:border [&.is-fullscreen_.fr-impact-card.is-overlay]:border-[#eef0f4] [&.is-fullscreen_.fr-impact-card.is-overlay]:shadow-[0_8px_28px_rgba(0,0,0,0.18)] p-[16px] bg-[#f5f7fa]"
+      class="fr-shell flex flex-col box-border [&.is-fullscreen]:fixed [&.is-fullscreen]:inset-[0] [&.is-fullscreen]:z-[2000] [&.is-fullscreen]:p-[0] [&.is-fullscreen]:bg-card [&.is-fullscreen]:[&.fr-header]:hidden [&.is-fullscreen]:[&.fr-stats]:hidden [&.is-fullscreen]:[&.fr-main]:gap-[0] [&.is-fullscreen]:[&.fr-chart-card]:rounded-[0] [&.is-fullscreen]:[&.fr-chart-wrap]:min-h-[0] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:absolute [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:top-[62px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:right-[16px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:bottom-[16px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:z-[30] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:w-[340px] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:max-h-[none] [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:border [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:border-border [&.is-fullscreen]:[&.fr-impact-card]:[&.is-overlay]:shadow-[0_8px_28px_rgba(0,0,0,0.18)] h-full [&.is-fullscreen]:inset-0 [&.is-fullscreen]:p-0 [&.is-fullscreen]:bg-card [&.is-fullscreen_.fr-header]:hidden [&.is-fullscreen_.fr-stats]:hidden [&.is-fullscreen_.fr-main]:gap-0 [&.is-fullscreen_.fr-chart-card]:rounded-none [&.is-fullscreen_.fr-chart-wrap]:min-h-0 [&.is-fullscreen_.fr-impact-card.is-overlay]:absolute [&.is-fullscreen_.fr-impact-card.is-overlay]:top-[62px] [&.is-fullscreen_.fr-impact-card.is-overlay]:right-[16px] [&.is-fullscreen_.fr-impact-card.is-overlay]:bottom-[16px] [&.is-fullscreen_.fr-impact-card.is-overlay]:z-[30] [&.is-fullscreen_.fr-impact-card.is-overlay]:w-[340px] [&.is-fullscreen_.fr-impact-card.is-overlay]:max-h-none [&.is-fullscreen_.fr-impact-card.is-overlay]:border [&.is-fullscreen_.fr-impact-card.is-overlay]:border-border [&.is-fullscreen_.fr-impact-card.is-overlay]:shadow-[0_8px_28px_rgba(0,0,0,0.18)] p-[16px] bg-muted/40"
       :class="{ 'is-fullscreen': isFullscreen }"
     >
       <div
-        class="fr-header flex items-center justify-between bg-white gap-[16px] px-[16px] py-[14px] rounded-[8px]"
+        class="fr-header flex items-center justify-between bg-card gap-[16px] px-[16px] py-[14px] rounded-[8px]"
       >
         <div>
-          <div class="fr-title font-semibold text-[#1d2129] text-[16px]">
+          <div class="fr-title font-semibold text-foreground text-[16px]">
             流程链路
           </div>
-          <div class="fr-subtitle mt-[3px] text-[#86909c] text-[12px]">
+          <div class="fr-subtitle mt-[3px] text-muted-foreground text-[12px]">
             以业务流程为中心查看端到端上下游链路，支持影响范围分析与循环依赖检查
           </div>
         </div>
@@ -1546,39 +1546,41 @@ onBeforeUnmount(() => {
         class="fr-stats grid grid-cols-[repeat(4,minmax(0,1fr))] gap-[10px] m-[12px_0] max-[1100px]:grid-cols-[repeat(2,minmax(0,1fr))]"
       >
         <div
-          class="fr-stat flex flex-col bg-white [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
+          class="fr-stat flex flex-col bg-card [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
         >
           <span
-            class="fr-stat-value font-semibold text-[#1d2129] text-[20px] leading-[26px]"
+            class="fr-stat-value font-semibold text-foreground text-[20px] leading-[26px]"
             >{{ graph.nodes.length }}</span>
-          <span class="fr-stat-label mt-[2px] text-[#86909c] text-[12px]">业务流程</span>
+          <span class="fr-stat-label mt-[2px] text-muted-foreground text-[12px]">业务流程</span>
         </div>
         <div
-          class="fr-stat flex flex-col bg-white [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
+          class="fr-stat flex flex-col bg-card [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
         >
           <span
-            class="fr-stat-value font-semibold text-[#1d2129] text-[20px] leading-[26px]"
+            class="fr-stat-value font-semibold text-foreground text-[20px] leading-[26px]"
             >{{ graph.edges.length }}</span>
-          <span class="fr-stat-label mt-[2px] text-[#86909c] text-[12px]">流程关系</span>
+          <span class="fr-stat-label mt-[2px] text-muted-foreground text-[12px]">流程关系</span>
         </div>
         <div
-          class="fr-stat flex flex-col bg-white [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
+          class="fr-stat flex flex-col bg-card [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
         >
           <span
-            class="fr-stat-value font-semibold text-[#1d2129] text-[20px] leading-[26px]"
+            class="fr-stat-value font-semibold text-foreground text-[20px] leading-[26px]"
             >{{ coveragePercent }}%</span>
-          <span class="fr-stat-label mt-[2px] text-[#86909c] text-[12px]">
+          <span
+            class="fr-stat-label mt-[2px] text-muted-foreground text-[12px]"
+          >
             关系覆盖率（{{ connectedCount }}/{{ graph.nodes.length }}）
           </span>
         </div>
         <div
-          class="fr-stat is-clickable flex flex-col bg-white [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
+          class="fr-stat is-clickable flex flex-col bg-card [&.is-clickable]:cursor-pointer [&.is-clickable]:transition-shadow [&.is-clickable]:duration-150 [&.is-clickable:hover]:shadow-[0_2px_8px_rgba(0,150,245,0.12)] px-[14px] py-[10px] rounded-[8px]"
           @click="orphanDrawerOpen = true"
         >
           <span
-            class="fr-stat-value font-semibold text-[#1d2129] text-[20px] leading-[26px]"
+            class="fr-stat-value font-semibold text-foreground text-[20px] leading-[26px]"
             >{{ graph.orphanFlowIds.length }}</span>
-          <span class="fr-stat-label mt-[2px] text-[#86909c] text-[12px]">孤立流程（点击查看）</span>
+          <span class="fr-stat-label mt-[2px] text-muted-foreground text-[12px]">孤立流程（点击查看）</span>
         </div>
       </div>
 
@@ -1586,23 +1588,23 @@ onBeforeUnmount(() => {
         class="fr-main relative flex flex-1 min-h-0 gap-[12px] max-[1100px]:flex-col max-[1100px]:overflow-y-auto"
       >
         <div
-          class="fr-chart-card flex-1 min-w-0 flex flex-col bg-white overflow-hidden rounded-[8px] max-[1100px]:flex-[1_0_420px] max-[1100px]:min-h-[420px]"
+          class="fr-chart-card flex-1 min-w-0 flex flex-col bg-card overflow-hidden rounded-[8px] max-[1100px]:flex-[1_0_420px] max-[1100px]:min-h-[420px]"
         >
           <div
-            class="fr-toolbar flex flex-wrap items-center border-b gap-[10px] px-[14px] py-[10px] border-[#eef0f4]"
+            class="fr-toolbar flex flex-wrap items-center border-b gap-[10px] px-[14px] py-[10px] border-border"
           >
             <div
               v-if="isFullscreen"
-              class="fr-fs-title font-semibold whitespace-nowrap mr-[4px] text-[#1d2129] text-[15px]"
+              class="fr-fs-title font-semibold whitespace-nowrap mr-[4px] text-foreground text-[15px]"
             >
               流程链路
             </div>
             <div
-              class="fr-view-switch inline-flex p-[2px] rounded-[6px] bg-[#f2f3f5]"
+              class="fr-view-switch inline-flex p-[2px] rounded-[6px] bg-muted/40"
             >
               <button
                 type="button"
-                class="fr-view-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-white [&.is-active]:text-[#0096f5] [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-[#4e5969] font-[inherit] text-[12px]"
+                class="fr-view-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-card [&.is-active]:text-primary [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-foreground/80 font-[inherit] text-[12px]"
                 :class="{ 'is-active': viewMode === 'single' }"
                 @click="viewMode = 'single'"
               >
@@ -1610,7 +1612,7 @@ onBeforeUnmount(() => {
               </button>
               <button
                 type="button"
-                class="fr-view-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-white [&.is-active]:text-[#0096f5] [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-[#4e5969] font-[inherit] text-[12px]"
+                class="fr-view-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-card [&.is-active]:text-primary [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-foreground/80 font-[inherit] text-[12px]"
                 :class="{ 'is-active': viewMode === 'global' }"
                 @click="viewMode = 'global'"
               >
@@ -1620,7 +1622,7 @@ onBeforeUnmount(() => {
             <template v-if="viewMode === 'single'">
               <button
                 type="button"
-                class="fr-flow-picker inline-flex items-center box-border border bg-white text-left cursor-pointer duration-150 hover:border-[#0096f5] hover:shadow-[0_0_0_2px_rgba(0,150,245,0.08)] gap-[8px] w-[320px] min-h-[36px] px-[8px] py-[3px] border-[#d9d9d9] rounded-[6px] font-[inherit] transition-[border-color,box-shadow]"
+                class="fr-flow-picker inline-flex items-center box-border border bg-card text-left cursor-pointer duration-150 hover:border-primary hover:shadow-[0_0_0_2px_rgba(0,150,245,0.08)] gap-[8px] w-[320px] min-h-[36px] px-[8px] py-[3px] border-border rounded-[6px] font-[inherit] transition-[border-color,box-shadow]"
                 :title="selectedFlowPath"
                 @click="flowPickerOpen = true"
               >
@@ -1632,21 +1634,21 @@ onBeforeUnmount(() => {
                   >
                     <template v-if="selectedNode">
                       <span
-                        class="fr-flow-picker-code shrink-0 px-[4px] rounded-[3px] bg-[#f2f3f5] text-[#4e5969] text-[10px] leading-[16px]"
+                        class="fr-flow-picker-code shrink-0 px-[4px] rounded-[3px] bg-muted/40 text-foreground/80 text-[10px] leading-[16px]"
                       >
                         {{ selectedNode.code || '未编号' }}
                       </span>
                       <span
-                        class="fr-flow-picker-name min-w-0 overflow-hidden font-medium text-ellipsis whitespace-nowrap text-[#1d2129] text-[12px]"
+                        class="fr-flow-picker-name min-w-0 overflow-hidden font-medium text-ellipsis whitespace-nowrap text-foreground text-[12px]"
                         >{{ selectedNode.name }}</span>
                     </template>
                     <span
                       v-else
-                      class="fr-flow-picker-placeholder text-[#bfbfbf] text-[12px]"
+                      class="fr-flow-picker-placeholder text-muted-foreground text-[12px]"
                       >请选择业务流程</span>
                   </span>
                   <span
-                    class="fr-flow-picker-path overflow-hidden text-ellipsis whitespace-nowrap text-[#86909c] text-[10px] leading-[14px]"
+                    class="fr-flow-picker-path overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-[10px] leading-[14px]"
                   >
                     <template v-if="selectedNode">
                       {{ selectedNode.systemName || '未归属体系' }} /
@@ -1660,14 +1662,14 @@ onBeforeUnmount(() => {
                 >
                   <span
                     v-if="selectedNode"
-                    class="fr-flow-picker-clear inline-flex items-center justify-center rounded-full hover:bg-[#fff1f0] hover:text-[#f53f3f] w-[18px] h-[18px] text-[#a9aeb8] text-[11px]"
+                    class="fr-flow-picker-clear inline-flex items-center justify-center rounded-full hover:bg-destructive/10 hover:text-destructive w-[18px] h-[18px] text-muted-foreground text-[11px]"
                     title="清空选择"
                     @click.stop="clearSelectedFlow"
                   >
                     <CloseOutlined />
                   </span>
                   <span
-                    class="fr-flow-picker-action inline-flex items-center whitespace-nowrap gap-[2px] text-[#0096f5] text-[11px]"
+                    class="fr-flow-picker-action inline-flex items-center whitespace-nowrap gap-[2px] text-primary text-[11px]"
                   >
                     <DownOutlined />
                     选择
@@ -1675,11 +1677,11 @@ onBeforeUnmount(() => {
                 </span>
               </button>
               <div
-                class="fr-level-switch inline-flex p-[2px] rounded-[6px] bg-[#f2f3f5]"
+                class="fr-level-switch inline-flex p-[2px] rounded-[6px] bg-muted/40"
               >
                 <button
                   type="button"
-                  class="fr-level-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-white [&.is-active]:text-[#0096f5] [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-[#4e5969] font-[inherit] text-[12px]"
+                  class="fr-level-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-card [&.is-active]:text-primary [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-foreground/80 font-[inherit] text-[12px]"
                   :class="{ 'is-active': !includeAll }"
                   @click="includeAll = false"
                 >
@@ -1687,7 +1689,7 @@ onBeforeUnmount(() => {
                 </button>
                 <button
                   type="button"
-                  class="fr-level-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-white [&.is-active]:text-[#0096f5] [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-[#4e5969] font-[inherit] text-[12px]"
+                  class="fr-level-btn border-none bg-transparent cursor-pointer whitespace-nowrap [&.is-active]:bg-card [&.is-active]:text-primary [&.is-active]:font-medium [&.is-active]:shadow-[0_1px_3px_rgba(0,0,0,0.06)] px-[12px] py-[4px] rounded-[5px] text-foreground/80 font-[inherit] text-[12px]"
                   :class="{ 'is-active': includeAll }"
                   @click="includeAll = true"
                 >
@@ -1723,13 +1725,16 @@ onBeforeUnmount(() => {
                   退出全屏
                 </Button>
               </template>
-              <span v-else class="fr-toolbar-tip text-[#86909c] text-[11px]">连线方向：上游 → 下游</span>
+              <span
+                v-else
+                class="fr-toolbar-tip text-muted-foreground text-[11px]"
+                >连线方向：上游 → 下游</span>
             </div>
           </div>
 
           <div
             v-if="viewMode === 'global' && systemFilter"
-            class="fr-scope-hint border-b px-[14px] py-[6px] border-[#f2f3f5] bg-[#fffbe6] text-[#ad6800] text-[11px]"
+            class="fr-scope-hint border-b px-[14px] py-[6px] border-border bg-warning/10 text-warning text-[11px]"
           >
             当前仅展示「{{
               systemFilter
@@ -1737,42 +1742,42 @@ onBeforeUnmount(() => {
           </div>
 
           <div
-            class="fr-legend flex flex-wrap items-center border-b gap-[12px] px-[14px] py-[7px] border-[#f2f3f5] bg-[#fafbfc] text-[#86909c] text-[11px]"
+            class="fr-legend flex flex-wrap items-center border-b gap-[12px] px-[14px] py-[7px] border-border bg-card text-muted-foreground text-[11px]"
           >
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-dot is-current border [&.is-current]:bg-[#0096f5] [&.is-current]:border-[#0096f5] [&.is-up]:bg-[#f2f8ff] [&.is-up]:border-[#69b1ff] [&.is-down]:bg-[#fff9f0] [&.is-down]:border-[#ffb35c] [&.is-published]:bg-[#e8ffea] [&.is-published]:border-[#00b42a] [&.is-draft]:bg-[#f7f8fa] [&.is-draft]:border-[#c9cdd4] [&.is-review]:bg-[#e8f3ff] [&.is-review]:border-[#0096f5] [&.is-rejected]:bg-[#ffece8] [&.is-rejected]:border-[#f53f3f] w-[10px] h-[10px] rounded-[3px] border-[#c9cdd4] bg-[#f7f8fa]"
+                class="fr-dot is-current border [&.is-current]:bg-primary [&.is-current]:border-primary [&.is-up]:bg-primary/10 [&.is-up]:border-primary/60 [&.is-down]:bg-warning/10 [&.is-down]:border-warning/60 [&.is-published]:bg-success/10 [&.is-published]:border-success [&.is-draft]:bg-card [&.is-draft]:border-border [&.is-review]:bg-primary/10 [&.is-review]:border-primary [&.is-rejected]:bg-destructive/10 [&.is-rejected]:border-destructive w-[10px] h-[10px] rounded-[3px] border-border bg-card"
               ></i>当前流程</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-dot is-up border [&.is-current]:bg-[#0096f5] [&.is-current]:border-[#0096f5] [&.is-up]:bg-[#f2f8ff] [&.is-up]:border-[#69b1ff] [&.is-down]:bg-[#fff9f0] [&.is-down]:border-[#ffb35c] [&.is-published]:bg-[#e8ffea] [&.is-published]:border-[#00b42a] [&.is-draft]:bg-[#f7f8fa] [&.is-draft]:border-[#c9cdd4] [&.is-review]:bg-[#e8f3ff] [&.is-review]:border-[#0096f5] [&.is-rejected]:bg-[#ffece8] [&.is-rejected]:border-[#f53f3f] w-[10px] h-[10px] rounded-[3px] border-[#c9cdd4] bg-[#f7f8fa]"
+                class="fr-dot is-up border [&.is-current]:bg-primary [&.is-current]:border-primary [&.is-up]:bg-primary/10 [&.is-up]:border-primary/60 [&.is-down]:bg-warning/10 [&.is-down]:border-warning/60 [&.is-published]:bg-success/10 [&.is-published]:border-success [&.is-draft]:bg-card [&.is-draft]:border-border [&.is-review]:bg-primary/10 [&.is-review]:border-primary [&.is-rejected]:bg-destructive/10 [&.is-rejected]:border-destructive w-[10px] h-[10px] rounded-[3px] border-border bg-card"
               ></i>上游流程</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-dot is-down border [&.is-current]:bg-[#0096f5] [&.is-current]:border-[#0096f5] [&.is-up]:bg-[#f2f8ff] [&.is-up]:border-[#69b1ff] [&.is-down]:bg-[#fff9f0] [&.is-down]:border-[#ffb35c] [&.is-published]:bg-[#e8ffea] [&.is-published]:border-[#00b42a] [&.is-draft]:bg-[#f7f8fa] [&.is-draft]:border-[#c9cdd4] [&.is-review]:bg-[#e8f3ff] [&.is-review]:border-[#0096f5] [&.is-rejected]:bg-[#ffece8] [&.is-rejected]:border-[#f53f3f] w-[10px] h-[10px] rounded-[3px] border-[#c9cdd4] bg-[#f7f8fa]"
+                class="fr-dot is-down border [&.is-current]:bg-primary [&.is-current]:border-primary [&.is-up]:bg-primary/10 [&.is-up]:border-primary/60 [&.is-down]:bg-warning/10 [&.is-down]:border-warning/60 [&.is-published]:bg-success/10 [&.is-published]:border-success [&.is-draft]:bg-card [&.is-draft]:border-border [&.is-review]:bg-primary/10 [&.is-review]:border-primary [&.is-rejected]:bg-destructive/10 [&.is-rejected]:border-destructive w-[10px] h-[10px] rounded-[3px] border-border bg-card"
               ></i>下游流程</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-line is-up [&.is-up]:bg-[#4a9eff] [&.is-down]:bg-[#fa8c16] [&.is-default]:bg-[#c2c8d2] w-[18px] h-[2px] rounded-[1px] bg-[#c2c8d2]"
+                class="fr-line is-up [&.is-up]:bg-primary [&.is-down]:bg-warning [&.is-default]:bg-muted-foreground/30 w-[18px] h-[2px] rounded-[1px] bg-muted-foreground/30"
               ></i>上游关系</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-line is-down [&.is-up]:bg-[#4a9eff] [&.is-down]:bg-[#fa8c16] [&.is-default]:bg-[#c2c8d2] w-[18px] h-[2px] rounded-[1px] bg-[#c2c8d2]"
+                class="fr-line is-down [&.is-up]:bg-primary [&.is-down]:bg-warning [&.is-default]:bg-muted-foreground/30 w-[18px] h-[2px] rounded-[1px] bg-muted-foreground/30"
               ></i>下游关系</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-line is-default [&.is-up]:bg-[#4a9eff] [&.is-down]:bg-[#fa8c16] [&.is-default]:bg-[#c2c8d2] w-[18px] h-[2px] rounded-[1px] bg-[#c2c8d2]"
+                class="fr-line is-default [&.is-up]:bg-primary [&.is-down]:bg-warning [&.is-default]:bg-muted-foreground/30 w-[18px] h-[2px] rounded-[1px] bg-muted-foreground/30"
               ></i>普通关系</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-dot is-published border [&.is-current]:bg-[#0096f5] [&.is-current]:border-[#0096f5] [&.is-up]:bg-[#f2f8ff] [&.is-up]:border-[#69b1ff] [&.is-down]:bg-[#fff9f0] [&.is-down]:border-[#ffb35c] [&.is-published]:bg-[#e8ffea] [&.is-published]:border-[#00b42a] [&.is-draft]:bg-[#f7f8fa] [&.is-draft]:border-[#c9cdd4] [&.is-review]:bg-[#e8f3ff] [&.is-review]:border-[#0096f5] [&.is-rejected]:bg-[#ffece8] [&.is-rejected]:border-[#f53f3f] w-[10px] h-[10px] rounded-[3px] border-[#c9cdd4] bg-[#f7f8fa]"
+                class="fr-dot is-published border [&.is-current]:bg-primary [&.is-current]:border-primary [&.is-up]:bg-primary/10 [&.is-up]:border-primary/60 [&.is-down]:bg-warning/10 [&.is-down]:border-warning/60 [&.is-published]:bg-success/10 [&.is-published]:border-success [&.is-draft]:bg-card [&.is-draft]:border-border [&.is-review]:bg-primary/10 [&.is-review]:border-primary [&.is-rejected]:bg-destructive/10 [&.is-rejected]:border-destructive w-[10px] h-[10px] rounded-[3px] border-border bg-card"
               ></i>已发布</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-dot is-draft border [&.is-current]:bg-[#0096f5] [&.is-current]:border-[#0096f5] [&.is-up]:bg-[#f2f8ff] [&.is-up]:border-[#69b1ff] [&.is-down]:bg-[#fff9f0] [&.is-down]:border-[#ffb35c] [&.is-published]:bg-[#e8ffea] [&.is-published]:border-[#00b42a] [&.is-draft]:bg-[#f7f8fa] [&.is-draft]:border-[#c9cdd4] [&.is-review]:bg-[#e8f3ff] [&.is-review]:border-[#0096f5] [&.is-rejected]:bg-[#ffece8] [&.is-rejected]:border-[#f53f3f] w-[10px] h-[10px] rounded-[3px] border-[#c9cdd4] bg-[#f7f8fa]"
+                class="fr-dot is-draft border [&.is-current]:bg-primary [&.is-current]:border-primary [&.is-up]:bg-primary/10 [&.is-up]:border-primary/60 [&.is-down]:bg-warning/10 [&.is-down]:border-warning/60 [&.is-published]:bg-success/10 [&.is-published]:border-success [&.is-draft]:bg-card [&.is-draft]:border-border [&.is-review]:bg-primary/10 [&.is-review]:border-primary [&.is-rejected]:bg-destructive/10 [&.is-rejected]:border-destructive w-[10px] h-[10px] rounded-[3px] border-border bg-card"
               ></i>草稿</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-dot is-review border [&.is-current]:bg-[#0096f5] [&.is-current]:border-[#0096f5] [&.is-up]:bg-[#f2f8ff] [&.is-up]:border-[#69b1ff] [&.is-down]:bg-[#fff9f0] [&.is-down]:border-[#ffb35c] [&.is-published]:bg-[#e8ffea] [&.is-published]:border-[#00b42a] [&.is-draft]:bg-[#f7f8fa] [&.is-draft]:border-[#c9cdd4] [&.is-review]:bg-[#e8f3ff] [&.is-review]:border-[#0096f5] [&.is-rejected]:bg-[#ffece8] [&.is-rejected]:border-[#f53f3f] w-[10px] h-[10px] rounded-[3px] border-[#c9cdd4] bg-[#f7f8fa]"
+                class="fr-dot is-review border [&.is-current]:bg-primary [&.is-current]:border-primary [&.is-up]:bg-primary/10 [&.is-up]:border-primary/60 [&.is-down]:bg-warning/10 [&.is-down]:border-warning/60 [&.is-published]:bg-success/10 [&.is-published]:border-success [&.is-draft]:bg-card [&.is-draft]:border-border [&.is-review]:bg-primary/10 [&.is-review]:border-primary [&.is-rejected]:bg-destructive/10 [&.is-rejected]:border-destructive w-[10px] h-[10px] rounded-[3px] border-border bg-card"
               ></i>审批中</span>
             <span class="fr-legend-item inline-flex items-center gap-[4px]"><i
-                class="fr-dot is-rejected border [&.is-current]:bg-[#0096f5] [&.is-current]:border-[#0096f5] [&.is-up]:bg-[#f2f8ff] [&.is-up]:border-[#69b1ff] [&.is-down]:bg-[#fff9f0] [&.is-down]:border-[#ffb35c] [&.is-published]:bg-[#e8ffea] [&.is-published]:border-[#00b42a] [&.is-draft]:bg-[#f7f8fa] [&.is-draft]:border-[#c9cdd4] [&.is-review]:bg-[#e8f3ff] [&.is-review]:border-[#0096f5] [&.is-rejected]:bg-[#ffece8] [&.is-rejected]:border-[#f53f3f] w-[10px] h-[10px] rounded-[3px] border-[#c9cdd4] bg-[#f7f8fa]"
+                class="fr-dot is-rejected border [&.is-current]:bg-primary [&.is-current]:border-primary [&.is-up]:bg-primary/10 [&.is-up]:border-primary/60 [&.is-down]:bg-warning/10 [&.is-down]:border-warning/60 [&.is-published]:bg-success/10 [&.is-published]:border-success [&.is-draft]:bg-card [&.is-draft]:border-border [&.is-review]:bg-primary/10 [&.is-review]:border-primary [&.is-rejected]:bg-destructive/10 [&.is-rejected]:border-destructive w-[10px] h-[10px] rounded-[3px] border-border bg-card"
               ></i>已驳回</span>
           </div>
 
           <div
-            class="fr-chart-wrap flex-1 min-h-0 relative overflow-hidden bg-white"
+            class="fr-chart-wrap flex-1 min-h-0 relative overflow-hidden bg-card"
           >
             <div
               ref="canvasViewport"
@@ -1863,7 +1868,7 @@ onBeforeUnmount(() => {
                 <div
                   v-for="header in layout.headers"
                   :key="header.key"
-                  class="fr-col-header absolute border-b border-dashed text-center whitespace-nowrap [&.is-current]:text-[#0096f5] [&.is-current]:font-semibold [&.is-up]:text-[#4096ff] [&.is-down]:text-[#fa8c16] h-[22px] leading-[22px] border-[#e5e8ef] text-[#86909c] text-[11px]"
+                  class="fr-col-header absolute border-b border-dashed text-center whitespace-nowrap [&.is-current]:text-primary [&.is-current]:font-semibold [&.is-up]:text-primary [&.is-down]:text-warning h-[22px] leading-[22px] border-border text-muted-foreground text-[11px]"
                   :class="`is-${header.tone}`"
                   :style="{
                     left: `${header.x}px`,
@@ -1877,7 +1882,7 @@ onBeforeUnmount(() => {
                 <div
                   v-for="group in layout.groups"
                   :key="group.key"
-                  class="fr-group-header absolute box-border overflow-hidden border font-semibold text-ellipsis whitespace-nowrap [&_span]:ml-[8px] [&_span]:text-[#86909c] [&_span]:text-[11px] [&_span]:font-normal h-[26px] px-[10px] border-[#eef0f4] rounded-[4px] bg-[#f7f8fa] text-[#4e5969] text-[12px] leading-[24px]"
+                  class="fr-group-header absolute box-border overflow-hidden border font-semibold text-ellipsis whitespace-nowrap [&_span]:ml-[8px] [&_span]:text-muted-foreground [&_span]:text-[11px] [&_span]:font-normal h-[26px] px-[10px] border-border rounded-[4px] bg-card text-foreground/80 text-[12px] leading-[24px]"
                   :style="{
                     left: `${group.x}px`,
                     top: `${group.y}px`,
@@ -1891,7 +1896,7 @@ onBeforeUnmount(() => {
                 <div
                   v-for="item in layout.nodes"
                   :key="item.node.id"
-                  class="fr-node absolute box-border border-solid bg-white cursor-pointer duration-150 hover:z-[2] hover:shadow-[0_4px_12px_rgba(29,33,41,0.12)] [&.is-up]:border-[#69b1ff] [&.is-up]:bg-[#f2f8ff] [&.is-down]:border-[#ffb35c] [&.is-down]:bg-[#fff9f0] [&.is-cycle:not(.is-current)]:border-dashed [&.is-current]:border-[#0096f5] [&.is-current]:bg-[#0096f5] [&.is-current]:shadow-[0_4px_12px_rgba(0,150,245,0.25)] [&.is-dimmed]:opacity-[0.28] [&.is-hover-endpoint]:z-[3] [&.is-hover-endpoint]:opacity-100 [&.is-hover-endpoint]:border-[#0096f5] [&.is-hover-endpoint]:shadow-[0_0_0_3px_rgba(0,150,245,0.18)] w-[188px] h-[62px] px-[10px] py-[8px] border-[1.5px] border-[#d9dee7] rounded-[8px] shadow-[0_1px_2px_rgba(29,33,41,0.04)] transition-[box-shadow,border-color]"
+                  class="fr-node absolute box-border border-solid bg-card cursor-pointer duration-150 hover:z-[2] hover:shadow-[0_4px_12px_rgba(29,33,41,0.12)] [&.is-up]:border-primary/60 [&.is-up]:bg-primary/10 [&.is-down]:border-warning/60 [&.is-down]:bg-warning/10 [&.is-cycle:not(.is-current)]:border-dashed [&.is-current]:border-primary [&.is-current]:bg-primary [&.is-current]:shadow-[0_4px_12px_rgba(0,150,245,0.25)] [&.is-dimmed]:opacity-[0.28] [&.is-hover-endpoint]:z-[3] [&.is-hover-endpoint]:opacity-100 [&.is-hover-endpoint]:border-primary [&.is-hover-endpoint]:shadow-[0_0_0_3px_rgba(0,150,245,0.18)] w-[188px] h-[62px] px-[10px] py-[8px] border-[1.5px] border-border rounded-[8px] shadow-[0_1px_2px_rgba(29,33,41,0.04)] transition-[box-shadow,border-color]"
                   :class="nodeClass(item)"
                   :style="{
                     left: `${item.x}px`,
@@ -1903,7 +1908,7 @@ onBeforeUnmount(() => {
                   @dblclick.stop="handleNodeDblClick(item.node)"
                 >
                   <div
-                    class="fr-node-code flex items-center justify-between whitespace-nowrap [.fr-node.is-current_&]:text-[rgba(255,255,255,0.86)] gap-[6px] text-[#86909c] text-[10px] leading-[14px]"
+                    class="fr-node-code flex items-center justify-between whitespace-nowrap [.fr-node.is-current_&]:text-primary-foreground/90 gap-[6px] text-muted-foreground text-[10px] leading-[14px]"
                   >
                     <span
                       class="fr-node-code-text min-w-0 overflow-hidden text-ellipsis"
@@ -1912,18 +1917,18 @@ onBeforeUnmount(() => {
                       class="fr-node-status inline-flex shrink-0 items-center gap-[3px]"
                     >
                       <i
-                        class="fr-status-dot rounded-full [.fr-node.is-status-1_&]:bg-[#00b42a] [.fr-node.is-status-2_&]:bg-[#0096f5] [.fr-node.is-status-3_&]:bg-[#f53f3f] [.fr-node.is-status-0_&]:bg-[#faad14] [.fr-node.is-status-4_&]:bg-[#86909c] [.fr-node.is-current_&]:bg-white w-[6px] h-[6px] bg-[#c9cdd4]"
+                        class="fr-status-dot rounded-full [.fr-node.is-status-1_&]:bg-success [.fr-node.is-status-2_&]:bg-primary [.fr-node.is-status-3_&]:bg-destructive [.fr-node.is-status-0_&]:bg-warning [.fr-node.is-status-4_&]:bg-muted-foreground [.fr-node.is-current_&]:bg-card w-[6px] h-[6px] bg-muted-foreground/30"
                       ></i>
                       {{ flowStatusText(item.node.status) }}
                     </span>
                   </div>
                   <div
-                    class="fr-node-title overflow-hidden font-semibold text-ellipsis whitespace-nowrap [.fr-node.is-current_&]:text-white mt-[2px] text-[#1d2129] text-[12px] leading-[17px]"
+                    class="fr-node-title overflow-hidden font-semibold text-ellipsis whitespace-nowrap [.fr-node.is-current_&]:text-white mt-[2px] text-foreground text-[12px] leading-[17px]"
                   >
                     {{ item.node.name || item.node.id }}
                   </div>
                   <div
-                    class="fr-node-sub overflow-hidden text-ellipsis whitespace-nowrap [.fr-node.is-current_&]:text-[rgba(255,255,255,0.86)] mt-[1px] text-[#86909c] text-[10px] leading-[14px]"
+                    class="fr-node-sub overflow-hidden text-ellipsis whitespace-nowrap [.fr-node.is-current_&]:text-primary-foreground/90 mt-[1px] text-muted-foreground text-[10px] leading-[14px]"
                   >
                     {{ processTypeLabel(item.node.processType) }} ·
                     {{ processLevelLabel(item.node.processLevel) }}
@@ -1933,7 +1938,7 @@ onBeforeUnmount(() => {
                 <div
                   v-for="card in layout.collapsed"
                   :key="card.key"
-                  class="fr-collapsed-card absolute flex items-center justify-center box-border border border-dashed cursor-pointer hover:border-[#0096f5] hover:bg-[#f2f9ff] hover:text-[#0096f5] w-[188px] h-[62px] border-[#b5bcc8] rounded-[8px] bg-[#fafbfc] text-[#4e5969] text-[12px]"
+                  class="fr-collapsed-card absolute flex items-center justify-center box-border border border-dashed cursor-pointer hover:border-primary hover:bg-primary/10 hover:text-primary w-[188px] h-[62px] border-border rounded-[8px] bg-card text-foreground/80 text-[12px]"
                   :style="{
                     left: `${card.x}px`,
                     top: `${card.y}px`,
@@ -1963,18 +1968,18 @@ onBeforeUnmount(() => {
               >
                 <button
                   type="button"
-                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-[#f2f3f5] px-[8px] py-[3px] rounded-[4px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-muted/40 px-[8px] py-[3px] rounded-[4px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
                   title="缩小"
                   @click="zoomBy(0.88)"
                 >
                   −
                 </button>
                 <span
-                  class="fr-ctrl-scale text-center min-w-[44px] text-[#4e5969] text-[12px]"
+                  class="fr-ctrl-scale text-center min-w-[44px] text-foreground/80 text-[12px]"
                   >{{ Math.round(scale * 100) }}%</span>
                 <button
                   type="button"
-                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-[#f2f3f5] px-[8px] py-[3px] rounded-[4px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-muted/40 px-[8px] py-[3px] rounded-[4px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
                   title="放大"
                   @click="zoomBy(1.14)"
                 >
@@ -1982,14 +1987,14 @@ onBeforeUnmount(() => {
                 </button>
                 <button
                   type="button"
-                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-[#f2f3f5] px-[8px] py-[3px] rounded-[4px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-muted/40 px-[8px] py-[3px] rounded-[4px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
                   @click="fitView"
                 >
                   适应画布
                 </button>
                 <button
                   type="button"
-                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-[#f2f3f5] px-[8px] py-[3px] rounded-[4px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-muted/40 px-[8px] py-[3px] rounded-[4px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
                   @click="resetView"
                 >
                   重置视图
@@ -1997,7 +2002,7 @@ onBeforeUnmount(() => {
                 <button
                   v-if="!isFullscreen"
                   type="button"
-                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-[#f2f3f5] px-[8px] py-[3px] rounded-[4px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-muted/40 px-[8px] py-[3px] rounded-[4px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
                   @click="enterFullscreen"
                 >
                   全屏查看
@@ -2005,7 +2010,7 @@ onBeforeUnmount(() => {
                 <button
                   v-else
                   type="button"
-                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-[#f2f3f5] px-[8px] py-[3px] rounded-[4px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+                  class="fr-ctrl-btn border-none bg-transparent cursor-pointer hover:bg-muted/40 px-[8px] py-[3px] rounded-[4px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
                   @click="exitFullscreen"
                 >
                   退出全屏
@@ -2013,7 +2018,7 @@ onBeforeUnmount(() => {
               </div>
 
               <div
-                class="fr-canvas-hint absolute pointer-events-none bottom-[8px] left-[12px] z-[4] px-[8px] py-[2px] rounded-[4px] bg-[rgba(255,255,255,0.88)] text-[#a9aeb8] text-[11px]"
+                class="fr-canvas-hint absolute pointer-events-none bottom-[8px] left-[12px] z-[4] px-[8px] py-[2px] rounded-[4px] bg-[rgba(255,255,255,0.88)] text-muted-foreground text-[11px]"
               >
                 拖拽画布平移 · 滚轮缩放 · 双击节点居中/查看链路
                 <template v-if="isFullscreen"> · ESC 退出全屏</template>
@@ -2029,7 +2034,7 @@ onBeforeUnmount(() => {
                 description="加载流程链路失败"
               />
               <div
-                class="fr-empty-desc max-w-[460px] mt-[6px] text-[#86909c] text-[12px] leading-[20px]"
+                class="fr-empty-desc max-w-[460px] mt-[6px] text-muted-foreground text-[12px] leading-[20px]"
               >
                 {{ loadError }}
               </div>
@@ -2048,7 +2053,7 @@ onBeforeUnmount(() => {
                 :description="emptyTitle"
               />
               <div
-                class="fr-empty-desc max-w-[460px] mt-[6px] text-[#86909c] text-[12px] leading-[20px]"
+                class="fr-empty-desc max-w-[460px] mt-[6px] text-muted-foreground text-[12px] leading-[20px]"
               >
                 {{ emptyDesc }}
               </div>
@@ -2078,11 +2083,11 @@ onBeforeUnmount(() => {
 
         <aside
           v-if="!isFullscreen || fullscreenPanelOpen"
-          class="fr-impact-card shrink-0 overflow-y-auto bg-white box-border w-[340px] p-[14px] rounded-[8px] max-[1100px]:w-full max-[1100px]:max-h-[360px]"
+          class="fr-impact-card shrink-0 overflow-y-auto bg-card box-border w-[340px] p-[14px] rounded-[8px] max-[1100px]:w-full max-[1100px]:max-h-[360px]"
           :class="{ 'is-overlay': isFullscreen }"
         >
           <div
-            class="fr-impact-title flex items-center justify-between font-semibold mb-[10px] text-[#1d2129] text-[14px]"
+            class="fr-impact-title flex items-center justify-between font-semibold mb-[10px] text-foreground text-[14px]"
           >
             <span>影响分析</span>
             <Button
@@ -2096,16 +2101,16 @@ onBeforeUnmount(() => {
           </div>
           <template v-if="selectedNode">
             <div
-              class="fr-node-card border p-[10px] border-[#eef0f4] rounded-[6px] bg-[#fafbfc]"
+              class="fr-node-card border p-[10px] border-border rounded-[6px] bg-card"
             >
               <div
-                class="fr-node-name font-semibold break-words mb-[6px] text-[#1d2129] text-[14px]"
+                class="fr-node-name font-semibold break-words mb-[6px] text-foreground text-[14px]"
                 :title="selectedNode.name"
               >
                 {{ selectedNode.name }}
               </div>
               <div
-                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-[#86909c] text-[11px]"
+                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-muted-foreground text-[11px]"
               >
                 <span>{{ selectedNode.code || '未编号' }}</span>
                 <Tag
@@ -2116,28 +2121,28 @@ onBeforeUnmount(() => {
                 </Tag>
               </div>
               <div
-                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-[#86909c] text-[11px]"
+                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-muted-foreground text-[11px]"
               >
                 <span>{{ processTypeLabel(selectedNode.processType) }}</span>
                 <span>/</span>
                 <span>{{ processLevelLabel(selectedNode.processLevel) }}</span>
               </div>
               <div
-                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-[#86909c] text-[11px]"
+                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-muted-foreground text-[11px]"
               >
                 <span>{{ selectedNode.systemName || '未归属体系' }}</span>
                 <span>/</span>
                 <span>{{ selectedNode.frameworkName || '未归属架构' }}</span>
               </div>
               <div
-                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-[#86909c] text-[11px]"
+                class="fr-node-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-muted-foreground text-[11px]"
               >
                 <span>负责人：{{ selectedNode.ownerName || '-' }}</span>
                 <span>责任部门：{{ selectedNode.deptName || '-' }}</span>
               </div>
               <div
                 v-if="selectedCrossSystem.up || selectedCrossSystem.down"
-                class="fr-node-meta fr-cross-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-[#86909c] text-[11px] text-[#d46b08]"
+                class="fr-node-meta fr-cross-meta flex flex-wrap items-center gap-[5px] mt-[4px] text-muted-foreground text-[11px] text-warning"
               >
                 <span>跨体系上游：{{ selectedCrossSystem.up }}</span>
                 <span>/</span>
@@ -2161,57 +2166,57 @@ onBeforeUnmount(() => {
               class="fr-impact-overview grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[6px] mt-[10px]"
             >
               <div
-                class="fr-impact-metric is-up border px-[9px] py-[7px] border-[#eef0f4] rounded-[5px] bg-[#fafbfc]"
+                class="fr-impact-metric is-up border px-[9px] py-[7px] border-border rounded-[5px] bg-card"
               >
                 <div
-                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-[#1677ff] [.fr-impact-metric.is-up.is-indirect_&]:text-[#69b1ff] [.fr-impact-metric.is-down_&]:text-[#fa8c16] [.fr-impact-metric.is-down.is-indirect_&]:text-[#ffc069] text-[#1d2129] text-[16px] leading-[20px]"
+                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-primary [.fr-impact-metric.is-up.is-indirect_&]:text-primary [.fr-impact-metric.is-down_&]:text-warning [.fr-impact-metric.is-down.is-indirect_&]:text-warning text-foreground text-[16px] leading-[20px]"
                 >
                   {{ directUpList.length }}
                 </div>
                 <div
-                  class="fr-impact-metric-label mt-[1px] text-[#86909c] text-[10px]"
+                  class="fr-impact-metric-label mt-[1px] text-muted-foreground text-[10px]"
                 >
                   直接上游
                 </div>
               </div>
               <div
-                class="fr-impact-metric is-up is-indirect border px-[9px] py-[7px] border-[#eef0f4] rounded-[5px] bg-[#fafbfc]"
+                class="fr-impact-metric is-up is-indirect border px-[9px] py-[7px] border-border rounded-[5px] bg-card"
               >
                 <div
-                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-[#1677ff] [.fr-impact-metric.is-up.is-indirect_&]:text-[#69b1ff] [.fr-impact-metric.is-down_&]:text-[#fa8c16] [.fr-impact-metric.is-down.is-indirect_&]:text-[#ffc069] text-[#1d2129] text-[16px] leading-[20px]"
+                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-primary [.fr-impact-metric.is-up.is-indirect_&]:text-primary [.fr-impact-metric.is-down_&]:text-warning [.fr-impact-metric.is-down.is-indirect_&]:text-warning text-foreground text-[16px] leading-[20px]"
                 >
                   {{ indirectUpList.length }}
                 </div>
                 <div
-                  class="fr-impact-metric-label mt-[1px] text-[#86909c] text-[10px]"
+                  class="fr-impact-metric-label mt-[1px] text-muted-foreground text-[10px]"
                 >
                   间接上游
                 </div>
               </div>
               <div
-                class="fr-impact-metric is-down border px-[9px] py-[7px] border-[#eef0f4] rounded-[5px] bg-[#fafbfc]"
+                class="fr-impact-metric is-down border px-[9px] py-[7px] border-border rounded-[5px] bg-card"
               >
                 <div
-                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-[#1677ff] [.fr-impact-metric.is-up.is-indirect_&]:text-[#69b1ff] [.fr-impact-metric.is-down_&]:text-[#fa8c16] [.fr-impact-metric.is-down.is-indirect_&]:text-[#ffc069] text-[#1d2129] text-[16px] leading-[20px]"
+                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-primary [.fr-impact-metric.is-up.is-indirect_&]:text-primary [.fr-impact-metric.is-down_&]:text-warning [.fr-impact-metric.is-down.is-indirect_&]:text-warning text-foreground text-[16px] leading-[20px]"
                 >
                   {{ directDownList.length }}
                 </div>
                 <div
-                  class="fr-impact-metric-label mt-[1px] text-[#86909c] text-[10px]"
+                  class="fr-impact-metric-label mt-[1px] text-muted-foreground text-[10px]"
                 >
                   直接下游
                 </div>
               </div>
               <div
-                class="fr-impact-metric is-down is-indirect border px-[9px] py-[7px] border-[#eef0f4] rounded-[5px] bg-[#fafbfc]"
+                class="fr-impact-metric is-down is-indirect border px-[9px] py-[7px] border-border rounded-[5px] bg-card"
               >
                 <div
-                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-[#1677ff] [.fr-impact-metric.is-up.is-indirect_&]:text-[#69b1ff] [.fr-impact-metric.is-down_&]:text-[#fa8c16] [.fr-impact-metric.is-down.is-indirect_&]:text-[#ffc069] text-[#1d2129] text-[16px] leading-[20px]"
+                  class="fr-impact-metric-value font-semibold [.fr-impact-metric.is-up_&]:text-primary [.fr-impact-metric.is-up.is-indirect_&]:text-primary [.fr-impact-metric.is-down_&]:text-warning [.fr-impact-metric.is-down.is-indirect_&]:text-warning text-foreground text-[16px] leading-[20px]"
                 >
                   {{ indirectDownList.length }}
                 </div>
                 <div
-                  class="fr-impact-metric-label mt-[1px] text-[#86909c] text-[10px]"
+                  class="fr-impact-metric-label mt-[1px] text-muted-foreground text-[10px]"
                 >
                   间接下游
                 </div>
@@ -2219,52 +2224,52 @@ onBeforeUnmount(() => {
             </div>
 
             <div
-              class="fr-impact-section border-t mt-[14px] pt-[12px] border-[#eef0f4]"
+              class="fr-impact-section border-t mt-[14px] pt-[12px] border-border"
             >
               <div
-                class="fr-impact-section-title flex items-center justify-between font-semibold gap-[8px] mb-[8px] text-[#1d2129] text-[12px]"
+                class="fr-impact-section-title flex items-center justify-between font-semibold gap-[8px] mb-[8px] text-foreground text-[12px]"
               >
                 <span>上游流程（{{ upstreamList.length }}）</span>
                 <span
-                  class="fr-impact-hint font-normal text-[#86909c] text-[10px]"
+                  class="fr-impact-hint font-normal text-muted-foreground text-[10px]"
                   >流程输入来源</span>
               </div>
               <div
                 v-if="!upstreamList.length"
-                class="fr-impact-empty py-[8px] text-[#86909c] text-[12px] leading-[18px]"
+                class="fr-impact-empty py-[8px] text-muted-foreground text-[12px] leading-[18px]"
               >
                 无上游流程
               </div>
               <template v-else>
                 <div v-if="directUpList.length" class="fr-impact-group">
                   <div
-                    class="fr-impact-group-title mb-[2px] text-[#86909c] text-[11px]"
+                    class="fr-impact-group-title mb-[2px] text-muted-foreground text-[11px]"
                   >
                     直接上游（{{ directUpList.length }}）
                   </div>
                   <div
                     v-for="item in directUpList"
                     :key="`up-direct-${item.id}`"
-                    class="fr-impact-item flex items-center cursor-pointer hover:bg-[#f2f9ff] gap-[6px] px-[6px] py-[5px] rounded-[4px]"
+                    class="fr-impact-item flex items-center cursor-pointer hover:bg-primary/10 gap-[6px] px-[6px] py-[5px] rounded-[4px]"
                     @click="selectNode(item.id)"
                   >
                     <span
-                      class="fr-impact-dot is-up rounded-full shrink-0 [&.is-up]:bg-[#0096f5] [&.is-down]:bg-[#fa8c16] [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-[#c9cdd4]"
+                      class="fr-impact-dot is-up rounded-full shrink-0 [&.is-up]:bg-primary [&.is-down]:bg-warning [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-muted-foreground/30"
                     ></span>
                     <span
-                      class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[#4e5969] text-[12px]"
+                      class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-foreground/80 text-[12px]"
                       :title="item.name"
                       >{{ item.name }}</span>
                     <span
                       v-if="item.code"
-                      class="fr-impact-code shrink-0 text-[#a9aeb8] text-[10px]"
+                      class="fr-impact-code shrink-0 text-muted-foreground text-[10px]"
                       >{{ item.code }}</span>
                   </div>
                 </div>
                 <div v-if="indirectUpList.length" class="fr-impact-group">
                   <button
                     type="button"
-                    class="fr-indirect-toggle flex w-full items-center justify-between border-none cursor-pointer hover:bg-[#eef0f4] my-[4px] px-[6px] py-[4px] rounded-[4px] bg-[#f7f8fa] text-[#4e5969] font-[inherit] text-[11px]"
+                    class="fr-indirect-toggle flex w-full items-center justify-between border-none cursor-pointer hover:bg-muted my-[4px] px-[6px] py-[4px] rounded-[4px] bg-card text-foreground/80 font-[inherit] text-[11px]"
                     @click="showIndirectUp = !showIndirectUp"
                   >
                     <span>间接上游（{{ indirectUpList.length }}）</span>
@@ -2274,19 +2279,19 @@ onBeforeUnmount(() => {
                     <div
                       v-for="item in indirectUpList"
                       :key="`up-indirect-${item.id}`"
-                      class="fr-impact-item flex items-center cursor-pointer hover:bg-[#f2f9ff] gap-[6px] px-[6px] py-[5px] rounded-[4px]"
+                      class="fr-impact-item flex items-center cursor-pointer hover:bg-primary/10 gap-[6px] px-[6px] py-[5px] rounded-[4px]"
                       @click="selectNode(item.id)"
                     >
                       <span
-                        class="fr-impact-dot is-up is-indirect rounded-full shrink-0 [&.is-up]:bg-[#0096f5] [&.is-down]:bg-[#fa8c16] [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-[#c9cdd4]"
+                        class="fr-impact-dot is-up is-indirect rounded-full shrink-0 [&.is-up]:bg-primary [&.is-down]:bg-warning [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-muted-foreground/30"
                       ></span>
                       <span
-                        class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[#4e5969] text-[12px]"
+                        class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-foreground/80 text-[12px]"
                         :title="item.name"
                         >{{ item.name }}</span>
                       <span
                         v-if="item.code"
-                        class="fr-impact-code shrink-0 text-[#a9aeb8] text-[10px]"
+                        class="fr-impact-code shrink-0 text-muted-foreground text-[10px]"
                         >{{ item.code }}</span>
                     </div>
                   </template>
@@ -2295,52 +2300,52 @@ onBeforeUnmount(() => {
             </div>
 
             <div
-              class="fr-impact-section border-t mt-[14px] pt-[12px] border-[#eef0f4]"
+              class="fr-impact-section border-t mt-[14px] pt-[12px] border-border"
             >
               <div
-                class="fr-impact-section-title flex items-center justify-between font-semibold gap-[8px] mb-[8px] text-[#1d2129] text-[12px]"
+                class="fr-impact-section-title flex items-center justify-between font-semibold gap-[8px] mb-[8px] text-foreground text-[12px]"
               >
                 <span>下游流程（{{ downstreamList.length }}）</span>
                 <span
-                  class="fr-impact-hint font-normal text-[#86909c] text-[10px]"
+                  class="fr-impact-hint font-normal text-muted-foreground text-[10px]"
                   >流程变更受影响范围</span>
               </div>
               <div
                 v-if="!downstreamList.length"
-                class="fr-impact-empty py-[8px] text-[#86909c] text-[12px] leading-[18px]"
+                class="fr-impact-empty py-[8px] text-muted-foreground text-[12px] leading-[18px]"
               >
                 无下游流程
               </div>
               <template v-else>
                 <div v-if="directDownList.length" class="fr-impact-group">
                   <div
-                    class="fr-impact-group-title mb-[2px] text-[#86909c] text-[11px]"
+                    class="fr-impact-group-title mb-[2px] text-muted-foreground text-[11px]"
                   >
                     直接下游（{{ directDownList.length }}）
                   </div>
                   <div
                     v-for="item in directDownList"
                     :key="`down-direct-${item.id}`"
-                    class="fr-impact-item flex items-center cursor-pointer hover:bg-[#f2f9ff] gap-[6px] px-[6px] py-[5px] rounded-[4px]"
+                    class="fr-impact-item flex items-center cursor-pointer hover:bg-primary/10 gap-[6px] px-[6px] py-[5px] rounded-[4px]"
                     @click="selectNode(item.id)"
                   >
                     <span
-                      class="fr-impact-dot is-down rounded-full shrink-0 [&.is-up]:bg-[#0096f5] [&.is-down]:bg-[#fa8c16] [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-[#c9cdd4]"
+                      class="fr-impact-dot is-down rounded-full shrink-0 [&.is-up]:bg-primary [&.is-down]:bg-warning [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-muted-foreground/30"
                     ></span>
                     <span
-                      class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[#4e5969] text-[12px]"
+                      class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-foreground/80 text-[12px]"
                       :title="item.name"
                       >{{ item.name }}</span>
                     <span
                       v-if="item.code"
-                      class="fr-impact-code shrink-0 text-[#a9aeb8] text-[10px]"
+                      class="fr-impact-code shrink-0 text-muted-foreground text-[10px]"
                       >{{ item.code }}</span>
                   </div>
                 </div>
                 <div v-if="indirectDownList.length" class="fr-impact-group">
                   <button
                     type="button"
-                    class="fr-indirect-toggle flex w-full items-center justify-between border-none cursor-pointer hover:bg-[#eef0f4] my-[4px] px-[6px] py-[4px] rounded-[4px] bg-[#f7f8fa] text-[#4e5969] font-[inherit] text-[11px]"
+                    class="fr-indirect-toggle flex w-full items-center justify-between border-none cursor-pointer hover:bg-muted my-[4px] px-[6px] py-[4px] rounded-[4px] bg-card text-foreground/80 font-[inherit] text-[11px]"
                     @click="showIndirectDown = !showIndirectDown"
                   >
                     <span>间接下游（{{ indirectDownList.length }}）</span>
@@ -2350,19 +2355,19 @@ onBeforeUnmount(() => {
                     <div
                       v-for="item in indirectDownList"
                       :key="`down-indirect-${item.id}`"
-                      class="fr-impact-item flex items-center cursor-pointer hover:bg-[#f2f9ff] gap-[6px] px-[6px] py-[5px] rounded-[4px]"
+                      class="fr-impact-item flex items-center cursor-pointer hover:bg-primary/10 gap-[6px] px-[6px] py-[5px] rounded-[4px]"
                       @click="selectNode(item.id)"
                     >
                       <span
-                        class="fr-impact-dot is-down is-indirect rounded-full shrink-0 [&.is-up]:bg-[#0096f5] [&.is-down]:bg-[#fa8c16] [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-[#c9cdd4]"
+                        class="fr-impact-dot is-down is-indirect rounded-full shrink-0 [&.is-up]:bg-primary [&.is-down]:bg-warning [&.is-indirect]:opacity-[0.45] w-[7px] h-[7px] bg-muted-foreground/30"
                       ></span>
                       <span
-                        class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[#4e5969] text-[12px]"
+                        class="fr-impact-name flex-1 min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-foreground/80 text-[12px]"
                         :title="item.name"
                         >{{ item.name }}</span>
                       <span
                         v-if="item.code"
-                        class="fr-impact-code shrink-0 text-[#a9aeb8] text-[10px]"
+                        class="fr-impact-code shrink-0 text-muted-foreground text-[10px]"
                         >{{ item.code }}</span>
                     </div>
                   </template>
@@ -2372,17 +2377,17 @@ onBeforeUnmount(() => {
 
             <div
               v-if="graph.cycles.length"
-              class="fr-cycle-box border mt-[14px] px-[10px] py-[8px] border-[#ffd8bf] rounded-[6px] bg-[#fff7e8]"
+              class="fr-cycle-box border mt-[14px] px-[10px] py-[8px] border-warning/40 rounded-[6px] bg-warning/10"
             >
               <div
-                class="fr-cycle-title font-semibold mb-[4px] text-[#d46b08] text-[12px]"
+                class="fr-cycle-title font-semibold mb-[4px] text-warning text-[12px]"
               >
                 发现循环依赖（{{ graph.cycles.length }}）
               </div>
               <div
                 v-for="(cycle, index) in graph.cycles"
                 :key="index"
-                class="fr-cycle-item is-clickable break-words [&.is-clickable]:cursor-pointer [&.is-clickable]:rounded-[3px] [&.is-clickable:hover]:underline [&.is-clickable:hover]:text-[#d46b08] text-[#ad4e00] text-[11px] leading-[18px]"
+                class="fr-cycle-item is-clickable break-words [&.is-clickable]:cursor-pointer [&.is-clickable]:rounded-[3px] [&.is-clickable:hover]:underline [&.is-clickable:hover]:text-warning text-warning text-[11px] leading-[18px]"
                 title="点击定位到循环中的第一个流程"
                 @click="selectNode(cycle[0])"
               >
@@ -2392,7 +2397,7 @@ onBeforeUnmount(() => {
           </template>
           <div
             v-else
-            class="fr-impact-empty py-[8px] text-[#86909c] text-[12px] leading-[18px]"
+            class="fr-impact-empty py-[8px] text-muted-foreground text-[12px] leading-[18px]"
           >
             请在左侧选择业务流程，查看其上游来源和下游影响范围。
           </div>
@@ -2415,7 +2420,7 @@ onBeforeUnmount(() => {
       placement="right"
     >
       <div
-        class="fr-orphan-tip mb-[10px] px-[10px] py-[8px] rounded-[6px] bg-[#f7f8fa] text-[#86909c] text-[12px] leading-[18px]"
+        class="fr-orphan-tip mb-[10px] px-[10px] py-[8px] rounded-[6px] bg-card text-muted-foreground text-[12px] leading-[18px]"
       >
         以下流程尚未配置上游或下游关系，可点击流程进入业务建模补充上下游关联。
       </div>
@@ -2427,7 +2432,7 @@ onBeforeUnmount(() => {
       />
       <div
         v-if="!orphanGroups.length"
-        class="fr-impact-empty py-[8px] text-[#86909c] text-[12px] leading-[18px]"
+        class="fr-impact-empty py-[8px] text-muted-foreground text-[12px] leading-[18px]"
       >
         暂无匹配的孤立流程
       </div>
@@ -2437,7 +2442,7 @@ onBeforeUnmount(() => {
         class="fr-orphan-group"
       >
         <div
-          class="fr-orphan-group-title flex items-center justify-between font-semibold [&_span]:text-[#86909c] [&_span]:text-[11px] [&_span]:font-normal mb-[6px] text-[#1d2129] text-[12px]"
+          class="fr-orphan-group-title flex items-center justify-between font-semibold [&_span]:text-muted-foreground [&_span]:text-[11px] [&_span]:font-normal mb-[6px] text-foreground text-[12px]"
         >
           {{ group.systemName }}
           <span>{{ group.flows.length }} 条</span>
@@ -2445,18 +2450,18 @@ onBeforeUnmount(() => {
         <div
           v-for="item in group.flows"
           :key="item.id"
-          class="fr-orphan-item flex items-center border cursor-pointer hover:border-[#7cc7ff] hover:bg-[#f2f9ff] gap-[8px] px-[8px] py-[7px] border-[#eef0f4] rounded-[6px]"
+          class="fr-orphan-item flex items-center border cursor-pointer hover:border-primary/40 hover:bg-primary/10 gap-[8px] px-[8px] py-[7px] border-border rounded-[6px]"
           @click="openFlow(item)"
         >
           <div class="fr-orphan-item-main flex-1 min-w-0">
             <div
-              class="fr-orphan-name overflow-hidden font-medium text-ellipsis whitespace-nowrap text-[#1d2129] text-[12px]"
+              class="fr-orphan-name overflow-hidden font-medium text-ellipsis whitespace-nowrap text-foreground text-[12px]"
               :title="item.name"
             >
               {{ item.name }}
             </div>
             <div
-              class="fr-orphan-meta overflow-hidden text-ellipsis whitespace-nowrap mt-[2px] text-[#86909c] text-[11px]"
+              class="fr-orphan-meta overflow-hidden text-ellipsis whitespace-nowrap mt-[2px] text-muted-foreground text-[11px]"
             >
               {{ item.code || '未编号' }} ·
               {{ item.frameworkName || '未归属架构' }}

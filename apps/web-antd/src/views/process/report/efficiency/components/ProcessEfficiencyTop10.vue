@@ -369,25 +369,25 @@ watch(
         class="chart-content min-h-[180px] w-full flex-1"
       />
       <div
-        class="chart-footer mt-[8px] flex justify-start gap-[18px] border-t border-[#f0f0f0] pt-[12px] dark:border-[#303030]"
+        class="chart-footer mt-[8px] flex justify-start gap-[18px] border-t border-border pt-[12px] dark:border-border"
       >
         <div class="footer-item flex items-center gap-[5px]">
-          <span class="label text-[12px] text-[#999]">流程平均时长</span>
+          <span class="label text-[12px] text-muted-foreground">流程平均时长</span>
           <span
-            class="value text-[14px] font-medium text-[#333] dark:text-[#e5e5e5]"
+            class="value text-[14px] font-medium text-foreground dark:text-[#e5e5e5]"
             >{{ summaryData.avgProcessTime }}h</span>
         </div>
         <div class="footer-item flex items-center gap-[5px]">
-          <span class="label text-[12px] text-[#999]">节点平均时长</span>
+          <span class="label text-[12px] text-muted-foreground">节点平均时长</span>
           <span
-            class="value text-[14px] font-medium text-[#333] dark:text-[#e5e5e5]"
+            class="value text-[14px] font-medium text-foreground dark:text-[#e5e5e5]"
             >{{ summaryData.avgNodeTime }}h</span>
         </div>
       </div>
     </template>
     <template v-else>
       <div
-        class="no-data flex flex-1 items-center justify-center text-[14px] text-[#999]"
+        class="no-data flex flex-1 items-center justify-center text-[14px] text-muted-foreground"
       >
         暂无数据
       </div>

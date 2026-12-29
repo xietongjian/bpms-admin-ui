@@ -291,7 +291,7 @@ function handleSuccess() {
 
       <template #name="{ row }">
         <span
-          class="[&_.highlight-text]:font-bold [&_.highlight-text]:text-[#ff4d4f]"
+          class="[&_.highlight-text]:font-bold [&_.highlight-text]:text-destructive"
           v-html="highlightMatch(row.name)"
         ></span>
       </template>

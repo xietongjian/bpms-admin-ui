@@ -222,7 +222,7 @@ defineExpose(modalApi);
   <BasicModal class="w-[1200px]">
     <div class="set-account-wrapper flex h-[550px]">
       <div
-        class="set-account-left w-[220px] shrink-0 overflow-auto border-r border-[#e8e8e8] px-[8px] pb-[8px]"
+        class="set-account-left w-[220px] shrink-0 overflow-auto border-r border-border px-[8px] pb-[8px]"
       >
         <OrgTree class="h-full" @select="handleSelect" />
       </div>

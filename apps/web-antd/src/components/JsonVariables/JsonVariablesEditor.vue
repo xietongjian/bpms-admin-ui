@@ -119,7 +119,7 @@ defineExpose({ updateValues, validate });
 
 <template>
   <div
-    class="params-grid-table grid items-center gap-x-[12px] gap-y-[8px] [grid-template-columns:repeat(var(--column-num),minmax(0,1fr))] [&_.params-grid-header]:pb-[8px] [&_.params-grid-header]:font-semibold [&_.params-grid-header]:border-b [&_.params-grid-header]:border-[hsl(var(--border))] [&_.params-grid-item]:min-w-0 [&_.params-grid-empty]:col-[1_/-1] [&_.params-grid-empty]:py-[24px] [&_.params-grid-empty]:text-center [&_.params-grid-footer]:col-[1_/-1] [&_.params-grid-footer]:mt-[8px] [&_.params-grid-error-msg]:col-[1_/-1] [&_.params-grid-error-msg]:text-[12px] [&_.params-grid-error-msg]:text-[#ff4d4f]"
+    class="params-grid-table grid items-center gap-x-[12px] gap-y-[8px] [grid-template-columns:repeat(var(--column-num),minmax(0,1fr))] [&_.params-grid-header]:pb-[8px] [&_.params-grid-header]:font-semibold [&_.params-grid-header]:border-b [&_.params-grid-header]:border-[hsl(var(--border))] [&_.params-grid-item]:min-w-0 [&_.params-grid-empty]:col-[1_/-1] [&_.params-grid-empty]:py-[24px] [&_.params-grid-empty]:text-center [&_.params-grid-footer]:col-[1_/-1] [&_.params-grid-footer]:mt-[8px] [&_.params-grid-error-msg]:col-[1_/-1] [&_.params-grid-error-msg]:text-[12px] [&_.params-grid-error-msg]:text-destructive"
     style="
 
 --column-num: 3"
@@ -163,9 +163,9 @@ defineExpose({ updateValues, validate });
           type="link"
           size="small"
           @click="handleEditVariable(p)"
-          >
-编辑
-</Button>
+        >
+          编辑
+        </Button>
       </div>
     </template>
 

@@ -362,7 +362,7 @@ defineExpose(modalApi);
 <template>
   <BasicModal class="h-[80%] w-[850px]">
     <div
-      class="selected-box group mb-3 flex min-h-[34px] items-center justify-between gap-2 rounded border border-dashed border-[#ccc] px-1 py-1 dark:border-[#4a4a4a]"
+      class="selected-box group mb-3 flex min-h-[34px] items-center justify-between gap-2 rounded border border-dashed border-border px-1 py-1 dark:border-[#4a4a4a]"
     >
       <div
         class="flex max-h-[62px] min-w-0 flex-1 flex-wrap gap-1 overflow-y-auto"
@@ -431,7 +431,7 @@ defineExpose(modalApi);
             :row-class-name="
               (record, index) => (index % 2 === 1 ? 'table-striped' : null)
             "
-            class="ant-table-striped [&_.table-striped_td]:bg-[#fafafa] dark:[&_.table-striped_td]:bg-[#1d1d1d]"
+            class="ant-table-striped [&_.table-striped_td]:bg-muted/40 dark:[&_.table-striped_td]:bg-card"
             :row-selection="rowSelection"
             :columns="columns"
             :data-source="tableData"

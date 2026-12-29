@@ -311,7 +311,7 @@ watch(
       class="bfs-layout flex gap-[12px] h-[68vh] min-h-[480px] max-h-[720px] max-[900px]:flex-col max-[900px]:h-auto"
     >
       <aside
-        class="bfs-tree-pane shrink-0 flex flex-col border overflow-hidden w-[240px] border-[#eef0f4] rounded-[8px] bg-[#fafbfc] max-[900px]:w-full max-[900px]:max-h-[180px]"
+        class="bfs-tree-pane shrink-0 flex flex-col border overflow-hidden w-[240px] border-border rounded-[8px] bg-card max-[900px]:w-full max-[900px]:max-h-[180px]"
       >
         <Input
           v-model:value="treeKeyword"
@@ -325,13 +325,13 @@ watch(
         >
           <button
             type="button"
-            class="bfs-tree-item flex items-center border-none bg-transparent text-left cursor-pointer box-border hover:bg-[#e6f4ff] hover:text-[#0096f5] [&.is-active]:bg-[#e6f4ff] [&.is-active]:text-[#0096f5] w-full gap-[4px] min-h-[28px] px-[8px] py-[4px] rounded-[5px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+            class="bfs-tree-item flex items-center border-none bg-transparent text-left cursor-pointer box-border hover:bg-primary/10 hover:text-primary [&.is-active]:bg-primary/10 [&.is-active]:text-primary w-full gap-[4px] min-h-[28px] px-[8px] py-[4px] rounded-[5px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
             :class="{ 'is-active': !activeFrameworkId }"
             @click="selectFramework(undefined)"
           >
             <span>全部流程</span>
             <span
-              class="bfs-tree-count shrink-0 [.bfs-tree-item.is-active_&]:text-[#0096f5] text-[#86909c] text-[11px]"
+              class="bfs-tree-count shrink-0 [.bfs-tree-item.is-active_&]:text-primary text-muted-foreground text-[11px]"
               >{{ activeFlows.length }}</span>
           </button>
           <div
@@ -341,11 +341,11 @@ watch(
           >
             <button
               type="button"
-              class="bfs-tree-item bfs-tree-system-title font-medium flex items-center w-full border-none bg-transparent text-left cursor-pointer box-border hover:bg-[#e6f4ff] hover:text-[#0096f5] [&.is-active]:bg-[#e6f4ff] [&.is-active]:text-[#0096f5] gap-[4px] min-h-[28px] px-[8px] py-[4px] rounded-[5px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px]"
+              class="bfs-tree-item bfs-tree-system-title font-medium flex items-center w-full border-none bg-transparent text-left cursor-pointer box-border hover:bg-primary/10 hover:text-primary [&.is-active]:bg-primary/10 [&.is-active]:text-primary gap-[4px] min-h-[28px] px-[8px] py-[4px] rounded-[5px] text-foreground/80 font-[inherit] text-[12px] leading-[18px]"
               @click="toggleSystem(system.name)"
             >
               <RightOutlined
-                class="bfs-tree-arrow [&.is-open]:rotate-[90deg] transition-transform duration-150 text-[10px] text-[#86909c]"
+                class="bfs-tree-arrow [&.is-open]:rotate-[90deg] transition-transform duration-150 text-[10px] text-muted-foreground"
                 :class="{ 'is-open': !collapsedSystems[system.name] }"
               />
               <span
@@ -353,7 +353,7 @@ watch(
                 :title="system.name"
                 >{{ system.name }}</span>
               <span
-                class="bfs-tree-count shrink-0 [.bfs-tree-item.is-active_&]:text-[#0096f5] text-[#86909c] text-[11px]"
+                class="bfs-tree-count shrink-0 [.bfs-tree-item.is-active_&]:text-primary text-muted-foreground text-[11px]"
                 >{{
                   system.frameworks.reduce(
                     (sum, fw) => sum + fw.flows.length,
@@ -369,7 +369,7 @@ watch(
                 v-for="fw in system.frameworks"
                 :key="`${system.name}-${fw.frameworkId}`"
                 type="button"
-                class="bfs-tree-item bfs-tree-fw flex items-center w-full border-none bg-transparent text-left cursor-pointer box-border hover:bg-[#e6f4ff] hover:text-[#0096f5] [&.is-active]:bg-[#e6f4ff] [&.is-active]:text-[#0096f5] gap-[4px] min-h-[28px] px-[8px] py-[4px] rounded-[5px] text-[#4e5969] font-[inherit] text-[12px] leading-[18px] pl-[16px]"
+                class="bfs-tree-item bfs-tree-fw flex items-center w-full border-none bg-transparent text-left cursor-pointer box-border hover:bg-primary/10 hover:text-primary [&.is-active]:bg-primary/10 [&.is-active]:text-primary gap-[4px] min-h-[28px] px-[8px] py-[4px] rounded-[5px] text-foreground/80 font-[inherit] text-[12px] leading-[18px] pl-[16px]"
                 :class="{ 'is-active': activeFrameworkId === fw.frameworkId }"
                 @click="selectFramework(fw.frameworkId)"
               >
@@ -378,7 +378,7 @@ watch(
                   :title="fw.frameworkName"
                   >{{ fw.frameworkName }}</span>
                 <span
-                  class="bfs-tree-count shrink-0 [.bfs-tree-item.is-active_&]:text-[#0096f5] text-[#86909c] text-[11px]"
+                  class="bfs-tree-count shrink-0 [.bfs-tree-item.is-active_&]:text-primary text-muted-foreground text-[11px]"
                   >{{ fw.flows.length }}</span>
               </button>
             </div>
@@ -387,10 +387,10 @@ watch(
       </aside>
 
       <section
-        class="bfs-main flex-1 flex flex-col border overflow-hidden min-w-0 bg-white border-[#eef0f4] rounded-[8px]"
+        class="bfs-main flex-1 flex flex-col border overflow-hidden min-w-0 bg-card border-border rounded-[8px]"
       >
         <div
-          class="bfs-toolbar flex flex-wrap items-center border-b gap-[8px] p-[10px] border-[#eef0f4]"
+          class="bfs-toolbar flex flex-wrap items-center border-b gap-[8px] p-[10px] border-border"
         >
           <Input
             v-model:value="keyword"
@@ -425,7 +425,7 @@ watch(
         </div>
 
         <div
-          class="bfs-list-head flex items-center justify-between border-b gap-[10px] px-[12px] py-[7px] border-[#f2f3f5] bg-[#fafbfc] text-[12px]"
+          class="bfs-list-head flex items-center justify-between border-b gap-[10px] px-[12px] py-[7px] border-border bg-card text-[12px]"
         >
           <Checkbox
             v-if="multiple"
@@ -436,8 +436,11 @@ watch(
           >
             全选当前结果
           </Checkbox>
-          <span v-else class="bfs-list-head-tip text-[#86909c] text-[11px]">点击流程选中，双击可直接确认</span>
-          <span class="bfs-list-head-tip text-[#86909c] text-[11px]">
+          <span
+            v-else
+            class="bfs-list-head-tip text-muted-foreground text-[11px]"
+            >点击流程选中，双击可直接确认</span>
+          <span class="bfs-list-head-tip text-muted-foreground text-[11px]">
             共 {{ filteredFlows.length }} 条可匹配流程，已选
             {{ selectedIds.length }} 个
           </span>
@@ -449,14 +452,14 @@ watch(
         >
           <div
             v-if="!loading && filteredFlows.length === 0"
-            class="bfs-empty text-center px-[12px] py-[40px] text-[#86909c] text-[12px]"
+            class="bfs-empty text-center px-[12px] py-[40px] text-muted-foreground text-[12px]"
           >
             没有匹配的业务流程
           </div>
           <div
             v-for="flow in pagedFlows"
             :key="flow.id"
-            class="bfs-item flex items-start border cursor-pointer hover:bg-[#f7fbff] [&.is-selected]:border-[#b3dcff] [&.is-selected]:bg-[#f2f9ff] [&.is-disabled]:opacity-[0.55] [&.is-disabled]:cursor-not-allowed border-transparent transition-all duration-150 gap-[8px] p-[8px] rounded-[6px]"
+            class="bfs-item flex items-start border cursor-pointer hover:bg-primary/5 [&.is-selected]:border-[#b3dcff] [&.is-selected]:bg-primary/10 [&.is-disabled]:opacity-[0.55] [&.is-disabled]:cursor-not-allowed border-transparent transition-all duration-150 gap-[8px] p-[8px] rounded-[6px]"
             :class="{
               'is-selected': selectedIds.includes(flow.id),
               'is-disabled': isDisabled(flow),
@@ -476,10 +479,10 @@ watch(
                 class="bfs-item-title-row flex items-center flex-wrap gap-[5px]"
               >
                 <span
-                  class="bfs-item-code shrink-0 px-[4px] rounded-[3px] bg-[#f2f3f5] text-[#4e5969] text-[11px] leading-[18px]"
+                  class="bfs-item-code shrink-0 px-[4px] rounded-[3px] bg-muted/40 text-foreground/80 text-[11px] leading-[18px]"
                   >{{ flow.code || '未编号' }}</span>
                 <span
-                  class="bfs-item-name overflow-hidden font-medium text-ellipsis whitespace-nowrap min-w-0 text-[#1d2129] text-[13px] leading-[20px]"
+                  class="bfs-item-name overflow-hidden font-medium text-ellipsis whitespace-nowrap min-w-0 text-foreground text-[13px] leading-[20px]"
                   :title="flow.name"
                   >{{ flow.name }}</span>
                 <Tag
@@ -504,7 +507,7 @@ watch(
                 </Tag>
               </div>
               <div
-                class="bfs-item-meta flex flex-wrap gap-[3px] mt-[3px] text-[#86909c] text-[11px] leading-[17px]"
+                class="bfs-item-meta flex flex-wrap gap-[3px] mt-[3px] text-muted-foreground text-[11px] leading-[17px]"
               >
                 <span>{{ flow.processSystemName || '未归属体系' }}</span>
                 <span>/</span>
@@ -518,7 +521,7 @@ watch(
         </div>
         <div
           v-if="filteredFlows.length > pageSize"
-          class="bfs-pager flex items-center justify-center shrink-0 border-t gap-[10px] px-[10px] py-[6px] border-[#f2f3f5] text-[#86909c] text-[11px]"
+          class="bfs-pager flex items-center justify-center shrink-0 border-t gap-[10px] px-[10px] py-[6px] border-border text-muted-foreground text-[11px]"
         >
           <Button size="small" :disabled="page <= 1" @click="page -= 1">
             上一页
@@ -530,10 +533,10 @@ watch(
         </div>
 
         <div
-          class="bfs-selected shrink-0 flex items-start overflow-y-auto border-t gap-[6px] max-h-[100px] px-[12px] py-[8px] border-[#eef0f4] bg-[#fafbfc] text-[12px]"
+          class="bfs-selected shrink-0 flex items-start overflow-y-auto border-t gap-[6px] max-h-[100px] px-[12px] py-[8px] border-border bg-card text-[12px]"
         >
           <span
-            class="bfs-selected-label shrink-0 text-[#86909c] leading-[22px]"
+            class="bfs-selected-label shrink-0 text-muted-foreground leading-[22px]"
             >已选流程：</span>
           <div
             v-if="selectedFlows.length"
@@ -547,18 +550,21 @@ watch(
             >
               {{ item.code ? `${item.code} ` : '' }}{{ item.name }}
               <span
-                class="bfs-selected-remove cursor-pointer hover:text-[#f53f3f] ml-[4px] text-[#86909c]"
+                class="bfs-selected-remove cursor-pointer hover:text-destructive ml-[4px] text-muted-foreground"
                 @click.stop="removeSelected(item.id)"
                 >×</span>
             </Tag>
           </div>
-          <span v-else class="bfs-selected-empty text-[#c9cdd4] leading-[22px]">暂未选择</span>
+          <span
+            v-else
+            class="bfs-selected-empty text-muted-foreground leading-[22px]"
+            >暂未选择</span>
         </div>
 
         <div
-          class="bfs-footer shrink-0 flex items-center justify-between border-t bg-white gap-[10px] px-[12px] py-[8px] border-[#eef0f4]"
+          class="bfs-footer shrink-0 flex items-center justify-between border-t bg-card gap-[10px] px-[12px] py-[8px] border-border"
         >
-          <span class="bfs-footer-tip text-[#86909c] text-[12px]">
+          <span class="bfs-footer-tip text-muted-foreground text-[12px]">
             {{
               multiple
                 ? `已选 ${selectedIds.length} 个流程`

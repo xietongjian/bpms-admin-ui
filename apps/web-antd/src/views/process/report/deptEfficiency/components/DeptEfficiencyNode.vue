@@ -284,19 +284,19 @@ watch(
     />
     <div
       v-show="hasValidData"
-      class="chart-footer mt-[8px] flex shrink-0 justify-start gap-[16px] border-t border-[#f0f0f0] pt-[8px] dark:border-[#303030]"
+      class="chart-footer mt-[8px] flex shrink-0 justify-start gap-[16px] border-t border-border pt-[8px] dark:border-border"
     >
       <div class="footer-item flex items-center gap-[6px]">
-        <span class="dot h-[8px] w-[8px] rounded-full bg-[#faad14]"></span>
-        <span class="label text-[12px] text-[#999]">公司平均耗时</span>
+        <span class="dot h-[8px] w-[8px] rounded-full bg-warning"></span>
+        <span class="label text-[12px] text-muted-foreground">公司平均耗时</span>
         <span
-          class="value text-[14px] font-medium text-[#333] dark:text-[#e5e5e5]"
+          class="value text-[14px] font-medium text-foreground dark:text-[#e5e5e5]"
           >{{ msToHours(companyAvgDuration) }}h</span>
       </div>
     </div>
     <div
       v-show="!hasValidData"
-      class="no-data flex flex-1 items-center justify-center text-[14px] text-[#999]"
+      class="no-data flex flex-1 items-center justify-center text-[14px] text-muted-foreground"
     >
       暂无数据
     </div>

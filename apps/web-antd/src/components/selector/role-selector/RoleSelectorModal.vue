@@ -16,7 +16,10 @@ defineOptions({ name: 'RoleSelectorModal' });
 const props = defineProps({
   open: { type: Boolean, default: false },
   title: { type: String, default: '选择角色' },
-  selectorProps: { type: Object as () => Record<string, any>, default: () => ({}) },
+  selectorProps: {
+    type: Object as () => Record<string, any>,
+    default: () => ({}),
+  },
 });
 const emit = defineEmits(['change', 'confirm', 'update:open']);
 
@@ -217,12 +220,12 @@ function onSelectChange(selectedKeys: any[], selectedRecords: any[]) {
 function rowClick(record: any) {
   if (multiSelect.value) {
     const idx = state.selectedRowKeys.indexOf(record.id);
-    if (idx !== -1) {
-      state.selectedRowKeys.splice(idx, 1);
-      state.selectedList.splice(idx, 1);
-    } else {
+    if (idx === -1) {
       state.selectedRowKeys.push(record.id);
       state.selectedList.push(record);
+    } else {
+      state.selectedRowKeys.splice(idx, 1);
+      state.selectedList.splice(idx, 1);
     }
   } else {
     state.selectedRowKeys = [record.id];
@@ -234,7 +237,7 @@ function handleSelect(keys: any[], info: any) {
   selectedTreeKeys.value = keys.map(String);
   if (info?.node) {
     currentNode.value = info.node;
-  } else if (keys.length) {
+  } else if (keys.length > 0) {
     const findNode = (nodes: any[]): any => {
       for (const node of nodes || []) {
         if (String(node.key) === String(keys[0])) return node;
@@ -286,7 +289,7 @@ function handleTabsChange(activeKey: any) {
 <template>
   <BasicModal :title="title || '选择角色'">
     <div
-      class="selected-items max-h-[62px] min-h-[34px] overflow-y-auto rounded border border-dashed border-[#ccc] px-1 pt-1 dark:border-[#4a4a4a] [&_.ant-tag]:mb-1"
+      class="selected-items max-h-[62px] min-h-[34px] overflow-y-auto rounded border border-dashed border-border px-1 pt-1 dark:border-[#4a4a4a] [&_.ant-tag]:mb-1"
     >
       <template v-if="state.selectedList.length > 0">
         <Tag
@@ -306,7 +309,9 @@ function handleTabsChange(activeKey: any) {
         <TabPane key="1" tab="基础角色">
           <div class="flex gap-2">
             <div class="w-1/4 overflow-hidden border border-border">
-              <div class="border-b border-border px-2 py-1 text-xs">组织架构</div>
+              <div class="border-b border-border px-2 py-1 text-xs">
+                组织架构
+              </div>
               <Tree
                 :tree-data="treeData"
                 :expanded-keys="expandedKeys"
@@ -328,8 +333,10 @@ function handleTabsChange(activeKey: any) {
               <Table
                 size="small"
                 class="mt-2 ant-table-striped"
-                :row-class-name="(_record: any, index: number) =>
-                  index % 2 === 1 ? 'table-striped' : undefined"
+                :row-class-name="
+                  (_record: any, index: number) =>
+                    index % 2 === 1 ? 'table-striped' : undefined
+                "
                 :row-selection="{
                   type: multiSelect ? 'checkbox' : 'radio',
                   selectedRowKeys: state.selectedRowKeys,

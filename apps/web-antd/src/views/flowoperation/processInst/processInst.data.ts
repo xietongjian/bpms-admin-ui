@@ -23,6 +23,14 @@ export const columns: VxeGridProps['columns'] = [
     resizable: true,
   },
   {
+    title: '流程模板',
+    field: 'processDefinitionName',
+    align: 'left',
+    width: 200,
+    resizable: true,
+    slots: { default: 'processDefinitionName' },
+  },
+  {
     title: '业务单号',
     field: 'businessKey',
     align: 'left',

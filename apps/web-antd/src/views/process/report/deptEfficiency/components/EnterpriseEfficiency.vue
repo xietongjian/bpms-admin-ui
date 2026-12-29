@@ -291,19 +291,19 @@ watch(
     <template v-if="hasValidData">
       <EchartsUI ref="chartRef" class="chart-content min-h-0 w-full flex-1" />
       <div
-        class="chart-footer mt-[8px] flex shrink-0 flex-wrap justify-start gap-[12px] border-t border-[#f0f0f0] pt-[8px] dark:border-[#303030]"
+        class="chart-footer mt-[8px] flex shrink-0 flex-wrap justify-start gap-[12px] border-t border-border pt-[8px] dark:border-border"
       >
         <div
-          class="footer-item flex items-center gap-[6px] rounded-[4px] border border-[#91d5ff] bg-[#e6f7ff] p-[4px_10px] dark:border-[#177ddc66] dark:bg-[#1890ff26]"
+          class="footer-item flex items-center gap-[6px] rounded-[4px] border border-[#91d5ff] bg-[#e6f7ff] p-[4px_10px] dark:border-[#177ddc66] dark:bg-primary/15"
         >
-          <span class="label text-[11px] text-[#999]">公司节点平均</span>
-          <span class="value text-[13px] font-medium text-[#1890ff]">{{ companyAvgDuration.toFixed(1) }}h</span>
+          <span class="label text-[11px] text-muted-foreground">公司节点平均</span>
+          <span class="value text-[13px] font-medium text-primary">{{ companyAvgDuration.toFixed(1) }}h</span>
         </div>
       </div>
     </template>
     <template v-else>
       <div
-        class="no-data flex flex-1 items-center justify-center text-[14px] text-[#999]"
+        class="no-data flex flex-1 items-center justify-center text-[14px] text-muted-foreground"
       >
         暂无数据
       </div>

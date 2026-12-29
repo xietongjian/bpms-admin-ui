@@ -1655,3 +1655,16 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 3. **Vben5 风格优化（不照搬旧色值）**：`views/bpm/flowOverview/index.vue` 将约 80 处旧项目硬编码色值（`bg-[#f5f7fa]`、`text-[#1d2129]`、`text-[#86909c]`、`border-[#e5e8ef]` 等）统一改为 Vben5 语义令牌（`bg-muted/40`、`bg-card`、`text-foreground`、`text-muted-foreground`、`border-border`、`text-primary`、`bg-primary/10`）；随之删除 `styles/bpm-pages-dark.css` 中 120 行对应暗黑补丁，亮/暗模式截图核验均正确。顺带清理该文件的 34 项历史 oxlint 债务。
 4. **验证**：`eslint` 0 error（仅 1 条历史 `v-html` warning）、`oxlint` 0 error、`stylelint` 0 error；`pnpm build:antd` 11/11 通过；修复后 `/bpm/bpmHome`、`/bpm/framework`、`/bpm/businessFlowModelinfo` 新旧对比按钮/功能对齐，亮/暗双模式均 0 console error。
 5. **待后续专项对齐（非缺陷，属大模块迁移）**：`/bpm/businessFlow` 的「流程清单」列表模式（旧项目含筛选、分页、CSV 导出约 2000 行逻辑）尚未迁移，需按 Vben5 抽屉/表格风格重新设计，不建议整块照搬。
+
+## 第七十四轮（2026-12-29）：93 菜单全量新旧运行态对比与语义色收敛
+
+1. **全量对比链路**（`scripts/compare-all-old-new.mjs`）：新旧运行态（5667 / 5666）逐路由采集按钮、表头、文本、console error、HTTP 4xx/5xx，覆盖全部 93 个菜单路由，产出 `upgrade-logs/compare-all/merged.json`。对旧项目 404 页面与新项目冷启动窗口误判做去噪后，锁定真实可比页面 27 个，新项目 0 控制台错误、0 HTTP 4xx/5xx。
+2. **对比确认的功能差异修复（Vben5 写法，不照搬旧项目）**：
+   - `views/org/dept/index.vue` + `dept.data.ts` + `api/org/dept.ts`：补齐旧项目「全量同步部门」按钮与 `/flow/sync/personal/syncAllDepartment` 接口（Popconfirm + `v-access:code`、语义色 Tag），补回「状态」「排序号」列与表单状态开关。
+   - `views/institution/institutionManagement/schema.data.ts` + `index.vue` + `api/institution/institution.ts`：列配置对齐旧项目（制度编号、当前版本、状态、生效/失效日期、权限范围、制度文件、关联范围），补状态筛选与文件下载接口，状态/权限标签改用 Vben5 语义色；「生效 / 失效日期」列宽 150 避免换行。
+   - `views/institution/institutionClassification/schema.data.ts` + `index.vue`：补回「数据权限」列，路径节点/继承上级/指定范围/公开按语义色标签渲染。
+   - `views/flowoperation/processInst/processInst.data.ts` + `index.vue`：补回「流程模板」列及 Tooltip（名称 - 标识）。
+   - `views/privilege/group/group.data.ts`：列标题由「用户」对齐旧项目「用户名」。
+3. **Vben5 语义色收敛（样式排版优化）**：将 60 个业务 Vue/TS 文件中照搬旧项目的 1015 处硬编码色值（`bg-[#...]`、`text-[#...]`、`border-[#...]`、`bg-white` 及 `bg-[linear-gradient(...)]`）收敛为 Vben5 语义令牌（`bg-card`、`bg-muted/40`、`text-foreground`、`text-muted-foreground`、`border-border`、`text-primary`、`bg-primary/10`、`text-success`/`text-warning`/`text-destructive` 等），保留任意变体前缀；同步删除 `styles/bpm-pages-dark.css` 中为 aiQuality / template / relation 页面硬写的 150 行暗黑补丁，亮暗双模式由语义令牌自动适配。剩余约 50 处为图表品牌色与 intentional 暗色图标配色。
+4. **验证**：`eslint` 0 error（仅 4 条历史 `v-html` warning）、`stylelint`（改动 CSS）0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round74.mjs` 11 个受影响页面亮/暗双模式共 22 项全部 0 console error、0 HTTP 4xx/5xx，暗色页面截图核验（流程链路、AI 质量看板、制度管理、制度分类）通过。
+5. **对比中排除的误判与新项目增强**：旧项目 404 页（返回首页按钮）对应新项目扩展菜单；`/report/aiReport` 的「生成图表 / 导出Excel」与 9 列结果表在选中报表后才出现，新项目功能已具备；`/process/launch` 的常用流程/我的草稿以树节点形式呈现而非 `<button>`；`/bpm/businessFlow` 的「流程清单」列表模式仍属第 73 轮记录的大模块专项迁移。

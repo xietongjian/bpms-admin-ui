@@ -405,7 +405,7 @@ defineExpose(modalApi);
             :row-class-name="
               (record, index) => (index % 2 === 1 ? 'table-striped' : null)
             "
-            class="ant-table-striped [&_.table-striped_td]:bg-[#fafafa] dark:[&_.table-striped_td]:bg-[#1d1d1d]"
+            class="ant-table-striped [&_.table-striped_td]:bg-muted/40 dark:[&_.table-striped_td]:bg-card"
             :row-selection="rowSelection"
             :columns="columns"
             :data-source="tableData"

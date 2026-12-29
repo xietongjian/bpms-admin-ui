@@ -401,18 +401,18 @@ void loadData();
   <Page content-class="ai-quality-page">
     <div class="aq-shell max-w-[1600px] m-[0_auto]">
       <div
-        class="aq-hero flex items-center justify-between border gap-[16px] p-[22px_24px] mb-[16px] border-[#d6e9ff] rounded-[10px] bg-[linear-gradient(120deg,#eaf5ff_0%,#f7fbff_65%,#ffffff_100%)]"
+        class="aq-hero flex items-center justify-between border gap-[16px] p-[22px_24px] mb-[16px] border-primary/30 rounded-[10px] bg-gradient-to-r from-primary/10 via-card to-card"
       >
         <div>
           <div
-            class="aq-badge inline-block font-semibold px-[8px] py-[2px] rounded-[10px] bg-[#e6f4ff] text-[#0958d9] text-[11px] mb-[6px]"
+            class="aq-badge inline-block font-semibold px-[8px] py-[2px] rounded-[10px] bg-primary/10 text-primary text-[11px] mb-[6px]"
           >
             AI 建模 · 质量度量
           </div>
-          <h1 class="aq-title font-bold m-0 text-[22px] text-[#1d2129]">
+          <h1 class="aq-title font-bold m-0 text-[22px] text-foreground">
             AI 质量看板
           </h1>
-          <p class="aq-desc mt-[6px] text-[13px] text-[#4e5969]">
+          <p class="aq-desc mt-[6px] text-[13px] text-foreground/80">
             汇总 AI
             流程建模评测用例、规则问题与流程治理指标，持续监控生成质量与流程资产健康度
           </p>
@@ -428,28 +428,28 @@ void loadData();
           class="aq-kpi-grid grid grid-cols-[repeat(6,minmax(0,1fr))] gap-[12px] mb-[16px] max-[1200px]:grid-cols-[repeat(3,minmax(0,1fr))]"
         >
           <div
-            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+            class="aq-kpi-card bg-card border border-border rounded-[8px] p-[14px]"
           >
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+            <div class="aq-kpi-label text-[12px] text-muted-foreground">
               AI 评测用例
             </div>
             <div
-              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+              class="aq-kpi-value font-bold text-[24px] text-foreground leading-[1.4]"
             >
               {{ evalStats.count }}
             </div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+            <div class="aq-kpi-sub text-[11px] text-muted-foreground mt-[4px]">
               来自最近评测批次
             </div>
           </div>
           <div
-            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+            class="aq-kpi-card bg-card border border-border rounded-[8px] p-[14px]"
           >
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+            <div class="aq-kpi-label text-[12px] text-muted-foreground">
               平均质量分
             </div>
             <div
-              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+              class="aq-kpi-value font-bold text-[24px] text-foreground leading-[1.4]"
             >
               {{ evalStats.avgScore }}
             </div>
@@ -460,61 +460,63 @@ void loadData();
             />
           </div>
           <div
-            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+            class="aq-kpi-card bg-card border border-border rounded-[8px] p-[14px]"
           >
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+            <div class="aq-kpi-label text-[12px] text-muted-foreground">
               结构合规率
             </div>
             <div
-              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+              class="aq-kpi-value font-bold text-[24px] text-foreground leading-[1.4]"
             >
               {{ evalStats.structurePassRate }}%
             </div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+            <div class="aq-kpi-sub text-[11px] text-muted-foreground mt-[4px]">
               要素完整 {{ evalStats.elementCompleteness }}%
             </div>
           </div>
           <div
-            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+            class="aq-kpi-card bg-card border border-border rounded-[8px] p-[14px]"
           >
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">规则问题</div>
+            <div class="aq-kpi-label text-[12px] text-muted-foreground">
+              规则问题
+            </div>
             <div
-              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+              class="aq-kpi-value font-bold text-[24px] text-foreground leading-[1.4]"
             >
               {{ evalStats.issueCount }}
             </div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+            <div class="aq-kpi-sub text-[11px] text-muted-foreground mt-[4px]">
               错误 {{ evalStats.errorCount }} · 警告
               {{ evalStats.warningCount }}
             </div>
           </div>
           <div
-            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+            class="aq-kpi-card bg-card border border-border rounded-[8px] p-[14px]"
           >
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+            <div class="aq-kpi-label text-[12px] text-muted-foreground">
               AI 调用成功率
             </div>
             <div
-              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+              class="aq-kpi-value font-bold text-[24px] text-foreground leading-[1.4]"
             >
               {{ aiStats.successRate }}%
             </div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+            <div class="aq-kpi-sub text-[11px] text-muted-foreground mt-[4px]">
               {{ aiStats.success }} / {{ aiStats.total }} 次调用
             </div>
           </div>
           <div
-            class="aq-kpi-card bg-white border border-[#e5e8ef] rounded-[8px] p-[14px]"
+            class="aq-kpi-card bg-card border border-border rounded-[8px] p-[14px]"
           >
-            <div class="aq-kpi-label text-[12px] text-[#86909c]">
+            <div class="aq-kpi-label text-[12px] text-muted-foreground">
               平均响应耗时
             </div>
             <div
-              class="aq-kpi-value font-bold text-[24px] text-[#1d2129] leading-[1.4]"
+              class="aq-kpi-value font-bold text-[24px] text-foreground leading-[1.4]"
             >
               {{ formatDuration(aiStats.avgDuration) }}
             </div>
-            <div class="aq-kpi-sub text-[11px] text-[#86909c] mt-[4px]">
+            <div class="aq-kpi-sub text-[11px] text-muted-foreground mt-[4px]">
               {{ aiStats.actionTypes }} 种 AI 动作
             </div>
           </div>
@@ -524,20 +526,20 @@ void loadData();
           class="aq-chart-grid grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[12px] mb-[16px] max-[1200px]:grid-cols-1"
         >
           <div
-            class="aq-card bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px]"
+            class="aq-card bg-card border border-border rounded-[8px] px-[16px] py-[14px]"
           >
             <div
-              class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+              class="aq-card-title font-semibold text-[14px] text-foreground mb-[10px]"
             >
               评测用例质量分
             </div>
             <EchartsUI ref="scoreChartRef" height="280px" width="100%" />
           </div>
           <div
-            class="aq-card bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px]"
+            class="aq-card bg-card border border-border rounded-[8px] px-[16px] py-[14px]"
           >
             <div
-              class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+              class="aq-card-title font-semibold text-[14px] text-foreground mb-[10px]"
             >
               质量维度均值
             </div>
@@ -546,10 +548,10 @@ void loadData();
         </div>
 
         <div
-          class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]"
+          class="aq-card aq-section bg-card border border-border rounded-[8px] px-[16px] py-[14px] mb-[16px]"
         >
           <div
-            class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+            class="aq-card-title font-semibold text-[14px] text-foreground mb-[10px]"
           >
             流程资产治理健康度
           </div>
@@ -557,7 +559,7 @@ void loadData();
             class="aq-gov-grid grid grid-cols-[repeat(5,minmax(0,1fr))] gap-[16px] max-[1200px]:grid-cols-[repeat(2,minmax(0,1fr))]"
           >
             <div
-              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-foreground gap-[4px] text-[12px] text-foreground/80"
             >
               <span>发布率</span>
               <strong>{{ governanceStats.publishRate }}%</strong>
@@ -568,7 +570,7 @@ void loadData();
               />
             </div>
             <div
-              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-foreground gap-[4px] text-[12px] text-foreground/80"
             >
               <span>审批关联率</span>
               <strong>{{ governanceStats.linkRate }}%</strong>
@@ -579,7 +581,7 @@ void loadData();
               />
             </div>
             <div
-              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-foreground gap-[4px] text-[12px] text-foreground/80"
             >
               <span>负责人覆盖率</span>
               <strong>{{ governanceStats.ownerRate }}%</strong>
@@ -590,7 +592,7 @@ void loadData();
               />
             </div>
             <div
-              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-foreground gap-[4px] text-[12px] text-foreground/80"
             >
               <span>流程图就绪率</span>
               <strong>{{ governanceStats.diagramReadyRate }}%</strong>
@@ -601,11 +603,11 @@ void loadData();
               />
             </div>
             <div
-              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-[#1d2129] gap-[4px] text-[12px] text-[#4e5969]"
+              class="aq-gov-item flex flex-col [&_strong]:text-[18px] [&_strong]:text-foreground gap-[4px] text-[12px] text-foreground/80"
             >
               <span>业务流程总数</span>
               <strong>{{ governanceStats.flowCount }} 条</strong>
-              <div class="aq-gov-hint text-[11px] text-[#86909c]">
+              <div class="aq-gov-hint text-[11px] text-muted-foreground">
                 <CheckCircleOutlined /> 链路循环
                 {{ governanceStats.cycleCount }} · 孤立流程
                 {{ governanceStats.orphanCount }}
@@ -615,10 +617,10 @@ void loadData();
         </div>
 
         <div
-          class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]"
+          class="aq-card aq-section bg-card border border-border rounded-[8px] px-[16px] py-[14px] mb-[16px]"
         >
           <div
-            class="aq-card-title font-semibold text-[14px] text-[#1d2129] mb-[10px]"
+            class="aq-card-title font-semibold text-[14px] text-foreground mb-[10px]"
           >
             AI 评测用例明细
           </div>
@@ -654,13 +656,13 @@ void loadData();
         </div>
 
         <div
-          class="aq-card aq-section bg-white border border-[#e5e8ef] rounded-[8px] px-[16px] py-[14px] mb-[16px]"
+          class="aq-card aq-section bg-card border border-border rounded-[8px] px-[16px] py-[14px] mb-[16px]"
         >
           <div
             class="aq-card-head flex items-center justify-between gap-[12px] mb-[10px]"
           >
             <div
-              class="aq-card-title text-[14px] font-semibold text-[#1d2129] mb-[10px]"
+              class="aq-card-title text-[14px] font-semibold text-foreground mb-[10px]"
             >
               AI 调用记录
             </div>

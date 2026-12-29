@@ -104,7 +104,7 @@ watch(
       class="preview-toolbar mb-[8px] flex items-center justify-between gap-[12px]"
     >
       <span
-        class="preview-file-name min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-[#1d2129]"
+        class="preview-file-name min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[13px] font-semibold text-foreground"
         :title="displayFileName"
         >{{ displayFileName }}</span>
       <Space size="small">
@@ -118,18 +118,18 @@ watch(
       </Space>
     </div>
     <div
-      class="preview-tip mb-[10px] rounded-[6px] bg-[#f7f8fa] p-[6px_10px] text-[12px] text-[#86909c]"
+      class="preview-tip mb-[10px] rounded-[6px] bg-card p-[6px_10px] text-[12px] text-muted-foreground"
     >
       在线预览使用 OSS 文件预览服务；若无法预览，请点击下载查看。
     </div>
     <div
-      class="preview-body relative h-[68vh] overflow-hidden rounded-[8px] border border-[#eef0f4] bg-[#f7f8fa]"
+      class="preview-body relative h-[68vh] overflow-hidden rounded-[8px] border border-border bg-card"
       v-loading="loading"
     >
       <iframe
         v-if="previewUrl"
         :src="previewUrl"
-        class="preview-frame h-full w-full bg-white"
+        class="preview-frame h-full w-full bg-card"
         frameborder="0"
         allowfullscreen
       ></iframe>
@@ -138,15 +138,15 @@ watch(
         class="preview-empty flex h-full flex-col items-center justify-center p-[24px] text-center"
       >
         <ExclamationCircleOutlined
-          class="preview-empty-icon text-[32px] text-[#fa8c16]"
+          class="preview-empty-icon text-[32px] text-warning"
         />
         <div
-          class="preview-empty-title mt-[12px] text-[15px] font-semibold text-[#1d2129]"
+          class="preview-empty-title mt-[12px] text-[15px] font-semibold text-foreground"
         >
           暂无法在线预览该文件
         </div>
         <div
-          class="preview-empty-desc mb-[14px] mt-[6px] text-[12px] text-[#86909c]"
+          class="preview-empty-desc mb-[14px] mt-[6px] text-[12px] text-muted-foreground"
         >
           {{ errorMessage || '文件可能已失效或不支持在线预览，请下载查看' }}
         </div>

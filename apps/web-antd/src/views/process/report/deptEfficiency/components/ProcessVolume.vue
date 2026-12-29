@@ -300,38 +300,38 @@ watch(
     <template v-if="hasValidData">
       <div class="chart-header mb-[6px] flex shrink-0 items-center justify-end">
         <div
-          class="sort-btn flex cursor-pointer items-center rounded-[4px] border border-[#e8e8e8] bg-[#fafafa] px-[10px] py-[3px] transition-all duration-300 hover:border-[#1890ff] hover:text-[#1890ff] dark:border-[#434343] dark:bg-[#1f1f1f]"
+          class="sort-btn flex cursor-pointer items-center rounded-[4px] border border-border bg-muted/40 px-[10px] py-[3px] transition-all duration-300 hover:border-primary hover:text-primary dark:border-[#434343] dark:bg-card"
           @click="toggleSort"
         >
-          <span
-            class="sort-icon mr-[3px] text-[11px] font-bold text-[#1890ff]"
-            >{{ sortOrder === 'desc' ? '↓' : '↑' }}</span>
-          <span class="sort-text text-[11px] text-[#666] dark:text-[#a6a6a6]">{{
-            sortOrder === 'desc' ? '降序' : '升序'
+          <span class="sort-icon mr-[3px] text-[11px] font-bold text-primary">{{
+            sortOrder === 'desc' ? '↓' : '↑'
           }}</span>
+          <span
+            class="sort-text text-[11px] text-foreground/80 dark:text-[#a6a6a6]"
+            >{{ sortOrder === 'desc' ? '降序' : '升序' }}</span>
         </div>
       </div>
       <EchartsUI ref="chartRef" class="chart-content min-h-0 w-full flex-1" />
       <div
-        class="chart-footer mt-[8px] flex shrink-0 justify-start gap-[20px] border-t border-[#f0f0f0] pt-[8px] dark:border-[#303030]"
+        class="chart-footer mt-[8px] flex shrink-0 justify-start gap-[20px] border-t border-border pt-[8px] dark:border-border"
       >
         <div class="footer-item flex items-center gap-[6px]">
-          <span class="label text-[11px] text-[#999]">办结总数</span>
+          <span class="label text-[11px] text-muted-foreground">办结总数</span>
           <span
-            class="value text-[13px] font-medium text-[#333] dark:text-[#e5e5e5]"
+            class="value text-[13px] font-medium text-foreground dark:text-[#e5e5e5]"
             >{{ displayTotalFinished.toLocaleString() }}</span>
         </div>
         <div class="footer-item flex items-center gap-[6px]">
-          <span class="label text-[11px] text-[#999]">部门数</span>
+          <span class="label text-[11px] text-muted-foreground">部门数</span>
           <span
-            class="value text-[13px] font-medium text-[#333] dark:text-[#e5e5e5]"
+            class="value text-[13px] font-medium text-foreground dark:text-[#e5e5e5]"
             >{{ filteredData.length }}</span>
         </div>
       </div>
     </template>
     <template v-else>
       <div
-        class="no-data flex flex-1 items-center justify-center text-[14px] text-[#999]"
+        class="no-data flex flex-1 items-center justify-center text-[14px] text-muted-foreground"
       >
         暂无数据
       </div>

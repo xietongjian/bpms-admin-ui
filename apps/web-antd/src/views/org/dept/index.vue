@@ -8,10 +8,14 @@ import { ref, unref } from 'vue';
 
 import { ColPage } from '@vben/common-ui';
 
-import { Button, message } from 'ant-design-vue';
+import { Button, message, Popconfirm, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
-import { deleteByIds, getDeptListData } from '#/api/org/dept';
+import {
+  deleteByIds,
+  getDeptListData,
+  syncAllDepartment,
+} from '#/api/org/dept';
 import { PerEnum } from '#/enums/perEnum';
 import { EmpInfo } from '#/views/components/EmpInfo';
 import CompanyTree from '#/views/components/leftTree/CompanyTree.vue';
@@ -115,6 +119,20 @@ async function handleDelete(record: Recordable<any>) {
   }
 }
 
+async function handleSyncAllDepartment() {
+  try {
+    const { success, msg } = await syncAllDepartment();
+    if (success) {
+      message.success(msg || '全量同步部门成功');
+      tableApi.reload();
+    } else {
+      message.error(msg || '全量同步部门失败');
+    }
+  } catch (error) {
+    message.error(String(error));
+  }
+}
+
 function handleSuccess() {
   tableApi.reload();
 }
@@ -170,16 +188,36 @@ function createActions(row: Recordable<any>) {
     </template>
     <BasicTable table-title="部门管理">
       <template #toolbar-tools>
+        <Popconfirm
+          title="确认全量同步部门？"
+          @confirm="handleSyncAllDepartment"
+        >
+          <Button v-access:code="PerPrefix + PerEnum.SYNC" type="primary">
+            全量同步部门
+          </Button>
+        </Popconfirm>
         <Button
           v-access:code="PerPrefix + PerEnum.ADD"
           type="primary"
           @click="handleCreate"
-          >
-新增
-</Button>
+        >
+          新增
+        </Button>
       </template>
       <template #action="{ row }">
         <VbenTableAction :actions="createActions(row)" />
+      </template>
+      <template #status="{ row }">
+        <Tag
+          class="m-0 border px-2"
+          :class="
+            Number(row.status) === 1
+              ? 'border-success/30 bg-success/10 text-success'
+              : 'border-destructive/30 bg-destructive/10 text-destructive'
+          "
+        >
+          {{ Number(row.status) === 1 ? '启用' : '禁用' }}
+        </Tag>
       </template>
       <template #superiorName="{ row }">
         <EmpInfo :no="row.superiorCode" :name="row.superiorName" />

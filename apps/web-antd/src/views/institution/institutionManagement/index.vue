@@ -8,11 +8,13 @@ import { ref } from 'vue';
 
 import { ColPage } from '@vben/common-ui';
 
-import { Button, message, Space, Tag } from 'ant-design-vue';
+import { FileTextOutlined } from '@ant-design/icons-vue';
+import { Button, message, Tag, Tooltip } from 'ant-design-vue';
 
 import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deleteInstitutionById,
+  downloadInstitutionFile,
   getInstitutionTableData,
 } from '#/api/institution/institution';
 import { PerEnum } from '#/enums/perEnum';
@@ -102,6 +104,40 @@ function handleSuccess() {
   tableApi.reload();
 }
 
+const downloadingId = ref('');
+
+async function handleDownloadFile(file: Recordable<any>) {
+  if (!file?.fileId) return;
+  try {
+    downloadingId.value = file.fileId;
+    const res: any = await downloadInstitutionFile(file.fileId);
+    const blob = res instanceof Blob ? res : res?.data;
+    if (!(blob instanceof Blob)) {
+      message.warning('未获取到文件流');
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = file.fileName || '制度文件';
+    link.click();
+    URL.revokeObjectURL(url);
+  } catch (error) {
+    message.error(String(error));
+  } finally {
+    downloadingId.value = '';
+  }
+}
+
+const STATUS_META: Record<number, { text: string; cls: string }> = {
+  0: { text: '草稿', cls: 'border-warning/40 bg-warning/10 text-warning' },
+  1: { text: '生效中', cls: 'border-success/40 bg-success/10 text-success' },
+  2: {
+    text: '已废止',
+    cls: 'border-destructive/40 bg-destructive/10 text-destructive',
+  },
+};
+
 function createActions(record) {
   return [
     {
@@ -148,36 +184,100 @@ function createActions(record) {
           v-access:code="PerPrefix + PerEnum.ADD"
           type="primary"
           @click="handleCreate"
-          >
-新增
-</Button>
+        >
+          新增
+        </Button>
       </template>
 
-      <template #deptRangeData="{ row }">
-        <Space class="flex-wrap">
+      <template #currentVersionName="{ row }">
+        <span>{{ row.currentVersionName || '-' }}</span>
+      </template>
+
+      <template #status="{ row }">
+        <div class="flex flex-wrap items-center gap-1">
           <Tag
-            color="processing"
-            v-for="(item, idx) of row.deptRangeData"
-            :key="idx"
-            >
-{{ item.name }}
+            class="m-0 border"
+            :class="
+              STATUS_META[Number(row.status)]?.cls ||
+              'border-border bg-muted text-muted-foreground'
+            "
+          >
+            {{ STATUS_META[Number(row.status)]?.text || '草稿' }}
           </Tag>
-        </Space>
+          <Tag
+            v-if="row.hasDraft"
+            class="m-0 border border-primary/30 bg-primary/10 text-primary"
+          >
+            有草稿
+          </Tag>
+        </div>
+      </template>
+
+      <template #effective="{ row }">
+        <div class="flex flex-col text-xs leading-5">
+          <span>生效：{{ row.effectiveDate || '-' }}</span>
+          <span class="text-muted-foreground">失效：{{ row.expiryDate || '-' }}</span>
+        </div>
       </template>
 
       <template #privilegeRange="{ row }">
-        {{ row.privilegeRange === '1' ? '公开' : '范围内可见' }}
+        <Tag
+          class="m-0 border"
+          :class="
+            String(row.privilegeRange) === '2'
+              ? 'border-warning/40 bg-warning/10 text-warning'
+              : 'border-primary/30 bg-primary/10 text-primary'
+          "
+        >
+          {{ String(row.privilegeRange) === '2' ? '范围内可见' : '公开' }}
+        </Tag>
       </template>
-      <template #positionRangeData="{ row }">
-        <Space class="flex-wrap">
-          <Tag
-            color="processing"
-            v-for="(item, idx) of row.positionRangeData"
-            :key="idx"
+
+      <template #files="{ row }">
+        <div v-if="!row.currentFiles?.length" class="text-muted-foreground">
+          -
+        </div>
+        <div v-else class="flex items-center gap-1">
+          <Tooltip
+            :title="(row.currentFiles || []).map((f) => f.fileName).join('\n')"
+          >
+            <span
+              class="inline-flex max-w-[120px] items-center gap-1 truncate text-primary"
             >
-{{ item.name }}
+              <FileTextOutlined class="shrink-0" />
+              {{ row.currentFiles[0].fileName }}
+            </span>
+          </Tooltip>
+          <Tag
+            v-if="row.currentFiles.length > 1"
+            class="m-0 border-border bg-muted text-muted-foreground"
+          >
+            +{{ row.currentFiles.length - 1 }}
           </Tag>
-        </Space>
+          <Button
+            type="link"
+            size="small"
+            class="px-1"
+            :loading="downloadingId === row.currentFiles[0].fileId"
+            @click="handleDownloadFile(row.currentFiles[0])"
+          >
+            下载
+          </Button>
+        </div>
+      </template>
+
+      <template #relations="{ row }">
+        <div class="flex items-center justify-center gap-1 text-xs">
+          <span
+            :class="!row.relationFrameworkCount ? 'text-muted-foreground' : ''"
+          >
+            架构 {{ row.relationFrameworkCount || 0 }}
+          </span>
+          <span class="text-muted-foreground">/</span>
+          <span :class="!row.relationFlowCount ? 'text-muted-foreground' : ''">
+            流程 {{ row.relationFlowCount || 0 }}
+          </span>
+        </div>
       </template>
 
       <template #action="{ row }">

@@ -1,28 +1,31 @@
 <script setup lang="ts">
-import { VbenTableAction } from '#/adapter/vxe-table';
-import {ref} from 'vue';
-import {PerEnum} from '#/enums/perEnum';
-import type {Recordable} from '@vben/types';
-import {Page} from '@vben/common-ui';
+import type { VbenFormProps } from '@vben/common-ui';
+import type { Recordable } from '@vben/types';
 
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormProps} from '@vben/common-ui';
-import {message, Button} from 'ant-design-vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
-import {
-  InstitutionalClassificationColumns,
-  InstitutionalClassificationSearchForm,
-} from '#/views/institution/institutionClassification/schema.data';
+import { ref } from 'vue';
+
+import { Page } from '@vben/common-ui';
+
+import { Button, message, Tag } from 'ant-design-vue';
+
+import { useVbenVxeGrid, VbenTableAction } from '#/adapter/vxe-table';
 import {
   deleteClassificationById,
   getInstitutionClassification,
 } from '#/api/institution/institution';
+import { PerEnum } from '#/enums/perEnum';
+import {
+  InstitutionalClassificationColumns,
+  InstitutionalClassificationSearchForm,
+} from '#/views/institution/institutionClassification/schema.data';
+
 import ClassificationModal from './ClassificationModal.vue';
-import {useVbenVxeGrid} from "#/adapter/vxe-table";
 
-const PerPrefix = "InstitutionClassification:";
+defineOptions({ name: 'InstitutionClassification' });
 
-defineOptions({name: 'InstitutionClassification'});
+const PerPrefix = 'InstitutionClassification:';
 
 const classificationModalRef = ref();
 
@@ -46,7 +49,7 @@ const gridOptions: VxeGridProps = {
     labelField: 'name',
   },
   columns: InstitutionalClassificationColumns,
-  columnConfig: {resizable: true},
+  columnConfig: { resizable: true },
   pagerConfig: {
     enabled: false,
   },
@@ -65,39 +68,41 @@ const gridOptions: VxeGridProps = {
   stripe: true,
   proxyConfig: {
     ajax: {
-      query: async ({page}, formValues) => {
-        return await getInstitutionClassification(formValues).then(res => {
-          return Promise.resolve(res);
+      query: async ({ page }, formValues) => {
+        return await getInstitutionClassification(formValues).then((res) => {
+          return res;
         });
       },
     },
   },
 };
 
-const [BasicTable, tableApi] = useVbenVxeGrid({formOptions, gridOptions});
+const [BasicTable, tableApi] = useVbenVxeGrid({ formOptions, gridOptions });
 
 function handleCreate() {
   classificationModalRef.value.setData({});
-  classificationModalRef.value.setState({title: '新增制度分类'});
+  classificationModalRef.value.setState({ title: '新增制度分类' });
   classificationModalRef.value.open();
 }
 
 function handleCreateChild(record: Recordable<any>) {
   classificationModalRef.value.setData({ pid: record.id });
-  classificationModalRef.value.setState({title: '新增【' + record.name + '】的子分类'});
+  classificationModalRef.value.setState({
+    title: `新增【${record.name}】的子分类`,
+  });
   classificationModalRef.value.open();
 }
 
 function handleEdit(record: Recordable<any>) {
   classificationModalRef.value.setData(record);
-  classificationModalRef.value.setState({title: '修改制度分类'});
+  classificationModalRef.value.setState({ title: '修改制度分类' });
   classificationModalRef.value.open();
 }
 
 async function handleDelete(record: Recordable<any>) {
   if (record.children && record.children.length > 0) {
     message.warning('有子分类，不能删除！');
-    return Promise.reject();
+    return;
   }
   return deleteClassificationById(record.id).then(() => tableApi.reload());
 }
@@ -130,22 +135,59 @@ const getTableActions = (record: Recordable<any>) => [
 ];
 
 function handleSuccess() {
-  tableApi.reload()
+  tableApi.reload();
 }
-
 </script>
 
 <template>
   <Page auto-content-height>
     <BasicTable table-title="制度分类">
       <template #toolbar-tools>
-        <Button v-access:code="PerPrefix + PerEnum.ADD" type="primary" @click="handleCreate">新增</Button>
+        <Button
+          v-access:code="PerPrefix + PerEnum.ADD"
+          type="primary"
+          @click="handleCreate"
+        >
+          新增
+        </Button>
+      </template>
+      <template #permission="{ row }">
+        <div class="flex flex-wrap items-center gap-1">
+          <Tag
+            v-if="row.pathOnly"
+            class="m-0 border-border bg-muted text-muted-foreground"
+          >
+            路径节点
+          </Tag>
+          <template v-if="Number(row.inheritParent) === 1">
+            <Tag class="m-0 border-border bg-muted text-muted-foreground">
+              继承上级
+            </Tag>
+            <span class="text-xs text-muted-foreground">
+              {{ row.effectivePermissionSummary || '公开' }}
+            </span>
+          </template>
+          <template v-else-if="String(row.privilegeRange) === '2'">
+            <Tag class="m-0 border-warning/40 bg-warning/10 text-warning">
+              指定范围
+            </Tag>
+            <span class="text-xs text-muted-foreground">
+              {{ row.permissionSummary || '未配置' }}
+            </span>
+          </template>
+          <Tag v-else class="m-0 border-primary/30 bg-primary/10 text-primary">
+            公开
+          </Tag>
+        </div>
       </template>
       <template #action="{ row }">
-        <VbenTableAction :actions="getTableActions(row)"/>
+        <VbenTableAction :actions="getTableActions(row)" />
       </template>
     </BasicTable>
 
-    <ClassificationModal ref="classificationModalRef" @success="handleSuccess"/>
+    <ClassificationModal
+      ref="classificationModalRef"
+      @success="handleSuccess"
+    />
   </Page>
 </template>

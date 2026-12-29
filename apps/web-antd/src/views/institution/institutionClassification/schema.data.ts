@@ -1,7 +1,10 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
 import type { VxeGridProps } from '#/adapter/vxe-table';
-import {FormValidPatternEnum, OrderNoDefaultEnum} from '#/enums/commonEnum';
-import {z} from "@vben/common-ui";
+
+import { z } from '@vben/common-ui';
+
+import { FormValidPatternEnum, OrderNoDefaultEnum } from '#/enums/commonEnum';
 
 export const InstitutionalClassificationColumns: VxeGridProps['columns'] = [
   {
@@ -26,6 +29,13 @@ export const InstitutionalClassificationColumns: VxeGridProps['columns'] = [
     width: 80,
   },
   {
+    title: '数据权限',
+    field: 'permission',
+    align: 'left',
+    width: 240,
+    slots: { default: 'permission' },
+  },
+  {
     title: '创建时间',
     field: 'createTime',
     width: 180,
@@ -36,9 +46,9 @@ export const InstitutionalClassificationColumns: VxeGridProps['columns'] = [
     field: 'action',
     fixed: 'right',
     slots: {
-      default: 'action'
-    }
-  }
+      default: 'action',
+    },
+  },
 ];
 
 export const InstitutionalClassificationSearchForm: FormSchema[] = [
@@ -61,8 +71,8 @@ export const InstitutionalClassificationFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: () => false,
-      triggerFields: [""]
-    }
+      triggerFields: [''],
+    },
   },
   {
     fieldName: 'pid',
@@ -70,39 +80,42 @@ export const InstitutionalClassificationFormSchema: FormSchema[] = [
     component: 'Input',
     dependencies: {
       show: () => false,
-      triggerFields: [""]
-    }
+      triggerFields: [''],
+    },
   },
   {
     fieldName: 'name',
     label: '名称',
     component: 'Input',
     componentProps: {
-      placeholder: '请输入名称'
+      placeholder: '请输入名称',
     },
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, "名称不能为空")
-        .max(64, "字符长度不能大于64！")
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(64, '字符长度不能大于64！'),
   },
   {
     fieldName: 'code',
     label: '编码',
     component: 'Input',
     componentProps: {
-      placeholder: '请输入编码'
+      placeholder: '请输入编码',
     },
     rules: z
-        .string({
-          required_error: '编码不能为空',
-        })
-        .trim()
-        .min(1, "编码不能为空")
-        .max(60, "字符长度不能大于60！")
-        .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字（以英文或下划线开头）！'),
+      .string({
+        required_error: '编码不能为空',
+      })
+      .trim()
+      .min(1, '编码不能为空')
+      .max(60, '字符长度不能大于60！')
+      .regex(
+        new RegExp(FormValidPatternEnum.SN),
+        '请输入英文或数字（以英文或下划线开头）！',
+      ),
   },
   {
     fieldName: 'orderNo',

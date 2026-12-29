@@ -352,7 +352,7 @@ watch(
     </template>
     <template v-else>
       <div
-        class="no-data flex flex-1 items-center justify-center text-[14px] text-[#999]"
+        class="no-data flex flex-1 items-center justify-center text-[14px] text-muted-foreground"
       >
         暂无数据
       </div>

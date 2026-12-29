@@ -241,7 +241,7 @@ function handleCancelMessage(item: any) {
 </script>
 <template>
   <div
-    class="history mt-2 [&_.del]:absolute [&_.del]:top-[-6px] [&_.del]:flex [&_.del]:h-[24px] [&_.del]:w-[24px] [&_.del]:cursor-pointer [&_.del]:items-center [&_.del]:justify-center [&_.del]:rounded-full [&_.del]:border [&_.del]:border-[#ddd] [&_.del]:bg-white [&_.del]:text-center [&_.del:hover]:border-[#ff7c99] [&_.edit]:absolute [&_.edit]:top-[-6px] [&_.edit]:flex [&_.edit]:h-[24px] [&_.edit]:w-[24px] [&_.edit]:cursor-pointer [&_.edit]:items-center [&_.edit]:justify-center [&_.edit]:rounded-full [&_.edit]:border [&_.edit]:border-[#ddd] [&_.edit]:bg-white [&_.edit]:text-center [&_.edit:hover]:border-[#1890ff] [&_.message-ipt]:ml-[48px] [&_.message-ipt]:w-[80%] [&_.message-ipt_.ant-upload-list]:mb-[5px] [&_.message-ipt_.ant-upload-list]:flex [&_.message-ipt_.ant-upload-list]:flex-wrap [&_.message-ipt_.ant-upload-list-item-container]:mr-[8px] [&_.message-ipt_.ant-upload-list-item-container]:mb-[8px] [&_.message-ipt_.ant-upload-list-item-container]:h-auto! [&_.message-ipt_.ant-upload-list-item-container]:rounded-[4px] [&_.message-ipt_.ant-upload-list-item-container]:border [&_.message-ipt_.ant-upload-list-item-container]:border-black/15 [&_.message-ipt_.ant-upload-list-item-container]:p-[2px] [&_.message-ipt_.ant-upload-select]:absolute [&_.message-ipt_.ant-upload-select]:bottom-[40px] [&_.message-ipt_.ant-upload-select]:right-[8px] [&_.message-ipt_.ant-upload-select]:z-[9]"
+    class="history mt-2 [&_.del]:absolute [&_.del]:top-[-6px] [&_.del]:flex [&_.del]:h-[24px] [&_.del]:w-[24px] [&_.del]:cursor-pointer [&_.del]:items-center [&_.del]:justify-center [&_.del]:rounded-full [&_.del]:border [&_.del]:border-border [&_.del]:bg-card [&_.del]:text-center [&_.del:hover]:border-[#ff7c99] [&_.edit]:absolute [&_.edit]:top-[-6px] [&_.edit]:flex [&_.edit]:h-[24px] [&_.edit]:w-[24px] [&_.edit]:cursor-pointer [&_.edit]:items-center [&_.edit]:justify-center [&_.edit]:rounded-full [&_.edit]:border [&_.edit]:border-border [&_.edit]:bg-card [&_.edit]:text-center [&_.edit:hover]:border-primary [&_.message-ipt]:ml-[48px] [&_.message-ipt]:w-[80%] [&_.message-ipt_.ant-upload-list]:mb-[5px] [&_.message-ipt_.ant-upload-list]:flex [&_.message-ipt_.ant-upload-list]:flex-wrap [&_.message-ipt_.ant-upload-list-item-container]:mr-[8px] [&_.message-ipt_.ant-upload-list-item-container]:mb-[8px] [&_.message-ipt_.ant-upload-list-item-container]:h-auto! [&_.message-ipt_.ant-upload-list-item-container]:rounded-[4px] [&_.message-ipt_.ant-upload-list-item-container]:border [&_.message-ipt_.ant-upload-list-item-container]:border-black/15 [&_.message-ipt_.ant-upload-list-item-container]:p-[2px] [&_.message-ipt_.ant-upload-select]:absolute [&_.message-ipt_.ant-upload-select]:bottom-[40px] [&_.message-ipt_.ant-upload-select]:right-[8px] [&_.message-ipt_.ant-upload-select]:z-[9]"
     v-loading="approvalHistoryLoading"
   >
     <div
@@ -249,9 +249,9 @@ function handleCancelMessage(item: any) {
       :key="item.id"
       class="history-wrapper1 relative mb-2 rounded-md border border-gray-500/30 p-3"
       :class="{
-        'bg-[#e6f4ff] border-[#91caff] dark:bg-[#1890ff26] dark:border-[#1890ff66]':
+        'bg-primary/10 border-primary/50 dark:bg-primary/15 dark:border-[#1890ff66]':
           item.type === 'SPZ',
-        'bg-black/5 border-black/15 dark:bg-white/5 dark:border-white/15':
+        'bg-black/5 border-black/15 dark:bg-card/5 dark:border-white/15':
           item.type === 'WSP',
       }"
     >

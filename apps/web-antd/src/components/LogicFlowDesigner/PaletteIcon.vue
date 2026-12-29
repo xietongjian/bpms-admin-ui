@@ -9,19 +9,19 @@ const props = defineProps<{
 }>();
 
 const TONE_CLASSES: Record<string, string> = {
-  blue: 'text-[#0096f5]',
-  green: 'text-[#00b42a]',
+  blue: 'text-primary',
+  green: 'text-success',
   indigo: 'text-[#2f54eb]',
-  orange: 'text-[#fa8c16]',
+  orange: 'text-warning',
   gold: 'text-[#d4b106]',
   cyan: 'text-[#13c2c2]',
-  red: 'text-[#f53f3f]',
-  gray: 'text-[#86909c]',
+  red: 'text-destructive',
+  gray: 'text-muted-foreground',
   purple: 'text-[#722ed1]',
 };
 
 const toneClass = computed(
-  () => TONE_CLASSES[props.tone ?? 'blue'] ?? 'text-[#0096f5]',
+  () => TONE_CLASSES[props.tone ?? 'blue'] ?? 'text-primary',
 );
 
 const ICONS: Record<string, string> = {
