@@ -109,7 +109,7 @@ defineExpose(modalApi);
 <template>
   <BasicModal
     ref="bpmnContainerRef"
-    class="w-[1000px] h-full [&_.bpmn-viewer__toolbar]:hidden [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+    class="w-[1000px] h-full [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
   >
     <template #title>
       流程图-{{ modelName ?? '-' }}

@@ -446,7 +446,7 @@ defineExpose({
           :col-num="24"
         >
           <GridItem
-            class="component-item overflow-hidden [&_span.vgl-item__resizer]:!z-[199] group"
+            class="component-item overflow-hidden [&_span.vgl-item\\_\\_resizer]:!z-[199] group"
             v-for="item in layout"
             :key="item.i"
             :x="item.x"

@@ -204,13 +204,14 @@ defineExpose({ downloadProcess });
 
 <template>
   <div
-    class="bpmn-viewer-container h-full w-full overflow-visible [&_.bpmn-viewer__toolbar]:hidden [&_g.layer-djs-grid-line]:opacity-10 [&_.bpmn-container]:absolute [&_.bpmn-container]:inset-y-0 [&_.bpmn-container]:left-0 [&_.bpmn-container]:h-full [&_.bpmn-container]:w-full [&_.bpmn-container]:overflow-visible [&_.bpmn-container]:px-[10px] [&_.bpmn-container_.svg-controller]:absolute [&_.bpmn-container_.svg-controller]:bottom-[-5px] [&_.bpmn-container_.svg-controller]:z-[99] [&_.bpmn-container_.svg-controller]:m-auto [&_.bpmn-container_.svg-controller]:w-full [&_.bpmn-container_.svg-controller]:text-center [&_.bpmn-container_.svg-controller]:opacity-0 [&_.bpmn-container_.svg-controller]:transition-all [&_.bpmn-container_.svg-controller]:duration-800 [&_.bpmn-container_.scale-rate]:text-[14px] [&_.bpmn-container_.scale-rate]:leading-[20px] [&_.bpmn-container_.svg-container]:h-full [&_.bpmn-container_.svg-container]:cursor-move [&_.bpmn-container_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+    class="bpmn-viewer-container h-full w-full overflow-visible [&_.containers:hover_.svg-controller]:bottom-[5px] [&_.containers:hover_.svg-controller]:z-[9] [&_.containers:hover_.svg-controller]:opacity-100 [&_.svg-controller]:absolute [&_.svg-controller]:bottom-[-5px] [&_.svg-controller]:z-[99] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&_.scale-rate]:text-[14px] [&_.scale-rate]:leading-[20px] [&_.svg-container]:h-full [&_.svg-container]:cursor-move [&_g.layer-djs-grid-line]:opacity-10 [&_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
   >
-    <div class="containers group relative h-full w-full">
+    <div class="containers relative h-full w-full">
       <BpmnPresetViewer
         v-if="modelKey || procInstId || procDefId"
         ref="presetViewer"
         :theme="getTheme"
+        :toolbar="false"
         local="zh-CN"
         translate-prefix="information."
         :proc-inst-id="procInstId"
@@ -219,9 +220,7 @@ defineExpose({ downloadProcess });
         @viewer-init="handleViewerInit"
         @data-change="handleDataChange"
       />
-      <div
-        class="svg-controller transition-all text-center -bottom-20 group-hover:bottom-0 group-hover:block absolute bottom-0 hidden w-full overflow-hidden"
-      >
+      <div class="svg-controller">
         <div class="scale-rate">
           {{ `${Math.floor(defaultZoom * 10 * 10)}%` }}
         </div>

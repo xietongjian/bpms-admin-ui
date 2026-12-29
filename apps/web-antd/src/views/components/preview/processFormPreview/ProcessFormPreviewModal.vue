@@ -708,10 +708,7 @@ function saveFormData() {
 defineExpose(modalApi);
 </script>
 <template>
-  <BasicModal
-    class="w-[1000px]"
-    wrap-class-name="process-form-full-modal [&_.ant-modal]:!top-0 [&_.ant-modal]:!m-0 [&_.ant-modal]:!pb-0 [&_.ant-modal-body]:flex-1 [&_.ant-modal-body_.scroll-container]:!pt-0 [&_.ant-modal-body_.scroll-container]:!pb-0 [&_.ant-modal-content]:flex [&_.ant-modal-content]:flex-col [&_.ant-modal-footer]:!mt-0 [&_.ant-modal-footer]:!p-[6px_16px]"
-  >
+  <BasicModal class="process-form-full-modal w-[1000px]">
     <div>
       <div ref="allInfoId">
         <Tabs v-model:active-key="activeViewKey" size="small">
@@ -750,7 +747,7 @@ defineExpose(modalApi);
           </TabPane>
           <TabPane key="viewFlow" tab="查看流程图">
             <div
-              class="form-bpmn-container relative h-[400px] w-full overflow-visible p-0 [&_.containers:hover_.svg-controller]:top-0 [&_.containers:hover_.svg-controller]:z-[9] [&_.containers:hover_.svg-controller]:opacity-100 [&_.svg-controller]:absolute [&_.svg-controller]:top-[-20px] [&_.svg-controller]:z-[9999] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&_.scale-rate]:text-[14px] [&_.scale-rate]:leading-[20px] [&_.svg-container]:h-full [&_.svg-container]:cursor-move [&_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bpmn-viewer__toolbar_.arco-btn-group]:hidden [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+              class="form-bpmn-container relative h-[400px] w-full overflow-visible p-0 [&_.containers:hover_.svg-controller]:top-0 [&_.containers:hover_.svg-controller]:z-[9] [&_.containers:hover_.svg-controller]:opacity-100 [&_.svg-controller]:absolute [&_.svg-controller]:top-[-20px] [&_.svg-controller]:z-[9999] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&_.scale-rate]:text-[14px] [&_.scale-rate]:leading-[20px] [&_.svg-container]:h-full [&_.svg-container]:cursor-move [&_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bpmn-viewer\\_\\_toolbar_.arco-btn-group]:hidden [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
             ></div>
           </TabPane>
           <template #rightExtra>

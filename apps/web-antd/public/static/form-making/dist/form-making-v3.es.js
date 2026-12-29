@@ -59560,7 +59560,7 @@ function _sfc_render$19(_ctx, _cache, $props, $setup, $data, $options) {
           "fm-label-wrap": _ctx.element.options.labelWrap
         }),
         label: _ctx.element.options.hideLabel ? "" : _ctx.element.name,
-        "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : ""
+        "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : void 0
       }, {
         default: withCtx(() => [
           _ctx.element.options.tip ? (openBlock(), createElementBlock("div", {
@@ -59787,7 +59787,7 @@ function _sfc_render$18(_ctx, _cache, $props, $setup, $data, $options) {
     _ctx.platform == "mobile" ? (openBlock(), createBlock(_component_el_form_item, {
       key: 1,
       label: _ctx.element.options.hideLabel ? "" : _ctx.element.name,
-      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : "",
+      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : void 0,
       class: normalizeClass({
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false,
         "fm-label-wrap": _ctx.element.options.labelWrap
@@ -60116,7 +60116,7 @@ function _sfc_render$17(_ctx, _cache, $props, $setup, $data, $options) {
   }, [
     createVNode(_component_el_form_item, {
       label: _ctx.element.options.hideLabel ? "" : _ctx.element.name,
-      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : "",
+      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : void 0,
       class: normalizeClass({
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false,
         "fm-label-wrap": _ctx.element.options.labelWrap
@@ -62390,7 +62390,7 @@ function _sfc_render$12(_ctx, _cache, $props, $setup, $data, $options) {
   }, [
     createVNode(_component_el_form_item, {
       label: _ctx.element.options.hideLabel ? "" : _ctx.element.name,
-      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : "",
+      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : void 0,
       class: normalizeClass({
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false,
         "fm-label-wrap": _ctx.element.options.labelWrap
@@ -63798,7 +63798,7 @@ function _sfc_render$_(_ctx, _cache, $props, $setup, $data, $options) {
   }, [
     createVNode(_component_el_form_item, {
       label: _ctx.element.options.hideLabel ? "" : _ctx.element.name,
-      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : "",
+      "label-width": _ctx.element.options.hideLabel ? "0px" : _ctx.element.options.isLabelWidth ? _ctx.element.options.labelWidth + "px" : void 0,
       class: normalizeClass({
         [_ctx.element.options && _ctx.element.options.customClass]: _ctx.element.options.customClass ? true : false,
         "fm-label-wrap": _ctx.element.options.labelWrap
@@ -75118,7 +75118,7 @@ function _sfc_render$E(_ctx, _cache, $props, $setup, $data, $options) {
         "fm-label-wrap": _ctx.widget.options.labelWrap
       }),
       label: _ctx.widget.options.hideLabel || _ctx.isTable && !_ctx.isMobile ? "" : _ctx.widget.name,
-      "label-width": _ctx.widget.options.hideLabel ? "0px" : _ctx.widget.options.isLabelWidth ? _ctx.widget.options.labelWidth + "px" : "",
+      "label-width": _ctx.widget.options.hideLabel ? "0px" : _ctx.widget.options.isLabelWidth ? _ctx.widget.options.labelWidth + "px" : void 0,
       key: _ctx.widget.key,
       required: _ctx.widget.options.required,
       ref: "generateFormItem"

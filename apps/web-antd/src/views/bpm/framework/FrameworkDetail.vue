@@ -205,7 +205,9 @@ function historicalRecords() {}
         </div>
       </div>
     </template>
-    <div class="content-container">
+    <div
+      class="content-container relative h-full overflow-hidden p-[10px] [&_.svg-controller]:absolute [&_.svg-controller]:top-[-60px] [&_.svg-controller]:z-[9] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&:hover_.svg-controller]:top-[8px] [&:hover_.svg-controller]:opacity-100 [&_.svg-container]:h-full [&_.svg-container]:cursor-move"
+    >
       <div class="svg-controller">
         <Space>
           <a-button shape="circle" @click="handleSvgZoomIn" type="primary">

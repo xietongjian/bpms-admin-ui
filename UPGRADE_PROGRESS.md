@@ -1698,3 +1698,14 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `api/report/formCount.ts` 修复 `downloadTaskProcessDetail` 的 `FIXME` 空参数导出，改用原生 `URLSearchParams` 等价序列化筛选条件。
 3. **调用链参数组装收敛（延续第 75 轮规范）**：清理 `api/form/bizForm.ts`、`api/form/customForm.ts` 中 4 处已组装 `{ query, entity }` 后的二次组装；将 `api/ai/formComponentInfo.ts`、`api/flow/externalDatabase.ts`、`api/flow/externalSystem.ts`、`api/report/aiReport.ts`、`api/report/formCount.ts`、`api/search/task.ts`、`api/search/execution.ts` 及对应 10 个调用处收敛为「调用处组装 `{ query, entity }`，API 层仅透传或做必要字段归一化」。
 4. **验证**：`oxlint` 0 error、`eslint` 0 error、`stylelint` 0 error；`vue-tsc` 本轮新增代码 0 类型错误（历史遗留未纳入）；`pnpm build:antd` 11/11 通过；`scripts/verify-round76.mjs` 17 个受影响页面亮/暗双模式共 34 项全部 0 console error / 0 HTTP 4xx/5xx，统计徽标「已关联 4/66」、账号设置字段与附件同步项断言通过（冷启动首屏延迟经 `scripts/verify-r76-modelinfo.mjs` 单独复核通过）。
+
+## 第七十七轮（2026-12-29）：BPMN 工具栏隐藏与 svg-controller 渐入效果对齐
+
+1. **根因定位（Tailwind v4 任意选择器转义）**：迁移时把旧项目 `.bpmn-viewer-container .bpmn-viewer__toolbar { display:none }` 机械写成 `[&_.bpmn-viewer__toolbar]:hidden`，Tailwind v4 将任意选择器中的 `__` 解析为空格，实际生成 `.bpmn-viewer toolbar`，规则从未命中；同类失效写法还影响 `print-toolbar__inner`、`print-section__title`、`vgl-item__resizer` 等。
+2. **按组件能力修复工具栏隐藏（Vben5/Tailwind 写法）**：
+   - `BpmnViewer` / `BpmnPresetViewer` 原生支持 `toolbar` prop，在 `bpmnPreviewContainer.vue`、`bpmnPreview/index.vue`、两个 `ProcessNodeSelectionModal.vue`、`EditActivityFormPermissionModal.vue` 只读预览处统一传 `:toolbar="false"`，从源头不渲染工具栏，删除失效 CSS 选择器；保留底部「导出流程图」入口与 `showDownload` 场景功能。
+   - 清理 `bpmnMockerModal.vue`、`ProcessFormPreviewModal.vue` 中 Vben2 残留的 `wrap-class-name` 与 `.ant-modal` 失效选择器，改为 Vben5 `class`；其余含 `__` 的任意选择器用 `\\_\\_` 转义修正。
+3. **svg-controller 从下往上渐入显示对齐旧项目**：
+   - `bpmnPreviewContainer.vue` 原先用 `hidden` / `group-hover:block` 切换 `display`（不可过渡），且悬停选择器指向模板中不存在的 `.bpmn-container`。改为按旧项目 `bottom:-5px → 5px`、`opacity:0 → 1`、`transition:0.8s`、`z-index:9`，通过 `[&_.containers:hover_.svg-controller]` 触发平滑上滑渐入。
+   - 同步修复 `bpmnPreview/index.vue` 死掉的 `.ant-modal-body:hover` 选择器，`FrameworkDetail.vue` 补齐 `.content-container` 悬停渐入（旧项目 `top:-60px → 8px`）。
+4. **验证**：`oxlint` 0 error、`eslint` 0 error；`scripts/verify-svg-controller.mjs` 实测悬停前后 `display:block`、`bottom:-5px → 5px`、`opacity:0 → 1`、`transition:0.8s` 且 0 console error；`scripts/verify-round77.mjs` 5 页亮/暗双模式共 10 项 + 预览弹窗断言（toolbar=0、导出按钮存在、SVG 渲染）全部 0 console error / 0 HTTP 4xx/5xx；`pnpm build:antd` 11/11 通过。

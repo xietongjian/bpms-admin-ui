@@ -156,13 +156,14 @@ async function init(modelKey, procInstId) {
 
 <template>
   <div
-    class="bpmn-container h-full w-full overflow-visible px-[10px] [&_.bpmn-viewer__toolbar]:hidden [&_.bpmn-viewer__toolbar_.arco-btn-group]:hidden [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:p-0 [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scrollbar__wrap]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:bottom-[5px] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:z-[9] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:opacity-100 [&_.svg-controller]:absolute [&_.svg-controller]:bottom-[-5px] [&_.svg-controller]:z-[99] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&_.scale-rate]:text-[14px] [&_.scale-rate]:leading-[20px] [&_.svg-container]:h-full [&_.svg-container]:cursor-move [&_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
+    class="bpmn-container h-full w-full overflow-visible px-[10px] [&_.containers:hover_.svg-controller]:bottom-[5px] [&_.containers:hover_.svg-controller]:z-[9] [&_.containers:hover_.svg-controller]:opacity-100 [&_.svg-controller]:absolute [&_.svg-controller]:bottom-[-5px] [&_.svg-controller]:z-[99] [&_.svg-controller]:m-auto [&_.svg-controller]:w-full [&_.svg-controller]:text-center [&_.svg-controller]:opacity-0 [&_.svg-controller]:transition-all [&_.svg-controller]:duration-800 [&_.scale-rate]:text-[14px] [&_.scale-rate]:leading-[20px] [&_.svg-container]:h-full [&_.svg-container]:cursor-move [&_g.layer-djs-grid-line_rect]:fill-transparent! [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
   >
     <div class="containers">
       <BpmnPresetViewer
         v-if="processInstanceId || processModelKey"
         ref="presetViewer"
         :theme="getTheme"
+        :toolbar="false"
         local="zh_CN"
         translate-prefix="bpmn.information."
         :proc-inst-id="processInstanceId"

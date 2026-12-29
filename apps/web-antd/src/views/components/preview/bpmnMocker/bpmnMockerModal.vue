@@ -124,7 +124,7 @@ function onCloseBpmnPreviewModal() {
 
 <template>
   <BasicModal
-    wrap-class-name="bpmn-viewer-container [&_.bpmn-viewer__toolbar]:hidden [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden [&_.ant-modal]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scroll-container]:p-0 [&_.ant-modal_.ant-modal-content_.ant-modal-body_.scrollbar__wrap]:overflow-visible [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:bottom-[5px] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:z-[9] [&_.ant-modal_.ant-modal-content_.ant-modal-body:hover_.svg-controller]:opacity-100"
+    class="bpmn-viewer-container overflow-visible [&_.bjs-powered-by]:hidden [&_.bjs-breadcrumbs]:hidden"
     v-bind="$attrs"
     @cancel="onCloseBpmnPreviewModal"
   >

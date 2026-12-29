@@ -170,6 +170,7 @@ defineExpose(modalApi);
       <div class="relative min-w-0 flex-1 border">
         <BpmnViewer
           ref="bpmnViewer"
+          :toolbar="false"
           local="zh_CN"
           translate-prefix="bpmn.information."
           :theme="getTheme"

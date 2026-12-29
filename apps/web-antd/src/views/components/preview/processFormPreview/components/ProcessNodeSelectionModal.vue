@@ -234,15 +234,14 @@ defineExpose(modalApi);
 </script>
 
 <template>
-  <BasicModal
-    wrap-class-name="bpmn-viewer-node-select-container [&_.scroll-container]:!pt-0 [&_.scroll-container]:!pb-0 [&_.bpmn-viewer__toolbar]:hidden"
-  >
+  <BasicModal class="bpmn-viewer-node-select-container">
     <Row
       class="bpmn-container-fill relative min-h-[inherit] [&_.bpmn-viewer]:absolute [&_.bpmn-viewer]:inset-0"
     >
       <Col :span="16">
         <BpmnViewer
           ref="bpmnViewer"
+          :toolbar="false"
           local="zh_CN"
           translate-prefix="bpmn.information."
           :theme="getTheme"
