@@ -1,111 +1,39 @@
-<template>
-  <Page auto-content-height title="数据清理" contentFullHeight>
-    <Alert type="warning" show-icon>
-      <template #icon>
-        <HeatMapOutlined style="color: orangered"/>
-      </template>
-      <!--      <template #message>
-        <Space>
-          <span>当前运行环境：</span>
-          <span class="font-bold">{{envConst[currentEnv]}}</span>
-        </Space>
-      </template>-->
-      <template #description>
-        功能说明：
-        <p> 1、根据流程定义Key或业务表单Key或流程实例ID清理数据 </p>
-        温馨提示：
-        <p> 1、清理数据为不可逆操作，操作请慎重！ </p>
-      </template>
-    </Alert>
-
-    <Card class="!mt-4" title="通过业务表单Key清理">
-      <BizKeyForm/>
-      <div class="p-4 pl-[150px] pt-0">
-        <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="cleanByBizKeyLoading" danger
-                @click="handleCleanByBizKey"
-        >开始清理
-        </Button
-        >
-      </div>
-    </Card>
-
-    <Card class="!mt-4" title="通过流程ProcInstId清理">
-      <ProcInstIdForm />
-      <div class="p-4 pl-[150px] pt-0">
-        <Button v-access:code="PerPrefix+PerEnum.UPDATE"
-                :loading="cleanByProcInstIdLoading"
-                danger
-                @click="handleCleanByProcInstId"
-        >开始清理
-        </Button
-        >
-      </div>
-    </Card>
-
-    <Card class="!mt-4" title="通过流程ModelKey清理">
-      <ModelKeyForm />
-      <div class="p-4 pl-[150px] pt-0">
-        <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="cleanByModelKeyLoading" danger
-                @click="handleCleanByModelKey"
-        >开始清理
-        </Button
-        >
-      </div>
-    </Card>
-
-    <Card class="!mt-4" title="通过流程ModelKey删除流程模板">
-      <DeleteModelByModelKeyForm />
-      <div class="p-4 pl-[150px] pt-0">
-        <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="deleteModelByModelKeyLoading"
-                danger @click="handleDeleteModelByModelKey"
-        >开始删除
-        </Button
-        >
-      </div>
-    </Card>
-
-    <Card class="!mt-4" title="模型同步">
-      <!--      <BasicForm @register="registerModelSyncForm" />-->
-      <div class="p-4 pl-[150px] pt-0">
-        <Space>
-          <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="bpmnModelSyncLoading" danger
-                  @click="handleBpmnModelSync"
-          >同步BPMN
-          </Button
-          >
-          <Button v-access:code="PerPrefix+PerEnum.UPDATE" :loading="dmnModelSyncLoading" danger
-                  @click="handleDmnModelSync"
-          >同步DMN
-          </Button
-          >
-        </Space>
-      </div>
-    </Card>
-  </Page>
-</template>
 <script lang="ts" setup>
-import {ref, onMounted} from 'vue';
-import {
-  bizKeyFormSchema,
-  procInstIdFormSchema,
-  modelKeyFormSchema,
-  deleteModelByModelKeyFormSchema
-} from './dataClean.data';
-import {Alert, Button, Space, message, Card, Modal, Collapse} from 'ant-design-vue';
-import {Page} from '@vben/common-ui';
-import {useVbenForm} from '#/adapter/form';
+import { onMounted, ref } from 'vue';
 
+import { Page } from '@vben/common-ui';
+
+import { HeatMapOutlined } from '@ant-design/icons-vue';
+import {
+  Alert,
+  Button,
+  Card,
+  message,
+  Modal,
+  Space,
+  Tabs,
+} from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
 import {
   cleanByBizKeys,
   cleanByModelKeys,
-  cleanByProcInstIds, deleteModelByModelKey,
+  cleanByProcInstIds,
+  deleteModelByModelKey,
   syncModel,
 } from '#/api/flowoperation/dataClean';
-import {HeatMapOutlined} from '@ant-design/icons-vue';
+import { PerEnum } from '#/enums/perEnum';
 
-import {PerEnum} from '#/enums/perEnum';
+import {
+  bizKeyFormSchema,
+  deleteModelByModelKeyFormSchema,
+  modelKeyFormSchema,
+  procInstIdFormSchema,
+} from './dataClean.data';
+import DataRecovery from './dataRecovery.vue';
 
 const PerPrefix = 'DataClean:';
+const activeKey = ref('dataClean');
 
 const cleanByBizKeyLoading = ref<boolean>(false);
 const cleanByProcInstIdLoading = ref<boolean>(false);
@@ -114,13 +42,12 @@ const deleteModelByModelKeyLoading = ref<boolean>(false);
 const bpmnModelSyncLoading = ref<boolean>(false);
 const dmnModelSyncLoading = ref<boolean>(false);
 
-
 const [BizKeyForm, bizKeyFormApi] = useVbenForm({
   commonConfig: {
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 150
+    labelWidth: 150,
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -133,7 +60,7 @@ const [ProcInstIdForm, procInstIdFormApi] = useVbenForm({
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 150
+    labelWidth: 150,
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -146,7 +73,7 @@ const [ModelKeyForm, modelKeyFormApi] = useVbenForm({
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 150
+    labelWidth: 150,
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -159,7 +86,7 @@ const [DeleteModelByModelKeyForm, deleteModelByModelKeyFormApi] = useVbenForm({
     componentProps: {
       // class: 'w-full',
     },
-    labelWidth: 150
+    labelWidth: 150,
   },
   showDefaultActions: false,
   layout: 'horizontal',
@@ -168,13 +95,13 @@ const [DeleteModelByModelKeyForm, deleteModelByModelKeyFormApi] = useVbenForm({
 });
 
 onMounted(() => {
-  /*getEnv().then(res=>{
+  /* getEnv().then(res=>{
   currentEnv.value = res;
 });*/
 });
 
 async function handleCleanByBizKey() {
-  const {valid} = await bizKeyFormApi.validate();
+  const { valid } = await bizKeyFormApi.validate();
   if (!valid) {
     return;
   }
@@ -190,7 +117,7 @@ async function handleCleanByBizKey() {
     onOk: async () => {
       cleanByBizKeyLoading.value = true;
       try {
-        const {success, msg} = await cleanByBizKeys(values);
+        const { success, msg } = await cleanByBizKeys(values);
         if (success) {
           message.success(msg);
         } else {
@@ -204,8 +131,7 @@ async function handleCleanByBizKey() {
 }
 
 async function handleCleanByProcInstId() {
-
-  const {valid} = await procInstIdFormApi.validate();
+  const { valid } = await procInstIdFormApi.validate();
   if (!valid) {
     return;
   }
@@ -220,7 +146,7 @@ async function handleCleanByProcInstId() {
     onOk: async () => {
       cleanByProcInstIdLoading.value = true;
       try {
-        const {success, msg} = await cleanByProcInstIds(values);
+        const { success, msg } = await cleanByProcInstIds(values);
         if (success) {
           message.success(msg);
         } else {
@@ -234,7 +160,7 @@ async function handleCleanByProcInstId() {
 }
 
 async function handleCleanByModelKey() {
-  const {valid} = await modelKeyFormApi.validate();
+  const { valid } = await modelKeyFormApi.validate();
   if (!valid) {
     return;
   }
@@ -249,7 +175,7 @@ async function handleCleanByModelKey() {
     onOk: async () => {
       cleanByModelKeyLoading.value = true;
       try {
-        const {success, msg} = await cleanByModelKeys(values);
+        const { success, msg } = await cleanByModelKeys(values);
         if (success) {
           message.success(msg);
         } else {
@@ -263,7 +189,7 @@ async function handleCleanByModelKey() {
 }
 
 async function handleDeleteModelByModelKey() {
-  const {valid} = await deleteModelByModelKeyFormApi.validate();
+  const { valid } = await deleteModelByModelKeyFormApi.validate();
   if (!valid) {
     return;
   }
@@ -272,7 +198,8 @@ async function handleDeleteModelByModelKey() {
   Modal.confirm({
     iconType: 'warning',
     title: '提示',
-    content: '删除流程模板，将同时删除该模板的所有数据，为不可逆操作，确定要执行吗？',
+    content:
+      '删除流程模板，将同时删除该模板的所有数据，为不可逆操作，确定要执行吗？',
     okButtonProps: {
       danger: true,
     },
@@ -282,7 +209,7 @@ async function handleDeleteModelByModelKey() {
         values.modelKeys.split(',');
       }
       try {
-        const {success, msg} = await deleteModelByModelKey(values);
+        const { success, msg } = await deleteModelByModelKey(values);
         if (success) {
           message.success(msg);
         } else {
@@ -307,7 +234,7 @@ async function handleBpmnModelSync() {
     onOk: async () => {
       bpmnModelSyncLoading.value = true;
       try {
-        const {success, msg} = await syncModel({modelType: 0});
+        const { success, msg } = await syncModel({ modelType: 0 });
         if (success) {
           message.success(msg);
         } else {
@@ -331,7 +258,7 @@ async function handleDmnModelSync() {
     onOk: async () => {
       dmnModelSyncLoading.value = true;
       try {
-        const {success, msg} = await syncModel({modelType: 4});
+        const { success, msg } = await syncModel({ modelType: 4 });
         if (success) {
           message.success(msg);
         } else {
@@ -344,3 +271,113 @@ async function handleDmnModelSync() {
   });
 }
 </script>
+<template>
+  <Page auto-content-height title="数据修复" content-full-height>
+    <Tabs v-model:active-key="activeKey">
+      <Tabs.TabPane key="dataClean" tab="数据清理" />
+      <Tabs.TabPane key="dataRecovery" tab="数据修复" />
+    </Tabs>
+    <div v-show="activeKey === 'dataClean'">
+      <Alert type="warning" show-icon>
+        <template #icon>
+          <HeatMapOutlined style="color: orangered" />
+        </template>
+        <!--      <template #message>
+        <Space>
+          <span>当前运行环境：</span>
+          <span class="font-bold">{{envConst[currentEnv]}}</span>
+        </Space>
+      </template>-->
+        <template #description>
+          功能说明：
+          <p>1、根据流程定义Key或业务表单Key或流程实例ID清理数据</p>
+          温馨提示：
+          <p>1、清理数据为不可逆操作，操作请慎重！</p>
+        </template>
+      </Alert>
+
+      <Card class="!mt-4" title="通过业务表单Key清理">
+        <BizKeyForm />
+        <div class="p-4 pl-[150px] pt-0">
+          <Button
+            v-access:code="PerPrefix + PerEnum.UPDATE"
+            :loading="cleanByBizKeyLoading"
+            danger
+            @click="handleCleanByBizKey"
+          >
+            开始清理
+          </Button>
+        </div>
+      </Card>
+
+      <Card class="!mt-4" title="通过流程ProcInstId清理">
+        <ProcInstIdForm />
+        <div class="p-4 pl-[150px] pt-0">
+          <Button
+            v-access:code="PerPrefix + PerEnum.UPDATE"
+            :loading="cleanByProcInstIdLoading"
+            danger
+            @click="handleCleanByProcInstId"
+          >
+            开始清理
+          </Button>
+        </div>
+      </Card>
+
+      <Card class="!mt-4" title="通过流程ModelKey清理">
+        <ModelKeyForm />
+        <div class="p-4 pl-[150px] pt-0">
+          <Button
+            v-access:code="PerPrefix + PerEnum.UPDATE"
+            :loading="cleanByModelKeyLoading"
+            danger
+            @click="handleCleanByModelKey"
+          >
+            开始清理
+          </Button>
+        </div>
+      </Card>
+
+      <Card class="!mt-4" title="通过流程ModelKey删除流程模板">
+        <DeleteModelByModelKeyForm />
+        <div class="p-4 pl-[150px] pt-0">
+          <Button
+            v-access:code="PerPrefix + PerEnum.UPDATE"
+            :loading="deleteModelByModelKeyLoading"
+            danger
+            @click="handleDeleteModelByModelKey"
+          >
+            开始删除
+          </Button>
+        </div>
+      </Card>
+
+      <Card class="!mt-4" title="模型同步">
+        <!--      <BasicForm @register="registerModelSyncForm" />-->
+        <div class="p-4 pl-[150px] pt-0">
+          <Space>
+            <Button
+              v-access:code="PerPrefix + PerEnum.UPDATE"
+              :loading="bpmnModelSyncLoading"
+              danger
+              @click="handleBpmnModelSync"
+            >
+              同步BPMN
+            </Button>
+            <Button
+              v-access:code="PerPrefix + PerEnum.UPDATE"
+              :loading="dmnModelSyncLoading"
+              danger
+              @click="handleDmnModelSync"
+            >
+              同步DMN
+            </Button>
+          </Space>
+        </div>
+      </Card>
+    </div>
+    <div v-show="activeKey === 'dataRecovery'">
+      <DataRecovery />
+    </div>
+  </Page>
+</template>

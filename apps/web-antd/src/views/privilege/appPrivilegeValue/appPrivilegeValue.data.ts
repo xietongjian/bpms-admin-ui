@@ -1,9 +1,13 @@
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { z } from '@vben/common-ui';
+
 import { OrderNoDefaultEnum, RemarkDefaultEnum } from '#/enums/commonEnum';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import {z} from "@vben/common-ui";
 
 export const columns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '名称',
     field: 'name',
@@ -35,7 +39,7 @@ export const columns: VxeGridProps['columns'] = [
     fixed: 'right',
     slots: {
       default: 'action',
-    }
+    },
   },
 ];
 
@@ -52,10 +56,10 @@ export const formSchema: FormSchema[] = [
     component: 'Input',
     rules: z
       .string({
-        required_error: '名称不能为空！'
+        required_error: '名称不能为空！',
       })
       .min(1, '名称不能为空')
-      .max(32, "字符长度不能大于32！"),
+      .max(32, '字符长度不能大于32！'),
   },
   {
     fieldName: 'position',
@@ -84,10 +88,6 @@ export const formSchema: FormSchema[] = [
         maxRows: RemarkDefaultEnum.MAX_ROWS,
       },
     },
-    rules: z
-        .string()
-        .max(200, "字符长度不能大于200！")
-        .nullable()
-        .optional()
+    rules: z.string().max(200, '字符长度不能大于200！').nullable().optional(),
   },
 ];

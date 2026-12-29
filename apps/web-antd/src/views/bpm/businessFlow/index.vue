@@ -14,6 +14,7 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   MoreOutlined,
+  NodeIndexOutlined,
   PlusOutlined,
 } from '@ant-design/icons-vue';
 import { BpmnViewer } from '@dragon-x/bpmn-viewer';
@@ -62,6 +63,10 @@ const { isDark } = usePreferences();
 // const go = useGo();
 const { hasAccessByCodes } = useAccess();
 const router = useRouter();
+
+function goOverview() {
+  void router.push({ path: '/bpm/flowOverview' });
+}
 
 const frameWorkTree = shallowRef<any>();
 const framePageRef = shallowRef<any>();
@@ -279,12 +284,21 @@ function handleRequestSuccess() {
         class="w-full h-full"
         type="3"
         draggable
+        searchable
         :max-level="3"
         :allow-drop="allowDrop"
         @dragstart="validateDrag"
         @drop="handleDrop"
         @select="handleDetail"
       >
+        <template #header>
+          <Tooltip title="业务全景">
+            <Button size="small" type="text" @click="goOverview">
+              <NodeIndexOutlined />
+              <span class="ml-1">业务全景</span>
+            </Button>
+          </Tooltip>
+        </template>
         <template #actions="{ node }">
           <Tooltip
             v-if="

@@ -60,21 +60,22 @@ export const columns: VxeGridProps['columns'] = [
       content: 'expandContent',
     },
   },
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     field: 'modelKey',
-    title: '标识',
+    title: 'KEY',
     minWidth: 200,
     align: 'left',
   },
   {
     field: 'categoryName',
-    title: '分类',
+    title: '分类名称',
     width: 150,
     align: 'center',
   },
   {
     field: 'systemName',
-    title: '子系统',
+    title: '系统',
     width: 100,
     align: 'center',
   },
@@ -87,7 +88,7 @@ export const columns: VxeGridProps['columns'] = [
   },
   {
     field: 'appliedRange',
-    title: '可见范围',
+    title: '应用范围',
     width: 100,
     align: 'center',
     cellRender: {

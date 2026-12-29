@@ -1,12 +1,13 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { getProcessStatusEnums } from '#/api/flowoperation/processInst';
 import {
   getApps,
   queryApplyedAppList,
   queryApplyedModelInfoList,
-} from "#/api/process/process";
-import {getProcessStatusEnums} from "#/api/flowoperation/processInst";
+} from '#/api/process/process';
 
 export const searchFormSchema: FormSchema[] = [
   {
@@ -37,22 +38,23 @@ export const searchFormSchema: FormSchema[] = [
       placeholder: '请选择系统',
       allowClear: true,
     },
-  }
+  },
 ];
-export const haveDownTableColumns: VxeGridProps['columns']= [
+export const haveDownTableColumns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '状态',
     width: 80,
     align: 'left',
     field: 'processStatus',
-    slots: { default: 'processStatus' }
+    slots: { default: 'processStatus' },
   },
   {
     title: '流程标题',
     field: 'formName',
     align: 'left',
     minWidth: 300,
-    slots: { default: 'formName' }
+    slots: { default: 'formName' },
   },
   {
     title: '任务名称',
@@ -65,7 +67,7 @@ export const haveDownTableColumns: VxeGridProps['columns']= [
     width: 85,
     field: 'startPersonName',
     align: 'left',
-    slots: {default: 'startPersonName'}
+    slots: { default: 'startPersonName' },
   },
   {
     title: '当前待办人',
@@ -73,7 +75,7 @@ export const haveDownTableColumns: VxeGridProps['columns']= [
     field: 'currentApprovers',
     align: 'left',
     resizable: true,
-    slots: { default: 'currentApprovers' }
+    slots: { default: 'currentApprovers' },
   },
   {
     title: '审批时间',
@@ -172,6 +174,7 @@ export const ledgerSearchFormSchema: FormSchema[] = [
 ];
 
 export const haveDownLedgerTableColumns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '状态',
     width: 80,

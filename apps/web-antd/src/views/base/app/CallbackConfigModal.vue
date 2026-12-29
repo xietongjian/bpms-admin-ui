@@ -19,7 +19,11 @@ import {
 } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { refreshCallbackSecretKey, saveOrUpdate } from '#/api/base/app';
+import {
+  getAppDetail,
+  refreshCallbackSecretKey,
+  saveOrUpdate,
+} from '#/api/base/app';
 import { CodeEditor, MODE } from '#/components/CodeEditor';
 import { PerEnum } from '#/enums/perEnum';
 
@@ -103,12 +107,23 @@ const [BasicForm, formApi] = useVbenForm(formOptions);
 const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({
   onOpenChange(isOpen: boolean) {
     if (!isOpen) return;
-    const data = modalApi.getData() || {};
-    const record = data.record || {};
-    currentId.value = record.id || '';
-    secretKey.value = record.callbackSecretKey || '';
-    formApi.resetForm();
-    formApi.setValues({ ...record, callbackSecretKey: secretKey.value });
+    void (async () => {
+      const data = modalApi.getData() || {};
+      const record = data.record || {};
+      currentId.value = record.id || '';
+      let callbackSecretKey = record.callbackSecretKey || '';
+      if (currentId.value) {
+        try {
+          const info = await getAppDetail(currentId.value);
+          callbackSecretKey = info?.callbackSecretKey ?? callbackSecretKey;
+        } catch (error) {
+          console.error(error);
+        }
+      }
+      secretKey.value = callbackSecretKey;
+      formApi.resetForm();
+      formApi.setValues({ ...record, callbackSecretKey });
+    })();
   },
   onConfirm: async () => {
     try {

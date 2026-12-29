@@ -1,11 +1,15 @@
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
 import { z } from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-
-import { getCompanyTypes } from '#/api/org/companyType';
-import { OrderNoDefaultEnum, RemarkDefaultEnum, FormValidPatternEnum } from '#/enums/commonEnum';
 import { checkEntityExist } from '#/api/org/company';
-
+import { getCompanyTypes } from '#/api/org/companyType';
+import {
+  FormValidPatternEnum,
+  OrderNoDefaultEnum,
+  RemarkDefaultEnum,
+} from '#/enums/commonEnum';
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -14,7 +18,7 @@ export const columns: VxeGridProps['columns'] = [
     align: 'left',
     minWidth: 200,
     resizable: true,
-    treeNode: true
+    treeNode: true,
   },
   {
     title: '编码',
@@ -36,17 +40,17 @@ export const columns: VxeGridProps['columns'] = [
     field: 'typeId',
     align: 'left',
     width: 180,
-    slots: {default: 'typeId'}
+    slots: { default: 'typeId' },
   },
 
   {
     title: '状态',
     field: 'status',
     width: 80,
-    slots: {default: 'status'},
+    slots: { default: 'status' },
   },
   {
-    title: '排序',
+    title: '排序号',
     field: 'orderNo',
     align: 'right',
     width: 80,
@@ -59,7 +63,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 120,
   },
@@ -96,24 +100,24 @@ export const formSchema: FormSchema[] = [
     label: '全称',
     component: 'Input',
     rules: z
-        .string({
-          required_error: '全称不能为空！',
-        })
-        .trim()
-        .min(1, "全称不能为空！")
-        .max(64, "字符长度不能大于64！"),
+      .string({
+        required_error: '全称不能为空！',
+      })
+      .trim()
+      .min(1, '全称不能为空！')
+      .max(64, '字符长度不能大于64！'),
   },
   {
     fieldName: 'shortName',
     label: '简称',
     component: 'Input',
     rules: z
-        .string({
-          required_error: '简称不能为空！',
-        })
-        .trim()
-        .min(1, "简称不能为空！")
-        .max(64, "字符长度不能大于64！"),
+      .string({
+        required_error: '简称不能为空！',
+      })
+      .trim()
+      .min(1, '简称不能为空！')
+      .max(64, '字符长度不能大于64！'),
   },
   {
     fieldName: 'code',
@@ -123,31 +127,31 @@ export const formSchema: FormSchema[] = [
       rules(values) {
         const { id, code } = values;
         return z
-            .string({
-              required_error: "编码不能为空"
-            })
-            .min(1, "编码不能为空")
-            .max(100, '最多输入100个字符')
-            .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字')
-            .refine(
-                async () => {
-                  let result = false;
-                  try {
-                    result = await checkEntityExist({
-                      id: id,
-                      field: 'code',
-                      fieldValue: code || '',
-                      fieldName: '编码',
-                    });
-                  } catch (e) {
-                    console.error(e);
-                  }
-                  return result;
-                },
-                {
-                  message: '编码已存在',
-                },
-            );
+          .string({
+            required_error: '编码不能为空',
+          })
+          .min(1, '编码不能为空')
+          .max(100, '最多输入100个字符')
+          .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字')
+          .refine(
+            async () => {
+              let result = false;
+              try {
+                result = await checkEntityExist({
+                  id,
+                  field: 'code',
+                  fieldValue: code || '',
+                  fieldName: '编码',
+                });
+              } catch (error) {
+                console.error(error);
+              }
+              return result;
+            },
+            {
+              message: '编码已存在',
+            },
+          );
       },
       triggerFields: ['id', 'code'],
     },
@@ -167,11 +171,11 @@ export const formSchema: FormSchema[] = [
       valueField: 'id',
     },
     rules: z
-        .string({
-          required_error: '类型不能为空！',
-        })
-        .trim()
-        .min(1, "类型不能为空！"),
+      .string({
+        required_error: '类型不能为空！',
+      })
+      .trim()
+      .min(1, '类型不能为空！'),
   },
   {
     fieldName: 'orderNo',
@@ -206,10 +210,6 @@ export const formSchema: FormSchema[] = [
         maxRows: RemarkDefaultEnum.MAX_ROWS,
       },
     },
-    rules: z
-        .string()
-        .max(200, "字符长度不能大于200！")
-        .nullish()
-        .optional(),
+    rules: z.string().max(200, '字符长度不能大于200！').nullish().optional(),
   },
 ];

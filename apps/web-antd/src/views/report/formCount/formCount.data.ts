@@ -1,7 +1,9 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
 export const baseColumns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '名称',
     field: 'name',
@@ -19,7 +21,7 @@ export const baseColumns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 120,
   },
@@ -82,6 +84,6 @@ export const searchFormSchema: FormSchema[] = [
       allowClear: true,
       format: 'YYYY-MM-DD HH:mm:ss',
       showTime: true,
-    }
+    },
   },
 ];

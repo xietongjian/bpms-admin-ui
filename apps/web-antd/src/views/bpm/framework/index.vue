@@ -283,12 +283,19 @@ function handleCollapseBaseInfo() {
       <BpmFrameWorkTree
         ref="basicTreeRef"
         draggable
+        searchable
         :max-level="2"
         @select="handleSelect"
         @dragstart="validateDrag"
         @drop="handleDrop"
       >
         <template #header>
+          <Tooltip title="业务全景">
+            <Button size="small" type="text" @click="goOverview">
+              <NodeIndexOutlined />
+              <span class="ml-1">业务全景</span>
+            </Button>
+          </Tooltip>
           <Tooltip v-access:code="PerPrefix + PerEnum.ADD" title="新增公司架构">
             <Button type="primary" size="small" @click="handleCreateSystem">
               <PlusOutlined />
@@ -382,8 +389,8 @@ function handleCollapseBaseInfo() {
               新建体系
             </Button>
             <Button size="small" @click="goBusinessModeling">
-进入业务建模
-</Button>
+              进入业务建模
+            </Button>
             <Button size="small" @click="goOverview">查看业务全景</Button>
           </Space>
         </div>

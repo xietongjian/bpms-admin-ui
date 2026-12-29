@@ -10,7 +10,7 @@ import {
   NodeExpandOutlined,
   RetweetOutlined,
 } from '@ant-design/icons-vue';
-import { DirectoryTree, Menu } from 'ant-design-vue';
+import { DirectoryTree, InputSearch, Menu } from 'ant-design-vue';
 
 import {
   getChildrenBpmnFlow,
@@ -41,6 +41,10 @@ const prop = defineProps({
     type: Function as PropType<Function>,
     default: undefined,
   },
+  searchable: {
+    type: Boolean as PropType<boolean>,
+    default: false,
+  },
 });
 const emit = defineEmits([
   'select',
@@ -63,7 +67,39 @@ const treeTheme = computed(() => {
 });
 
 const treeData = ref<any[]>([]);
+const searchKeyword = ref('');
 const treeLoading = ref<boolean>(false);
+
+function filterTreeData(nodes: any[], keyword: string): any[] {
+  const kw = keyword.trim().toLowerCase();
+  if (!kw) return nodes;
+  const result: any[] = [];
+  for (const node of nodes || []) {
+    const searchText = [
+      node.name,
+      node.label,
+      node.extra?.code,
+      node.extra?.ownerName,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    const matched = searchText.includes(kw);
+    const children = node.children
+      ? filterTreeData(node.children, keyword)
+      : [];
+    if (matched) {
+      result.push({ ...node, children: node.children || undefined });
+    } else if (children.length > 0) {
+      result.push({ ...node, children });
+    }
+  }
+  return result;
+}
+
+const displayTreeData = computed(() =>
+  filterTreeData(treeData.value, searchKeyword.value),
+);
 const expandedKeys = ref<string[]>([]);
 const selectedKeys = ref<string[]>([]);
 
@@ -331,17 +367,22 @@ defineExpose({
 <template>
   <div class="bg-card h-full" v-loading="treeLoading">
     <div class="h-full n-naive-framework-tree flex flex-col">
-      <div
-        class="p-2 border-b flex items-center justify-between"
-        title="流程体系/架构"
-        toolbar
-        :search="false"
-        :expandAll="expandAll"
-      >
-        <div class="flex-1 text-md font-bold">流程体系/架构</div>
+      <div class="p-2 border-b border-border flex items-center justify-between">
+        <div class="flex-1 text-md font-bold text-foreground">
+          流程体系/架构
+        </div>
         <div class="">
           <slot name="header"></slot>
         </div>
+      </div>
+      <div v-if="searchable" class="px-2 pt-2">
+        <InputSearch
+          v-model:value="searchKeyword"
+          allow-clear
+          size="small"
+          placeholder="搜索"
+          class="w-full"
+        />
       </div>
       <div
         class="overflow-y-auto flex-1 h-10"
@@ -353,7 +394,7 @@ defineExpose({
           :show-icon="false"
           v-model:expanded-keys="expandedKeys"
           :selected-keys="selectedKeys"
-          :tree-data="treeData"
+          :tree-data="displayTreeData"
           @select="handleClick"
           :load-data="asyncLoadData"
           :draggable="draggable"

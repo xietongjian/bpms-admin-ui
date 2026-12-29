@@ -1,6 +1,8 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import {getAll} from '#/api/base/app';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { getAll } from '#/api/base/app';
 
 export const columns: VxeGridProps['columns'] = [
   {
@@ -11,9 +13,10 @@ export const columns: VxeGridProps['columns'] = [
     type: 'expand',
     slots: {
       default: 'name',
-      content: 'expandContent'
-    }
+      content: 'expandContent',
+    },
   },
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: 'KEY',
     field: 'modelKey',
@@ -37,7 +40,7 @@ export const columns: VxeGridProps['columns'] = [
     field: 'statusName',
     width: 70,
     align: 'center',
-    slots: {default: 'statusName'},
+    slots: { default: 'statusName' },
   },
   {
     title: '更新时间',
@@ -47,7 +50,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 120,
   },
@@ -74,9 +77,9 @@ export const searchFormSchema: FormSchema[] = [
       allowClear: true,
       fieldNames: {
         value: 'sn',
-        label: 'name'
+        label: 'name',
       },
-    }
+    },
   },
 ];
 
@@ -85,7 +88,7 @@ export const hisDefinitionColumns: VxeGridProps['columns'] = [
     title: '操作',
     field: 'action',
     width: 150,
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     align: 'center',
   },
   {
@@ -109,7 +112,7 @@ export const hisDefinitionColumns: VxeGridProps['columns'] = [
     field: 'statusName',
     width: 70,
     align: 'center',
-    slots: {default: 'statusName'},
+    slots: { default: 'statusName' },
   },
 ];
 
@@ -156,6 +159,6 @@ export const modelInfoFormSchema: FormSchema[] = [
     componentProps: {
       getPopupContainer: () => document.body,
     },
-    rules: "selectRequired"
+    rules: 'selectRequired',
   },
 ];

@@ -12,6 +12,7 @@ const formatDateTime = ({ cellValue }) => {
 };
 
 export const columns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '流程标题',
     field: 'formName',

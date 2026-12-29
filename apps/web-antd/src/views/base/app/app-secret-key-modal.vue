@@ -8,7 +8,7 @@ import { useClipboard } from '@vueuse/core';
 import { Alert, Button, message, Popconfirm, Space } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { refreshSecretKey } from '#/api/base/app';
+import { getAppDetail, refreshSecretKey } from '#/api/base/app';
 import { PerEnum } from '#/enums/perEnum';
 
 import { secretKeyFormSchema } from './app.data';
@@ -33,13 +33,24 @@ const [BasicModal, modalApi] = useVbenModal({
   showConfirmButton: false,
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      dataChanged.value = false;
-      const values = modalApi.getData<Record<string, any>>();
-      if (values) {
-        secretKeyIsNull.value = !values.secretKey;
-        baseFormApi.setValues(values);
-        modalApi.setState({ loading: false, confirmLoading: false });
-      }
+      void (async () => {
+        dataChanged.value = false;
+        const values = modalApi.getData<Record<string, any>>();
+        if (values) {
+          let secretKey = values.secretKey;
+          if (values.id) {
+            try {
+              const info = await getAppDetail(values.id);
+              secretKey = info?.secretKey ?? secretKey;
+            } catch (error) {
+              console.error(error);
+            }
+          }
+          secretKeyIsNull.value = !secretKey;
+          baseFormApi.setValues({ ...values, secretKey });
+          modalApi.setState({ loading: false, confirmLoading: false });
+        }
+      })();
     } else {
       if (unref(dataChanged)) {
         emit('onSuccess');

@@ -1,5 +1,6 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
 // import {getApproveStatusIcon} from "@/utils";
 export const searchFormSchema: FormSchema[] = [
   {
@@ -23,22 +24,23 @@ export const searchFormSchema: FormSchema[] = [
     label: '系统',
     component: 'Select',
     labelWidth: 60,
-  }
+  },
 ];
 export const launchedTableColumns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '状态',
     width: 80,
     align: 'left',
     field: 'processStatus',
-    slots: {default: 'processStatus'}
+    slots: { default: 'processStatus' },
   },
   {
     title: '流程标题',
     field: 'formName',
     align: 'left',
     minWidth: 300,
-    slots: { default: 'formName' }
+    slots: { default: 'formName' },
   },
   {
     title: '当前待办人',
@@ -46,7 +48,7 @@ export const launchedTableColumns: VxeGridProps['columns'] = [
     field: 'currentAssignees',
     align: 'left',
     resizable: true,
-    slots: { default: 'currentAssignees' }
+    slots: { default: 'currentAssignees' },
   },
   {
     title: '提交时间',

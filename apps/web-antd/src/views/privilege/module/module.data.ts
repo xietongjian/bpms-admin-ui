@@ -9,7 +9,7 @@ import { FormValidPatternEnum, OrderNoDefaultEnum } from '#/enums/commonEnum';
 
 export const listColumns: VxeGridProps['columns'] = [
   {
-    title: '菜单名称',
+    title: '标题',
     field: 'name',
     align: 'left',
     minWidth: 250,
@@ -50,7 +50,7 @@ export const listColumns: VxeGridProps['columns'] = [
     slots: { default: 'status' },
   },
   {
-    title: '是否显示',
+    title: '显示',
     field: 'showStatus',
     width: 100,
     slots: { default: 'showStatus' },
@@ -64,7 +64,7 @@ export const listColumns: VxeGridProps['columns'] = [
     slots: { default: 'pvs' },
   },
   {
-    title: '排序',
+    title: '排序号',
     field: 'orderNo',
     width: 60,
     align: 'right',
@@ -123,12 +123,12 @@ export const formSchema: FormSchema[] = [
     label: '名称',
     component: 'Input',
     rules: z
-        .string({
-          required_error: '名称不能为空',
-        })
-        .trim()
-        .min(1, '名称不能为空')
-        .max(32, '名称不能大于32个字符'),
+      .string({
+        required_error: '名称不能为空',
+      })
+      .trim()
+      .min(1, '名称不能为空')
+      .max(32, '名称不能大于32个字符'),
   },
   {
     fieldName: 'sn',
@@ -141,31 +141,31 @@ export const formSchema: FormSchema[] = [
       rules(values) {
         const { id, sn } = values;
         return z
-            .string({
-              required_error: '标识不能为空！',
-            })
-            .min(1, '标识不能为空！')
-            .max(64, '')
-            .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字！')
-            .refine(
-                async () => {
-                  let result = false;
-                  try {
-                    result = await checkEntityExist({
-                      id,
-                      field: 'sn',
-                      fieldValue: sn || '',
-                      fieldName: '标识',
-                    });
-                  } catch (error) {
-                    console.error(error);
-                  }
-                  return result;
-                },
-                {
-                  message: '标识已存在',
-                },
-            );
+          .string({
+            required_error: '标识不能为空！',
+          })
+          .min(1, '标识不能为空！')
+          .max(64, '')
+          .regex(new RegExp(FormValidPatternEnum.SN), '请输入英文或数字！')
+          .refine(
+            async () => {
+              let result = false;
+              try {
+                result = await checkEntityExist({
+                  id,
+                  field: 'sn',
+                  fieldValue: sn || '',
+                  fieldName: '标识',
+                });
+              } catch (error) {
+                console.error(error);
+              }
+              return result;
+            },
+            {
+              message: '标识已存在',
+            },
+          );
       },
     },
   },
@@ -180,16 +180,16 @@ export const formSchema: FormSchema[] = [
     rules: z
       .string({
         required_error: 'URL不能为空',
-        })
-        .trim()
-        .min(1, 'URL不能为空')
-        .max(128, 'URL不能大于32个字符')
-        .refine(
-            (val) => {
-              return new RegExp('[^\/]+(\/(.+))*').test(val);
-            },
-            { message: '请输入正确的URL地址！' },
-        ),
+      })
+      .trim()
+      .min(1, 'URL不能为空')
+      .max(128, 'URL不能大于32个字符')
+      .refine(
+        (val) => {
+          return /[^/]+(\/(.+))*/.test(val);
+        },
+        { message: '请输入正确的URL地址！' },
+      ),
   },
   {
     fieldName: 'moduleType',
@@ -207,10 +207,10 @@ export const formSchema: FormSchema[] = [
       triggerFields: ['moduleType', 'id'],
       trigger(values, form) {
         !values.id &&
-        form.setFieldValue(
+          void form.setFieldValue(
             'component',
             values.moduleType === 'dictionary' ? 'LAYOUT' : '',
-        );
+          );
       },
     },
   },
@@ -228,18 +228,18 @@ export const formSchema: FormSchema[] = [
           return null;
         }
         return z
-            .string({
-              required_error: '组件地址不能为空',
-            })
-            .trim()
-            .min(1, '组件地址不能为空')
-            .max(128, '字符长度不能大于128')
-            .refine(
-                (val) => {
-                  return new RegExp(String.raw`^\/?(\w+\/?)+(\.?\w+)?$`).test(val);
-                },
-                { message: '请输入正确的组件地址！' },
-            );
+          .string({
+            required_error: '组件地址不能为空',
+          })
+          .trim()
+          .min(1, '组件地址不能为空')
+          .max(128, '字符长度不能大于128')
+          .refine(
+            (val) => {
+              return /^\/?(\w+\/?)+(\.?\w+)?$/.test(val);
+            },
+            { message: '请输入正确的组件地址！' },
+          );
       },
     },
   },
@@ -253,15 +253,15 @@ export const formSchema: FormSchema[] = [
       triggerFields: ['moduleType'],
     },
     rules: z
-        .string()
-        .max(128, '字符长度不能大于128！')
-        .refine(
-            (val) => {
-              return new RegExp('[^\/]+(\/(.+))*').test(val);
-            },
-            { message: '请输入正确的目录默认跳转地址！' },
-        )
-        .optional(),
+      .string()
+      .max(128, '字符长度不能大于128！')
+      .refine(
+        (val) => {
+          return /[^/]+(\/(.+))*/.test(val);
+        },
+        { message: '请输入正确的目录默认跳转地址！' },
+      )
+      .optional(),
   },
   {
     fieldName: 'orderNo',

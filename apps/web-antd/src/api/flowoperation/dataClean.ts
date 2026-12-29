@@ -6,13 +6,30 @@ enum Api {
   CleanByBizKeys = '/flow/flowoperation/clear/deleteDataByBusinessKey',
   CleanByProcInstIds = '/flow/flowoperation/clear/deleteDataByProcInstId',
   DeleteModelByModelKey = '/flow/flowoperation/clear/deleteModelByModelKey',
+  UpdateApplyingTaskAssignee = '/flow/operate/updateApplyingTaskAssignee',
 }
+
+/**
+ * 批量变更在途任务审批人
+ */
+export const updateApplyingTaskAssignee = (params: {
+  oldAssignee: string;
+  newAssignee: string;
+}) => {
+  return requestClient.post(
+    `${Api.UpdateApplyingTaskAssignee}/${params.oldAssignee}/${params.newAssignee}`,
+    {},
+    { responseReturn: 'body' },
+  );
+};
 
 /**
  * 根据modelKey进行清理 - modelKeys
  */
 export const cleanByModelKeys = (params: any) => {
-  return requestClient.post<any>(Api.CleanByModelKeys + '/' + params.modelKeys, { },
+  return requestClient.post(
+    `${Api.CleanByModelKeys}/${params.modelKeys}`,
+    {},
     { responseReturn: 'body' },
   );
 };
@@ -22,7 +39,9 @@ export const cleanByModelKeys = (params: any) => {
  * @param params
  */
 export const syncModel = (params: any) => {
-  return requestClient.post<any>(Api.SyncModel + '/' + params.modelType, { },
+  return requestClient.post(
+    `${Api.SyncModel}/${params.modelType}`,
+    {},
     { responseReturn: 'body' },
   );
 };
@@ -31,7 +50,9 @@ export const syncModel = (params: any) => {
  * 根据bizKey进行清理 - bizKeys
  */
 export const cleanByBizKeys = (params: any) => {
-  return requestClient.post<any>(Api.CleanByBizKeys + '/' + params.bizKeys,{ },
+  return requestClient.post(
+    `${Api.CleanByBizKeys}/${params.bizKeys}`,
+    {},
     { responseReturn: 'body' },
   );
 };
@@ -40,7 +61,9 @@ export const cleanByBizKeys = (params: any) => {
  * 根据procInstId进行清理 - procInstIds
  */
 export const cleanByProcInstIds = (params: any) => {
-  return requestClient.post<any>(Api.CleanByProcInstIds + '/' + params.procInstIds, { },
+  return requestClient.post(
+    `${Api.CleanByProcInstIds}/${params.procInstIds}`,
+    {},
     { responseReturn: 'body' },
   );
 };
@@ -49,7 +72,9 @@ export const cleanByProcInstIds = (params: any) => {
  * 根据modelKey删除模板
  */
 export const deleteModelByModelKey = (params: any) => {
-  return requestClient.post<any>(Api.DeleteModelByModelKey + '/' + params.modelKey,{ },
+  return requestClient.post(
+    `${Api.DeleteModelByModelKey}/${params.modelKey}`,
+    {},
     { responseReturn: 'body' },
   );
 };

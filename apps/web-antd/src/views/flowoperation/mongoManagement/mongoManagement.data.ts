@@ -1,5 +1,6 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
 export const SyncForm: FormSchema[] = [
   {
@@ -14,6 +15,7 @@ export const SyncForm: FormSchema[] = [
 ];
 
 export const mongoJobColumns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '任务',
     field: 'label',
@@ -25,19 +27,19 @@ export const mongoJobColumns: VxeGridProps['columns'] = [
     field: 'startTime',
     align: 'left',
     width: 200,
-    slots: {default: 'startTime'}
+    slots: { default: 'startTime' },
   },
   {
     title: '截止时间',
     field: 'endTime',
     align: 'left',
     width: 200,
-    slots: {default: 'endTime'}
+    slots: { default: 'endTime' },
   },
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 200,
   },

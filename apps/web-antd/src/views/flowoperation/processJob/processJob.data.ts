@@ -1,16 +1,17 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import {FormValidPatternEnum} from "#/enums/commonEnum";
-import { z } from '#/adapter/form';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import {getAll} from "#/api/base/app";
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
+
+import { getAll } from '#/api/base/app';
 
 export const timerJobColumns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '流程标题',
     field: 'processName',
     align: 'left',
     minWidth: 300,
-    slots: {default: 'processName'},
+    slots: { default: 'processName' },
 
     resizable: true,
   },
@@ -34,14 +35,14 @@ export const timerJobColumns: VxeGridProps['columns'] = [
     align: 'left',
     width: 180,
     resizable: true,
-    slots: {default: 'duedate'},
+    slots: { default: 'duedate' },
   },
   {
     title: '流程实例ID',
     field: 'processInstanceId',
     align: 'left',
     width: 200,
-    slots: {default: 'processInstanceId'},
+    slots: { default: 'processInstanceId' },
   },
   {
     title: '流程定义ID',
@@ -67,7 +68,7 @@ export const timerJobColumns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 150,
   },
@@ -80,9 +81,10 @@ export const deadLetterJobColumns: VxeGridProps['columns'] = [
     field: 'processName',
     align: 'left',
     minWidth: 300,
-    slots: {default: 'processName'},
+    slots: { default: 'processName' },
     resizable: true,
   },
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '节点名称',
     field: 'elementName',
@@ -95,7 +97,7 @@ export const deadLetterJobColumns: VxeGridProps['columns'] = [
     field: 'tenantId',
     align: 'left',
     width: 150,
-    slots: {default: 'tenantId'},
+    slots: { default: 'tenantId' },
     resizable: true,
   },
   {
@@ -117,7 +119,7 @@ export const deadLetterJobColumns: VxeGridProps['columns'] = [
     field: 'duedate',
     align: 'left',
     width: 180,
-    slots: {default: 'duedate'},
+    slots: { default: 'duedate' },
     resizable: true,
   },
   {
@@ -144,7 +146,7 @@ export const deadLetterJobColumns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 150,
   },
@@ -178,9 +180,9 @@ export const searchFormSchema: FormSchema[] = [
       allowClear: true,
       fieldNames: {
         value: 'sn',
-        label: 'name'
+        label: 'name',
       },
-    }
+    },
   },
 ];
 
@@ -190,7 +192,7 @@ export const timerJobFormSchema: FormSchema[] = [
     label: 'ID',
     component: 'Input',
     hide: true,
-    rules: 'required'
+    rules: 'required',
   },
   {
     fieldName: 'processName',

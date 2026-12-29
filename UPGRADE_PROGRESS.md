@@ -1709,3 +1709,15 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - `bpmnPreviewContainer.vue` 原先用 `hidden` / `group-hover:block` 切换 `display`（不可过渡），且悬停选择器指向模板中不存在的 `.bpmn-container`。改为按旧项目 `bottom:-5px → 5px`、`opacity:0 → 1`、`transition:0.8s`、`z-index:9`，通过 `[&_.containers:hover_.svg-controller]` 触发平滑上滑渐入。
    - 同步修复 `bpmnPreview/index.vue` 死掉的 `.ant-modal-body:hover` 选择器，`FrameworkDetail.vue` 补齐 `.content-container` 悬停渐入（旧项目 `top:-60px → 8px`）。
 4. **验证**：`oxlint` 0 error、`eslint` 0 error；`scripts/verify-svg-controller.mjs` 实测悬停前后 `display:block`、`bottom:-5px → 5px`、`opacity:0 → 1`、`transition:0.8s` 且 0 console error；`scripts/verify-round77.mjs` 5 页亮/暗双模式共 10 项 + 预览弹窗断言（toolbar=0、导出按钮存在、SVG 渲染）全部 0 console error / 0 HTTP 4xx/5xx；`pnpm build:antd` 11/11 通过。
+
+## 第七十八轮（2026-12-29）：已有功能全面新旧对比测试与差异修复
+
+1. **全量运行态对比**：修复 `scripts/compare-all-old-new.mjs` / `compare-old-new.mjs` 旧项目登录态注入时机（`commit` → `load` 后注入并轮询等待工作台），重新完成 93 路由新旧对比；32 个真实可比页面新项目 0 console error、0 HTTP 4xx/5xx，58 个旧项目未下发路由（404 页）与 3 个冷启动页单独复测。同步跑 `fulltest-business.mjs`（10 项）、`fulltest-interact.mjs`（31 页）与 API 端点/方法审计。
+2. **按旧项目逻辑修复的真实功能缺口（Vben5 + Tailwind 语义色）**：
+   - `/process/processFormData`：原为「数据预览区域」占位，接入已迁移的 `ReportDataPreviewContainer` 恢复报表数据预览；同步修复 `BasicTree` 缺少 `fieldNames`/`title`/`key` 导致节点空白、`defaultExpandLevel` 未展开、`@select` 仍按旧项目双参数签名读取（Vben5 BasicTree 只回调单节点）三处缺陷。选中「人员数据」后表头与旧项目一致，后端 `generateReportDataByPagerModel` 500 在旧项目同节点复现，属后端数据问题。
+   - `/bpm/framework`、`/bpm/businessFlow`：树头补回「业务全景」入口；`BpmFrameWorkTree` 补 `searchable` 搜索框与过滤逻辑（4 处引用同步传参），对齐旧项目树检索能力。
+   - `/flowoperation/dataClean`：补回「数据修复」Tab 与 `dataRecovery.vue`（批量变更在途任务处理人，`updateApplyingTaskAssignee` + 确认弹窗 + 人员选择器）。
+   - `/base/app`：`api/base/app.ts` 补 `getAppDetail`，回调配置与密钥弹窗打开时按旧项目单独查询完整密钥回填（列表密钥已脱敏）。
+   - 全局附件桥接：`api/sys/download.ts` 补 `downloadFileBatch`（按旧项目 id 列表 / 文件列表双端点的 zip 打包下载），`App.vue` 挂载 `window.filePreviewDrawer` / `fileDownload` / `fileDownloadBatch`，供流程表单自定义脚本调用。
+3. **表头对齐（对照旧项目列配置）**：13 页补回 `showIndexColumn: true` 对应的「序号」列；`/org/company`、`/org/companyType`、`/privilege/module`「排序」→「排序号」；`/privilege/module`「菜单名称」→「标题」、「是否显示」→「显示」；`/flowoperation/formDefinition`「标识/分类/子系统/可见范围」→「KEY/分类名称/系统/应用范围」；`/org/personal`「姓名」→「名称」、手机/邮箱顺序对齐并补「创建人/修改时间/修改人」3 列。
+4. **验证**：改动 30 个文件 `oxlint` 0 error、`eslint` 0 error；`scripts/verify-round78.mjs` 亮/暗双模式 52 项断言 0 失败（功能点、表头、0 报错）；23 个改动页新旧运行态对比缺列全部归零；`pnpm build:antd` 11/11 通过。遗留专项：`/bpm/businessFlow`「流程清单」列表模式与 ApplyForm LogicFlow 迁移。

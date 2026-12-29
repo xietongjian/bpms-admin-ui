@@ -318,6 +318,7 @@ async function handleDetails(node: Recordable<any>) {
         class="w-full h-full"
         type="3"
         :draggable="false"
+        searchable
         :max-level="4"
         @select="handleDetails"
       >

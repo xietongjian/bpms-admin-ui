@@ -1,16 +1,14 @@
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import { z } from '#/adapter/form';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
 
-import { h } from 'vue';
-import { Tag } from 'ant-design-vue';
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
 export const columns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '流程名称',
     field: 'processName',
     align: 'left',
-    slots: {default: 'processName'}
+    slots: { default: 'processName' },
   },
   {
     title: '公司名称',
@@ -36,9 +34,8 @@ export const columns: VxeGridProps['columns'] = [
     title: '状态',
     field: 'processStatusName',
     width: 120,
-    slots: {default: 'processStatusName'}
+    slots: { default: 'processStatusName' },
   },
-
 ];
 
 /*
@@ -57,7 +54,7 @@ export const searchFormSchema: FormSchema[] = [
       placeholder: '请选择提交人',
     },
     labelWidth: 80,
-    /*colProps: {
+    /* colProps: {
       span: 6,
       lg: { span: 6, offset: 0 },
       sm: { span: 6, offset: 0 },
@@ -74,7 +71,7 @@ export const searchFormSchema: FormSchema[] = [
       selectType: '2',
       multiple: false,
     },
-    /*colProps: {
+    /* colProps: {
       span: 8,
       lg: { span: 8, offset: 0 },
       sm: { span: 6, offset: 0 },
@@ -90,7 +87,7 @@ export const searchFormSchema: FormSchema[] = [
       selectType: '1',
       multiple: false,
     },
-    /*colProps: {
+    /* colProps: {
       span: 8,
       lg: { span: 8, offset: 0 },
       sm: { span: 6, offset: 0 },
@@ -101,7 +98,7 @@ export const searchFormSchema: FormSchema[] = [
     fieldName: 'dateRange',
     label: '时间范围',
     component: 'RangePicker',
-    /*colProps: {
+    /* colProps: {
       span: 8,
       lg: { span: 8, offset: 0 },
       sm: { span: 8, offset: 0 },

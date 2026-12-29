@@ -1,8 +1,9 @@
-import type {VxeGridProps} from '#/adapter/vxe-table';
-import type {VbenFormSchema as FormSchema} from '@vben/common-ui';
-import { z } from '#/adapter/form';
+import type { VbenFormSchema as FormSchema } from '@vben/common-ui';
+
+import type { VxeGridProps } from '#/adapter/vxe-table';
 
 export const columns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   {
     title: '模板名称',
     field: 'modelName',
@@ -26,7 +27,7 @@ export const columns: VxeGridProps['columns'] = [
   {
     field: 'action',
     fixed: 'right',
-    slots: {default: 'action'},
+    slots: { default: 'action' },
     title: '操作',
     width: 120,
   },
@@ -41,9 +42,9 @@ export const searchFormSchema: FormSchema[] = [
       placeholder: '请选择人员',
     },
     labelWidth: 60,
-    rules: 'required'
+    rules: 'required',
   },
-  /*{
+  /* {
     fieldName: 'roleSn',
     label: '角色',
     help:'组件暂未开发',

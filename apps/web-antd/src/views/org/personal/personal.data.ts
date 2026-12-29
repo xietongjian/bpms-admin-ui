@@ -13,7 +13,7 @@ import { NationalityTypeOptions } from '#/enums/ethnicEnum';
 
 export const columns: VxeGridProps['columns'] = [
   {
-    title: '姓名',
+    title: '名称',
     field: 'name',
     width: 120,
     align: 'left',
@@ -33,15 +33,15 @@ export const columns: VxeGridProps['columns'] = [
     slots: { default: 'status' },
   },
   {
-    title: '邮箱',
-    field: 'email',
+    title: '手机',
+    field: 'mobile',
     width: 120,
     align: 'left',
     resizable: true,
   },
   {
-    title: '手机',
-    field: 'mobile',
+    title: '邮箱',
+    field: 'email',
     width: 120,
     align: 'left',
     resizable: true,
@@ -82,6 +82,21 @@ export const columns: VxeGridProps['columns'] = [
   {
     title: '创建时间',
     field: 'createTime',
+    width: 130,
+  },
+  {
+    title: '创建人',
+    field: 'creator',
+    width: 130,
+  },
+  {
+    title: '修改时间',
+    field: 'updateTime',
+    width: 130,
+  },
+  {
+    title: '修改人',
+    field: 'updator',
     width: 130,
   },
   {

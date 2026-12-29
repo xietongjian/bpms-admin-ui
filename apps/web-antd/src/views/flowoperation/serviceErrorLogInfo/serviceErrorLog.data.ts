@@ -50,6 +50,7 @@ export const searchFormSchema: VbenFormProps['schema'] = [
 ];
 
 export const columns: VxeGridProps['columns'] = [
+  { type: 'seq', title: '序号', width: 60, align: 'center' },
   { field: 'processName', title: '流程名称', width: 200, align: 'left' },
   { field: 'modelKey', title: '流程KEY', width: 200, align: 'left' },
   {
