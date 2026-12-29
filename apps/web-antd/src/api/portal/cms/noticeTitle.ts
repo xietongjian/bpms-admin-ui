@@ -20,12 +20,12 @@ export const getAllNoticeTitle = (params) => {
       });
     }
 
-    return Promise.resolve(res);
+    return res;
   });
 };
 export const getNoticeTitlesBySubjectId = (params) => {
   return requestClient
-    .get(Api.GetNoticeTitlesBySubjectId + '/' + params.subjectId)
+    .get(`${Api.GetNoticeTitlesBySubjectId}/${params.subjectId}`)
     .then((res: any) => {
       if (res) {
         res.forEach((item) => {
@@ -34,7 +34,7 @@ export const getNoticeTitlesBySubjectId = (params) => {
         });
       }
 
-      return Promise.resolve(res);
+      return res;
     });
 };
 
@@ -46,7 +46,7 @@ export const getCustomNoticeTitle = (params) => {
       title: '不套头',
       label: '不套头',
     });
-    return Promise.resolve(res);
+    return res;
   });
 };
 
@@ -58,34 +58,25 @@ export const getCustomNoticeTitlesBySubjectId = (params) => {
       title: '不套头',
       label: '不套头',
     });
-    return Promise.resolve(res);
+    return res;
   });
 };
+// 调用方已组装 { query, entity }，这里直接透传
 export const getNoticeTitleListByPage = (params) => {
-  /*if(params.field){
-    params.orders = [{
-      column: humpToLine(params.field),
-      asc: params.order === 'ascend'
-    }];
-  }*/
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  const queryParam = { query, entity };
-
   return requestClient.post(Api.NoticeTitlePageList, params);
 };
 
-export const insert = (params: any) => requestClient.post(Api.Insert, params, {responseReturn: 'body'});
+export const insert = (params: any) =>
+  requestClient.post(Api.Insert, params, { responseReturn: 'body' });
 
-export const getNoticeTitleById = (id) => requestClient.get(Api.GetNoticeTitleById + '/' + id);
+export const getNoticeTitleById = (id) =>
+  requestClient.get(`${Api.GetNoticeTitleById}/${id}`);
 
-export const update = (params: any) => requestClient.post(Api.Update, params, {responseReturn: 'body'});
+export const update = (params: any) =>
+  requestClient.post(Api.Update, params, { responseReturn: 'body' });
 
 export const checkEntityExist = (params: any) =>
   requestClient.post<boolean>(Api.CheckEntityExist, params);
 
-export const deleteByIds = (params?: Array<string>) => requestClient.post(Api.Delete, params, {responseReturn: 'body'});
+export const deleteByIds = (params?: Array<string>) =>
+  requestClient.post(Api.Delete, params, { responseReturn: 'body' });

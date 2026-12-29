@@ -1,6 +1,7 @@
+import { Base64 } from 'js-base64';
+
 import { requestClient } from '#/api/request';
-import {Base64} from 'js-base64';
-import {listToTree} from "#/utils/helper/treeHelper";
+import { listToTree } from '#/utils/helper/treeHelper';
 
 enum Api {
   GetFormCategoryListData = '/flow/form/category/getCategories',
@@ -21,46 +22,46 @@ export const getFormCategoryListData = () => {
 };
 
 export const getFormCategoryTreeData = () => {
-  return getFormCategoryListData().then(res => {
+  return getFormCategoryListData().then((res) => {
     const treeData = listToTree(res);
-    return Promise.resolve(treeData);
+    return treeData;
   });
-}
+};
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const getFormTemplateList = (params: any) => {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  const queryParam = { query, entity };
-  const result = requestClient.post<any>(Api.GetFormTemplateList, params);
-  return result;
+  return requestClient.post(Api.GetFormTemplateList, params);
 };
 
 export const saveOrUpdate = (params: any) => {
   // 将html/xml内容进行转成Base64编码传入后端 - 避免xss防攻击拦截
   params.formJson = Base64.encode(params.formJson);
-  return requestClient.post<any>( Api.SaveOrUpdate, params, {responseReturn: 'body'});
+  return requestClient.post(Api.SaveOrUpdate, params, {
+    responseReturn: 'body',
+  });
 };
 
 export const checkEntityExist = (params: any) =>
   requestClient.post<boolean>(Api.CheckEntityExist, params);
 
-
 export const checkTemplateCategoryEntityExist = (params: any) =>
   requestClient.post<boolean>(Api.CheckTemplateCategoryEntityExist, params);
 
-export const deleteById = (params: Array<string>) => requestClient.post<any>(Api.Delete, params);
+export const deleteById = (params: Array<string>) =>
+  requestClient.post(Api.Delete, params);
 
 export const updateStatusById = (id: string, status: string) =>
-  requestClient.post( Api.UpdateStatusById, { id: id, status: status });
+  requestClient.post(Api.UpdateStatusById, { id, status });
 
 export const getFormTemplateById = (id: string) =>
-  requestClient.get(Api.GetFormTemplateById + '/' + id );
+  requestClient.get(`${Api.GetFormTemplateById}/${id}`);
 
+export const saveOrUpdateFormCategory = (params: any) =>
+  requestClient.post(Api.SaveOrUpdateFormCategory, params, {
+    responseReturn: 'body',
+  });
 
-export const saveOrUpdateFormCategory = (params: any) => requestClient.post( Api.SaveOrUpdateFormCategory, params ,{responseReturn: 'body'});
-
-export const deleteFormCategoryById = (id: any) => requestClient.post(Api.DeleteFormCategoryById, [id], {responseReturn: 'body'});
+export const deleteFormCategoryById = (id: any) =>
+  requestClient.post(Api.DeleteFormCategoryById, [id], {
+    responseReturn: 'body',
+  });

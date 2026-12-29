@@ -3,7 +3,9 @@ import { requestClient } from '#/api/request';
 
 enum Api {
   FindMyProcessinstancesPagerModel = '/flow/query/findMyProcessinstancesPagerModel',
+  GetMyPagerModelFormDatas = '/flow/form/record/getMyPagerModelFormDatas',
   GetApplyedTasksPagerModel = '/flow/query/getApplyedTasksPagerModel',
+  GetPagerModelApplyedFormDatas = '/flow/form/record/getApprovedTaskInstVoPagerModel',
   GetAppingTasksPagerModel = '/flow/query/getAppingTasksPagerModel',
   GetApps = '/flow/base/app/getApps',
   Complete = '/flow/front/operate/complete', // 审批
@@ -221,6 +223,34 @@ export function getBackToStepNodes(params: any) {
   return requestClient.get(`${Api.GetBackToStepNodes}/${params.taskId}`);
 }
 
+/**
+ * 对齐原项目日期字段映射：台账模式用 processStartTime/processEndTime，列表模式用 startTime/endTime
+ * 调用方已组装 { query, entity }，此处仅做业务字段转换，不重复组装分页变量
+ */
+function normalizeDateRange(entity: any, ledger: boolean) {
+  const range = entity.dateRange;
+  if (Array.isArray(range) && range.length >= 2) {
+    const start = String(range[0]).slice(0, 10);
+    const end = String(range[1]).slice(0, 10);
+    if (ledger) {
+      entity.processStartTime = start;
+      entity.processEndTime = end;
+    } else {
+      entity.startTime = start;
+      entity.endTime = end;
+    }
+    delete entity.dateRange;
+    return;
+  }
+  if (ledger && entity.startTime && !entity.processStartTime) {
+    entity.processStartTime = entity.startTime;
+    entity.processEndTime = entity.endTime;
+    delete entity.startTime;
+    delete entity.endTime;
+  }
+  delete entity.dateRange;
+}
+
 // 获取所有系统
 export const getApps = (params?: any) => {
   return requestClient.post(Api.GetApps, params).then((res: any) => {
@@ -232,53 +262,54 @@ export const getApps = (params?: any) => {
   });
 };
 
-// 我发起的
+// 我发起的（原项目按 processDataType 切换「我发起的列表 / 我的流程台账」）
 export function findMyProcessinstancesPagerModel(params: any) {
-  // const query = params&&{pageNum: params.pageNum, pageSize: params.pageSize};
-  // let entity = params||{};
-  // if(entity.dateRange){
-  //   entity['startTime'] = params.dateRange[0].substring(0, 10);
-  //   entity['endTime'] = params.dateRange[1].substring(0, 10);
-  // }
-  // if(entity){
-  //   delete entity['pageNum'];
-  //   delete entity['pageSize'];
-  //   delete entity['dateRange'];
-  // }
-  // const queryParam = {query, entity};
-  return requestClient.post(Api.FindMyProcessinstancesPagerModel, params);
+  const url =
+    params?.entity?.processDataType === 'myProcessLedger'
+      ? Api.GetMyPagerModelFormDatas
+      : Api.FindMyProcessinstancesPagerModel;
+  if (!params?.entity) return requestClient.post(url, params);
+  const entity = { ...params.entity };
+  const isLedger = entity.processDataType === 'myProcessLedger';
+  normalizeDateRange(entity, isLedger);
+  delete entity.processDataType;
+  return requestClient.post(url, { query: params.query, entity });
 }
 
-// 我的待办
+// 我的待办（原项目按 field/order 生成 createTime 排序）
 export function getAppingTasksPagerModel(params: any) {
-  /* const query = params&&{pageNum: params.pageNum, pageSize: params.pageSize};
-  let entity = params||{};
-  if(entity.dateRange){
-    entity['startTime'] = params.dateRange[0].substring(0, 10);
-    entity['endTime'] = params.dateRange[1].substring(0, 10);
+  const entity = { ...params?.entity };
+  normalizeDateRange(entity, false);
+  if (entity.field) {
+    if (entity.field === 'createTime') {
+      params.query = {
+        ...params.query,
+        sqlOrderBy: {
+          't1.CREATE_TIME_': entity.order === 'ascend' ? 'ASC' : 'DESC',
+        },
+      };
+    }
+    delete entity.field;
+    delete entity.order;
   }
-  if(entity){
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    delete entity['dateRange'];
-  }*/
-  // const queryParam = {query, entity} as any;
-  return requestClient.post(Api.GetAppingTasksPagerModel, params);
+  return requestClient.post(Api.GetAppingTasksPagerModel, {
+    ...params,
+    entity,
+  });
 }
 
-// 已办
+// 已办（原项目按 haveDownDataType 切换「我的已办 / 已办台账」）
 export function getApplyedTasksPagerModel(params: any) {
-  const entity = params || {};
-  if (entity.dateRange) {
-    entity.startTime = params.dateRange[0].slice(0, 10);
-    entity.endTime = params.dateRange[1].slice(0, 10);
-  }
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-    delete entity.dateRange;
-  }
-  return requestClient.post(Api.GetApplyedTasksPagerModel, params);
+  const url =
+    params?.entity?.haveDownDataType === 'haveDownLedger'
+      ? Api.GetPagerModelApplyedFormDatas
+      : Api.GetApplyedTasksPagerModel;
+  if (!params?.entity) return requestClient.post(url, params);
+  const entity = { ...params.entity };
+  const isLedger = entity.haveDownDataType === 'haveDownLedger';
+  normalizeDateRange(entity, isLedger);
+  delete entity.haveDownDataType;
+  return requestClient.post(url, { query: params.query, entity });
 }
 
 // 分页查询流程模板
@@ -527,93 +558,50 @@ export function getWspActivityPersonalsByProcInstId(params: any) {
 }
 
 // 导出我的发起
+// 导出接口沿用原项目约定：调用方平铺传表单值，API 内组装 { query, entity }
+function buildExportBody(params: any, ledger: boolean) {
+  const query = { pageNum: params?.pageNum, pageSize: params?.pageSize };
+  const entity = { ...params };
+  normalizeDateRange(entity, ledger);
+  delete entity.haveDownDataType;
+  delete entity.pageNum;
+  delete entity.pageSize;
+  return { query, entity };
+}
+
 export function exportMyProcessinstancesList(params: any) {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = params || {};
-  if (entity.dateRange) {
-    entity.processStartTime = params.dateRange[0].slice(0, 10);
-    entity.processEndTime = params.dateRange[1].slice(0, 10);
-  }
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-    delete entity.dateRange;
-  }
-  const queryParam = { query, entity };
-  return requestClient.post(Api.ExportMyProcessinstancesList, queryParam, {
-    responseReturn: 'body',
-  });
+  return requestClient.post(
+    Api.ExportMyProcessinstancesList,
+    buildExportBody(params, true),
+    { responseReturn: 'body' },
+  );
 }
 
 // 导出我的发起-表单数据
 export function exportMyProcessinstancesFormDataList(params: any) {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = params || {};
-  if (entity.dateRange) {
-    entity.processStartTime = params.dateRange[0].slice(0, 10);
-    entity.processEndTime = params.dateRange[1].slice(0, 10);
-  }
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-    delete entity.dateRange;
-  }
-  const queryParam = { query, entity };
   return requestClient.post(
     Api.ExportMyProcessinstancesFormDataList,
-    queryParam,
+    buildExportBody(params, true),
     { responseReturn: 'body' },
   );
 }
 
 // 导出已办列表台账
 export function exportApprovedTaskInstVoList(params: any) {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = params || {};
-  if (entity.dateRange) {
-    entity.processStartTime = params.dateRange[0].slice(0, 10);
-    entity.processEndTime = params.dateRange[1].slice(0, 10);
-  }
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-    delete entity.dateRange;
-  }
-  const queryParam = { query, entity };
-  return requestClient.post(Api.ExportApprovedTaskInstVoList, queryParam, {
-    responseReturn: 'body',
-  });
+  const isLedger = params?.haveDownDataType === 'haveDownLedger';
+  return requestClient.post(
+    Api.ExportApprovedTaskInstVoList,
+    buildExportBody(params, isLedger),
+    { responseReturn: 'body' },
+  );
 }
 
 // 导出已办数据列表台账
 export function exportApprovedTaskInstVoFormDataList(params: any) {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = params || {};
-  if (entity.dateRange) {
-    entity.processStartTime = params.dateRange[0].slice(0, 10);
-    entity.processEndTime = params.dateRange[1].slice(0, 10);
-  }
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-    delete entity.dateRange;
-  }
-  const queryParam = { query, entity };
+  const isLedger = params?.haveDownDataType === 'haveDownLedger';
   return requestClient.post(
     Api.ExportApprovedTaskInstVoFormDataList,
-    queryParam,
+    buildExportBody(params, isLedger),
     { responseReturn: 'body' },
   );
 }

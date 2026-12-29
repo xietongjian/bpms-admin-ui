@@ -31,14 +31,17 @@ export const apiTesting = async (params: any) => {
   if (params.url.startsWith('http')) {
     // 外部地址（第三方接口）直接用 fetch，避免被项目 axios 拦截器处理
     const method = String(params.method || 'GET').toUpperCase();
-    const body =
-      method === 'GET' || method === 'HEAD'
-        ? undefined
-        : params.requestBody === undefined
-          ? undefined
-          : typeof params.requestBody === 'string'
-            ? params.requestBody
-            : JSON.stringify(params.requestBody);
+    let body: string | undefined;
+    if (
+      method !== 'GET' &&
+      method !== 'HEAD' &&
+      params.requestBody !== undefined
+    ) {
+      body =
+        typeof params.requestBody === 'string'
+          ? params.requestBody
+          : JSON.stringify(params.requestBody);
+    }
     const response = await fetch(params.url, { body, headers, method });
     const text = await response.text();
     let data: any = text;
@@ -52,22 +55,12 @@ export const apiTesting = async (params: any) => {
   return requestClient.request(params.url, reqConfig);
 };
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const getApiInfoListByPage = (params: any) => {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = params || {};
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-  }
-  const queryParam = { query, entity };
-
   return requestClient.post(Api.ApiInfoPageList, params);
 };
 
-export const getApiInfoTreeData = async (params?: any) => {
+export const getApiInfoTreeData = async (_params?: any) => {
   const apiCategoryList = await getApiCategoryListData();
   const apiInfoList = await getApiInfoListData();
 

@@ -1668,3 +1668,19 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
 3. **Vben5 语义色收敛（样式排版优化）**：将 60 个业务 Vue/TS 文件中照搬旧项目的 1015 处硬编码色值（`bg-[#...]`、`text-[#...]`、`border-[#...]`、`bg-white` 及 `bg-[linear-gradient(...)]`）收敛为 Vben5 语义令牌（`bg-card`、`bg-muted/40`、`text-foreground`、`text-muted-foreground`、`border-border`、`text-primary`、`bg-primary/10`、`text-success`/`text-warning`/`text-destructive` 等），保留任意变体前缀；同步删除 `styles/bpm-pages-dark.css` 中为 aiQuality / template / relation 页面硬写的 150 行暗黑补丁，亮暗双模式由语义令牌自动适配。剩余约 50 处为图表品牌色与 intentional 暗色图标配色。
 4. **验证**：`eslint` 0 error（仅 4 条历史 `v-html` warning）、`stylelint`（改动 CSS）0 error；`pnpm build:antd` 11/11 通过；`scripts/verify-round74.mjs` 11 个受影响页面亮/暗双模式共 22 项全部 0 console error、0 HTTP 4xx/5xx，暗色页面截图核验（流程链路、AI 质量看板、制度管理、制度分类）通过。
 5. **对比中排除的误判与新项目增强**：旧项目 404 页（返回首页按钮）对应新项目扩展菜单；`/report/aiReport` 的「生成图表 / 导出Excel」与 9 列结果表在选中报表后才出现，新项目功能已具备；`/process/launch` 的常用流程/我的草稿以树节点形式呈现而非 `<button>`；`/bpm/businessFlow` 的「流程清单」列表模式仍属第 73 轮记录的大模块专项迁移。
+
+## 第七十五轮（2026-12-29）：按原项目实现逻辑回归与调用链路参数组装收敛
+
+1. **API 调用链路规范核查**：按「新项目在调用处组装 `{ query, entity }`，API 层不再重复组装」的原则，全量扫描 `apps/web-antd/src/api` 与调用点：
+   - 清理 17 处从原项目照搬但从未使用的死组装（`pagerModelOnSiteMessage`、`getApiInfoListByPage`、`findProcessinstancesPagerModel`、`queryTimerJobPagerModel`、`getNewsListByPage`、`getNoticeTitleListByPage`、`getListByPage`、`getBusinessFlowListByPage`、`getBusinessFlowApplyListByPage`、`getCustomPagerModel`（×2）、`getCustomTaskPagerModel`、`getFormTemplateList`、`getLoginLogListByPage`、`getModelPagerModel`、`getFormInfoDefPagerModel` 等），其中 `getModelPagerModel` 的 `deptId` 树节点→ID 转换原先作用在错误层级，已修正到 `params.entity.deptId`。
+   - 复查全链路 0 处「调用方平铺传参 → 透传 API」与 0 处「调用方已组装 → API 二次组装」错配；导出类接口沿用原项目约定（调用方平铺表单值，API 内组装 `{ query, entity }`）。
+2. **流程核心链路按原项目逻辑修复**：
+   - `api/process/process.ts`：补齐 `GetPagerModelApplyedFormDatas`、`GetMyPagerModelFormDatas` 枚举与 `haveDownDataType === 'haveDownLedger'` / `processDataType === 'myProcessLedger'` 接口切换、台账/列表日期字段映射（processStartTime/processEndTime vs startTime/endTime）、`createTime` 排序 `sqlOrderBy`、导出日期字段映射。
+   - `views/process/todo/index.vue`：补 `taskType === 'three'` 外链跳转、驳回/撤回起点重提（`name === '提交人' && [1,2,4].includes(appliedRange)` → LaunchModal，成功后跳转「我发起的」）、窗口聚焦刷新、流程图 `procInstId === '0'` 兜底。
+   - `views/process/haveDown/index.vue`：分段值对齐原项目 `'haveDownList'`、切台账重置分页、列表模式窗口聚焦刷新、三方外链与 `procInstId/modelKey` 别名兜底。
+   - `views/process/launched/index.vue`：三方外链、`viewType: 'launched'`、窗口聚焦刷新、导出携带分页参数。
+   - `views/process/actions/LaunchModal.vue`：对齐原项目 `bizId: values.bizId ?? values.businessKey`，修复调用方传 `businessKey` 时 `bizId` 丢失。
+   - `ProcessFormPreviewDrawer.vue`：对齐原项目按 `viewType` 设置操作类型（修复「我发起的」撤回按钮不显示）与字段别名兼容。
+3. **制度管理逻辑修复**：`api/institution/institution.ts` 补 `publishInstitutionVersion` / `revokeInstitution` / `deleteInstitutionDraft` / `getInstitutionRelationsByInstitution`，列表接口按新规范直接透传 `{ query, entity }` 并加 JSON 解析容错；`views/institution/institutionManagement/index.vue` 按原项目补齐「发布 / 废止 / 删除草稿」操作与关联架构/流程影响提示、按状态与权限控制操作项。
+4. **报表导出修复**：`api/report/flowCount.ts` 恢复 `downloadMyProcessDetail` / `downloadTaskProcessDetail` 的筛选条件 URL 序列化（原项目 `qs.stringify(entity)`；新项目未安装 `qs`，改用原生 `URLSearchParams` 等价实现）。
+5. **验证**：`eslint` 0 error；`vue-tsc` 本次改动文件 0 类型错误（历史遗留错误未纳入）；`pnpm build:antd` 通过；`scripts/verify-round75.mjs` 亮暗双模式回归 0 console error / 0 HTTP 4xx/5xx，已办台账切换请求 `flow/form/record/getApprovedTaskInstVoPagerModel` 与原项目一致。

@@ -1,4 +1,4 @@
-import {requestClient} from '#/api/request';
+import { requestClient } from '#/api/request';
 
 enum Api {
   LoginLogPageList = '/flow/privilege/loginLog/getPagerModel',
@@ -6,19 +6,13 @@ enum Api {
   Delete = '/flow/privilege/loginLog/delete',
 }
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const getLoginLogListByPage = (params: any) => {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-
-  const queryParam = { query, entity };
-  return requestClient.post<any>(Api.LoginLogPageList, params);
+  return requestClient.post(Api.LoginLogPageList, params);
 };
 
-export const saveOrUpdate = (params: any) => requestClient.post<any>(Api.SaveOrUpdate, params);
+export const saveOrUpdate = (params: any) =>
+  requestClient.post(Api.SaveOrUpdate, params);
 
 export const deleteByIds = (params: Array<string>) =>
-  requestClient.post<any>(Api.Delete, params, {responseReturn: 'body'});
+  requestClient.post(Api.Delete, params, { responseReturn: 'body' });

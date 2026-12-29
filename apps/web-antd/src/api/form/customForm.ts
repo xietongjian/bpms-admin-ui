@@ -1,5 +1,6 @@
-import { requestClient } from '#/api/request';
 import { Base64 } from 'js-base64';
+
+import { requestClient } from '#/api/request';
 
 enum Api {
   GetCustomPagerModel = '/flow/form/custom/getCustomPagerModel',
@@ -22,15 +23,9 @@ enum Api {
   GetActivityFormItemDefByFormDefId = '/flow/form/custom/getActivityFormItemDefByFormDefId',
 }
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const getCustomPagerModel = (params: any) => {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  const queryParam = { query, entity };
-  return requestClient.post<any>( Api.GetCustomPagerModel, params);
+  return requestClient.post(Api.GetCustomPagerModel, params);
 };
 
 export const pageList = (params: any) => {
@@ -48,7 +43,7 @@ export const getFormInfoDefPagerModel = (params: any) => {
 
 // 根据表单定义id获取数据
 export const getCustomFormInfoDefByDefId = (params: any) => {
-  return requestClient.get(Api.GetFormInfoByDefId + '/' + params.defId);
+  return requestClient.get(`${Api.GetFormInfoByDefId}/${params.defId}`);
 };
 
 export const updateCustomFormInfoDef = (params: any) => {
@@ -62,7 +57,7 @@ export const updateCustomFormInfoDef = (params: any) => {
 
 // 加载XML
 export function getBpmnByModelKey(params: any) {
-  return requestClient.get(Api.GetBpmnByModelKey + '/' + params.modelKey, {});
+  return requestClient.get(`${Api.GetBpmnByModelKey}/${params.modelKey}`, {});
 }
 
 export const saveFormInfo = (params: any) => {
@@ -74,31 +69,44 @@ export const saveFormInfo = (params: any) => {
 };
 
 export const deployForm = (params: any) =>
-  requestClient.post( Api.DeployForm + '/' + params, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.DeployForm}/${params}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
 export const stopForm = (params: any) =>
-  requestClient.post(Api.StopForm + '/' + params, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.StopForm}/${params}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
 export const copyCustForm = (params: any) =>
   requestClient.post(Api.CopyCustForm, params, { responseReturn: 'body' });
 
-export const getById = (params: any) => requestClient.get(Api.GetById + '/' + params);
+export const getById = (params: any) =>
+  requestClient.get(`${Api.GetById}/${params}`);
 
 export const getFormInfoById = (params: any) =>
-  requestClient.get(Api.GetFormInfoById + '/' + params);
+  requestClient.get(`${Api.GetFormInfoById}/${params}`);
 
-export const deleteByIds = (params?: Array<string>) => requestClient.post(Api.Delete, params);
+export const deleteByIds = (params?: Array<string>) =>
+  requestClient.post(Api.Delete, params);
 
 export const checkEntityExist = (params: any) =>
   requestClient.post<boolean>(Api.CheckEntityExist, params);
 
 export const getFormInfoByModelKey = (params: any) =>
-  requestClient.post( Api.GetFormInfoByModelKey + '/' + params.modelKey);
+  requestClient.post(`${Api.GetFormInfoByModelKey}/${params.modelKey}`);
 
-export const getFormTemplates = (params: any) => requestClient.post( Api.GetFormTemplates );
+export const getFormTemplates = (_params: any) =>
+  requestClient.post(Api.GetFormTemplates);
 
 export const updateProcessNameByProcInstId = (params: any) =>
-  requestClient.post(Api.UpdateProcessNameByProcInstId, params, { responseReturn: 'body' });
+  requestClient.post(Api.UpdateProcessNameByProcInstId, params, {
+    responseReturn: 'body',
+  });
 
 export const getActivityFormItemDefByFormDefId = (params: any) =>
   requestClient.get(Api.GetActivityFormItemDefByFormDefId, { params });

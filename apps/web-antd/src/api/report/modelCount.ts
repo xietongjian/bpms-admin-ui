@@ -5,15 +5,14 @@ enum Api {
 }
 
 export const getModelPagerModel = (params: any) => {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    if (entity.deptId && entity.deptId.length > 0) {
-      entity.deptId = entity.deptId[0].id;
-    }
+  // 调用方已组装 { query, entity }，这里仅按原项目转换部门树选择值
+  const entity = params?.entity;
+  if (
+    entity?.deptId &&
+    Array.isArray(entity.deptId) &&
+    entity.deptId.length > 0
+  ) {
+    params.entity = { ...entity, deptId: entity.deptId[0].id };
   }
-  const queryParam = { query, entity };
-  return requestClient.post<any>(Api.GetModelPagerModel, params);
+  return requestClient.post(Api.GetModelPagerModel, params);
 };

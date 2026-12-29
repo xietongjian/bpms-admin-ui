@@ -20,23 +20,7 @@ export const queryDeadLetterJobPagerModel = (params: any) => {
  * @param params
  */
 export const queryTimerJobPagerModel = (params: any) => {
-  console.log('queryTimerJobPagerModel...', params);
-  /*const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  if (params.field) {
-    if (params.field === 'startTime') {
-      query['sqlOrderBy'] = { 't1.START_TIME_': params['order'] === 'ascend' ? 'ASC' : 'DESC' };
-    }
-    delete entity['field'];
-    delete entity['order'];
-  } else {
-    query['sqlOrderBy'] = { 't1.START_TIME_': 'DESC' };
-  }*/
-  // const queryParam = { query, entity };
+  // 调用方已组装 { query, entity }，这里直接透传
   return requestClient.post(Api.QueryTimerJobPagerModel, params);
 };
 
@@ -47,10 +31,13 @@ export const queryTimerJobPagerModel = (params: any) => {
  */
 export const getJobsCount = () => {
   return Promise.all([
-    queryTimerJobPagerModel({query:{ pageNum: 1, pageSize: 0}, entity: {} }),
-    queryDeadLetterJobPagerModel({query: { pageNum: 1, pageSize: 0 }, entity: {}}),
+    queryTimerJobPagerModel({ query: { pageNum: 1, pageSize: 0 }, entity: {} }),
+    queryDeadLetterJobPagerModel({
+      query: { pageNum: 1, pageSize: 0 },
+      entity: {},
+    }),
   ]).then((res) => {
-    return Promise.resolve({ timerJobCount: res[0].total, deadLetterJobCount: res[1].total });
+    return { timerJobCount: res[0].total, deadLetterJobCount: res[1].total };
   });
 };
 
@@ -60,7 +47,9 @@ export const getJobsCount = () => {
  * /moveDeadLetterJobToExecutableJobByJobIds
  */
 export const moveDeadLetterJobToExecutableJobByJobIds = (jobIds: any) => {
-  return requestClient.post<any>(Api.MoveDeadLetterJobToExecutableJobByJobIds, jobIds,
+  return requestClient.post(
+    Api.MoveDeadLetterJobToExecutableJobByJobIds,
+    jobIds,
     { responseReturn: 'body' },
   );
 };
@@ -71,7 +60,7 @@ export const moveDeadLetterJobToExecutableJobByJobIds = (jobIds: any) => {
  * /UpdateDuedateById
  */
 export const updateDuedateById = (params: any) => {
-  return requestClient.post<any>(Api.UpdateDuedateById, params,
-    { responseReturn: 'body' },
-  );
+  return requestClient.post(Api.UpdateDuedateById, params, {
+    responseReturn: 'body',
+  });
 };

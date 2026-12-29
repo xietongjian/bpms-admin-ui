@@ -74,7 +74,8 @@ const [BasicModal, modalApi] = useVbenModal({
           formType: values.formType,
           modelKey: values.modelKey,
           procInstId: values.procInstId,
-          bizId: values.bizId,
+          // 对齐原项目：调用方传 businessKey，弹窗内部统一使用 bizId
+          bizId: values.bizId ?? values.businessKey ?? '',
           taskId: values.taskId,
           viewType: values.viewType || 'view',
         };

@@ -31,17 +31,8 @@ export const getNewsById = (params) => {
     });
 };
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const getNewsListByPage = (params) => {
-  const query = params && {
-    pageNum: params.pageNum,
-    pageSize: params.pageSize,
-  };
-  const entity = params || {};
-  if (entity) {
-    delete entity.pageNum;
-    delete entity.pageSize;
-  }
-  const queryParam = { query, entity };
   return requestClient.post(Api.NewsPageList, params);
 };
 
@@ -76,7 +67,7 @@ export const getPublishStatus = () => requestClient.get(Api.GetPublishStatus);
  * 按数量获取新闻列表（工作台轮播/动态使用）
  */
 export const getNewsListByCount = (params: { count?: number }) => {
-  return requestClient.post<any>(Api.GetNewsListByCount, params);
+  return requestClient.post(Api.GetNewsListByCount, params);
 };
 
 export const getNewsDetailById = (params: any) => {

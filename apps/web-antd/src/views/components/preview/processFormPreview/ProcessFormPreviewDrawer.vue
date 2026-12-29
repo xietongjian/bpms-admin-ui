@@ -125,6 +125,8 @@ const [BasicDrawer, drawerApi] = useVbenDrawer({
       const values = drawerApi.getData<Record<string, any>>();
       procInstInfo.value = values;
       showOperation.value = values?.showOperation;
+      // 对齐原项目：按入口设置操作类型（launched 时显示撤回按钮）
+      processViewType.value = values?.viewType || 'view';
       viewFormTitle.value = values.viewFormTitle;
       if (values) {
         // formApi.setValues(values);
@@ -172,7 +174,11 @@ async function handleFullScreen() {
 
 async function initData() {
   // 设置任务为已读
-  const { taskId, modelKey, procInstId, businessKey } = procInstInfo.value;
+  const info = procInstInfo.value || {};
+  const taskId = info.taskId;
+  const modelKey = info.modelKey || info.processDefinitionKey;
+  const procInstId = info.procInstId || info.processInstanceId;
+  const businessKey = info.businessKey || info.bizId;
   try {
     params.value = { procInstId, taskId, modelKey, bizId: businessKey };
 

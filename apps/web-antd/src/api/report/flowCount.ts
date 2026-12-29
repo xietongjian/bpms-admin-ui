@@ -1,7 +1,6 @@
 import { requestClient } from '#/api/request';
-// import qs from 'qs';
-import { doDownload } from '#/utils/domUtils';
 import { formatToDateTime, getDatesArray } from '#/utils/dateUtil';
+import { doDownload } from '#/utils/domUtils';
 
 enum Api {
   GetFlowCountReport = '/flow/report/count/getFlowCountReport', // 统计数量
@@ -27,21 +26,14 @@ enum Api {
 
 const convertSearchInfo = (entity: any) => {
   if (entity) {
-    if (entity.userNo && entity.userNo.length > 0) {
-      entity.userNo = entity.userNo[0].code;
-    } else {
-      entity.userNo = '';
-    }
-    if (entity.deptId && entity.deptId.length > 0) {
-      entity.deptId = entity.deptId[0].id;
-    } else {
-      entity.deptId = '';
-    }
-    if (entity.companyId && entity.companyId.length > 0) {
-      entity.companyId = entity.companyId[0].id;
-    } else {
-      entity.companyId = '';
-    }
+    entity.userNo =
+      entity.userNo && entity.userNo.length > 0 ? entity.userNo[0].code : '';
+    entity.deptId =
+      entity.deptId && entity.deptId.length > 0 ? entity.deptId[0].id : '';
+    entity.companyId =
+      entity.companyId && entity.companyId.length > 0
+        ? entity.companyId[0].id
+        : '';
     delete entity.dateRange;
   }
   return entity;
@@ -49,49 +41,45 @@ const convertSearchInfo = (entity: any) => {
 
 export const getFlowCountReport = (params: any) => {
   params.entity = convertSearchInfo(params.entity);
-  return requestClient.post<any>(Api.GetFlowCountReport, params);
+  return requestClient.post(Api.GetFlowCountReport, params);
 };
+
+// 对齐原项目 qs.stringify(entity)，使用原生 URLSearchParams 序列化下载筛选条件
+function stringifyEntity(entity: any) {
+  const search = new URLSearchParams();
+  Object.entries(entity || {}).forEach(([key, value]) => {
+    if (value === undefined || value === null) return;
+    search.append(
+      key,
+      typeof value === 'string' ? value : (JSON.stringify(value) ?? ''),
+    );
+  });
+  return search.toString();
+}
 
 // 查询已发
 export const getMyProcessDetail = (params: any) => {
-/*  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  let entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    entity = convertSearchInfo(entity);
-  }
-  const queryParam = { query, entity } as BasicPageSearchParams<any>;*/
   params.entity = convertSearchInfo(params.entity);
-  return requestClient.post<any>(Api.GetMyProcessDetail, params);
+  return requestClient.post(Api.GetMyProcessDetail, params);
 };
 
 // 查询待办，已办 taskFinishFlag： true已办  false待办
 export const getTaskProcessDetail = (params: any) => {
-/*  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  let entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-    entity = convertSearchInfo(entity);
-  }
-  const queryParam = { query, entity } as BasicPageSearchParams<any>;
-  */
   params.entity = convertSearchInfo(params.entity);
-  return requestClient.post<any>(Api.GetTaskProcessDetail, params);
+  return requestClient.post(Api.GetTaskProcessDetail, params);
 };
 
 // 下载Excel已发
 export const downloadMyProcessDetail = (params: any) => {
   let entity = params || {};
   if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
+    delete entity.pageNum;
+    delete entity.pageSize;
     entity = convertSearchInfo(entity);
   }
-  // const comValue = qs.stringify(entity);
+  const comValue = stringifyEntity(entity);
 
-  const downUrl = import.meta.env.VITE_GLOB_API_URL + Api.DownloadMyProcessDetail;
+  const downUrl = `${import.meta.env.VITE_GLOB_API_URL + Api.DownloadMyProcessDetail}?${comValue}`;
 
   doDownload(downUrl);
   return Promise.resolve('success');
@@ -101,14 +89,13 @@ export const downloadMyProcessDetail = (params: any) => {
 export const downloadTaskProcessDetail = (params: any) => {
   let entity = params || {};
   if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
+    delete entity.pageNum;
+    delete entity.pageSize;
     entity = convertSearchInfo(entity);
   }
-  const comValue = qs.stringify(entity);
+  const comValue = stringifyEntity(entity);
 
-  const downUrl =
-    import.meta.env.VITE_GLOB_API_URL + Api.DownloadTaskProcessDetail + '?' + comValue;
+  const downUrl = `${import.meta.env.VITE_GLOB_API_URL + Api.DownloadTaskProcessDetail}?${comValue}`;
 
   doDownload(downUrl);
 
@@ -120,54 +107,53 @@ export const getProcessCountBi = async (params: any) => {
   params.num = params.dateRangeCount;
   delete params.dateRangeCount;
   const taskCounts = await requestClient
-    .post<any>(Api.CountLatestNumDaysTask, params)
+    .post(Api.CountLatestNumDaysTask, params)
     .then((res) => {
       res.forEach((item) => {
         item.date = item.statName;
         item.taskCount = item.total;
       });
-      return Promise.resolve(res);
+      return res;
     });
   const taskDates = {};
   taskCounts.forEach((item) => {
     taskDates[item.date] = item;
   });
 
-  return requestClient.post<any>(Api.CountLatestNumDaysProcInst, params).then((res) => {
-    const dateItemMap = {};
-    res.forEach((item) => {
-      item.date = item.statName;
-      item.instCount = item.total || 0;
-      item.taskCount = taskDates[item.date]?.total || 0;
-      dateItemMap[item.statName] = item;
-    });
-    const result = getDatesArray(new Date(), params.num-1, 0);
+  return requestClient
+    .post(Api.CountLatestNumDaysProcInst, params)
+    .then((res) => {
+      const dateItemMap = {};
+      res.forEach((item) => {
+        item.date = item.statName;
+        item.instCount = item.total || 0;
+        item.taskCount = taskDates[item.date]?.total || 0;
+        dateItemMap[item.statName] = item;
+      });
+      const result = getDatesArray(new Date(), params.num - 1, 0);
 
-    const resultRes = [];
-    result.forEach((item) => {
-      const date = formatToDateTime(item, 'YYYY-MM-DD');
-      let dateItem = dateItemMap[date];
-      if (!dateItem) {
-        dateItem = {};
-        dateItem['date'] = date;
-        dateItem['instCount'] = 0;
-        dateItem['taskCount'] = 0;
-      } else {
-      }
-      resultRes.push(dateItem);
-    });
+      const resultRes = [];
+      result.forEach((item) => {
+        const date = formatToDateTime(item, 'YYYY-MM-DD');
+        const dateItem = dateItemMap[date] ?? {
+          date,
+          instCount: 0,
+          taskCount: 0,
+        };
+        resultRes.push(dateItem);
+      });
 
-    return Promise.resolve(resultRes);
-  });
+      return resultRes;
+    });
 };
 
 // 获取流程数据统计
 export const countProcInstTask = () => {
-  return requestClient.get<any>(Api.CountProcInstTask).then((res) => {
+  return requestClient.get(Api.CountProcInstTask).then((res) => {
     const countData = [];
     for (const itm in res) {
       switch (itm) {
-        case 'countRunProcInst':
+        case 'countRunProcInst': {
           countData.push({
             path: '/flowoperation/processInst',
             title: '运行的流程实例',
@@ -176,7 +162,8 @@ export const countProcInstTask = () => {
             color: 'green',
           });
           break;
-        case 'countHisProcInst':
+        }
+        case 'countHisProcInst': {
           countData.push({
             path: '/flowoperation/processInst',
             title: '历史流程实例',
@@ -185,7 +172,8 @@ export const countProcInstTask = () => {
             color: 'green',
           });
           break;
-        case 'countAppingTask':
+        }
+        case 'countAppingTask': {
           countData.push({
             path: '/flowoperation/processTask',
             title: '当前任务总数',
@@ -194,7 +182,8 @@ export const countProcInstTask = () => {
             color: 'green',
           });
           break;
-        case 'countApplyedTask':
+        }
+        case 'countApplyedTask': {
           countData.push({
             path: '/flowoperation/processTask',
             title: '历史任务数',
@@ -203,26 +192,23 @@ export const countProcInstTask = () => {
             color: 'green',
           });
           break;
+        }
       }
     }
-    return Promise.resolve(countData);
+    return countData;
   });
 };
 
 // 获取最近几天的最快或最慢的流程任务
 export const countLatestNumDaysFastSlowTaskAssignee = (params) => {
   return requestClient
-    .post<any>(Api.CountLatestNumDaysFastSlowTaskAssignee, params)
-    .then((res) => {
-      res.forEach((item) => {});
-      return Promise.resolve(res);
-    });
+    .post(Api.CountLatestNumDaysFastSlowTaskAssignee, params)
+    .then((res) => res);
 };
 
 // 获取最近几天的最快或最慢的流程任务
 export const countLatestNumDaysFastSlowProcInst = (params) => {
-  return requestClient.post<any>( Api.CountLatestNumDaysFastSlowProcInst, params).then((res) => {
-    res.forEach((item) => {});
-    return Promise.resolve(res);
-  });
+  return requestClient
+    .post(Api.CountLatestNumDaysFastSlowProcInst, params)
+    .then((res) => res);
 };

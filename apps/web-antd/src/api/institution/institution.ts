@@ -11,8 +11,13 @@ enum Api {
   GetInstitutionOptions = '/flow/bpmbasic/institutioninfo/options',
   SaveAndUpdateInstitution = '/flow/bpmbasic/institutioninfo/saveOrUpdate',
   DeleteInstitution = '/flow/bpmbasic/institutioninfo/deleteById',
+  DeleteInstitutionDraft = '/flow/bpmbasic/institutioninfo/deleteDraft',
+  PublishInstitutionVersion = '/flow/bpmbasic/institutioninfo/publish',
+  RevokeInstitution = '/flow/bpmbasic/institutioninfo/revoke',
+  GetInstitutionFilePreviewUrl = '/flow/bpmbasic/institutioninfo/file/previewUrl',
   UploadInstitutionFile = '/flow/bpmbasic/institutioninfo/upload',
   DownloadInstitutionFile = '/flow/bpmbasic/institutioninfo/file/download',
+  InstitutionRelations = '/flow/bpmbasic/institutionRelation/institution',
 }
 
 // 制度分类列表
@@ -39,22 +44,23 @@ export const getInstitutionTree = async () => {
   return processTreeNodes(res, 'parentId', false);
 };
 
-// 制度管理详细列表
+// 制度管理详细列表（调用方已组装 { query, entity }，直接透传并容错解析）
 export const getInstitutionTableData = async (params: any) => {
-  const query = {
-    pageNum: params?.pageNum,
-    pageSize: params?.pageSize,
-  };
-  const entity = { ...params };
-  delete entity.pageNum;
-  delete entity.pageSize;
   const { rows = [], total } = await requestClient.post(
     Api.GetInstitutionTableData,
-    { query, entity },
+    params,
   );
   for (const row of rows) {
-    row.positionRangeData = JSON.parse(row.positionRange || '[]');
-    row.deptRangeData = JSON.parse(row.deptRange || '[]');
+    try {
+      row.positionRangeData = JSON.parse(row.positionRange || '[]');
+    } catch {
+      row.positionRangeData = [];
+    }
+    try {
+      row.deptRangeData = JSON.parse(row.deptRange || '[]');
+    } catch {
+      row.deptRangeData = [];
+    }
   }
   return { rows, total };
 };
@@ -120,6 +126,16 @@ export const deleteInstitutionById = async (id: any) => {
   return await requestClient.post(`${Api.DeleteInstitution}/${id}`);
 };
 
+// 发布草稿版本 / 废止制度 / 删除草稿（对齐原项目操作链路）
+export const publishInstitutionVersion = (versionId: string) =>
+  requestClient.post(`${Api.PublishInstitutionVersion}/${versionId}`);
+
+export const revokeInstitution = (institutionId: string) =>
+  requestClient.post(`${Api.RevokeInstitution}/${institutionId}`);
+
+export const deleteInstitutionDraft = (versionId: string) =>
+  requestClient.post(`${Api.DeleteInstitutionDraft}/${versionId}`);
+
 //
 export const uploadInstitutionFile = async (data: any) => {
   return requestClient.uploadFile(Api.UploadInstitutionFile, data, {
@@ -132,3 +148,17 @@ export const downloadInstitutionFile = (fileId: string) =>
     responseReturn: 'raw',
     responseType: 'blob',
   });
+
+// 查询制度已关联的架构/流程（发布、废止前的影响提示，对齐原项目）
+export const getInstitutionRelationsByInstitution = async (
+  institutionId: string,
+): Promise<any[]> => {
+  if (!institutionId) return [];
+  const res: any = await requestClient.get(
+    `${Api.InstitutionRelations}/${institutionId}`,
+  );
+  const payload = res?.data ?? res;
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+};

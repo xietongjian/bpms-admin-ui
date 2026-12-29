@@ -13,57 +13,61 @@ enum Api {
   DeleteFormById = '/flow/form/task/custom/deleteTaskFormById',
   CheckEntityExist = '/flow/flowable/modelInfo/checkEntityExist',
 
-  SaveTaskFormInfo = '/flow/form/task/custom/saveTaskFormInfo', //保存自定义任务表单
-  GetTaskFormMakInfoById = '/flow/form/task/custom/getTaskFormInfoById', //获取自定义任务表单数据  ? formType,formId
+  SaveTaskFormInfo = '/flow/form/task/custom/saveTaskFormInfo', // 保存自定义任务表单
+  GetTaskFormMakInfoById = '/flow/form/task/custom/getTaskFormInfoById', // 获取自定义任务表单数据  ? formType,formId
 }
 
+// 调用方已组装 { query, entity }，这里直接透传
 export const getCustomTaskPagerModel = (params: any) => {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  const queryParam = { query, entity };
-  return requestClient.post<any>(Api.GetCustomTaskPagerModel, params);
+  return requestClient.post(Api.GetCustomTaskPagerModel, params);
 };
+// 调用方已组装 { query, entity }，这里直接透传
 export const getCustomPagerModel = (params: any) => {
-  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  const queryParam = { query, entity };
-  return requestClient.post<any>(Api.GetCustomPagerModel, params);
+  return requestClient.post(Api.GetCustomPagerModel, params);
 };
 
 // 通过ModelKey获取表单列表
 export function getTaskFormInfoByModelKey(params: any) {
-  return requestClient.get(Api.GetTaskFormInfoByModelKey + '/' + params.modelKey);
+  return requestClient.get(
+    `${Api.GetTaskFormInfoByModelKey}/${params.modelKey}`,
+  );
 }
 
 export const createTaskProcess = (params: any) =>
   requestClient.post(Api.CreateTaskProcess, params);
 
 export const deployFlow = (params: any) =>
-  requestClient.post( Api.DeployFlow + '/' + params,{}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.DeployFlow}/${params}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
 export const stopFlow = (params: any) =>
-  requestClient.post( Api.StopFlow + '/' + params ,{}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.StopFlow}/${params}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
-export const getById = (params: any) => requestClient.get(Api.GetById + '/' + params);
+export const getById = (params: any) =>
+  requestClient.get(`${Api.GetById}/${params}`);
 
 export const deleteFormById = (params: any) =>
-  requestClient.post( Api.DeleteFormById + '/' + params.id, {}, { responseReturn: 'body' });
+  requestClient.post(
+    `${Api.DeleteFormById}/${params.id}`,
+    {},
+    { responseReturn: 'body' },
+  );
 
-export const deleteByIds = (params?: Array<string>) => requestClient.post(Api.Delete, params);
+export const deleteByIds = (params?: Array<string>) =>
+  requestClient.post(Api.Delete, params);
 
 export const checkEntityExist = (params: any) =>
-  requestClient.post<boolean>( Api.CheckEntityExist, params );
+  requestClient.post<boolean>(Api.CheckEntityExist, params);
 
 export const saveTaskFormInfo = (params: any) =>
   requestClient.post(Api.SaveTaskFormInfo, params);
 
 export const getTaskFormMakInfoById = (params: any) =>
-  requestClient.get(Api.GetTaskFormMakInfoById + '/' + params.formId);
+  requestClient.get(`${Api.GetTaskFormMakInfoById}/${params.formId}`);

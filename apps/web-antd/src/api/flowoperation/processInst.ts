@@ -75,23 +75,7 @@ export function compensateProcessInstanceVariables(
  * @param params
  */
 export const findProcessinstancesPagerModel = (params: any) => {
-  /*  const query = params && { pageNum: params.pageNum, pageSize: params.pageSize };
-  const entity = params || {};
-  if (entity) {
-    delete entity['pageNum'];
-    delete entity['pageSize'];
-  }
-  if (params.field) {
-    if (params.field === 'startTime') {
-      query['sqlOrderBy'] = { 't1.START_TIME_': params['order'] === 'ascend' ? 'ASC' : 'DESC' };
-    }
-    delete entity['field'];
-    delete entity['order'];
-  } else {
-    query['sqlOrderBy'] = { 't1.START_TIME_': 'DESC' };
-  }
-  const queryParam = { query, entity };
-  */
+  // 调用方已组装 { query, entity }，这里直接透传
   // 获取运行时/所有的流程实例列表
   const url =
     params?.entity?.procInstDataType === 'running'
