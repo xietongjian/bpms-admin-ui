@@ -5,6 +5,7 @@ import { preferences } from '@vben/preferences';
 
 import { $t } from '#/locales';
 import { helperRoutes } from '#/router/routes/helper';
+import { publicPreviewRoutes } from '#/router/routes/preview';
 
 const BasicLayout = () => import('#/layouts/basic.vue');
 const AuthPageLayout = () => import('#/layouts/auth.vue');
@@ -105,6 +106,8 @@ const coreRoutes: RouteRecordRaw[] = [
   },
   // 帮助中心：独立布局、免登录鉴权，name 会被 coreRouteNames 收集后由守卫直接放行
   ...helperRoutes,
+  // 公开流程图预览：独立整页、免登录鉴权（对应旧项目 /preview/bpmn）
+  ...publicPreviewRoutes,
 ];
 
 export { coreRoutes, fallbackNotFoundRoute };
