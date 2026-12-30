@@ -35,7 +35,7 @@ const [BasicModal, modalApi] = useVbenModal({
     if (isOpen) {
       void (async () => {
         dataChanged.value = false;
-        const values = modalApi.getData<Record<string, any>>();
+        const values = modalApi.getData() as Record<string, any> | undefined;
         if (values) {
           let secretKey = values.secretKey;
           if (values.id) {
@@ -76,13 +76,23 @@ const [BaseForm, baseFormApi] = useVbenForm({
 
 async function refreshSecretKeyHandle() {
   try {
-    const values = await baseFormApi.getValues();
+    const values = (await baseFormApi.getValues()) as Record<string, any>;
     modalApi.setState({ loading: true });
 
     const { data, msg, success } = await refreshSecretKey(values.id);
     if (success) {
+      // 兼容后端返回纯字符串或密钥对象，禁止把对象直接写入文本框导致 [object Object]
+      const raw: any = data;
+      const key =
+        typeof raw === 'string'
+          ? raw
+          : (raw?.secretKey ?? raw?.callbackSecretKey ?? raw?.data ?? '');
+      if (typeof key !== 'string' || !key) {
+        message.error('密钥格式异常，请重试');
+        return;
+      }
       message.success(msg);
-      await baseFormApi.setValues({ ...values, secretKey: data });
+      await baseFormApi.setValues({ ...values, secretKey: key });
       secretKeyIsNull.value = false;
       dataChanged.value = true;
     } else {

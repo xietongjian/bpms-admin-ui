@@ -155,14 +155,19 @@ const [BasicModal, modalApi] = useVbenModal<Record<string, any>>({
 
 async function refreshSecretKey() {
   if (!currentId.value) return;
-  const result = await refreshCallbackSecretKey(currentId.value);
-  if (!result) {
+  const result: any = await refreshCallbackSecretKey(currentId.value);
+  // 兼容后端直接返回字符串或返回 { data/secretKey/callbackSecretKey } 对象，避免 [object Object] 写入文本框
+  const key =
+    typeof result === 'string'
+      ? result
+      : (result?.data ?? result?.callbackSecretKey ?? result?.secretKey ?? '');
+  if (typeof key !== 'string' || !key) {
     message.error('生成密钥失败');
     return;
   }
   message.success('操作成功');
-  secretKey.value = result;
-  formApi.setFieldValue('callbackSecretKey', secretKey.value);
+  secretKey.value = key;
+  formApi.setFieldValue('callbackSecretKey', key);
 }
 
 async function handleCopy() {

@@ -322,3 +322,39 @@
 5. 模板管理 → 子表格激活（T13）
 
 全部返回 `code:'100'`、无 500/404 且业务状态正确后，P2 归零，方可对该批任务给出终版发版签字。
+
+---
+
+## 7. 全面对比修复与回归记录（2026-12-30 补充）
+
+> 执行角色：资深全栈开发工程师；基于第 3 节逐项修复建议与新旧项目源码二次深度对照，落地前端加固与 P3 优化，并完成 Playwright 只读回归。
+
+### 7.1 修复清单（9 个文件）
+
+| 对应项 | 文件 | 修复内容 |
+| --- | --- | --- |
+| T2 | `views/base/app/CallbackConfigModal.vue`、`app-secret-key-modal.vue` | 密钥返回值归一化：兼容纯字符串与 `{ data / secretKey / callbackSecretKey }` 对象，非字符串直接报错拦截，杜绝 `[object Object]` 写入文本框；同时消除 `modalApi.getData<T>()` 与 `getValues()` 的类型债务 |
+| T6 | `views/base/motivateInfo/index.vue` | 删除前校验 `record.id` 缺失即拦截，避免 `/deleteById/undefined` 404；`popConfirm` 改 Vben5 `okText: '删除'` |
+| T7/T8 | `views/base/fileManager/index.vue` | 删除前校验 `record.id`；批量删除勾选过滤空 id；每次查询自动重置勾选项与 `clearCheckboxRow()`，避免跨页/跨筛选误删；`popConfirm.okText: '删除'` |
+| T10 | `views/flowoperation/processTask/index.vue` | `handleChangeAssignee` 补 `setData({ multiple: false, selectedList: [] })` 对齐旧项目 `selectorProps`；`userId` 归一化 `code/value/userNo` 并校验 `taskId`；全流程异常捕获提示 |
+| T11/T12 | `views/flowoperation/processTask/index.vue` | 执行/终止前校验 `taskId` 与 `processInstanceId`（兜底 `procInstId`），缺失即提示不发车；`onOk` 与 `handleExe` 异常改为用户可见 `message.error` |
+| T13 | `views/flowoperation/processDefinition/index.vue` | 激活/挂起 ID 取 `procDefId |  | id`兜底；成功后调用`loadSubData`以服务端最新状态刷新子表，替代本地翻转；补`okText` 与异常捕获 |
+| T16 (P3) | `views/flowoperation/processJob/TimerJobEditModal.vue` | CMMN 定时任务 `processName` 为空时兜底显示「案例定时任务」/ `-`；以副本写回表单，避免修改 modal 原始数据 |
+| T17 | `views/flowoperation/serviceErrorLogInfo/index.vue` | 重新执行 `popConfirm` 补 `okText: '重新执行'` |
+| T18 | `views/report/formReportDesigner/FormReportPreviewModal.vue` | 空数据提示补充固定条件过滤说明，降低误判为渲染故障的概率 |
+
+### 7.2 回归验证结果
+
+- **静态门禁**：oxlint 0 error / 0 warning、eslint 0 error、stylelint 0 error、oxfmt 通过；改动文件类型错误较基线净减少 4 个（无新增）。
+- **Playwright 回归**（`fc_tmp/qa/verify-r71.mjs`、`verify-r71-extra.mjs`、`verify-timer.mjs`，5666 开发服）：9 个页面全部正常渲染，`ERRORS: []`、`BAD_HTTP: []`。
+  - T1 回调弹窗按钮仅 `更新密钥/复制/取消/确认`，密钥正常回显；T4 appKey 回显 `businessFlow`。
+  - T5 励志短语编辑无 id 字段；T6/T7 删除确认气泡文案「删除」。
+  - T8 文件管理复选框勾选生效（`vxe-table-icon-checkbox-checked-fill`），查询后自动重置勾选。
+  - T10 变更审批人弹窗标题正确、显示「请选择人员」无残留已选、人员列表正常加载。
+  - T14 模板管理展开子表 30 行；T15 表单管理 40 行；T17 错误日志详情正常；T18 报表配置编辑/预览正常。
+  - T16 执行时间弹窗显示「流程名称：案例定时任务 / 节点名称：调查超时预警(7天)」，P3 兜底生效。
+- **写操作边界**：更新密钥、删除、变更审批人、执行、终止、激活等不可逆写操作仍需在测试环境使用可回滚数据实跑确认（见第 6 节）；本轮已完成全部前端参数归一化、空值拦截与状态刷新加固，写操作不再可能因前端字段缺失而发出 `undefined` 请求。
+
+### 7.3 环境说明
+
+5666 开发服首次启动卡在 esbuild 0.28.2 二进制（Windows 偶发挂起），本次通过指定兼容二进制 `ESBUILD_BINARY_PATH=.../@esbuild+win32-x64@0.25.12/.../esbuild.exe` 后 Vite 8 正常 ready；仅影响本地开发服启动，不涉及项目代码或依赖改动。

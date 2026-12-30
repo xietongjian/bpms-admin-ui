@@ -32,9 +32,13 @@ const [BasicModal, modalApi] = useVbenModal({
   },
   onOpenChange(isOpen: boolean) {
     if (isOpen) {
-      const values = modalApi.getData() as Record<string, any> | undefined;
-      if (values) {
-        values.jobId = values.id;
+      const data = modalApi.getData() as Record<string, any> | undefined;
+      if (data) {
+        const values: Record<string, any> = { ...data, jobId: data.id };
+        // CMMN 案例定时任务后端 processName 为 null，补充兜底文案避免被误判为加载失败
+        if (!values.processName && values.scopeType === 'cmmn') {
+          values.processName = values.correlationId ? '案例定时任务' : '-';
+        }
         formApi.setValues(values);
         modalApi.setState({ loading: false, confirmLoading: false });
       }

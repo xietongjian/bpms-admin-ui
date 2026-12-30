@@ -82,6 +82,10 @@ function handleEdit(record: any) {
 }
 
 async function handleDelete(record: Recordable<any>) {
+  if (!record?.id) {
+    message.error('记录ID缺失，无法删除');
+    return;
+  }
   try {
     const result = await deleteMotivateInfo({ id: record.id });
     const { success, msg } = result || {};
@@ -113,7 +117,7 @@ function createActions(row: Recordable<any>) {
         title: '是否确认删除',
         confirm: handleDelete.bind(null, row),
         placement: 'left',
-        okButtonProps: { danger: true },
+        okText: '删除',
       },
     },
   ];

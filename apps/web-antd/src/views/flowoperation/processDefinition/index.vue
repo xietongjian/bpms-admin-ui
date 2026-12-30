@@ -37,8 +37,8 @@ const PerPrefix = 'ProcessDefinition:';
 const loading = reactive<any>({});
 
 const bpmnPreviewModalRef = ref();
-  const codePreviewModalRef = ref();
-  const editActivityFormPermissionModalRef = ref();
+const codePreviewModalRef = ref();
+const editActivityFormPermissionModalRef = ref();
 
 const formOptions: VbenFormProps = {
   showCollapseButton: false,
@@ -236,6 +236,7 @@ function createSubActions(
       popConfirm: {
         title: '是否确认挂起',
         confirm: handleSuspend.bind(null, record, itemRecord),
+        okText: '挂起',
       },
     },
     {
@@ -246,6 +247,7 @@ function createSubActions(
       popConfirm: {
         title: '是否确认激活',
         confirm: handleActivate.bind(null, record, itemRecord),
+        okText: '激活',
       },
     },
   ];
@@ -300,14 +302,27 @@ async function handleSuspend(
   record: Recordable<any>,
   itemRecord: Recordable<any>,
 ) {
-  const { success, msg } = await suspendProcessDefinition({
-    id: itemRecord.id,
-  });
-  if (success) {
-    message.success(msg, 2);
-    itemRecord.suspensionState = itemRecord.suspensionState === 1 ? 2 : 1;
-  } else {
-    message.error(msg, 2);
+  // 历史流程定义表可能以 procDefId 作为流程定义ID，优先取 procDefId 兜底
+  const id = itemRecord?.procDefId || itemRecord?.id;
+  if (!id) {
+    message.error('流程定义ID缺失，无法挂起');
+    return;
+  }
+  try {
+    const { success, msg } = await suspendProcessDefinition({ id });
+    if (success) {
+      message.success(msg, 2);
+      // 以服务端最新状态刷新子表，避免本地翻转状态与后端不一致
+      await loadSubData(
+        record,
+        expandData[record.id]?.currentPage || 1,
+        expandData[record.id]?.pageSize || 10,
+      );
+    } else {
+      message.error(msg, 2);
+    }
+  } catch (error: any) {
+    message.error(error?.message || '挂起失败');
   }
 }
 
@@ -315,14 +330,25 @@ async function handleActivate(
   record: Recordable<any>,
   itemRecord: Recordable<any>,
 ) {
-  const { success, msg } = await activateProcessDefinition({
-    id: itemRecord.id,
-  });
-  if (success) {
-    message.success(msg, 2);
-    itemRecord.suspensionState = itemRecord.suspensionState === 1 ? 2 : 1;
-  } else {
-    message.error(msg, 2);
+  const id = itemRecord?.procDefId || itemRecord?.id;
+  if (!id) {
+    message.error('流程定义ID缺失，无法激活');
+    return;
+  }
+  try {
+    const { success, msg } = await activateProcessDefinition({ id });
+    if (success) {
+      message.success(msg, 2);
+      await loadSubData(
+        record,
+        expandData[record.id]?.currentPage || 1,
+        expandData[record.id]?.pageSize || 10,
+      );
+    } else {
+      message.error(msg, 2);
+    }
+  } catch (error: any) {
+    message.error(error?.message || '激活失败');
   }
 }
 
@@ -361,20 +387,14 @@ function handleSelect(node: any) {
         </template>
         <template #statusName="{ row }">
           <Tag v-if="row.status === 2" color="#2db7f5">
-{{
-            row.statusName
-          }}
-</Tag>
+            {{ row.statusName }}
+          </Tag>
           <Tag v-else-if="row.status === 3" color="#87d068">
-{{
-            row.statusName
-          }}
-</Tag>
+            {{ row.statusName }}
+          </Tag>
           <Tag v-else-if="row.status === 4" color="#f50">
-{{
-            row.statusName
-          }}
-</Tag>
+            {{ row.statusName }}
+          </Tag>
           <Tag v-else color="gray">{{ row.statusName }}</Tag>
         </template>
         <template #expandContent="{ row }">
@@ -385,8 +405,8 @@ function handleSelect(node: any) {
             <template #statusName="{ row }">
               <Tag v-if="row.suspensionState === 2" color="red">挂起</Tag>
               <Tag v-else-if="row.suspensionState === 1" color="green">
-激活
-</Tag>
+                激活
+              </Tag>
               <Tag v-else color="gray">未知</Tag>
             </template>
             <template #action="{ row: subRow }">

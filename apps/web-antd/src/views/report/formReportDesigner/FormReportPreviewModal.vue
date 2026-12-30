@@ -1,27 +1,9 @@
-<template>
-  <BasicModal class="w-[980px]" title="报表预览">
-    <div v-if="loading" class="flex h-[200px] items-center justify-center">
-      <Spin />
-    </div>
-    <Empty v-else-if="rows.length === 0" description="暂无数据" />
-    <Table
-      v-else
-      :columns="columns"
-      :data-source="rows"
-      :pagination="pagination"
-      :scroll="{ x: 'max-content' }"
-      size="small"
-      @change="handleTableChange"
-    />
-  </BasicModal>
-</template>
-
 <script lang="ts" setup>
 import { ref } from 'vue';
 
 import { useVbenModal } from '@vben/common-ui';
 
-import { Empty, Spin, Table, message } from 'ant-design-vue';
+import { Empty, message, Spin, Table } from 'ant-design-vue';
 
 import {
   generateReportDataByPagerModel,
@@ -41,7 +23,9 @@ const [BasicModal, modalApi] = useVbenModal({
       columns.value = [];
       return;
     }
-    const data = modalApi.getData() as { record?: Record<string, any> } | undefined;
+    const data = modalApi.getData() as
+      | undefined
+      | { record?: Record<string, any> };
     const record = data?.record;
     if (!record?.id) {
       return;
@@ -120,3 +104,24 @@ function handleTableChange(pager: any) {
 
 defineExpose(modalApi);
 </script>
+
+<template>
+  <BasicModal class="w-[980px]" title="报表预览">
+    <div v-if="loading" class="flex h-[200px] items-center justify-center">
+      <Spin />
+    </div>
+    <Empty
+      v-else-if="rows.length === 0"
+      description="暂无数据（可能受报表固定条件过滤影响）"
+    />
+    <Table
+      v-else
+      :columns="columns"
+      :data-source="rows"
+      :pagination="pagination"
+      :scroll="{ x: 'max-content' }"
+      size="small"
+      @change="handleTableChange"
+    />
+  </BasicModal>
+</template>

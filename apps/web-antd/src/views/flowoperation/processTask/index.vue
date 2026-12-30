@@ -137,39 +137,59 @@ async function handleReload(value: string) {
 
 // 人员选择后回调
 async function handleSettingPersonalSuccess(selectedPersonal: Array<any>) {
-  if (selectedPersonal.length === 0) {
+  if (!selectedPersonal || selectedPersonal.length === 0) {
     message.warning('请选择变更人员！');
     return;
   }
-  const { success, msg } = await updateAssignee({
-    userId: selectedPersonal[0].code,
-    taskId: unref(currentTask).taskId,
-  });
-  if (success) {
-    message.success(msg, 2);
-    await tableApi.reload();
-  } else {
-    message.error(msg, 2);
+  const person = selectedPersonal[0];
+  const userId = person?.code ?? person?.value ?? person?.userNo;
+  const taskId = unref(currentTask)?.taskId;
+  if (!userId || !taskId) {
+    message.error('人员或任务ID缺失，无法变更审批人');
+    return;
+  }
+  try {
+    const { success, msg } = await updateAssignee({ userId, taskId });
+    if (success) {
+      message.success(msg, 2);
+      await tableApi.reload();
+    } else {
+      message.error(msg, 2);
+    }
+  } catch (error: any) {
+    message.error(error?.message || '变更审批人失败');
   }
 }
 
 async function handleExe(record: Recordable<any>) {
+  const taskId = record?.taskId;
+  const processInstanceId = record?.processInstanceId ?? record?.procInstId;
+  if (!taskId || !processInstanceId) {
+    message.error('任务ID或流程实例ID为空，无法执行');
+    return;
+  }
   try {
     const { success, msg } = await completeBackStage({
-      taskId: record.taskId,
-      processInstanceId: record.processInstanceId,
+      taskId,
+      processInstanceId,
     });
     if (success) {
       message.success(msg, 0.5, () => tableApi.reload());
     } else {
       message.error(msg);
     }
-  } catch (error) {
-    console.error(error);
+  } catch (error: any) {
+    message.error(error?.message || '执行失败');
   }
 }
 
 function handleStop(record: Recordable<any>) {
+  const taskId = record?.taskId;
+  const processInstanceId = record?.processInstanceId ?? record?.procInstId;
+  if (!taskId || !processInstanceId) {
+    message.error('任务ID或流程实例ID为空，无法终止流程');
+    return;
+  }
   Modal.confirm({
     title: '警告！',
     icon: createVNode(ExclamationCircleOutlined),
@@ -180,14 +200,18 @@ function handleStop(record: Recordable<any>) {
       danger: true,
     },
     async onOk() {
-      const { success, msg } = await stopProcess({
-        taskId: record.taskId,
-        processInstanceId: record.processInstanceId,
-      });
-      if (success) {
-        message.success(msg, 0.5, () => tableApi.reload());
-      } else {
-        message.error(msg);
+      try {
+        const { success, msg } = await stopProcess({
+          taskId,
+          processInstanceId,
+        });
+        if (success) {
+          message.success(msg, 0.5, () => tableApi.reload());
+        } else {
+          message.error(msg);
+        }
+      } catch (error: any) {
+        message.error(error?.message || '终止流程失败');
       }
     },
   });
@@ -237,7 +261,11 @@ function handlePreview(record: Recordable<any>) {
 }
 function handleChangeAssignee(record: Recordable<any>) {
   currentTask.value = record;
-
+  // 对齐旧项目 selectorProps：单选、清空已选，避免上次选择残留
+  personalSelectorModalRef.value.setData({
+    multiple: false,
+    selectedList: [],
+  });
   personalSelectorModalRef.value.setState({
     title: `变更任务【${record.formName} - ${record.name || '未知节点名'}】的当前审批人`,
   });
@@ -314,7 +342,7 @@ function doCopyContent(content: string) {
 </script>
 <template>
   <Page auto-content-height>
-    <BasicTable >
+    <BasicTable>
       <template #toolbar-actions>
         <Segmented
           v-model:value="procTaskDataType"

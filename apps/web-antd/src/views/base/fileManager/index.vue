@@ -4,7 +4,7 @@ import type { Recordable } from '@vben/types';
 
 import type { VxeGridListeners, VxeGridProps } from '#/adapter/vxe-table';
 
-import { createVNode, ref } from 'vue';
+import { createVNode, nextTick, ref } from 'vue';
 
 import { Page } from '@vben/common-ui';
 
@@ -60,6 +60,10 @@ const gridOptions: VxeGridProps = {
   proxyConfig: {
     ajax: {
       query: async ({ page }, formValues) => {
+        // 重新查询时清空跨页/跨筛选残留的勾选项，避免误删
+        selectedRowKeys.value = [];
+        selectedRows.value = [];
+        nextTick(() => tableApi.grid?.clearCheckboxRow?.());
         const { uploadTime, ...restParams } = formValues || {};
         const entity: Recordable<any> = { ...restParams };
         if (Array.isArray(uploadTime) && uploadTime.length === 2) {
@@ -80,8 +84,11 @@ const gridOptions: VxeGridProps = {
 
 const gridEvents: VxeGridListeners = {
   checkboxChange: ({ records }) => {
-    selectedRows.value = records || [];
-    selectedRowKeys.value = (records || []).map((item: any) => item.id);
+    const list = (records || []).filter(
+      (item: any) => item?.id !== undefined && item?.id !== null,
+    );
+    selectedRows.value = list;
+    selectedRowKeys.value = list.map((item: any) => item.id);
   },
 };
 
@@ -117,14 +124,18 @@ function handleDownload(record: Recordable<any>) {
 }
 
 async function handleDelete(record: Recordable<any>) {
+  if (!record?.id) {
+    message.error('文件ID缺失，无法删除');
+    return;
+  }
   try {
     const result = await deleteFileById({ id: record.id });
-    const { success, msg } = result;
-    if (success) {
+    const { success, msg } = result || {};
+    if (success === false) {
+      message.error(msg || '删除失败');
+    } else {
       message.success(msg || '删除成功！');
       await tableApi.reload();
-    } else {
-      message.error(msg);
     }
   } catch (error: any) {
     message.error(error?.message || '删除失败');
@@ -193,6 +204,7 @@ function createActions(row: Recordable<any>) {
         title: '是否确认删除',
         confirm: handleDelete.bind(null, row),
         placement: 'left',
+        okText: '删除',
       },
     },
   ];

@@ -113,7 +113,7 @@ function createActions(row: Recordable<any>) {
       popConfirm: {
         title: '是否确认重新执行',
         confirm: handleTry.bind(null, row),
-        okButtonProps: { danger: true },
+        okText: '重新执行',
       },
     },
     {
