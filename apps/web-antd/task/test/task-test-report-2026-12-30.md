@@ -358,3 +358,28 @@
 ### 7.3 环境说明
 
 5666 开发服首次启动卡在 esbuild 0.28.2 二进制（Windows 偶发挂起），本次通过指定兼容二进制 `ESBUILD_BINARY_PATH=.../@esbuild+win32-x64@0.25.12/.../esbuild.exe` 后 Vite 8 正常 ready；仅影响本地开发服启动，不涉及项目代码或依赖改动。
+
+---
+
+## 8. P2 写操作实跑回归（2026-12-31 补充）
+
+> 授权范围：用户确认「先实跑 P2 那几项，数据先不删」。原则：不删除、不推进、不终止任何原有业务数据；需要真实写操作时，仅使用自建独立测试数据或可回滚状态，测试后恢复原状态或保留自建记录。
+
+### 8.1 逐项结果
+
+| 对应项 | 实跑方式 | 请求与响应证据 | 结论 | 数据影响 |
+| --- | --- | --- | --- | --- |
+| T2 应用管理（更新应用密钥 / 更新回调密钥） | 新建独立测试应用 `P2QA04680016` → 「查看密钥」生成+更新 → 「配置回调」生成+更新 | `POST /flow/base/app/saveOrUpdate` `code:100`；`refreshSecretKey/{id}` ×2 `code:100`；`refreshCallbackSecretKey/{id}` ×2 `code:100`；文本框回显纯字符串密钥，无 `[object Object]` | **通过** | 原有 14 个应用零影响，测试应用按「数据先不删」保留 |
+| T6 励志短语（新增后删除） | 新增 `P2回归测试-P2-T6-1798703814891` → 搜索 → 删除该自建记录 | `POST /flow/base/motivateInfo/saveOrUpdate` `code:100`；`deleteById/2138544959161839617` `code:100`；列表刷新为空 | **通过** | 仅删除自建记录，原有 20 条零影响 |
+| T7/T8 文件管理（单条删除 + 勾选批量删除） | 首行删除气泡确认态、勾选两行后批量按钮可用；以不存在 ID 探测删除接口参数与可达性 | 气泡「是否确认删除 / 取消 / 删除」；`deleteFileById/{id}` 与 `deleteFileByIdList` 均 200 `code:100` | **UI 与接口契约通过，真实删除未执行** | 原有 38 条业务文件零删除；后端 `/flow/api/public/uploadFile` 只返回 OSS URL、不写 `flowFileInfo` 表，页面无上传入口，无法在不动业务数据的前提下造独立可删记录 |
+| T10 任务管理（变更审批人） | 运行中任务 `2138533404887375872` 审批人 `admin` → `200000014`（诸葛亮）→ 恢复 `admin` | `POST /flow/flowoperation/task/updateAssignee` `code:100`（UI 变更）；恢复同接口 `code:100`；列表审批人「超级管理员 → 诸葛亮 → 超级管理员」 | **通过且完全回滚** | 原任务审批人已恢复，零残留 |
+| T11 任务管理（执行） | 首行「执行」气泡确认态；按旧项目路径参数形式探测 `completeBackStage/{taskId}/{processInstanceId}` | 气泡「确认执行吗? / 取消 / 确认」；`/completeBackStage/P2QA_NONEXIST_TASK/P2QA_NONEXIST_INST` 200 + 业务失败（任务不存在），与旧项目 `processTask.ts:97` 路径参数契约一致 | **UI 与接口契约通过，真实执行未执行** | 未推进任何真实流程实例（执行不可逆，无独立测试实例） |
+| T12 任务管理（终止） | 下拉菜单第 3 项「终止」→ Modal.confirm；以伪造 ID 探测 `stopProcess` | 确认框「警告！确定要终止【...】流程吗？」，已点取消；`stopProcess` 200 `code:101 未找到流程实例，请确认!`，与旧项目 POST body 契约一致 | **UI 与接口契约通过，真实终止未执行** | 未终止任何真实流程实例（终止不可逆） |
+| T13 模板管理（子表格激活） | 子表 `janb_00135:87` 挂起 → 确认；`xzl_00048:3` 激活 → 确认 | `POST /flow/flowoperation/processdefinition/suspendProcessDefinition/janb_00135:87:2137382906173272064` `code:100 挂起成功!`；`activateProcessDefinition/xzl_00048:3:iifzk0q6bfbt0q5zhb` `code:100 激活成功!` | **通过** | 两个接口均成功；服务端历史快照状态未变，页面显示与刷新后一致 |
+
+### 8.2 门禁与证据
+
+- 所有真实 UI 写操作与契约探测场景 `ERRORS: []`、`BAD_HTTP: []`（修正探测脚本中一次未带路径参数的 `completeBackStage` 调用后复验通过）。
+- 脚本：`fc_tmp/qa/p2-run-t2.mjs`、`p2-run-t6.mjs`、`p2-run-t10.mjs`、`p2-run-t13.mjs`、`p2-run-t13-activate.mjs`、`p2-run-guard.mjs`；日志同目录 `p2-*.log`；截图 `fc_tmp/qa/out/p2-*.png`。
+- 前端结论：T2、T6、T10、T13 的真实成功路径已跑通；T7、T11、T12 的 UI 确认态与接口 URL/参数契约已核对，成功路径需在具备独立可回滚文件记录与测试流程实例的环境补跑。
+- 后端观察（非前端缺陷）：历史流程定义快照接口 `findHisProcessDefinitionPagerModel` 的 `suspensionState` 不随 `activate/suspend` 即时变化；对不存在的任务执行 `completeBackStage` 会返回 NPE 文本封装（`code:101`），建议后端补空值校验。
