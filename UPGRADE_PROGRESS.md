@@ -1721,3 +1721,10 @@ DMN 决策页的「预览」「查看XML」等有完全相同隐患。
    - 全局附件桥接：`api/sys/download.ts` 补 `downloadFileBatch`（按旧项目 id 列表 / 文件列表双端点的 zip 打包下载），`App.vue` 挂载 `window.filePreviewDrawer` / `fileDownload` / `fileDownloadBatch`，供流程表单自定义脚本调用。
 3. **表头对齐（对照旧项目列配置）**：13 页补回 `showIndexColumn: true` 对应的「序号」列；`/org/company`、`/org/companyType`、`/privilege/module`「排序」→「排序号」；`/privilege/module`「菜单名称」→「标题」、「是否显示」→「显示」；`/flowoperation/formDefinition`「标识/分类/子系统/可见范围」→「KEY/分类名称/系统/应用范围」；`/org/personal`「姓名」→「名称」、手机/邮箱顺序对齐并补「创建人/修改时间/修改人」3 列。
 4. **验证**：改动 30 个文件 `oxlint` 0 error、`eslint` 0 error；`scripts/verify-round78.mjs` 亮/暗双模式 52 项断言 0 失败（功能点、表头、0 报错）；23 个改动页新旧运行态对比缺列全部归零；`pnpm build:antd` 11/11 通过。遗留专项：`/bpm/businessFlow`「流程清单」列表模式与 ApplyForm LogicFlow 迁移。
+
+## 第七十九轮（2026-12-31）：公开 BPMN 预览路由接口地址调整
+
+1. **背景**：`/preview/bpmn?modelKey=...` 免登录公开流程图预览路由已由 `29e8daddb` / `5da652697` 迁移到新项目（`router/routes/preview.ts` + `views/sys/public/preview/bpmnPreview.vue`），当时沿用旧项目端点 `GET /viewXml/bpmn/{modelKey}`。
+2. **接口调整**：`apps/web-antd/src/api/bpm/viewXml.ts` 中 `getBpmnXmlByModelKey` 改为 `GET /flow/helper/doc/viewXml/bpmn/{encodeURIComponent(modelKey)}`（经 `/dragon-api` 代理 rewrite 后后端收到 `/flow/helper/doc/viewXml/bpmn/{modelKey}`），保留 `ReturnVo<String>` 解包兼容；页面与路由无需改动。
+3. **验证**：`oxlint` / `eslint` 0 error；运行态实测无登录态直达 `/preview/bpmn?modelKey=DEMO_StoreExpressRefund`，实际请求为 `GET /dragon-api/flow/helper/doc/viewXml/bpmn/DEMO_StoreExpressRefund`，0 pageerror；`pnpm build:antd` 11/11 通过。
+4. **已知限制**：后端该新端点当前返回 404（原 `/viewXml/bpmn/{modelKey}` 同样 404），页面按预期显示「加载设计器XML失败！」，需后端发布对应接口后即可正常出图。
